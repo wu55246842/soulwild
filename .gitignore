@@ -1,0 +1,13 @@
+/target/
+/runtime/
+/saves/
+*.log
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.local
+credentials.json
+secrets.json
