@@ -1,0 +1,92 @@
+{
+  "version": "0.3.2-preview",
+  "archive": "47cb7e76c40c0d0a4c7c18189c837b35dc4be2acc7710f05b71e8496132305ef",
+  "engine": "64c7fbbe7866df85fd30ea9ed2e54fead663ed9d4c02ae9eef04c2d0777c0328",
+  "filesVerified": 6,
+  "httpEvents": 24,
+  "mainOptions": 51,
+  "surveys": 6,
+  "rescues": 3,
+  "automaticRescues": 216,
+  "offlineHintPairs": 48,
+  "economySteps": 240000,
+  "missingMealDebits": 0,
+  "worstShortageRecovery": 58,
+  "lateRescuesByDifficulty": [
+    0,
+    5,
+    17
+  ],
+  "rescueRestoredAt": 1200,
+  "rescueMatchesControl": true,
+  "campaignCases": 72,
+  "lateByDifficulty": [
+    1,
+    18,
+    51
+  ],
+  "branchesVerified": 4,
+  "cloudCalls": 0,
+  "migrationAndRollback": [
+    1,
+    2,
+    1,
+    2
+  ],
+  "mockDomRoutes": [
+    "zh",
+    "en"
+  ],
+  "lettersDelivered": 6,
+  "restoredTick": 108,
+  "dependencyNoticeGroups": 73,
+  "syntheticCampaigns": 5,
+  "syntheticTotals": {
+    "rules": {
+      "proposals": 0,
+      "redirected": 0,
+      "resolved": 0,
+      "arrivals": 0,
+      "jobs": 3436,
+      "steps": 45091,
+      "lateSurvey": 19,
+      "lateRescue": 3
+    },
+    "all": {
+      "proposals": 603,
+      "redirected": 180,
+      "resolved": 529,
+      "arrivals": 340,
+      "jobs": 2923,
+      "steps": 44938,
+      "lateSurvey": 18,
+      "lateRescue": 2
+    },
+    "healer": {
+      "proposals": 197,
+      "redirected": 52,
+      "resolved": 178,
+      "arrivals": 178,
+      "jobs": 3054,
+      "steps": 44446,
+      "lateSurvey": 19,
+      "lateRescue": 2
+    }
+  },
+  "personaTraces": 6,
+  "endurance": [
+    {
+      "status": "in-progress",
+      "seconds": 181,
+      "samples": 4,
+      "sameProcess": true,
+      "moving": true,
+      "maxGapSeconds": 60,
+      "maxPrivateBytes": 5316608,
+      "medianPrivateBytes": 5042176.0,
+      "lastTick": 3440,
+      "events": 22
+    }
+  ],
+  "commercialReleaseApproved": false
+}

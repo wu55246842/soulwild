@@ -1,0 +1,432 @@
+{
+  "engine": "503a984d1b82be7fce10b4e0744e24f6bb719330eb9f34c866374ad0f0deafd0",
+  "mode": "mock-dom-real-engine",
+  "runs": [
+    {
+      "lang": "zh",
+      "promise": {
+        "arrived": null,
+        "benefit": null,
+        "event": 2,
+        "missed": 1808,
+        "notice": 1078,
+        "order": null,
+        "signed": 0,
+        "via_agent": false
+      },
+      "promiseDue": 15,
+      "sent": 6,
+      "priority": 2,
+      "boards": [
+        {
+          "advisor": null,
+          "automatic": false,
+          "closed": 215,
+          "id": 0,
+          "loss": 0,
+          "moves": [
+            26,
+            5,
+            0,
+            1,
+            2,
+            3,
+            4,
+            9,
+            14
+          ],
+          "opened": 215,
+          "prepared": false,
+          "secured": 6
+        },
+        {
+          "advisor": null,
+          "automatic": false,
+          "closed": 1188,
+          "id": 1,
+          "loss": 0,
+          "moves": [
+            5,
+            0,
+            1,
+            2,
+            7,
+            12,
+            13,
+            18,
+            23,
+            22,
+            23,
+            18,
+            19,
+            14
+          ],
+          "opened": 1188,
+          "prepared": true,
+          "secured": 7
+        },
+        {
+          "advisor": null,
+          "automatic": false,
+          "closed": 1438,
+          "id": 2,
+          "loss": 0,
+          "moves": [
+            15,
+            20,
+            21,
+            22,
+            23,
+            24,
+            19,
+            14
+          ],
+          "opened": 1438,
+          "prepared": true,
+          "secured": 2
+        },
+        {
+          "advisor": null,
+          "automatic": false,
+          "closed": 1703,
+          "id": 3,
+          "loss": 0,
+          "moves": [
+            5,
+            0,
+            1,
+            2,
+            3,
+            4,
+            9,
+            14
+          ],
+          "opened": 1703,
+          "prepared": false,
+          "secured": 2
+        },
+        {
+          "advisor": null,
+          "automatic": false,
+          "closed": 2313,
+          "id": 4,
+          "loss": 0,
+          "moves": [
+            11,
+            12,
+            17,
+            22,
+            21,
+            22,
+            17,
+            12,
+            7,
+            2,
+            7,
+            12,
+            13,
+            14
+          ],
+          "opened": 2313,
+          "prepared": true,
+          "secured": 3
+        }
+      ],
+      "guildChanges": 2,
+      "quests": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "slot": 1,
+      "inspections": 103,
+      "tick": 2958,
+      "events": 24,
+      "surveys": 6,
+      "rescues": [
+        1,
+        1,
+        1
+      ],
+      "ports": 5,
+      "ending": 0,
+      "retreat": [
+        false,
+        false
+      ],
+      "actions": 254,
+      "previews": 2,
+      "prints": [
+        {
+          "id": 0,
+          "gear": "rope",
+          "hints": 0,
+          "checks": 2,
+          "ink": 9,
+          "size": 5
+        },
+        {
+          "id": 1,
+          "gear": "lamp",
+          "hints": 0,
+          "checks": 1,
+          "ink": 13,
+          "size": 5
+        },
+        {
+          "id": 2,
+          "gear": "armor",
+          "hints": 0,
+          "checks": 1,
+          "ink": 22,
+          "size": 6
+        },
+        {
+          "id": 3,
+          "gear": "rope",
+          "hints": 0,
+          "checks": 1,
+          "ink": 16,
+          "size": 6
+        },
+        {
+          "id": 4,
+          "gear": "lamp",
+          "hints": 0,
+          "checks": 1,
+          "ink": 34,
+          "size": 7
+        },
+        {
+          "id": 5,
+          "gear": "armor",
+          "hints": 0,
+          "checks": 1,
+          "ink": 29,
+          "size": 7
+        }
+      ],
+      "strategyChanges": 2,
+      "drawCalls": 988122,
+      "apiCalls": 0
+    },
+    {
+      "lang": "en",
+      "promise": {
+        "arrived": null,
+        "benefit": null,
+        "event": 2,
+        "missed": 1027,
+        "notice": null,
+        "order": null,
+        "signed": 0,
+        "via_agent": false
+      },
+      "promiseDue": 9,
+      "sent": 5,
+      "priority": 3,
+      "boards": [
+        {
+          "advisor": 0,
+          "automatic": false,
+          "closed": 215,
+          "id": 0,
+          "loss": 0,
+          "moves": [
+            5,
+            0,
+            1,
+            2,
+            3,
+            4,
+            9,
+            14
+          ],
+          "opened": 215,
+          "prepared": true,
+          "secured": 6
+        },
+        {
+          "advisor": 0,
+          "automatic": false,
+          "closed": 1185,
+          "id": 1,
+          "loss": 0,
+          "moves": [
+            5,
+            0,
+            1,
+            2,
+            7,
+            12,
+            13,
+            18,
+            23,
+            22,
+            23,
+            18,
+            19,
+            14
+          ],
+          "opened": 1185,
+          "prepared": true,
+          "secured": 7
+        },
+        {
+          "advisor": 0,
+          "automatic": false,
+          "closed": 1435,
+          "id": 2,
+          "loss": 0,
+          "moves": [
+            15,
+            20,
+            21,
+            22,
+            23,
+            24,
+            19,
+            14
+          ],
+          "opened": 1435,
+          "prepared": true,
+          "secured": 2
+        },
+        {
+          "advisor": null,
+          "automatic": false,
+          "closed": 1700,
+          "id": 3,
+          "loss": 0,
+          "moves": [
+            25
+          ],
+          "opened": 1700,
+          "prepared": true,
+          "secured": 0
+        },
+        {
+          "advisor": 0,
+          "automatic": false,
+          "closed": 2334,
+          "id": 4,
+          "loss": 0,
+          "moves": [
+            5,
+            0,
+            1,
+            2,
+            7,
+            12,
+            13,
+            14
+          ],
+          "opened": 2334,
+          "prepared": false,
+          "secured": 5
+        }
+      ],
+      "guildChanges": 2,
+      "quests": [
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1
+        ]
+      ],
+      "slot": 2,
+      "inspections": 48,
+      "tick": 2974,
+      "events": 24,
+      "surveys": 6,
+      "rescues": [
+        2,
+        2,
+        2
+      ],
+      "ports": 5,
+      "ending": 2,
+      "retreat": [
+        true,
+        true
+      ],
+      "actions": 199,
+      "previews": 2,
+      "prints": [
+        {
+          "id": 0,
+          "gear": "rope",
+          "hints": 1,
+          "checks": 2,
+          "ink": 9,
+          "size": 5
+        },
+        {
+          "id": 1,
+          "gear": "lamp",
+          "hints": 1,
+          "checks": 1,
+          "ink": 13,
+          "size": 5
+        },
+        {
+          "id": 2,
+          "gear": "armor",
+          "hints": 1,
+          "checks": 1,
+          "ink": 22,
+          "size": 6
+        },
+        {
+          "id": 3,
+          "gear": "rope",
+          "hints": 1,
+          "checks": 1,
+          "ink": 16,
+          "size": 6
+        },
+        {
+          "id": 4,
+          "gear": "lamp",
+          "hints": 1,
+          "checks": 1,
+          "ink": 34,
+          "size": 7
+        },
+        {
+          "id": 5,
+          "gear": "armor",
+          "hints": 1,
+          "checks": 1,
+          "ink": 29,
+          "size": 7
+        }
+      ],
+      "strategyChanges": 2,
+      "drawCalls": 843202,
+      "apiCalls": 0
+    }
+  ]
+}

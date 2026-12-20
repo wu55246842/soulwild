@@ -1,0 +1,195 @@
+{
+  "prior": "37a371de11d441526fbe7285fd43410dd45081762b2396c52321841e7ad73414",
+  "engine": "998d2120de968f63eb7a68a56f882df9836f932eec8d90b0ec081ccd10da8004",
+  "script": "47a8d11c6e2cc87cb50af9befa504e68993eb6850d8cdcf72b7a64dad155bd2d",
+  "slots": [
+    {
+      "slot": 1,
+      "old": "d6d6ffb5c9af9fa9b029bf8d72f1055ac5558424f9b553ecddecf553924c4b88",
+      "current": "cfa4252a2735dad9e58de717ec166a970c5dbf746a42c51c08f405061a59136f",
+      "row": {
+        "arrivals": [
+          1,
+          1,
+          1
+        ],
+        "event": 2,
+        "ports": [
+          1,
+          0,
+          2
+        ],
+        "tick": 95,
+        "visits": [
+          {
+            "agent": 1,
+            "before": 2,
+            "cost": {
+              "food": 0,
+              "gold": 0,
+              "herb": 0,
+              "ore": 0,
+              "wood": 2
+            },
+            "event": 2,
+            "kit": 2,
+            "opened": true,
+            "port": 1,
+            "recommendation": false,
+            "repeat": false,
+            "served": 1,
+            "tick": 95,
+            "trust": 4
+          },
+          {
+            "agent": 0,
+            "before": 2,
+            "cost": {
+              "food": 0,
+              "gold": 0,
+              "herb": 1,
+              "ore": 0,
+              "wood": 0
+            },
+            "event": 2,
+            "kit": 1,
+            "opened": false,
+            "port": 2,
+            "recommendation": true,
+            "repeat": false,
+            "served": 2,
+            "tick": 95,
+            "trust": 2
+          }
+        ]
+      }
+    },
+    {
+      "slot": 2,
+      "old": "ed7ba6cd3b4350d265c972a4dfc48728e6c69d70da07920210a6838242ebdcd6",
+      "current": "19f710710721b85ff225271445742498f820702f67f5f52464b70b261df00bbc",
+      "row": {
+        "arrivals": [
+          1,
+          1,
+          1
+        ],
+        "event": 2,
+        "ports": [
+          1,
+          0,
+          2
+        ],
+        "tick": 95,
+        "visits": [
+          {
+            "agent": 1,
+            "before": 2,
+            "cost": {
+              "food": 0,
+              "gold": 0,
+              "herb": 0,
+              "ore": 0,
+              "wood": 2
+            },
+            "event": 2,
+            "kit": 2,
+            "opened": true,
+            "port": 1,
+            "recommendation": false,
+            "repeat": false,
+            "served": 1,
+            "tick": 95,
+            "trust": 4
+          },
+          {
+            "agent": 0,
+            "before": 2,
+            "cost": {
+              "food": 0,
+              "gold": 0,
+              "herb": 1,
+              "ore": 0,
+              "wood": 0
+            },
+            "event": 2,
+            "kit": 1,
+            "opened": false,
+            "port": 2,
+            "recommendation": true,
+            "repeat": false,
+            "served": 2,
+            "tick": 95,
+            "trust": 2
+          }
+        ]
+      }
+    },
+    {
+      "slot": 3,
+      "old": "3010a0effefc50a8025518a0c98056106450628d226ff8e54fcdb6ffb7a3d6c4",
+      "current": "4dd33fea84f336dff1f341087547a4ce34ab5b459ded15dde367d14db21f0509",
+      "row": {
+        "arrivals": [
+          2,
+          2,
+          2
+        ],
+        "event": 2,
+        "ports": [
+          1,
+          0,
+          2
+        ],
+        "tick": 95,
+        "visits": [
+          {
+            "agent": 1,
+            "before": 3,
+            "cost": {
+              "food": 0,
+              "gold": 0,
+              "herb": 0,
+              "ore": 0,
+              "wood": 2
+            },
+            "event": 2,
+            "kit": 2,
+            "opened": true,
+            "port": 1,
+            "recommendation": false,
+            "repeat": false,
+            "served": 1,
+            "tick": 95,
+            "trust": 4
+          },
+          {
+            "agent": 0,
+            "before": 3,
+            "cost": {
+              "food": 0,
+              "gold": 0,
+              "herb": 1,
+              "ore": 0,
+              "wood": 0
+            },
+            "event": 2,
+            "kit": 1,
+            "opened": false,
+            "port": 2,
+            "recommendation": true,
+            "repeat": false,
+            "served": 3,
+            "tick": 95,
+            "trust": 2
+          }
+        ]
+      }
+    }
+  ],
+  "rejected": 30,
+  "writeFailures": 6,
+  "interruptions": 3,
+  "calls": 0,
+  "manualRollback": true
+}

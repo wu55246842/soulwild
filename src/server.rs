@@ -1,4 +1,4 @@
-use crate::{brain, cloud, sim::*, world::*};
+use crate::{brain, cloud, sim::*, storage, voyage::Voyage, world::*};
 use hyper::{
     body::HttpBody,
     service::{make_service_fn, service_fn},
@@ -9,12 +9,22 @@ use serde_json::json;
 use std::time::Instant;
 use std::{convert::Infallible, fs, path::PathBuf, sync::Arc, time::Duration};
 use tokio::sync::{Mutex, Notify};
+#[path = "observation.rs"]
+mod observation;
 
-#[derive(Serialize, Default, Clone)]
+#[derive(Serialize, Deserialize, Default, Clone)]
+#[serde(default)]
 struct Progress {
+    tracking: observation::Tracking,
+    model_plans: u64,
+    chosen: Option<String>,
+    arrivals: u64,
+    resolved: u64,
+    deferred: u64,
     actions: u64,
     last: u64,
     max_gap: u64,
+    special: u64,
     kinds: std::collections::BTreeMap<String, u64>,
 }
 struct State {
@@ -26,6 +36,8 @@ struct State {
     saving: bool,
     thinking: Option<usize>,
     file: PathBuf,
+    base: PathBuf,
+    slot: u8,
     model: bool,
     shutdown: Arc<Notify>,
     closing: bool,
@@ -34,7 +46,13 @@ type Shared = Arc<Mutex<State>>;
 impl State {
     fn switch(&mut self) {
         self.generation += 1;
-        for a in &mut self.game.agents {
+        for (i, a) in self.game.agents.iter_mut().enumerate() {
+            self.progress[i].tracking.interrupt("switch");
+            a.priority = None;
+            a.queued = None;
+            if self.game.voyage.as_ref().is_some_and(|v| v.busy(i)) {
+                continue;
+            }
             a.next_thought = 0;
             if a.mind.model {
                 let mut fallback = Mind::fallback(&a.persona);
@@ -51,33 +69,100 @@ impl State {
             .game
             .agents
             .iter()
-            .map(|a| a.decisions)
+            .map(|a| (a.decisions, a.priority, a.bag.renown))
             .collect::<Vec<_>>();
         self.game.step();
         for (i, a) in self.game.agents.iter().enumerate() {
-            if before[i] != a.decisions {
+            if before[i].0 != a.decisions {
                 let p = &mut self.progress[i];
+                if a.last_action.is_none() {
+                    p.special += 1;
+                    continue;
+                }
                 p.actions += 1;
                 p.max_gap = p.max_gap.max(self.game.tick - p.last);
                 p.last = self.game.tick;
-                if let Some(site) = self.game.map.sites.iter().find(|s| s.pos == a.pos) {
+                if let Some(site) = a.last_action.and_then(|id| self.game.map.sites.get(id)) {
+                    let finished = before[i].1.is_some() && a.priority.is_none();
+                    if let Some(n) = before[i].1.filter(|_| finished) {
+                        p.resolved += 1;
+                        p.arrivals += u64::from(site.island as usize == n + 1);
+                    }
+                    p.tracking
+                        .action(site, self.game.tick, finished, a.bag.renown > before[i].2);
                     *p.kinds.entry(site.kind.clone()).or_default() += 1;
                 }
             }
         }
     }
     fn save(&mut self) {
-        let temp = self.file.with_extension("tmp");
-        let result = fs::write(&temp, serde_json::to_vec(&self.game).unwrap())
-            .and_then(|_| fs::rename(&temp, &self.file));
+        let result = storage::save(&self.file, &self.game, true);
         if let Err(e) = &result {
             eprintln!("Save error: {e}")
         }
-        self.saving = result.is_ok()
+        self.saving = result.is_ok();
+        if self.cloud.router && (self.cloud.active() || self.cloud.stats.calls > 0) {
+            let snapshot = json!({"tick":self.game.tick,"since":self.since,"stats":self.cloud.stats,"progress":self.progress});
+            let tmp = self.file.with_extension("trial.tmp");
+            if fs::write(&tmp, snapshot.to_string())
+                .and_then(|_| fs::rename(&tmp, self.file.with_extension("trial.json")))
+                .is_err()
+            {
+                self.cloud.stop();
+                self.cloud.stats.error = "监控存档失败，已暂停请求".into();
+                self.saving = false;
+            }
+        }
+    }
+    fn enter(&mut self, slot: u8, mut game: Game) -> bool {
+        self.save();
+        if !self.saving {
+            return false;
+        }
+        let path = storage::slot(&self.base, slot);
+        if path.exists()
+            && storage::read(&path).is_err()
+            && (storage::newer(&path) || storage::preserve(&path).is_err())
+        {
+            return false;
+        }
+        for (i, a) in game.agents.iter_mut().enumerate() {
+            if game.voyage.as_ref().is_some_and(|v| v.busy(i)) {
+                continue;
+            }
+            a.next_thought = 0;
+            if a.mind.model {
+                a.mind = Mind::fallback(&a.persona);
+                a.cancel();
+            }
+        }
+        if storage::save(&path, &game, true).is_err() {
+            return false;
+        }
+        self.since = game.tick;
+        self.progress.fill(Progress {
+            last: game.tick,
+            ..Default::default()
+        });
+        self.cloud.due.fill(Instant::now());
+        self.generation += 1;
+        self.game = game;
+        self.file = path;
+        self.slot = slot;
+        if self.cloud.active() {
+            self.cloud.stop();
+        }
+        true
+    }
+    fn locked(&self, i: usize) -> bool {
+        self.game.voyage.as_ref().is_some_and(|v| v.busy(i))
     }
 }
 async fn simulate(state: Shared) {
-    let mut timer = tokio::time::interval(Duration::from_millis(420));
+    let fast = std::env::args().any(|a| a == "--test-world")
+        && std::env::args().any(|a| a == "--fast")
+        && std::env::var_os("SOULWILD_TEST_DIR").is_some();
+    let mut timer = tokio::time::interval(Duration::from_millis(if fast { 10 } else { 420 }));
     timer.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
     loop {
         timer.tick().await;
@@ -86,9 +171,24 @@ async fn simulate(state: Shared) {
             return;
         }
         for _ in 0..s.game.speed {
+            let phase = |v: &Voyage| {
+                (
+                    v.event,
+                    v.waiting,
+                    v.watch().map(|w| w.id),
+                    v.field().map(|m| (m.agent, m.via, m.arrived)),
+                    v.distress().map(|r| r.stage),
+                    v.promise_version(),
+                    v.mail.last().map(|m| (m.reached, m.order, m.arrived)),
+                )
+            };
+            let stage = s.game.voyage.as_ref().map(phase);
             s.step();
-            if s.game.tick % 12 == 0 {
+            if s.game.tick % 12 == 0 || stage != s.game.voyage.as_ref().map(phase) {
                 s.save()
+            }
+            if s.game.speed == 0 {
+                break;
             }
         }
     }
@@ -112,59 +212,57 @@ async fn plan_loop(state: Shared, port: Option<u16>) {
                 .agents
                 .iter()
                 .enumerate()
-                .filter(|(_, a)| a.next_thought <= tick)
+                .filter(|(i, a)| a.next_thought <= tick && !s.locked(*i))
                 .min_by_key(|(_, a)| a.next_thought)
                 .map(|(i, _)| i)
         } else {
             None
         };
         let Some(i) = candidate else { continue };
-        let a = &s.game.agents[i];
-        let (generation, revision, obs) = (s.generation, a.revision, brain::observation(a));
+        if online && s.locked(i) {
+            s.cloud.due[i] = Instant::now() + Duration::from_secs(4);
+        }
+        if s.locked(i) || s.game.speed == 0 {
+            continue;
+        }
+        let view = crate::agents::View::build(&s.game, i, s.generation, online && s.cloud.router);
+        let obs = view.observation;
         s.thinking = Some(i);
-        let result = if online {
+        let origin = s.file.clone();
+        if online {
             let request = s.cloud.request(i, obs);
+            if s.cloud.router {
+                s.cloud.stats.unpriced += 1;
+                s.save();
+                s.cloud.stats.unpriced -= 1;
+                if !s.cloud.active() {
+                    s.thinking = None;
+                    continue;
+                }
+            }
             let start = Instant::now();
             drop(s);
             let response = cloud::send(request).await;
             s = state.lock().await;
-            let live = s.generation == generation;
-            let mind = s.cloud.finish(response, start, live);
-            if live && !s.cloud.active() {
-                s.switch();
-            }
-            mind
-        } else {
-            drop(s);
-            let m = brain::think(port.unwrap(), obs).await;
-            s = state.lock().await;
-            m
-        };
+            s.thinking = None;
+            s.finish_request(i, &origin, &view.key, response, start);
+            continue;
+        }
+        drop(s);
+        let result = brain::think(port.unwrap(), obs).await;
+        s = state.lock().await;
+        s.thinking = None;
         if s.closing {
             return;
         }
-        s.thinking = None;
-        if s.generation != generation {
+        if !view.key.accepts(&s.game, i, s.generation) {
             continue;
         }
-        let tick = s.game.tick;
-        let a = &mut s.game.agents[i];
-        if a.revision != revision {
-            continue;
-        }
-        if let Some(mut mind) = result {
-            mind.align(&a.persona, a.decisions);
-            if a.mind.aim != mind.aim || a.mind.nature != mind.nature {
-                a.note(tick, format!("新的打算 · {} / {}", mind.nature, mind.aim));
-                a.cancel();
-            }
-            a.mind = mind;
-            a.next_thought = tick + 150;
+        if let Some(mind) = result {
+            s.apply_plan(i, mind, None);
         } else {
-            if !online {
-                a.mind.model = false;
-            }
-            a.next_thought = tick + 28;
+            s.game.agents[i].mind.model = false;
+            s.game.agents[i].next_thought = s.game.tick + 28;
         }
         s.save();
     }
@@ -172,10 +270,218 @@ async fn plan_loop(state: Shared, port: Option<u16>) {
 #[derive(Deserialize)]
 #[serde(tag = "action")]
 enum Command {
-    Edit { index: usize, persona: Persona },
-    Speed { value: u32 },
-    New { seed: u32 },
-    Connect { key: String, limit: u32 },
+    HarborService {
+        instance: String,
+        generation: u64,
+        revision: u32,
+        choice: usize,
+    },
+    Fair {
+        instance: String,
+        generation: u64,
+        offer: crate::fair::Invitation,
+    },
+    Post {
+        instance: String,
+        generation: u64,
+        offer: crate::mail::Offer,
+    },
+    RestorePrint {
+        instance: String,
+        generation: u64,
+        id: usize,
+        revision: u32,
+        op: u8,
+        cell: usize,
+    },
+    Milestone {
+        quote: u32,
+        instance: String,
+        agent: usize,
+        stage: usize,
+        choice: u8,
+        sponsor: bool,
+    },
+    Assist {
+        instance: String,
+        event: u8,
+        stage: crate::rescue::Stage,
+        choice: usize,
+        term: Option<String>,
+    },
+    Scout {
+        instance: String,
+        id: usize,
+        agent: usize,
+        detour: bool,
+        #[serde(default)]
+        lamp: bool,
+        revision: Option<u32>,
+        generation: Option<u64>,
+    },
+    SurveyPolicy {
+        instance: String,
+        id: usize,
+        generation: u64,
+        revision: u32,
+        priority: u8,
+        lamps: bool,
+    },
+    Report {
+        instance: String,
+        id: usize,
+        answer: u8,
+    },
+    Direct {
+        instance: String,
+        id: usize,
+        turn: usize,
+        order: u8,
+    },
+    Visit {
+        instance: String,
+        generation: u64,
+        event: u8,
+        turn: usize,
+        agent: usize,
+        port: usize,
+        kit: u8,
+    },
+    Subscribe {
+        instance: String,
+        day: u64,
+        revision: u32,
+        choice: usize,
+    },
+    Priority {
+        instance: String,
+        day: u64,
+        port: usize,
+    },
+    Build {
+        instance: String,
+        port: usize,
+        kind: usize,
+        revision: u32,
+    },
+    Ban {
+        index: usize,
+        kind: usize,
+        enabled: bool,
+        revision: u64,
+        generation: u64,
+    },
+    Mandate {
+        instance: String,
+        version: u32,
+        revision: u32,
+        value: bool,
+    },
+    Notify {
+        instance: String,
+        id: usize,
+        version: u32,
+    },
+    Letter {
+        instance: String,
+        id: usize,
+        choice: u8,
+    },
+    Dispatch {
+        instance: String,
+        serial: u32,
+        port: usize,
+        agent: usize,
+    },
+    Recall {
+        instance: String,
+        serial: u32,
+    },
+    Maneuver {
+        instance: String,
+        generation: u64,
+        event: u8,
+        revision: usize,
+        op: u8,
+    },
+    Respond {
+        instance: String,
+        revision: u32,
+        round: usize,
+        play: u8,
+    },
+    Inherit {
+        instance: String,
+    },
+    Begin {
+        roles: Option<[usize; 3]>,
+        #[serde(default)]
+        expeditions: bool,
+        #[serde(default)]
+        delegate_letters: bool,
+        #[serde(default)]
+        survey_priority: u8,
+        slot: u8,
+        seed: u32,
+        auto: bool,
+        difficulty: u8,
+        #[serde(default)]
+        personas: Vec<Persona>,
+    },
+    Load {
+        slot: u8,
+        backup: u8,
+    },
+    ResumePending {
+        slot: u8,
+        generation: u64,
+        token: String,
+    },
+    Decide {
+        instance: String,
+        revision: u32,
+        choice: u8,
+        command: String,
+    },
+    Auto {
+        instance: String,
+        value: bool,
+    },
+    Trade {
+        instance: String,
+        port: usize,
+        good: usize,
+        person: usize,
+        order: u32,
+        quote: u32,
+    },
+    Borrow {
+        instance: String,
+        revision: u32,
+        choice: u8,
+    },
+    Edit {
+        index: usize,
+        persona: Persona,
+        revision: u64,
+        generation: u64,
+    },
+    PreviewWish {
+        index: usize,
+        persona: Persona,
+        revision: u64,
+        generation: u64,
+    },
+    Speed {
+        value: u32,
+    },
+    New {
+        seed: u32,
+    },
+    Connect {
+        key: String,
+        limit: u32,
+    },
     Disconnect,
     Quit,
 }
@@ -204,8 +510,13 @@ async fn handle(
         (&Method::GET, "/") => reply(
             200,
             "text/html; charset=utf-8",
-            include_str!("../ui/index.html"),
+            include_str!("../ui/index.html")
+                .replace("/* STORY */", include_str!("../ui/story.js"))
+                .replace("/* VOYAGE */", include_str!("../ui/voyage.js"))
+                .replace("/* LOCALE */", include_str!("../ui/locale.js"))
+                .replace("/* STYLE */", include_str!("../ui/voyage.css")),
         ),
+        (&Method::GET, "/slots") => json_reply(storage::summary(&state.lock().await.base)),
         (&Method::GET, "/map") => {
             let s = state.lock().await;
             json_reply(json!({"w":W,"h":H,"seed":s.game.map.seed,"tiles":s.game.map.tiles}))
@@ -215,8 +526,26 @@ async fn handle(
             let g = &s.game;
             json_reply(
                 json!({"tick":g.tick,"speed":g.speed,"agents":g.agents,"sites":g.map.sites,"storm":g.storm(),"seed":g.map.seed,"saved":s.saving,"thinking":s.thinking,"model":s.model,"generation":s.generation,
-                "cloud":{"active":s.cloud.active(),"limit":s.cloud.limit,"stats":s.cloud.stats},
-                "progress":s.progress,"since":s.since}),
+                "cloud":{"active":s.cloud.active(),"limit":s.cloud.limit,"stats":s.cloud.stats,"router":s.cloud.router,"exhausted":s.cloud.exhausted(),"budget":cloud::BUDGET},
+                "progress":s.progress,"since":s.since,"slot":s.slot,"voyage":g.voyage,"desktop":std::env::args().any(|a|a=="--desktop"),
+                "options":g.voyage.as_ref().map(|v|v.options(g)),
+                "tactics":g.voyage.as_ref().and_then(|v|v.tactics_info(g)),
+                "rounds":g.voyage.as_ref().and_then(|v|v.rounds_info(g)),
+                "post":g.voyage.as_ref().and_then(|v|v.post_info(g)),
+                "milestones":g.voyage.as_ref().and_then(Voyage::milestones),
+                "recommended":g.voyage.as_ref().filter(|v|v.waiting&&!v.challenging()).map(|v|v.recommendation(g)),
+                "field":g.voyage.as_ref().and_then(|v|v.field_info(g)),
+                "rescue":g.voyage.as_ref().and_then(|v|v.rescue_info(g)),
+                "offers":g.voyage.as_ref().map(|v|v.offers(g)),
+                "watch":g.voyage.as_ref().and_then(|v|v.watch_info(g)),
+                "guild":g.voyage.as_ref().and_then(|v|v.guild_info(g)),
+                "fair":g.voyage.as_ref().and_then(|v|v.fair_info(g)),
+                "service":g.voyage.as_ref().and_then(|v|v.service_info(g)),
+                "threads":g.voyage.as_ref().map(Voyage::threads),
+                "advice":g.voyage.as_ref().filter(|v|v.pledges.is_some()).map(|v|(0..6).map(|id|v.advice(g,id)).collect::<Vec<_>>()),
+                "recipes":crate::works::Works::catalog(),
+                "bans":g.agents.iter().map(Agent::bans).collect::<Vec<_>>(),
+                "prices":g.voyage.as_ref().map(|v|v.ports.iter().map(|p|p.prices()).collect::<Vec<_>>())}),
             )
         }
         (&Method::POST, "/command") => {
@@ -240,8 +569,426 @@ async fn handle(
             }
             let tick = s.game.tick;
             match serde_json::from_slice(&data) {
+                Ok(Command::Ban {
+                    index,
+                    kind,
+                    enabled,
+                    revision,
+                    generation,
+                }) if index < 3
+                    && !s.locked(index)
+                    && s.generation == generation
+                    && s.game.agents[index].revision == revision =>
+                {
+                    let mut game = s.game.clone();
+                    if !game.agents[index].set_ban(kind, enabled, tick) {
+                        return Ok(bad());
+                    }
+                    if storage::save(&s.file, &game, true).is_err() {
+                        s.saving = false;
+                        return Ok(json_reply(json!({"saved":false})));
+                    }
+                    s.saving = true;
+                    s.game = game;
+                    s.progress[index].tracking.interrupt("edit");
+                    s.cloud.due[index] = Instant::now();
+                    return Ok(json_reply(json!({"saved":true})));
+                }
+                Ok(Command::Inherit { instance }) => {
+                    let Some(v) = s.game.voyage.as_ref().filter(|v| v.id == instance) else {
+                        return Ok(bad());
+                    };
+                    let Some(fresh) = v.carry_over(format!("{}-{}", s.slot, storage::stamp()))
+                    else {
+                        return Ok(bad());
+                    };
+                    let mut g = Game::new(hash(
+                        s.game.map.seed ^ fresh.legacy.as_ref().unwrap().season,
+                    ));
+                    for (a, old) in g.agents.iter_mut().zip(&s.game.agents) {
+                        a.persona = old.persona.clone();
+                        a.mind = Mind::fallback(&a.persona);
+                    }
+                    g.speed = u32::from(fresh.auto);
+                    g.schema = storage::LATEST;
+                    g.voyage = Some(fresh);
+                    let slot = s.slot;
+                    let archive = s
+                        .file
+                        .with_extension(format!("season-{}.json", storage::stamp()));
+                    if storage::save(&archive, &s.game, false).is_err() || !s.enter(slot, g) {
+                        return Ok(bad());
+                    }
+                }
+                Ok(Command::Begin {
+                    roles,
+                    expeditions,
+                    delegate_letters,
+                    survey_priority,
+                    slot,
+                    seed,
+                    auto,
+                    difficulty,
+                    personas,
+                }) if (1..=3).contains(&slot)
+                    && survey_priority <= 2
+                    && roles.map_or(true, |list| list.iter().all(|&r| r < 6))
+                    && difficulty <= 2
+                    && !storage::slot(&s.base, slot).exists()
+                    && (personas.is_empty()
+                        || personas.len() == 3 && personas.iter().all(Persona::valid)) =>
+                {
+                    let mut g = Game::new(seed);
+                    for (a, p) in g.agents.iter_mut().zip(personas) {
+                        a.mind = Mind::fallback(&p);
+                        a.persona = p;
+                    }
+                    let id = format!("{}-{}", slot, storage::stamp());
+                    let mut v = Voyage::new(id, auto, difficulty);
+                    if expeditions {
+                        v.alerts = Some(vec![]);
+                        v.guild = Some(Default::default());
+                        v.pledges = Some(crate::pledges::Pledges {
+                            delegate: delegate_letters,
+                            ..Default::default()
+                        });
+                        v.harbors = Some(Default::default());
+                        v.callings =
+                            Some(roles.unwrap_or([0, 1, 2]).map(crate::calling::Calling::new));
+                        v.journal = Some(crate::field::Journal {
+                            strategy: (survey_priority != 0).then_some(crate::field::Strategy {
+                                priority: survey_priority,
+                                ..Default::default()
+                            }),
+                            ..Default::default()
+                        });
+                        v.rescues = Some(vec![]);
+                    }
+                    g.voyage = Some(v);
+                    g.schema = storage::LATEST;
+                    g.speed = u32::from(auto);
+                    if !s.enter(slot, g) {
+                        return Ok(bad());
+                    }
+                }
+                Ok(Command::ResumePending {
+                    slot,
+                    generation,
+                    token,
+                }) if (1..=3).contains(&slot) && slot != s.slot && generation == s.generation => {
+                    let p = storage::slot(&s.base, slot);
+                    let Ok((mut g, current)) = storage::candidate(&p) else {
+                        return Ok(bad());
+                    };
+                    if current != token || (p.exists() && storage::preserve(&p).is_err()) {
+                        return Ok(bad());
+                    }
+                    g.speed = 0;
+                    if !s.enter(slot, g) {
+                        return Ok(bad());
+                    }
+                }
+                Ok(Command::Load { slot, backup }) if slot <= 3 && backup <= 2 => {
+                    let p = storage::slot(&s.base, slot);
+                    let path = if backup == 0 {
+                        p
+                    } else {
+                        storage::backup(&p, backup)
+                    };
+                    let Ok(g) = storage::read(&path) else {
+                        return Ok(bad());
+                    };
+                    if !s.enter(slot, g) {
+                        return Ok(bad());
+                    }
+                }
+                Ok(
+                    action @ (Command::Decide { .. }
+                    | Command::Milestone { .. }
+                    | Command::Assist { .. }
+                    | Command::Scout { .. }
+                    | Command::SurveyPolicy { .. }
+                    | Command::RestorePrint { .. }
+                    | Command::Report { .. }
+                    | Command::Build { .. }
+                    | Command::Priority { .. }
+                    | Command::Subscribe { .. }
+                    | Command::HarborService { .. }
+                    | Command::Fair { .. }
+                    | Command::Visit { .. }
+                    | Command::Post { .. }
+                    | Command::Direct { .. }
+                    | Command::Letter { .. }
+                    | Command::Notify { .. }
+                    | Command::Mandate { .. }
+                    | Command::Dispatch { .. }
+                    | Command::Recall { .. }
+                    | Command::Respond { .. }
+                    | Command::Maneuver { .. }
+                    | Command::Auto { .. }
+                    | Command::Trade { .. }
+                    | Command::Borrow { .. }),
+                ) => {
+                    let mut g = s.game.clone();
+                    let Some(mut v) = g.voyage.take() else {
+                        return Ok(bad());
+                    };
+                    let mut receipt = None;
+                    let visit = matches!(
+                        action,
+                        Command::Visit { .. }
+                            | Command::Post { .. }
+                            | Command::Fair { .. }
+                            | Command::HarborService { .. }
+                    );
+                    let accepted = match action {
+                        Command::HarborService {
+                            instance,
+                            generation,
+                            revision,
+                            choice,
+                        } if v.id == instance && generation == s.generation => {
+                            v.prefer_service(&g, revision, choice)
+                        }
+                        Command::Fair {
+                            instance,
+                            generation,
+                            offer,
+                        } if v.id == instance && generation == s.generation => {
+                            v.hold_fair(&mut g, offer)
+                        }
+                        Command::Post {
+                            instance,
+                            generation,
+                            offer,
+                        } if v.id == instance && generation == s.generation => {
+                            v.post(&mut g, offer)
+                        }
+                        Command::Visit {
+                            instance,
+                            generation,
+                            event,
+                            turn,
+                            agent,
+                            port,
+                            kit,
+                        } if v.id == instance && generation == s.generation => {
+                            v.visit(&g, event, turn, agent, port, kit)
+                        }
+                        Command::RestorePrint {
+                            instance,
+                            generation,
+                            id,
+                            revision,
+                            op,
+                            cell,
+                        } if instance == v.id && generation == s.generation => {
+                            v.restore_print(&mut g, id, revision, op, cell)
+                        }
+                        Command::Mandate {
+                            instance,
+                            version,
+                            revision,
+                            value,
+                        } if v.id == instance => v.set_mandate(version, revision, value),
+                        Command::Notify {
+                            instance,
+                            id,
+                            version,
+                        } if v.id == instance => v.give_notice(tick, id, version),
+                        Command::Subscribe {
+                            instance,
+                            day,
+                            revision,
+                            choice,
+                        } if instance == v.id => v.subscribe(tick, day, revision, choice),
+                        Command::Direct {
+                            instance,
+                            id,
+                            turn,
+                            order,
+                        } if instance == v.id => v.direct(&mut g, id, turn, order, false),
+                        Command::Milestone {
+                            quote,
+                            instance,
+                            agent,
+                            stage,
+                            choice,
+                            sponsor,
+                        } if instance == v.id => {
+                            v.milestone(&mut g, agent, stage, choice, sponsor, quote)
+                        }
+                        Command::Assist {
+                            instance,
+                            event,
+                            stage,
+                            choice,
+                            term,
+                        } if instance == v.id
+                            && (stage != crate::rescue::Stage::Signal
+                                || choice >= 3
+                                || v.distress().is_some_and(|r| {
+                                    Some(v.terms(&g, r, choice)) == term.as_deref()
+                                })) =>
+                        {
+                            v.assist(&mut g, event, stage, choice)
+                        }
+                        Command::SurveyPolicy {
+                            instance,
+                            id,
+                            generation,
+                            revision,
+                            priority,
+                            lamps,
+                        } if instance == v.id && generation == s.generation => {
+                            v.set_strategy(id, revision, priority, lamps)
+                        }
+                        Command::Scout {
+                            instance,
+                            id,
+                            agent,
+                            detour,
+                            lamp,
+                            revision,
+                            generation,
+                        } if instance == v.id
+                            && match (generation, revision) {
+                                (Some(epoch), Some(rev)) => {
+                                    epoch == s.generation
+                                        && rev
+                                            == v.journal
+                                                .as_ref()
+                                                .and_then(|b| b.strategy.as_ref())
+                                                .map_or(0, |s| s.revision)
+                                }
+                                (None, None) => {
+                                    !lamp
+                                        && v.journal.as_ref().is_some_and(|b| b.strategy.is_none())
+                                }
+                                _ => false,
+                            } =>
+                        {
+                            if lamp {
+                                v.scout(&mut g, id, agent, detour, true)
+                            } else {
+                                v.field_send(&mut g, id, agent, detour)
+                            }
+                        }
+                        Command::Report {
+                            instance,
+                            id,
+                            answer,
+                        } if instance == v.id => v.field_answer(&mut g, id, answer),
+                        Command::Priority {
+                            instance,
+                            day,
+                            port,
+                        } if v.id == instance => v.priority(tick, day, port),
+                        Command::Build {
+                            instance,
+                            port,
+                            kind,
+                            revision,
+                        } if v.id == instance => v.commission(tick, port, kind, revision),
+                        Command::Letter {
+                            instance,
+                            id,
+                            choice,
+                        } if v.id == instance => v.correspond(&mut g, id, choice),
+                        Command::Dispatch {
+                            instance,
+                            serial,
+                            port,
+                            agent,
+                        } if v.id == instance => v.dispatch(&mut g, serial, port, agent),
+                        Command::Recall { instance, serial } if v.id == instance => {
+                            v.recall_delivery(&mut g, serial)
+                        }
+                        Command::Maneuver {
+                            instance,
+                            generation,
+                            event,
+                            revision,
+                            op,
+                        } if instance == v.id && generation == s.generation && event == v.event => {
+                            v.maneuver(&mut g, revision, op)
+                        }
+                        Command::Respond {
+                            instance,
+                            revision,
+                            round,
+                            play,
+                        } if v.id == instance && v.revision == revision => {
+                            v.respond(&mut g, round, play)
+                        }
+                        Command::Decide {
+                            instance,
+                            revision,
+                            choice,
+                            command,
+                        } if v.id == instance && !command.starts_with("auto-") => {
+                            let result = v.resolve(&mut g, revision, choice, command);
+                            receipt = v.history.get(revision as usize).cloned();
+                            result
+                        }
+                        Command::Auto { instance, value }
+                            if v.id == instance && !v.tactical_active() =>
+                        {
+                            v.auto = value;
+                            if value && g.speed == 0 {
+                                g.speed = v.speed;
+                            }
+                            if v.blocked() {
+                                v.speed = g.speed.max(1);
+                                g.speed = 0;
+                            }
+                            true
+                        }
+                        Command::Trade {
+                            instance,
+                            port,
+                            good,
+                            person,
+                            order,
+                            quote,
+                        } if v.id == instance && order == v.supplies => {
+                            v.trade(port, good, person, quote)
+                        }
+                        Command::Borrow {
+                            instance,
+                            revision,
+                            choice,
+                        } if v.id == instance && revision == v.revision => v.borrow(choice),
+                        _ => false,
+                    };
+                    if !accepted {
+                        return Ok(bad());
+                    }
+                    g.voyage = Some(v);
+                    if let Err(e) = storage::save(&s.file, &g, true) {
+                        eprintln!("Campaign save failed at step {}: {e}", g.tick);
+                        s.saving = false;
+                        return Ok(json_reply(json!({"saved":false})));
+                    }
+                    if receipt.is_some() || visit {
+                        s.generation += 1;
+                    }
+                    for (i, a) in g.agents.iter().enumerate() {
+                        let extra = a.decisions.saturating_sub(s.game.agents[i].decisions);
+                        s.progress[i].special += extra;
+                    }
+                    s.game = g;
+                    s.saving = true;
+                    return Ok(json_reply(
+                        json!({"saved":true,"receipt":receipt,"fleet":s.game.voyage.as_ref().unwrap().fleet}),
+                    ));
+                }
                 Ok(Command::Connect { key, limit }) => {
-                    if limit <= s.cloud.stats.calls || !s.cloud.configure(key, limit) {
+                    if s.cloud.active()
+                        || s.thinking.is_some()
+                        || limit <= s.cloud.stats.calls
+                        || !s.cloud.configure(key, limit)
+                    {
                         return Ok(bad());
                     }
                     s.switch();
@@ -258,19 +1005,59 @@ async fn handle(
                     }
                     return Ok(json_reply(json!({"saved":s.saving})));
                 }
-                Ok(Command::Speed { value }) if [0, 1, 3, 8].contains(&value) => {
+                Ok(Command::Speed { value })
+                    if [0, 1, 3, 8].contains(&value)
+                        && !s
+                            .game
+                            .voyage
+                            .as_ref()
+                            .is_some_and(|v| v.blocked() && value > 0) =>
+                {
                     s.game.speed = value
                 }
-                Ok(Command::Edit { index, persona })
-                    if index < s.game.agents.len() && persona.valid() =>
+                Ok(Command::PreviewWish {
+                    index,
+                    persona,
+                    revision,
+                    generation,
+                }) if index < s.game.agents.len()
+                    && !s.locked(index)
+                    && persona.valid()
+                    && generation == s.generation
+                    && revision == s.game.agents[index].revision =>
                 {
-                    s.game.agents[index].change(persona, tick);
-                    s.cloud.due[index] = Instant::now();
+                    return Ok(json_reply(
+                        s.game.agents[index].wish_preview(persona, &s.game),
+                    ));
                 }
-                Ok(Command::New { seed }) => {
+                Ok(Command::Edit {
+                    index,
+                    persona,
+                    revision,
+                    generation,
+                }) if index < s.game.agents.len()
+                    && !s.locked(index)
+                    && persona.valid()
+                    && generation == s.generation
+                    && revision == s.game.agents[index].revision =>
+                {
+                    let mut game = s.game.clone();
+                    game.agents[index].change(persona, tick);
+                    if storage::save(&s.file, &game, true).is_err() {
+                        s.saving = false;
+                        return Ok(json_reply(json!({"saved":false})));
+                    }
+                    s.game = game;
+                    s.progress[index].tracking.interrupt("edit");
+                    s.cloud.due[index] = Instant::now();
+                    s.saving = true;
+                    return Ok(json_reply(json!({"saved":true})));
+                }
+                Ok(Command::New { seed }) if s.slot == 0 => {
                     let mut fresh = Game::new(seed);
                     for (a, old) in fresh.agents.iter_mut().zip(&s.game.agents) {
-                        *a = Agent::new(old.persona.clone(), a.pos)
+                        *a = Agent::new(old.persona.clone(), a.pos);
+                        a.id = old.id;
                     }
                     s.game = fresh;
                     s.since = 0;
@@ -288,11 +1075,13 @@ async fn handle(
 }
 pub async fn run(port: u16, file: PathBuf, brain_port: Option<u16>) {
     let mut game = if file.exists() {
-        serde_json::from_slice::<Game>(&fs::read(&file).expect("Cannot read save"))
-            .expect("Unreadable save, preserved")
+        storage::recover(&file).expect("Unreadable save, preserved")
     } else {
         Game::new(741)
     };
+    if std::env::args().any(|a| a == "--desktop") {
+        game.speed = 0
+    }
     for a in &mut game.agents {
         a.next_thought = 0;
         if a.mind.model {
@@ -305,17 +1094,50 @@ pub async fn run(port: u16, file: PathBuf, brain_port: Option<u16>) {
         }
     }
     let shutdown = Arc::new(Notify::new());
+    let mut cloud = cloud::Cloud::new(game.agents.len());
+    if std::env::args().any(|v| v == "--openrouter") {
+        let key = std::env::var("OPENROUTER_API_KEY").unwrap_or_default();
+        std::env::remove_var("OPENROUTER_API_KEY");
+        if !key.starts_with("sk-or-") || !cloud.configure(key, 90) {
+            eprintln!("OpenRouter key unavailable");
+            return;
+        }
+    }
+    let mut since = game.tick;
+    let mut progress = vec![
+        Progress {
+            last: game.tick,
+            ..Default::default()
+        };
+        game.agents.len()
+    ];
+    if cloud.active() && std::env::args().any(|v| v == "--resume-trial") {
+        #[derive(Deserialize)]
+        struct Checkpoint {
+            stats: cloud::Stats,
+            since: u64,
+            tick: u64,
+            progress: Vec<Progress>,
+        }
+        let checkpoint: Checkpoint = serde_json::from_slice(
+            &fs::read(file.with_extension("trial.json")).expect("Missing trial checkpoint"),
+        )
+        .expect("Invalid trial checkpoint");
+        assert!(checkpoint.tick == game.tick && checkpoint.progress.len() == game.agents.len());
+        cloud.stats = checkpoint.stats;
+        since = checkpoint.since;
+        progress = checkpoint.progress;
+        for p in &mut progress {
+            p.tracking.interrupt("reload");
+        }
+    }
     let shared = Arc::new(Mutex::new(State {
-        cloud: cloud::Cloud::new(game.agents.len()),
-        since: game.tick,
-        progress: vec![
-            Progress {
-                last: game.tick,
-                ..Default::default()
-            };
-            game.agents.len()
-        ],
+        cloud,
+        since,
+        progress,
         game,
+        base: file.clone(),
+        slot: 0,
         file,
         generation: 0,
         saving: true,

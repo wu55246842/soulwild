@@ -1,0 +1,1 @@
+PASS desktop engine, per-user path, second instance rejected, launcher pipe loss, restart, graceful exit

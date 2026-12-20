@@ -1,0 +1,15 @@
+{
+  "fromEngine": "6161321dc001227ee15f85e289c41804d984f23ab167df9c4056f2628390f31c",
+  "engine": "f7c08402bc17beb6a068d09ba8391890ab0837008bd33a42cc58420cc010750b",
+  "fromSchema": 2,
+  "toSchema": 7,
+  "rollbackTick": 95,
+  "receipts": [
+    1,
+    2,
+    1,
+    2
+  ],
+  "futurePrimaryAndBackupRestoreBlocked": true,
+  "offline": true
+}

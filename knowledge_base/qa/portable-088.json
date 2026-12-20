@@ -1,0 +1,19 @@
+{
+  "script": "3a32f8d53c5a7d809d0d04e1d145093b9878700519941a8e78282f492c67d6f1",
+  "archive": "dcbda821b7c0f8ff37991516f74e39c87c683e8e19ff1426203c96e0c733cfc7",
+  "engine": "e26c95ff938fdae98498fca3350de6b9b6d4b0eeb367dc5b00ecc5541832c1e5",
+  "cases": [
+    "same-step",
+    "changed-after-choice",
+    "explicit-skip",
+    "missing-primary",
+    "damaged-primary",
+    "different-voyage-same-seed",
+    "partial",
+    "future",
+    "duplicate"
+  ],
+  "starts": 10,
+  "refusals": 9,
+  "calls": 0
+}

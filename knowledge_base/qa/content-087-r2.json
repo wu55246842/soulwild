@@ -1,0 +1,881 @@
+{
+  "archive": "9ca368d7286e987c424308591b89fe7e931bc3ed71451a8fab45f5e69f7ec312",
+  "scripts": {
+    "guard_content.py": "d374220f9f26de13920e0e326a92c21e5735826922aab02a77b08a6bfdbd3016",
+    "story_options.py": "6697dba4437c94aea864d71e27a9819d8298a6ef7117b01bb8e357cda2970937",
+    "letters.py": "57fa0870ef42bca9730b7262cbee5ce1555d6d4e060187d64623c88863e17dde",
+    "upgrade.py": "98eaee151976484b7fe6b2faf0990810f9594bd28aabd39ce39069fa8c398363"
+  },
+  "options": {
+    "engine": "10ebbc0c9372d94fbf8140229fbbf428d5431651dc3e4a02945a929877b845f4",
+    "routes": [
+      {
+        "seed": 741,
+        "difficulty": 1,
+        "decisions": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "tick": 3085,
+        "calls": 0,
+        "surveys": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "rescues": [
+          1,
+          1,
+          1
+        ],
+        "challenges": [
+          {
+            "cleared": true,
+            "damage": 0,
+            "event": 17,
+            "pattern": [
+              1,
+              0,
+              2,
+              0
+            ],
+            "plays": [
+              1,
+              0,
+              2
+            ],
+            "progress": 3,
+            "required": 3,
+            "retreat": false
+          },
+          {
+            "cleared": true,
+            "damage": 0,
+            "event": 23,
+            "pattern": [
+              2,
+              1,
+              0,
+              1
+            ],
+            "plays": [
+              2,
+              1
+            ],
+            "progress": 3,
+            "required": 3,
+            "retreat": false
+          }
+        ],
+        "boards": [
+          {
+            "advisor": 0,
+            "automatic": false,
+            "closed": 215,
+            "id": 0,
+            "loss": 0,
+            "moves": [
+              5,
+              0,
+              1,
+              2,
+              3,
+              4,
+              9,
+              14
+            ],
+            "opened": 215,
+            "prepared": false,
+            "secured": 6
+          },
+          {
+            "advisor": 0,
+            "automatic": false,
+            "closed": 1202,
+            "id": 1,
+            "loss": 0,
+            "moves": [
+              5,
+              0,
+              1,
+              2,
+              7,
+              12,
+              13,
+              18,
+              23,
+              22,
+              23,
+              18,
+              19,
+              14
+            ],
+            "opened": 1202,
+            "prepared": true,
+            "secured": 7
+          },
+          {
+            "advisor": 0,
+            "automatic": false,
+            "closed": 1452,
+            "id": 2,
+            "loss": 0,
+            "moves": [
+              15,
+              20,
+              21,
+              22,
+              23,
+              24,
+              19,
+              14
+            ],
+            "opened": 1452,
+            "prepared": true,
+            "secured": 2
+          },
+          {
+            "advisor": 0,
+            "automatic": false,
+            "closed": 1717,
+            "id": 3,
+            "loss": 0,
+            "moves": [
+              5,
+              0,
+              1,
+              2,
+              3,
+              4,
+              9,
+              14
+            ],
+            "opened": 1717,
+            "prepared": false,
+            "secured": 2
+          },
+          {
+            "advisor": 0,
+            "automatic": false,
+            "closed": 2387,
+            "id": 4,
+            "loss": 0,
+            "moves": [
+              11,
+              12,
+              17,
+              22,
+              21,
+              22,
+              17,
+              12,
+              7,
+              2,
+              7,
+              12,
+              13,
+              14
+            ],
+            "opened": 2387,
+            "prepared": true,
+            "secured": 3
+          }
+        ],
+        "hired": 6
+      },
+      {
+        "seed": 0,
+        "difficulty": 2,
+        "decisions": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2
+        ],
+        "tick": 3084,
+        "calls": 0,
+        "surveys": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "rescues": [
+          2,
+          2,
+          2
+        ],
+        "challenges": [
+          {
+            "cleared": true,
+            "damage": 0,
+            "event": 17,
+            "pattern": [
+              0,
+              2,
+              1,
+              2
+            ],
+            "plays": [
+              0,
+              2,
+              1
+            ],
+            "progress": 4,
+            "required": 4,
+            "retreat": false
+          },
+          {
+            "cleared": true,
+            "damage": 0,
+            "event": 23,
+            "pattern": [
+              1,
+              0,
+              2,
+              0
+            ],
+            "plays": [
+              1,
+              0,
+              2,
+              0
+            ],
+            "progress": 4,
+            "required": 4,
+            "retreat": false
+          }
+        ],
+        "boards": [
+          {
+            "advisor": 1,
+            "automatic": false,
+            "closed": 215,
+            "id": 0,
+            "loss": 0,
+            "moves": [
+              5,
+              0,
+              1,
+              2,
+              3,
+              4,
+              9,
+              14
+            ],
+            "opened": 215,
+            "prepared": true,
+            "secured": 6
+          },
+          {
+            "advisor": 1,
+            "automatic": false,
+            "closed": 1204,
+            "id": 1,
+            "loss": 0,
+            "moves": [
+              5,
+              0,
+              1,
+              2,
+              7,
+              12,
+              13,
+              18,
+              23,
+              22,
+              23,
+              18,
+              19,
+              14
+            ],
+            "opened": 1204,
+            "prepared": true,
+            "secured": 7
+          },
+          {
+            "advisor": 1,
+            "automatic": false,
+            "closed": 1454,
+            "id": 2,
+            "loss": 0,
+            "moves": [
+              15,
+              20,
+              21,
+              22,
+              23,
+              24,
+              19,
+              14
+            ],
+            "opened": 1454,
+            "prepared": true,
+            "secured": 5
+          },
+          {
+            "advisor": 1,
+            "automatic": false,
+            "closed": 1724,
+            "id": 3,
+            "loss": 0,
+            "moves": [
+              5,
+              0,
+              1,
+              2,
+              3,
+              4,
+              9,
+              14
+            ],
+            "opened": 1724,
+            "prepared": true,
+            "secured": 5
+          },
+          {
+            "advisor": 1,
+            "automatic": false,
+            "closed": 2415,
+            "id": 4,
+            "loss": 0,
+            "moves": [
+              15,
+              20,
+              21,
+              22,
+              17,
+              12,
+              13,
+              14
+            ],
+            "opened": 2415,
+            "prepared": false,
+            "secured": 5
+          }
+        ],
+        "hired": 0
+      },
+      {
+        "seed": 49283,
+        "difficulty": 0,
+        "decisions": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "tick": 3070,
+        "calls": 0,
+        "surveys": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "rescues": [
+          1,
+          1,
+          1
+        ],
+        "challenges": [
+          {
+            "cleared": false,
+            "damage": 0,
+            "event": 17,
+            "pattern": [
+              2,
+              1,
+              0,
+              1
+            ],
+            "plays": [
+              3
+            ],
+            "progress": 0,
+            "required": 2,
+            "retreat": true
+          },
+          {
+            "cleared": false,
+            "damage": 0,
+            "event": 23,
+            "pattern": [
+              0,
+              2,
+              1,
+              2
+            ],
+            "plays": [
+              3
+            ],
+            "progress": 1,
+            "required": 2,
+            "retreat": true
+          }
+        ],
+        "boards": [
+          {
+            "advisor": 2,
+            "automatic": false,
+            "closed": 215,
+            "id": 0,
+            "loss": 0,
+            "moves": [
+              15,
+              20,
+              21,
+              22,
+              23,
+              18,
+              13,
+              14
+            ],
+            "opened": 215,
+            "prepared": false,
+            "secured": 1
+          },
+          {
+            "advisor": 2,
+            "automatic": false,
+            "closed": 1219,
+            "id": 1,
+            "loss": 0,
+            "moves": [
+              15,
+              20,
+              21,
+              22,
+              17,
+              12,
+              13,
+              8,
+              9,
+              14
+            ],
+            "opened": 1219,
+            "prepared": true,
+            "secured": 5
+          },
+          {
+            "advisor": 2,
+            "automatic": false,
+            "closed": 1469,
+            "id": 2,
+            "loss": 0,
+            "moves": [
+              5,
+              0,
+              1,
+              2,
+              3,
+              4,
+              9,
+              14
+            ],
+            "opened": 1469,
+            "prepared": true,
+            "secured": 5
+          },
+          {
+            "advisor": 2,
+            "automatic": false,
+            "closed": 1734,
+            "id": 3,
+            "loss": 0,
+            "moves": [
+              15,
+              20,
+              21,
+              22,
+              23,
+              24,
+              19,
+              14
+            ],
+            "opened": 1734,
+            "prepared": false,
+            "secured": 5
+          },
+          {
+            "advisor": 2,
+            "automatic": false,
+            "closed": 2410,
+            "id": 4,
+            "loss": 0,
+            "moves": [
+              5,
+              0,
+              1,
+              2,
+              7,
+              12,
+              13,
+              14
+            ],
+            "opened": 2410,
+            "prepared": true,
+            "secured": 5
+          }
+        ],
+        "hired": 0
+      },
+      {
+        "seed": 4294967295,
+        "difficulty": 2,
+        "decisions": [
+          1,
+          1,
+          0,
+          1,
+          1,
+          1,
+          3,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2
+        ],
+        "tick": 2942,
+        "calls": 0,
+        "surveys": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "rescues": [
+          0,
+          0,
+          0
+        ],
+        "challenges": [
+          {
+            "cleared": false,
+            "damage": 48,
+            "event": 17,
+            "pattern": [
+              0,
+              2,
+              1,
+              2
+            ],
+            "plays": [
+              1,
+              0,
+              2,
+              0
+            ],
+            "progress": 1,
+            "required": 4,
+            "retreat": true
+          },
+          {
+            "cleared": false,
+            "damage": 48,
+            "event": 23,
+            "pattern": [
+              1,
+              0,
+              2,
+              0
+            ],
+            "plays": [
+              2,
+              1,
+              0,
+              1
+            ],
+            "progress": 0,
+            "required": 4,
+            "retreat": true
+          }
+        ],
+        "boards": [
+          {
+            "advisor": null,
+            "automatic": false,
+            "closed": 215,
+            "id": 0,
+            "loss": 0,
+            "moves": [
+              25
+            ],
+            "opened": 215,
+            "prepared": false,
+            "secured": 0
+          },
+          {
+            "advisor": null,
+            "automatic": false,
+            "closed": 1168,
+            "id": 1,
+            "loss": 4,
+            "moves": [
+              25
+            ],
+            "opened": 1168,
+            "prepared": true,
+            "secured": 0
+          },
+          {
+            "advisor": null,
+            "automatic": false,
+            "closed": 1418,
+            "id": 2,
+            "loss": 0,
+            "moves": [
+              25
+            ],
+            "opened": 1418,
+            "prepared": true,
+            "secured": 0
+          },
+          {
+            "advisor": null,
+            "automatic": false,
+            "closed": 1683,
+            "id": 3,
+            "loss": 0,
+            "moves": [
+              25
+            ],
+            "opened": 1683,
+            "prepared": true,
+            "secured": 0
+          },
+          {
+            "advisor": null,
+            "automatic": false,
+            "closed": 2319,
+            "id": 4,
+            "loss": 0,
+            "moves": [
+              25
+            ],
+            "opened": 2319,
+            "prepared": false,
+            "secured": 0
+          }
+        ],
+        "hired": 0
+      }
+    ],
+    "mainOptions": 51
+  },
+  "letters": {
+    "engine": "10ebbc0c9372d94fbf8140229fbbf428d5431651dc3e4a02945a929877b845f4",
+    "letters": [
+      {
+        "thread": 4,
+        "source": 1,
+        "callback": 9,
+        "courier": 0,
+        "port": 0,
+        "delivered": 3762,
+        "xpGain": 4
+      },
+      {
+        "thread": 1,
+        "source": 4,
+        "callback": 14,
+        "courier": 0,
+        "port": 4,
+        "delivered": 3871,
+        "xpGain": 4
+      },
+      {
+        "thread": 2,
+        "source": 2,
+        "callback": 10,
+        "courier": 1,
+        "port": 1,
+        "delivered": 4077,
+        "xpGain": 4
+      },
+      {
+        "thread": 0,
+        "source": 7,
+        "callback": 12,
+        "courier": 1,
+        "port": 2,
+        "delivered": 4451,
+        "xpGain": 4
+      },
+      {
+        "thread": 3,
+        "source": 3,
+        "callback": 11,
+        "courier": 2,
+        "port": 3,
+        "delivered": 4744,
+        "xpGain": 4
+      },
+      {
+        "thread": 5,
+        "source": 8,
+        "callback": 16,
+        "courier": 2,
+        "port": 0,
+        "delivered": 4809,
+        "xpGain": 4
+      }
+    ],
+    "shiftChanges": [
+      [
+        3,
+        4496,
+        4512
+      ]
+    ],
+    "tick": 4823,
+    "calls": 0,
+    "staff": [
+      {
+        "fish": 0,
+        "last": 2,
+        "last_drop": null,
+        "met": [
+          1,
+          0,
+          1
+        ],
+        "received": 0,
+        "until": 5529
+      },
+      {
+        "fish": 0,
+        "last": 1,
+        "last_drop": 4459,
+        "met": [
+          0,
+          1,
+          0
+        ],
+        "received": 7,
+        "until": 4797
+      },
+      {
+        "fish": 0,
+        "last": 1,
+        "last_drop": 4524,
+        "met": [
+          0,
+          1,
+          0
+        ],
+        "received": 5,
+        "until": 5171
+      },
+      {
+        "fish": 0,
+        "last": 2,
+        "last_drop": 4822,
+        "met": [
+          0,
+          0,
+          1
+        ],
+        "received": 7,
+        "until": 5464
+      },
+      {
+        "fish": 0,
+        "last": 0,
+        "last_drop": 4762,
+        "met": [
+          1,
+          0,
+          0
+        ],
+        "received": 7,
+        "until": 4591
+      }
+    ],
+    "replayBlocked": true
+  }
+}

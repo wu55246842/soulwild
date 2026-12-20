@@ -1,0 +1,299 @@
+{
+  "base": "509d54135f69ce4db071a095c003427b732e1097f2582918409e45bebbfa6f2d",
+  "fault": "simulated Windows ERROR_DISK_FULL on isolated file",
+  "hardware": false,
+  "scripts": {
+    "disk.rs": "fab66f602dfac6a7e8a38b84a41a02625a789c64b188a8754ff962744c6e179a",
+    "disk.py": "ff7f45e0e6a1d43eb0f2f4dd110b49acc196f112a90170af08b85f405c9beb2c"
+  },
+  "rows": [
+    {
+      "before": [
+        80,
+        60,
+        40
+      ],
+      "error": 112,
+      "failed": [
+        80,
+        60,
+        60
+      ],
+      "fee": 5,
+      "gold": 12,
+      "phase": 1,
+      "primaryIdentical": true,
+      "replayRejected": true,
+      "retry": [
+        95,
+        80,
+        60
+      ],
+      "slot": 1
+    },
+    {
+      "before": [
+        80,
+        60,
+        40
+      ],
+      "error": 112,
+      "failed": [
+        80,
+        60,
+        60
+      ],
+      "fee": 5,
+      "gold": 12,
+      "phase": 2,
+      "primaryIdentical": true,
+      "replayRejected": true,
+      "retry": [
+        95,
+        80,
+        60
+      ],
+      "slot": 1
+    },
+    {
+      "before": [
+        80,
+        60,
+        40
+      ],
+      "error": 112,
+      "failed": [
+        80,
+        60,
+        60
+      ],
+      "fee": 5,
+      "gold": 12,
+      "phase": 3,
+      "primaryIdentical": true,
+      "replayRejected": true,
+      "retry": [
+        95,
+        80,
+        60
+      ],
+      "slot": 1
+    },
+    {
+      "before": [
+        80,
+        60,
+        40
+      ],
+      "error": 112,
+      "failed": [
+        80,
+        60,
+        60
+      ],
+      "fee": 5,
+      "gold": 12,
+      "phase": 4,
+      "primaryIdentical": true,
+      "replayRejected": true,
+      "retry": [
+        95,
+        80,
+        60
+      ],
+      "slot": 1
+    },
+    {
+      "before": [
+        80,
+        60,
+        40
+      ],
+      "error": 112,
+      "failed": [
+        80,
+        60,
+        40
+      ],
+      "fee": 5,
+      "gold": 12,
+      "phase": 1,
+      "primaryIdentical": true,
+      "replayRejected": true,
+      "retry": [
+        95,
+        80,
+        60
+      ],
+      "slot": 2
+    },
+    {
+      "before": [
+        80,
+        60,
+        40
+      ],
+      "error": 112,
+      "failed": [
+        80,
+        60,
+        40
+      ],
+      "fee": 5,
+      "gold": 12,
+      "phase": 2,
+      "primaryIdentical": true,
+      "replayRejected": true,
+      "retry": [
+        95,
+        80,
+        60
+      ],
+      "slot": 2
+    },
+    {
+      "before": [
+        80,
+        60,
+        40
+      ],
+      "error": 112,
+      "failed": [
+        80,
+        60,
+        40
+      ],
+      "fee": 5,
+      "gold": 12,
+      "phase": 3,
+      "primaryIdentical": true,
+      "replayRejected": true,
+      "retry": [
+        95,
+        80,
+        60
+      ],
+      "slot": 2
+    },
+    {
+      "before": [
+        80,
+        60,
+        40
+      ],
+      "error": 112,
+      "failed": [
+        80,
+        60,
+        40
+      ],
+      "fee": 5,
+      "gold": 12,
+      "phase": 4,
+      "primaryIdentical": true,
+      "replayRejected": true,
+      "retry": [
+        95,
+        80,
+        60
+      ],
+      "slot": 2
+    },
+    {
+      "before": [
+        80,
+        60,
+        40
+      ],
+      "error": 112,
+      "failed": [
+        80,
+        80,
+        60
+      ],
+      "fee": 5,
+      "gold": 12,
+      "phase": 1,
+      "primaryIdentical": true,
+      "replayRejected": true,
+      "retry": [
+        95,
+        80,
+        80
+      ],
+      "slot": 3
+    },
+    {
+      "before": [
+        80,
+        60,
+        40
+      ],
+      "error": 112,
+      "failed": [
+        80,
+        80,
+        60
+      ],
+      "fee": 5,
+      "gold": 12,
+      "phase": 2,
+      "primaryIdentical": true,
+      "replayRejected": true,
+      "retry": [
+        95,
+        80,
+        80
+      ],
+      "slot": 3
+    },
+    {
+      "before": [
+        80,
+        60,
+        40
+      ],
+      "error": 112,
+      "failed": [
+        80,
+        80,
+        60
+      ],
+      "fee": 5,
+      "gold": 12,
+      "phase": 3,
+      "primaryIdentical": true,
+      "replayRejected": true,
+      "retry": [
+        95,
+        80,
+        80
+      ],
+      "slot": 3
+    },
+    {
+      "before": [
+        80,
+        60,
+        40
+      ],
+      "error": 112,
+      "failed": [
+        80,
+        80,
+        60
+      ],
+      "fee": 5,
+      "gold": 12,
+      "phase": 4,
+      "primaryIdentical": true,
+      "replayRejected": true,
+      "retry": [
+        95,
+        80,
+        80
+      ],
+      "slot": 3
+    }
+  ]
+}

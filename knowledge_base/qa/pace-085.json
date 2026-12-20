@@ -1,0 +1,56 @@
+{
+  "script": "23c3de2e0f47093f27f45edb78f2b053aa3dd292e116da97f7f199f41a0863fd",
+  "source": "05f0eb04178f33e101377fe328eebaf875e81e838933aa5f9f16ec778b2665c5",
+  "tickSeconds": 0.42,
+  "measuredHumanSessions": 0,
+  "unit": "nominal 1x simulation minutes without pauses, excludes reading and puzzles",
+  "styleChapters": [
+    {
+      "min": 7.175,
+      "median": 7.385,
+      "max": 7.805
+    },
+    {
+      "min": 7.805,
+      "median": 8.554,
+      "max": 10.773
+    },
+    {
+      "min": 8.26,
+      "median": 8.592,
+      "max": 9.233
+    }
+  ],
+  "styleTotal": {
+    "min": 23.471,
+    "median": 24.647,
+    "max": 27.587
+  },
+  "styleE07": {
+    "min": 5.985,
+    "median": 6.195,
+    "max": 6.615
+  },
+  "onTimeTotal": {
+    "min": 23.282,
+    "median": 24.416,
+    "max": 26.663
+  },
+  "onTimeDifficulty": [
+    {
+      "min": 23.471,
+      "median": 24.476,
+      "max": 25.571
+    },
+    {
+      "min": 23.31,
+      "median": 24.209,
+      "max": 25.305
+    },
+    {
+      "min": 23.282,
+      "median": 24.643,
+      "max": 26.663
+    }
+  ]
+}

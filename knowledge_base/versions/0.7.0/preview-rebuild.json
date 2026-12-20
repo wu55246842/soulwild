@@ -1,0 +1,54 @@
+{
+  "snapshot": "6ffbdf59d4838324e340f29dfcb90d7394f275b51c5b17bb8765518106f5e36a",
+  "files": 141,
+  "engine": "f7c08402bc17beb6a068d09ba8391890ab0837008bd33a42cc58420cc010750b",
+  "commands": [
+    [
+      "cargo",
+      "fmt",
+      "--check"
+    ],
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "--release",
+      "--locked",
+      "--quiet",
+      "-j",
+      "1"
+    ],
+    [
+      "node",
+      "tests/ui.cjs"
+    ],
+    [
+      "node",
+      "tests/trace-ui.cjs"
+    ],
+    [
+      "python",
+      "-B",
+      "tests/check_long_run.py"
+    ],
+    [
+      "python",
+      "-B",
+      "tests/check_watch.py"
+    ],
+    [
+      "python",
+      "-B",
+      "tests/check_guild.py"
+    ],
+    [
+      "python",
+      "knowledge_base/build.py",
+      "--check"
+    ]
+  ],
+  "preexistingTarget": false,
+  "privateSaveRequired": false,
+  "offlineCargoCache": true,
+  "cleanHardware": false
+}

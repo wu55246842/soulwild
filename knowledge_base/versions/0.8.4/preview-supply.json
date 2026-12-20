@@ -1,0 +1,18 @@
+{
+  "engine": "503a984d1b82be7fce10b4e0744e24f6bb719330eb9f34c866374ad0f0deafd0",
+  "previous": "d1f24dd5b14e9e982b536d41335d8e77863c198c88790e6181da67376cdfe87c",
+  "migration": [
+    4,
+    10
+  ],
+  "oldWriteBlocked": true,
+  "tick": 36,
+  "remaining": 44,
+  "delivered": 82,
+  "port": 4,
+  "received": 5,
+  "pausedAt": 215,
+  "calls": 0,
+  "replayBlocked": true,
+  "matchesControl": true
+}

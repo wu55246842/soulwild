@@ -1,0 +1,4322 @@
+[
+  {
+    "actions": 192,
+    "averageStock": 456,
+    "difficulty": 0,
+    "ending": 2,
+    "endingStep": 3323,
+    "gold": 1009,
+    "hunts": 0,
+    "maxActionGap": 139,
+    "minHp": 82,
+    "noSales": 0,
+    "renown": 269,
+    "role": 0,
+    "seed": 0,
+    "sharedGold": 623,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        true,
+        41
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        81
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        28
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        63
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        60
+      ],
+      [
+        0,
+        true,
+        0,
+        true,
+        86
+      ]
+    ]
+  },
+  {
+    "actions": 442,
+    "averageStock": 543,
+    "difficulty": 0,
+    "ending": 1,
+    "endingStep": 3371,
+    "gold": 657,
+    "hunts": 0,
+    "maxActionGap": 140,
+    "minHp": 100,
+    "noSales": 0,
+    "renown": 1327,
+    "role": 1,
+    "seed": 0,
+    "sharedGold": 656,
+    "surveys": [
+      [
+        0,
+        false,
+        0,
+        true,
+        21
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        60
+      ],
+      [
+        0,
+        false,
+        1,
+        true,
+        139
+      ],
+      [
+        0,
+        false,
+        1,
+        true,
+        67
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        61
+      ],
+      [
+        2,
+        false,
+        1,
+        true,
+        28
+      ]
+    ]
+  },
+  {
+    "actions": 243,
+    "averageStock": 451,
+    "difficulty": 0,
+    "ending": 0,
+    "endingStep": 3310,
+    "gold": 1449,
+    "hunts": 0,
+    "maxActionGap": 254,
+    "minHp": 64,
+    "noSales": 0,
+    "renown": 453,
+    "role": 2,
+    "seed": 0,
+    "sharedGold": 676,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        true,
+        41
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        42
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        22
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        62
+      ],
+      [
+        0,
+        false,
+        0,
+        true,
+        26
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        41
+      ]
+    ]
+  },
+  {
+    "actions": 430,
+    "averageStock": 584,
+    "difficulty": 0,
+    "ending": 0,
+    "endingStep": 3310,
+    "gold": 1364,
+    "hunts": 0,
+    "maxActionGap": 106,
+    "minHp": 100,
+    "noSales": 10,
+    "renown": 10,
+    "role": 3,
+    "seed": 0,
+    "sharedGold": 801,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        true,
+        41
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        34
+      ],
+      [
+        0,
+        false,
+        1,
+        true,
+        38
+      ],
+      [
+        0,
+        false,
+        0,
+        true,
+        31
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        74
+      ],
+      [
+        2,
+        false,
+        1,
+        true,
+        29
+      ]
+    ]
+  },
+  {
+    "actions": 385,
+    "averageStock": 481,
+    "difficulty": 0,
+    "ending": 0,
+    "endingStep": 3383,
+    "gold": 1015,
+    "hunts": 192,
+    "maxActionGap": 160,
+    "minHp": 60,
+    "noSales": 0,
+    "renown": 949,
+    "role": 4,
+    "seed": 0,
+    "sharedGold": 551,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        true,
+        41
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        60
+      ],
+      [
+        0,
+        true,
+        1,
+        false,
+        151
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        83
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        48
+      ],
+      [
+        0,
+        true,
+        1,
+        true,
+        56
+      ]
+    ]
+  },
+  {
+    "actions": 430,
+    "averageStock": 589,
+    "difficulty": 0,
+    "ending": 0,
+    "endingStep": 3339,
+    "gold": 751,
+    "hunts": 0,
+    "maxActionGap": 78,
+    "minHp": 100,
+    "noSales": 0,
+    "renown": 7,
+    "role": 5,
+    "seed": 0,
+    "sharedGold": 678,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        true,
+        41
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        60
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        32
+      ],
+      [
+        0,
+        false,
+        1,
+        true,
+        45
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        127
+      ],
+      [
+        2,
+        false,
+        1,
+        true,
+        39
+      ]
+    ]
+  },
+  {
+    "actions": 189,
+    "averageStock": 459,
+    "difficulty": 1,
+    "ending": 2,
+    "endingStep": 3323,
+    "gold": 965,
+    "hunts": 0,
+    "maxActionGap": 176,
+    "minHp": 76,
+    "noSales": 0,
+    "renown": 259,
+    "role": 0,
+    "seed": 0,
+    "sharedGold": 647,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        true,
+        41
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        81
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        28
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        63
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        60
+      ],
+      [
+        0,
+        true,
+        0,
+        true,
+        86
+      ]
+    ]
+  },
+  {
+    "actions": 428,
+    "averageStock": 544,
+    "difficulty": 1,
+    "ending": 1,
+    "endingStep": 3393,
+    "gold": 639,
+    "hunts": 0,
+    "maxActionGap": 100,
+    "minHp": 100,
+    "noSales": 0,
+    "renown": 1288,
+    "role": 1,
+    "seed": 0,
+    "sharedGold": 642,
+    "surveys": [
+      [
+        0,
+        false,
+        0,
+        true,
+        21
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        60
+      ],
+      [
+        2,
+        false,
+        1,
+        false,
+        124
+      ],
+      [
+        0,
+        false,
+        1,
+        true,
+        93
+      ],
+      [
+        2,
+        false,
+        0,
+        false,
+        135
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        88
+      ]
+    ]
+  },
+  {
+    "actions": 232,
+    "averageStock": 457,
+    "difficulty": 1,
+    "ending": 0,
+    "endingStep": 3310,
+    "gold": 1360,
+    "hunts": 0,
+    "maxActionGap": 296,
+    "minHp": 68,
+    "noSales": 0,
+    "renown": 419,
+    "role": 2,
+    "seed": 0,
+    "sharedGold": 686,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        true,
+        41
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        42
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        22
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        72
+      ],
+      [
+        0,
+        false,
+        0,
+        true,
+        27
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        35
+      ]
+    ]
+  },
+  {
+    "actions": 419,
+    "averageStock": 585,
+    "difficulty": 1,
+    "ending": 0,
+    "endingStep": 3310,
+    "gold": 1325,
+    "hunts": 0,
+    "maxActionGap": 108,
+    "minHp": 100,
+    "noSales": 8,
+    "renown": 10,
+    "role": 3,
+    "seed": 0,
+    "sharedGold": 795,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        true,
+        41
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        34
+      ],
+      [
+        0,
+        false,
+        1,
+        true,
+        38
+      ],
+      [
+        1,
+        false,
+        1,
+        false,
+        109
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        52
+      ],
+      [
+        0,
+        false,
+        1,
+        true,
+        79
+      ]
+    ]
+  },
+  {
+    "actions": 406,
+    "averageStock": 490,
+    "difficulty": 1,
+    "ending": 0,
+    "endingStep": 3383,
+    "gold": 1083,
+    "hunts": 199,
+    "maxActionGap": 160,
+    "minHp": 51,
+    "noSales": 0,
+    "renown": 993,
+    "role": 4,
+    "seed": 0,
+    "sharedGold": 581,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        true,
+        41
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        60
+      ],
+      [
+        0,
+        true,
+        1,
+        false,
+        151
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        83
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        38
+      ],
+      [
+        0,
+        true,
+        1,
+        true,
+        52
+      ]
+    ]
+  },
+  {
+    "actions": 437,
+    "averageStock": 590,
+    "difficulty": 1,
+    "ending": 0,
+    "endingStep": 3320,
+    "gold": 758,
+    "hunts": 0,
+    "maxActionGap": 84,
+    "minHp": 100,
+    "noSales": 0,
+    "renown": 4,
+    "role": 5,
+    "seed": 0,
+    "sharedGold": 680,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        true,
+        41
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        60
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        32
+      ],
+      [
+        1,
+        false,
+        1,
+        false,
+        128
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        40
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        36
+      ]
+    ]
+  },
+  {
+    "actions": 190,
+    "averageStock": 461,
+    "difficulty": 2,
+    "ending": 2,
+    "endingStep": 3323,
+    "gold": 968,
+    "hunts": 0,
+    "maxActionGap": 155,
+    "minHp": 67,
+    "noSales": 0,
+    "renown": 255,
+    "role": 0,
+    "seed": 0,
+    "sharedGold": 679,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        true,
+        41
+      ],
+      [
+        2,
+        false,
+        0,
+        false,
+        81
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        28
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        63
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        66
+      ],
+      [
+        0,
+        true,
+        0,
+        true,
+        70
+      ]
+    ]
+  },
+  {
+    "actions": 447,
+    "averageStock": 548,
+    "difficulty": 2,
+    "ending": 1,
+    "endingStep": 3371,
+    "gold": 653,
+    "hunts": 0,
+    "maxActionGap": 141,
+    "minHp": 100,
+    "noSales": 0,
+    "renown": 1342,
+    "role": 1,
+    "seed": 0,
+    "sharedGold": 716,
+    "surveys": [
+      [
+        0,
+        false,
+        0,
+        true,
+        21
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        60
+      ],
+      [
+        0,
+        false,
+        1,
+        false,
+        139
+      ],
+      [
+        0,
+        false,
+        1,
+        true,
+        67
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        25
+      ],
+      [
+        2,
+        false,
+        1,
+        true,
+        56
+      ]
+    ]
+  },
+  {
+    "actions": 250,
+    "averageStock": 470,
+    "difficulty": 2,
+    "ending": 0,
+    "endingStep": 3310,
+    "gold": 1465,
+    "hunts": 0,
+    "maxActionGap": 197,
+    "minHp": 67,
+    "noSales": 0,
+    "renown": 450,
+    "role": 2,
+    "seed": 0,
+    "sharedGold": 733,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        true,
+        41
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        42
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        22
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        72
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        46
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        35
+      ]
+    ]
+  },
+  {
+    "actions": 421,
+    "averageStock": 595,
+    "difficulty": 2,
+    "ending": 0,
+    "endingStep": 3310,
+    "gold": 1357,
+    "hunts": 0,
+    "maxActionGap": 143,
+    "minHp": 100,
+    "noSales": 7,
+    "renown": 7,
+    "role": 3,
+    "seed": 0,
+    "sharedGold": 787,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        true,
+        41
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        34
+      ],
+      [
+        0,
+        false,
+        1,
+        true,
+        70
+      ],
+      [
+        1,
+        false,
+        1,
+        false,
+        107
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        35
+      ],
+      [
+        2,
+        false,
+        1,
+        true,
+        45
+      ]
+    ]
+  },
+  {
+    "actions": 393,
+    "averageStock": 489,
+    "difficulty": 2,
+    "ending": 0,
+    "endingStep": 3383,
+    "gold": 1042,
+    "hunts": 198,
+    "maxActionGap": 160,
+    "minHp": 42,
+    "noSales": 0,
+    "renown": 958,
+    "role": 4,
+    "seed": 0,
+    "sharedGold": 560,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        true,
+        41
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        60
+      ],
+      [
+        0,
+        true,
+        1,
+        false,
+        151
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        83
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        34
+      ],
+      [
+        2,
+        false,
+        1,
+        true,
+        68
+      ]
+    ]
+  },
+  {
+    "actions": 432,
+    "averageStock": 598,
+    "difficulty": 2,
+    "ending": 0,
+    "endingStep": 3310,
+    "gold": 754,
+    "hunts": 0,
+    "maxActionGap": 96,
+    "minHp": 100,
+    "noSales": 0,
+    "renown": 7,
+    "role": 5,
+    "seed": 0,
+    "sharedGold": 712,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        true,
+        41
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        60
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        32
+      ],
+      [
+        0,
+        false,
+        1,
+        true,
+        45
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        41
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        34
+      ]
+    ]
+  },
+  {
+    "actions": 196,
+    "averageStock": 440,
+    "difficulty": 0,
+    "ending": 2,
+    "endingStep": 3345,
+    "gold": 1039,
+    "hunts": 0,
+    "maxActionGap": 189,
+    "minHp": 82,
+    "noSales": 0,
+    "renown": 275,
+    "role": 0,
+    "seed": 741,
+    "sharedGold": 620,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        true,
+        123
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        33
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        36
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        105
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        30
+      ],
+      [
+        0,
+        true,
+        0,
+        true,
+        59
+      ]
+    ]
+  },
+  {
+    "actions": 403,
+    "averageStock": 532,
+    "difficulty": 0,
+    "ending": 1,
+    "endingStep": 3344,
+    "gold": 600,
+    "hunts": 0,
+    "maxActionGap": 101,
+    "minHp": 100,
+    "noSales": 0,
+    "renown": 1210,
+    "role": 1,
+    "seed": 741,
+    "sharedGold": 578,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        true,
+        32
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        79
+      ],
+      [
+        0,
+        false,
+        1,
+        true,
+        32
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        34
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        121
+      ],
+      [
+        0,
+        false,
+        1,
+        true,
+        64
+      ]
+    ]
+  },
+  {
+    "actions": 247,
+    "averageStock": 447,
+    "difficulty": 0,
+    "ending": 0,
+    "endingStep": 3357,
+    "gold": 1428,
+    "hunts": 0,
+    "maxActionGap": 175,
+    "minHp": 64,
+    "noSales": 0,
+    "renown": 434,
+    "role": 2,
+    "seed": 741,
+    "sharedGold": 704,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        true,
+        123
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        78
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        28
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        118
+      ],
+      [
+        0,
+        false,
+        0,
+        true,
+        100
+      ],
+      [
+        0,
+        false,
+        1,
+        true,
+        56
+      ]
+    ]
+  },
+  {
+    "actions": 407,
+    "averageStock": 596,
+    "difficulty": 0,
+    "ending": 0,
+    "endingStep": 3367,
+    "gold": 1305,
+    "hunts": 0,
+    "maxActionGap": 145,
+    "minHp": 100,
+    "noSales": 7,
+    "renown": 10,
+    "role": 3,
+    "seed": 741,
+    "sharedGold": 792,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        true,
+        123
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        74
+      ],
+      [
+        0,
+        false,
+        1,
+        true,
+        94
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        99
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        28
+      ],
+      [
+        0,
+        false,
+        1,
+        true,
+        31
+      ]
+    ]
+  },
+  {
+    "actions": 406,
+    "averageStock": 465,
+    "difficulty": 0,
+    "ending": 0,
+    "endingStep": 3380,
+    "gold": 1088,
+    "hunts": 202,
+    "maxActionGap": 153,
+    "minHp": 60,
+    "noSales": 0,
+    "renown": 999,
+    "role": 4,
+    "seed": 741,
+    "sharedGold": 530,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        true,
+        123
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        79
+      ],
+      [
+        2,
+        false,
+        1,
+        true,
+        32
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        118
+      ],
+      [
+        0,
+        true,
+        0,
+        true,
+        122
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        93
+      ]
+    ]
+  },
+  {
+    "actions": 432,
+    "averageStock": 561,
+    "difficulty": 0,
+    "ending": 0,
+    "endingStep": 3356,
+    "gold": 754,
+    "hunts": 0,
+    "maxActionGap": 54,
+    "minHp": 100,
+    "noSales": 0,
+    "renown": 7,
+    "role": 5,
+    "seed": 741,
+    "sharedGold": 646,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        true,
+        123
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        79
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        33
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        108
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        33
+      ],
+      [
+        0,
+        false,
+        1,
+        true,
+        33
+      ]
+    ]
+  },
+  {
+    "actions": 189,
+    "averageStock": 440,
+    "difficulty": 1,
+    "ending": 2,
+    "endingStep": 3349,
+    "gold": 1017,
+    "hunts": 0,
+    "maxActionGap": 189,
+    "minHp": 76,
+    "noSales": 0,
+    "renown": 264,
+    "role": 0,
+    "seed": 741,
+    "sharedGold": 622,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        false,
+        123
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        33
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        36
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        105
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        30
+      ],
+      [
+        0,
+        true,
+        0,
+        false,
+        112
+      ]
+    ]
+  },
+  {
+    "actions": 404,
+    "averageStock": 531,
+    "difficulty": 1,
+    "ending": 1,
+    "endingStep": 3321,
+    "gold": 603,
+    "hunts": 0,
+    "maxActionGap": 95,
+    "minHp": 100,
+    "noSales": 0,
+    "renown": 1216,
+    "role": 1,
+    "seed": 741,
+    "sharedGold": 584,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        true,
+        32
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        79
+      ],
+      [
+        0,
+        false,
+        1,
+        true,
+        32
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        34
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        69
+      ],
+      [
+        0,
+        false,
+        1,
+        true,
+        80
+      ]
+    ]
+  },
+  {
+    "actions": 250,
+    "averageStock": 452,
+    "difficulty": 1,
+    "ending": 0,
+    "endingStep": 3355,
+    "gold": 1445,
+    "hunts": 0,
+    "maxActionGap": 130,
+    "minHp": 68,
+    "noSales": 0,
+    "renown": 448,
+    "role": 2,
+    "seed": 741,
+    "sharedGold": 699,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        false,
+        123
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        78
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        28
+      ],
+      [
+        1,
+        false,
+        1,
+        false,
+        118
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        79
+      ],
+      [
+        2,
+        false,
+        1,
+        true,
+        44
+      ]
+    ]
+  },
+  {
+    "actions": 419,
+    "averageStock": 599,
+    "difficulty": 1,
+    "ending": 0,
+    "endingStep": 3367,
+    "gold": 1351,
+    "hunts": 0,
+    "maxActionGap": 124,
+    "minHp": 100,
+    "noSales": 4,
+    "renown": 7,
+    "role": 3,
+    "seed": 741,
+    "sharedGold": 790,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        false,
+        123
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        74
+      ],
+      [
+        0,
+        false,
+        1,
+        true,
+        94
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        98
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        25
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        51
+      ]
+    ]
+  },
+  {
+    "actions": 413,
+    "averageStock": 474,
+    "difficulty": 1,
+    "ending": 0,
+    "endingStep": 3356,
+    "gold": 1101,
+    "hunts": 203,
+    "maxActionGap": 109,
+    "minHp": 51,
+    "noSales": 0,
+    "renown": 1010,
+    "role": 4,
+    "seed": 741,
+    "sharedGold": 554,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        false,
+        123
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        79
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        63
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        102
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        28
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        53
+      ]
+    ]
+  },
+  {
+    "actions": 423,
+    "averageStock": 568,
+    "difficulty": 1,
+    "ending": 0,
+    "endingStep": 3356,
+    "gold": 736,
+    "hunts": 0,
+    "maxActionGap": 77,
+    "minHp": 100,
+    "noSales": 0,
+    "renown": 7,
+    "role": 5,
+    "seed": 741,
+    "sharedGold": 675,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        false,
+        123
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        79
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        28
+      ],
+      [
+        1,
+        false,
+        1,
+        false,
+        118
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        30
+      ],
+      [
+        0,
+        false,
+        1,
+        true,
+        40
+      ]
+    ]
+  },
+  {
+    "actions": 193,
+    "averageStock": 435,
+    "difficulty": 2,
+    "ending": 2,
+    "endingStep": 3345,
+    "gold": 997,
+    "hunts": 0,
+    "maxActionGap": 165,
+    "minHp": 67,
+    "noSales": 0,
+    "renown": 262,
+    "role": 0,
+    "seed": 741,
+    "sharedGold": 632,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        false,
+        123
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        33
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        36
+      ],
+      [
+        1,
+        false,
+        1,
+        false,
+        105
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        65
+      ],
+      [
+        0,
+        true,
+        0,
+        false,
+        71
+      ]
+    ]
+  },
+  {
+    "actions": 418,
+    "averageStock": 546,
+    "difficulty": 2,
+    "ending": 1,
+    "endingStep": 3321,
+    "gold": 618,
+    "hunts": 0,
+    "maxActionGap": 64,
+    "minHp": 100,
+    "noSales": 0,
+    "renown": 1255,
+    "role": 1,
+    "seed": 741,
+    "sharedGold": 632,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        true,
+        32
+      ],
+      [
+        2,
+        false,
+        0,
+        false,
+        79
+      ],
+      [
+        0,
+        false,
+        1,
+        true,
+        23
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        34
+      ],
+      [
+        2,
+        false,
+        0,
+        false,
+        85
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        65
+      ]
+    ]
+  },
+  {
+    "actions": 258,
+    "averageStock": 461,
+    "difficulty": 2,
+    "ending": 0,
+    "endingStep": 3355,
+    "gold": 1455,
+    "hunts": 0,
+    "maxActionGap": 143,
+    "minHp": 67,
+    "noSales": 1,
+    "renown": 439,
+    "role": 2,
+    "seed": 741,
+    "sharedGold": 700,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        false,
+        123
+      ],
+      [
+        2,
+        false,
+        0,
+        false,
+        78
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        28
+      ],
+      [
+        1,
+        false,
+        1,
+        false,
+        118
+      ],
+      [
+        0,
+        false,
+        0,
+        true,
+        51
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        62
+      ]
+    ]
+  },
+  {
+    "actions": 440,
+    "averageStock": 593,
+    "difficulty": 2,
+    "ending": 0,
+    "endingStep": 3367,
+    "gold": 1392,
+    "hunts": 0,
+    "maxActionGap": 126,
+    "minHp": 100,
+    "noSales": 2,
+    "renown": 4,
+    "role": 3,
+    "seed": 741,
+    "sharedGold": 804,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        false,
+        123
+      ],
+      [
+        2,
+        false,
+        0,
+        false,
+        74
+      ],
+      [
+        0,
+        false,
+        1,
+        false,
+        94
+      ],
+      [
+        1,
+        false,
+        1,
+        false,
+        99
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        24
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        50
+      ]
+    ]
+  },
+  {
+    "actions": 406,
+    "averageStock": 463,
+    "difficulty": 2,
+    "ending": 0,
+    "endingStep": 3401,
+    "gold": 1111,
+    "hunts": 204,
+    "maxActionGap": 99,
+    "minHp": 42,
+    "noSales": 0,
+    "renown": 1000,
+    "role": 4,
+    "seed": 741,
+    "sharedGold": 530,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        false,
+        123
+      ],
+      [
+        2,
+        false,
+        0,
+        false,
+        79
+      ],
+      [
+        2,
+        false,
+        1,
+        true,
+        38
+      ],
+      [
+        1,
+        false,
+        1,
+        false,
+        118
+      ],
+      [
+        2,
+        false,
+        0,
+        false,
+        143
+      ],
+      [
+        2,
+        false,
+        1,
+        true,
+        65
+      ]
+    ]
+  },
+  {
+    "actions": 445,
+    "averageStock": 579,
+    "difficulty": 2,
+    "ending": 0,
+    "endingStep": 3356,
+    "gold": 777,
+    "hunts": 0,
+    "maxActionGap": 123,
+    "minHp": 100,
+    "noSales": 0,
+    "renown": 4,
+    "role": 5,
+    "seed": 741,
+    "sharedGold": 681,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        false,
+        123
+      ],
+      [
+        2,
+        false,
+        0,
+        false,
+        79
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        33
+      ],
+      [
+        1,
+        false,
+        1,
+        false,
+        108
+      ],
+      [
+        0,
+        false,
+        0,
+        false,
+        94
+      ],
+      [
+        2,
+        false,
+        1,
+        true,
+        38
+      ]
+    ]
+  },
+  {
+    "actions": 190,
+    "averageStock": 441,
+    "difficulty": 0,
+    "ending": 2,
+    "endingStep": 3398,
+    "gold": 960,
+    "hunts": 0,
+    "maxActionGap": 200,
+    "minHp": 82,
+    "noSales": 0,
+    "renown": 251,
+    "role": 0,
+    "seed": 49283,
+    "sharedGold": 642,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        true,
+        121
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        72
+      ],
+      [
+        0,
+        true,
+        1,
+        true,
+        100
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        42
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        27
+      ],
+      [
+        0,
+        true,
+        0,
+        false,
+        137
+      ]
+    ]
+  },
+  {
+    "actions": 409,
+    "averageStock": 541,
+    "difficulty": 0,
+    "ending": 1,
+    "endingStep": 3338,
+    "gold": 595,
+    "hunts": 0,
+    "maxActionGap": 113,
+    "minHp": 100,
+    "noSales": 0,
+    "renown": 1228,
+    "role": 1,
+    "seed": 49283,
+    "sharedGold": 655,
+    "surveys": [
+      [
+        0,
+        false,
+        0,
+        true,
+        89
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        39
+      ],
+      [
+        2,
+        false,
+        1,
+        true,
+        105
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        50
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        33
+      ],
+      [
+        0,
+        false,
+        1,
+        true,
+        37
+      ]
+    ]
+  },
+  {
+    "actions": 226,
+    "averageStock": 458,
+    "difficulty": 0,
+    "ending": 0,
+    "endingStep": 3351,
+    "gold": 1282,
+    "hunts": 0,
+    "maxActionGap": 179,
+    "minHp": 64,
+    "noSales": 0,
+    "renown": 417,
+    "role": 2,
+    "seed": 49283,
+    "sharedGold": 677,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        true,
+        118
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        40
+      ],
+      [
+        0,
+        false,
+        1,
+        true,
+        76
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        50
+      ],
+      [
+        0,
+        false,
+        0,
+        true,
+        109
+      ],
+      [
+        0,
+        false,
+        1,
+        true,
+        50
+      ]
+    ]
+  },
+  {
+    "actions": 428,
+    "averageStock": 591,
+    "difficulty": 0,
+    "ending": 0,
+    "endingStep": 3395,
+    "gold": 1294,
+    "hunts": 0,
+    "maxActionGap": 145,
+    "minHp": 100,
+    "noSales": 4,
+    "renown": 10,
+    "role": 3,
+    "seed": 49283,
+    "sharedGold": 797,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        true,
+        121
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        43
+      ],
+      [
+        0,
+        false,
+        1,
+        true,
+        130
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        31
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        56
+      ],
+      [
+        0,
+        false,
+        1,
+        true,
+        46
+      ]
+    ]
+  },
+  {
+    "actions": 413,
+    "averageStock": 469,
+    "difficulty": 0,
+    "ending": 0,
+    "endingStep": 3329,
+    "gold": 1046,
+    "hunts": 203,
+    "maxActionGap": 97,
+    "minHp": 60,
+    "noSales": 0,
+    "renown": 1016,
+    "role": 4,
+    "seed": 49283,
+    "sharedGold": 586,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        true,
+        107
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        45
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        77
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        74
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        90
+      ],
+      [
+        2,
+        false,
+        1,
+        true,
+        35
+      ]
+    ]
+  },
+  {
+    "actions": 446,
+    "averageStock": 560,
+    "difficulty": 0,
+    "ending": 0,
+    "endingStep": 3343,
+    "gold": 799,
+    "hunts": 0,
+    "maxActionGap": 58,
+    "minHp": 100,
+    "noSales": 0,
+    "renown": 13,
+    "role": 5,
+    "seed": 49283,
+    "sharedGold": 713,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        true,
+        121
+      ],
+      [
+        0,
+        false,
+        0,
+        true,
+        46
+      ],
+      [
+        0,
+        false,
+        1,
+        true,
+        27
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        43
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        32
+      ],
+      [
+        0,
+        false,
+        1,
+        true,
+        37
+      ]
+    ]
+  },
+  {
+    "actions": 190,
+    "averageStock": 444,
+    "difficulty": 1,
+    "ending": 2,
+    "endingStep": 3398,
+    "gold": 986,
+    "hunts": 0,
+    "maxActionGap": 149,
+    "minHp": 76,
+    "noSales": 0,
+    "renown": 263,
+    "role": 0,
+    "seed": 49283,
+    "sharedGold": 622,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        true,
+        121
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        72
+      ],
+      [
+        0,
+        true,
+        1,
+        true,
+        100
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        42
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        22
+      ],
+      [
+        0,
+        true,
+        0,
+        false,
+        137
+      ]
+    ]
+  },
+  {
+    "actions": 401,
+    "averageStock": 544,
+    "difficulty": 1,
+    "ending": 1,
+    "endingStep": 3342,
+    "gold": 597,
+    "hunts": 0,
+    "maxActionGap": 113,
+    "minHp": 100,
+    "noSales": 0,
+    "renown": 1207,
+    "role": 1,
+    "seed": 49283,
+    "sharedGold": 613,
+    "surveys": [
+      [
+        0,
+        false,
+        0,
+        true,
+        89
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        39
+      ],
+      [
+        2,
+        false,
+        1,
+        false,
+        109
+      ],
+      [
+        0,
+        false,
+        1,
+        true,
+        59
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        55
+      ],
+      [
+        0,
+        false,
+        1,
+        true,
+        80
+      ]
+    ]
+  },
+  {
+    "actions": 251,
+    "averageStock": 467,
+    "difficulty": 1,
+    "ending": 0,
+    "endingStep": 3340,
+    "gold": 1501,
+    "hunts": 0,
+    "maxActionGap": 182,
+    "minHp": 68,
+    "noSales": 0,
+    "renown": 460,
+    "role": 2,
+    "seed": 49283,
+    "sharedGold": 687,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        true,
+        118
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        40
+      ],
+      [
+        0,
+        false,
+        1,
+        true,
+        76
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        50
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        86
+      ],
+      [
+        0,
+        false,
+        1,
+        true,
+        69
+      ]
+    ]
+  },
+  {
+    "actions": 403,
+    "averageStock": 580,
+    "difficulty": 1,
+    "ending": 0,
+    "endingStep": 3395,
+    "gold": 1245,
+    "hunts": 0,
+    "maxActionGap": 145,
+    "minHp": 100,
+    "noSales": 0,
+    "renown": 4,
+    "role": 3,
+    "seed": 49283,
+    "sharedGold": 802,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        true,
+        121
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        43
+      ],
+      [
+        0,
+        false,
+        1,
+        false,
+        130
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        31
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        63
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        89
+      ]
+    ]
+  },
+  {
+    "actions": 414,
+    "averageStock": 480,
+    "difficulty": 1,
+    "ending": 0,
+    "endingStep": 3329,
+    "gold": 964,
+    "hunts": 206,
+    "maxActionGap": 86,
+    "minHp": 51,
+    "noSales": 0,
+    "renown": 1019,
+    "role": 4,
+    "seed": 49283,
+    "sharedGold": 549,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        true,
+        107
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        45
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        77
+      ],
+      [
+        0,
+        true,
+        0,
+        true,
+        56
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        42
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        57
+      ]
+    ]
+  },
+  {
+    "actions": 449,
+    "averageStock": 577,
+    "difficulty": 1,
+    "ending": 0,
+    "endingStep": 3343,
+    "gold": 771,
+    "hunts": 0,
+    "maxActionGap": 64,
+    "minHp": 100,
+    "noSales": 0,
+    "renown": 13,
+    "role": 5,
+    "seed": 49283,
+    "sharedGold": 688,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        true,
+        121
+      ],
+      [
+        0,
+        false,
+        0,
+        true,
+        46
+      ],
+      [
+        0,
+        false,
+        1,
+        true,
+        27
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        49
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        48
+      ],
+      [
+        0,
+        false,
+        1,
+        true,
+        41
+      ]
+    ]
+  },
+  {
+    "actions": 189,
+    "averageStock": 445,
+    "difficulty": 2,
+    "ending": 2,
+    "endingStep": 3369,
+    "gold": 963,
+    "hunts": 0,
+    "maxActionGap": 171,
+    "minHp": 67,
+    "noSales": 0,
+    "renown": 256,
+    "role": 0,
+    "seed": 49283,
+    "sharedGold": 642,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        false,
+        121
+      ],
+      [
+        2,
+        false,
+        0,
+        false,
+        72
+      ],
+      [
+        0,
+        true,
+        1,
+        false,
+        100
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        42
+      ],
+      [
+        0,
+        true,
+        0,
+        false,
+        76
+      ],
+      [
+        0,
+        true,
+        0,
+        false,
+        80
+      ]
+    ]
+  },
+  {
+    "actions": 431,
+    "averageStock": 546,
+    "difficulty": 2,
+    "ending": 1,
+    "endingStep": 3363,
+    "gold": 642,
+    "hunts": 0,
+    "maxActionGap": 113,
+    "minHp": 100,
+    "noSales": 0,
+    "renown": 1294,
+    "role": 1,
+    "seed": 49283,
+    "sharedGold": 672,
+    "surveys": [
+      [
+        0,
+        false,
+        0,
+        true,
+        89
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        39
+      ],
+      [
+        1,
+        false,
+        1,
+        false,
+        130
+      ],
+      [
+        0,
+        false,
+        1,
+        true,
+        46
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        51
+      ],
+      [
+        1,
+        false,
+        1,
+        false,
+        91
+      ]
+    ]
+  },
+  {
+    "actions": 268,
+    "averageStock": 479,
+    "difficulty": 2,
+    "ending": 0,
+    "endingStep": 3340,
+    "gold": 1525,
+    "hunts": 0,
+    "maxActionGap": 174,
+    "minHp": 67,
+    "noSales": 0,
+    "renown": 447,
+    "role": 2,
+    "seed": 49283,
+    "sharedGold": 756,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        false,
+        118
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        40
+      ],
+      [
+        0,
+        false,
+        1,
+        true,
+        76
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        50
+      ],
+      [
+        0,
+        false,
+        0,
+        false,
+        89
+      ],
+      [
+        2,
+        false,
+        1,
+        true,
+        42
+      ]
+    ]
+  },
+  {
+    "actions": 433,
+    "averageStock": 597,
+    "difficulty": 2,
+    "ending": 0,
+    "endingStep": 3406,
+    "gold": 1361,
+    "hunts": 0,
+    "maxActionGap": 142,
+    "minHp": 100,
+    "noSales": 1,
+    "renown": 4,
+    "role": 3,
+    "seed": 49283,
+    "sharedGold": 811,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        false,
+        121
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        43
+      ],
+      [
+        0,
+        false,
+        1,
+        false,
+        141
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        48
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        21
+      ],
+      [
+        0,
+        false,
+        1,
+        false,
+        83
+      ]
+    ]
+  },
+  {
+    "actions": 415,
+    "averageStock": 483,
+    "difficulty": 2,
+    "ending": 0,
+    "endingStep": 3329,
+    "gold": 1081,
+    "hunts": 205,
+    "maxActionGap": 89,
+    "minHp": 42,
+    "noSales": 0,
+    "renown": 1017,
+    "role": 4,
+    "seed": 49283,
+    "sharedGold": 557,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        false,
+        107
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        45
+      ],
+      [
+        2,
+        false,
+        1,
+        true,
+        34
+      ],
+      [
+        0,
+        true,
+        0,
+        true,
+        47
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        70
+      ],
+      [
+        2,
+        false,
+        1,
+        true,
+        59
+      ]
+    ]
+  },
+  {
+    "actions": 440,
+    "averageStock": 564,
+    "difficulty": 2,
+    "ending": 0,
+    "endingStep": 3343,
+    "gold": 770,
+    "hunts": 0,
+    "maxActionGap": 64,
+    "minHp": 100,
+    "noSales": 0,
+    "renown": 13,
+    "role": 5,
+    "seed": 49283,
+    "sharedGold": 671,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        false,
+        121
+      ],
+      [
+        0,
+        false,
+        0,
+        true,
+        46
+      ],
+      [
+        0,
+        false,
+        1,
+        true,
+        27
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        46
+      ],
+      [
+        0,
+        false,
+        0,
+        true,
+        62
+      ],
+      [
+        1,
+        false,
+        1,
+        false,
+        88
+      ]
+    ]
+  },
+  {
+    "actions": 182,
+    "averageStock": 455,
+    "difficulty": 0,
+    "ending": 2,
+    "endingStep": 3367,
+    "gold": 968,
+    "hunts": 0,
+    "maxActionGap": 184,
+    "minHp": 82,
+    "noSales": 0,
+    "renown": 261,
+    "role": 0,
+    "seed": 4294967295,
+    "sharedGold": 642,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        true,
+        101
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        42
+      ],
+      [
+        0,
+        true,
+        1,
+        true,
+        95
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        98
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        25
+      ],
+      [
+        0,
+        true,
+        0,
+        false,
+        135
+      ]
+    ]
+  },
+  {
+    "actions": 471,
+    "averageStock": 554,
+    "difficulty": 0,
+    "ending": 1,
+    "endingStep": 3310,
+    "gold": 693,
+    "hunts": 0,
+    "maxActionGap": 69,
+    "minHp": 100,
+    "noSales": 0,
+    "renown": 1417,
+    "role": 1,
+    "seed": 4294967295,
+    "sharedGold": 688,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        true,
+        47
+      ],
+      [
+        1,
+        false,
+        0,
+        true,
+        32
+      ],
+      [
+        0,
+        false,
+        1,
+        true,
+        36
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        31
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        21
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        32
+      ]
+    ]
+  },
+  {
+    "actions": 253,
+    "averageStock": 462,
+    "difficulty": 0,
+    "ending": 0,
+    "endingStep": 3314,
+    "gold": 1510,
+    "hunts": 0,
+    "maxActionGap": 198,
+    "minHp": 64,
+    "noSales": 0,
+    "renown": 455,
+    "role": 2,
+    "seed": 4294967295,
+    "sharedGold": 710,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        true,
+        92
+      ],
+      [
+        0,
+        false,
+        0,
+        true,
+        52
+      ],
+      [
+        2,
+        false,
+        1,
+        true,
+        50
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        91
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        96
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        58
+      ]
+    ]
+  },
+  {
+    "actions": 437,
+    "averageStock": 579,
+    "difficulty": 0,
+    "ending": 0,
+    "endingStep": 3360,
+    "gold": 1352,
+    "hunts": 0,
+    "maxActionGap": 109,
+    "minHp": 100,
+    "noSales": 6,
+    "renown": 7,
+    "role": 3,
+    "seed": 4294967295,
+    "sharedGold": 788,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        true,
+        101
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        85
+      ],
+      [
+        0,
+        false,
+        1,
+        true,
+        98
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        111
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        29
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        38
+      ]
+    ]
+  },
+  {
+    "actions": 420,
+    "averageStock": 489,
+    "difficulty": 0,
+    "ending": 0,
+    "endingStep": 3348,
+    "gold": 1059,
+    "hunts": 208,
+    "maxActionGap": 111,
+    "minHp": 60,
+    "noSales": 0,
+    "renown": 1035,
+    "role": 4,
+    "seed": 4294967295,
+    "sharedGold": 591,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        true,
+        101
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        82
+      ],
+      [
+        0,
+        true,
+        1,
+        true,
+        89
+      ],
+      [
+        0,
+        true,
+        0,
+        true,
+        82
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        28
+      ],
+      [
+        0,
+        true,
+        1,
+        true,
+        52
+      ]
+    ]
+  },
+  {
+    "actions": 450,
+    "averageStock": 587,
+    "difficulty": 0,
+    "ending": 0,
+    "endingStep": 3337,
+    "gold": 779,
+    "hunts": 0,
+    "maxActionGap": 75,
+    "minHp": 100,
+    "noSales": 0,
+    "renown": 4,
+    "role": 5,
+    "seed": 4294967295,
+    "sharedGold": 716,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        true,
+        101
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        82
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        72
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        102
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        25
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        36
+      ]
+    ]
+  },
+  {
+    "actions": 189,
+    "averageStock": 453,
+    "difficulty": 1,
+    "ending": 2,
+    "endingStep": 3340,
+    "gold": 972,
+    "hunts": 0,
+    "maxActionGap": 189,
+    "minHp": 76,
+    "noSales": 0,
+    "renown": 261,
+    "role": 0,
+    "seed": 4294967295,
+    "sharedGold": 652,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        true,
+        101
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        42
+      ],
+      [
+        0,
+        true,
+        1,
+        true,
+        95
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        98
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        48
+      ],
+      [
+        0,
+        true,
+        0,
+        false,
+        107
+      ]
+    ]
+  },
+  {
+    "actions": 468,
+    "averageStock": 558,
+    "difficulty": 1,
+    "ending": 1,
+    "endingStep": 3310,
+    "gold": 696,
+    "hunts": 0,
+    "maxActionGap": 62,
+    "minHp": 100,
+    "noSales": 0,
+    "renown": 1405,
+    "role": 1,
+    "seed": 4294967295,
+    "sharedGold": 717,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        true,
+        47
+      ],
+      [
+        1,
+        false,
+        0,
+        true,
+        32
+      ],
+      [
+        0,
+        false,
+        1,
+        true,
+        36
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        31
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        82
+      ],
+      [
+        2,
+        false,
+        1,
+        true,
+        40
+      ]
+    ]
+  },
+  {
+    "actions": 246,
+    "averageStock": 473,
+    "difficulty": 1,
+    "ending": 0,
+    "endingStep": 3314,
+    "gold": 1440,
+    "hunts": 0,
+    "maxActionGap": 173,
+    "minHp": 68,
+    "noSales": 0,
+    "renown": 436,
+    "role": 2,
+    "seed": 4294967295,
+    "sharedGold": 708,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        true,
+        92
+      ],
+      [
+        0,
+        false,
+        0,
+        true,
+        52
+      ],
+      [
+        0,
+        false,
+        1,
+        true,
+        58
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        91
+      ],
+      [
+        2,
+        false,
+        0,
+        false,
+        97
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        56
+      ]
+    ]
+  },
+  {
+    "actions": 426,
+    "averageStock": 594,
+    "difficulty": 1,
+    "ending": 0,
+    "endingStep": 3360,
+    "gold": 1319,
+    "hunts": 0,
+    "maxActionGap": 118,
+    "minHp": 100,
+    "noSales": 6,
+    "renown": 7,
+    "role": 3,
+    "seed": 4294967295,
+    "sharedGold": 794,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        true,
+        101
+      ],
+      [
+        2,
+        false,
+        0,
+        false,
+        85
+      ],
+      [
+        0,
+        false,
+        1,
+        true,
+        98
+      ],
+      [
+        1,
+        false,
+        1,
+        false,
+        111
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        31
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        42
+      ]
+    ]
+  },
+  {
+    "actions": 417,
+    "averageStock": 496,
+    "difficulty": 1,
+    "ending": 0,
+    "endingStep": 3348,
+    "gold": 1052,
+    "hunts": 205,
+    "maxActionGap": 111,
+    "minHp": 51,
+    "noSales": 0,
+    "renown": 1032,
+    "role": 4,
+    "seed": 4294967295,
+    "sharedGold": 585,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        true,
+        101
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        82
+      ],
+      [
+        0,
+        true,
+        1,
+        true,
+        89
+      ],
+      [
+        0,
+        true,
+        0,
+        true,
+        82
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        90
+      ],
+      [
+        2,
+        false,
+        1,
+        true,
+        50
+      ]
+    ]
+  },
+  {
+    "actions": 442,
+    "averageStock": 582,
+    "difficulty": 1,
+    "ending": 0,
+    "endingStep": 3337,
+    "gold": 781,
+    "hunts": 0,
+    "maxActionGap": 68,
+    "minHp": 100,
+    "noSales": 0,
+    "renown": 4,
+    "role": 5,
+    "seed": 4294967295,
+    "sharedGold": 740,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        true,
+        101
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        82
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        72
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        102
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        82
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        35
+      ]
+    ]
+  },
+  {
+    "actions": 188,
+    "averageStock": 453,
+    "difficulty": 2,
+    "ending": 2,
+    "endingStep": 3343,
+    "gold": 974,
+    "hunts": 0,
+    "maxActionGap": 184,
+    "minHp": 67,
+    "noSales": 0,
+    "renown": 256,
+    "role": 0,
+    "seed": 4294967295,
+    "sharedGold": 660,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        true,
+        101
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        42
+      ],
+      [
+        0,
+        true,
+        1,
+        false,
+        95
+      ],
+      [
+        1,
+        false,
+        1,
+        false,
+        98
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        26
+      ],
+      [
+        0,
+        true,
+        0,
+        false,
+        111
+      ]
+    ]
+  },
+  {
+    "actions": 457,
+    "averageStock": 562,
+    "difficulty": 2,
+    "ending": 1,
+    "endingStep": 3310,
+    "gold": 672,
+    "hunts": 0,
+    "maxActionGap": 70,
+    "minHp": 100,
+    "noSales": 0,
+    "renown": 1375,
+    "role": 1,
+    "seed": 4294967295,
+    "sharedGold": 705,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        true,
+        47
+      ],
+      [
+        1,
+        false,
+        0,
+        true,
+        32
+      ],
+      [
+        0,
+        false,
+        1,
+        true,
+        36
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        31
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        30
+      ],
+      [
+        2,
+        false,
+        1,
+        true,
+        39
+      ]
+    ]
+  },
+  {
+    "actions": 258,
+    "averageStock": 482,
+    "difficulty": 2,
+    "ending": 0,
+    "endingStep": 3332,
+    "gold": 1486,
+    "hunts": 0,
+    "maxActionGap": 238,
+    "minHp": 67,
+    "noSales": 0,
+    "renown": 452,
+    "role": 2,
+    "seed": 4294967295,
+    "sharedGold": 735,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        true,
+        92
+      ],
+      [
+        0,
+        false,
+        0,
+        true,
+        52
+      ],
+      [
+        0,
+        false,
+        1,
+        true,
+        59
+      ],
+      [
+        1,
+        false,
+        1,
+        false,
+        91
+      ],
+      [
+        0,
+        false,
+        0,
+        false,
+        116
+      ],
+      [
+        2,
+        false,
+        1,
+        true,
+        41
+      ]
+    ]
+  },
+  {
+    "actions": 419,
+    "averageStock": 587,
+    "difficulty": 2,
+    "ending": 0,
+    "endingStep": 3360,
+    "gold": 1297,
+    "hunts": 0,
+    "maxActionGap": 136,
+    "minHp": 100,
+    "noSales": 11,
+    "renown": 4,
+    "role": 3,
+    "seed": 4294967295,
+    "sharedGold": 787,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        true,
+        101
+      ],
+      [
+        2,
+        false,
+        0,
+        false,
+        85
+      ],
+      [
+        0,
+        false,
+        1,
+        false,
+        98
+      ],
+      [
+        1,
+        false,
+        1,
+        false,
+        111
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        71
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        33
+      ]
+    ]
+  },
+  {
+    "actions": 410,
+    "averageStock": 500,
+    "difficulty": 2,
+    "ending": 0,
+    "endingStep": 3359,
+    "gold": 1016,
+    "hunts": 205,
+    "maxActionGap": 99,
+    "minHp": 52,
+    "noSales": 0,
+    "renown": 1002,
+    "role": 4,
+    "seed": 4294967295,
+    "sharedGold": 596,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        true,
+        101
+      ],
+      [
+        2,
+        false,
+        0,
+        false,
+        82
+      ],
+      [
+        2,
+        false,
+        1,
+        false,
+        100
+      ],
+      [
+        0,
+        true,
+        0,
+        false,
+        98
+      ],
+      [
+        2,
+        false,
+        0,
+        false,
+        77
+      ],
+      [
+        2,
+        false,
+        1,
+        true,
+        68
+      ]
+    ]
+  },
+  {
+    "actions": 430,
+    "averageStock": 602,
+    "difficulty": 2,
+    "ending": 0,
+    "endingStep": 3337,
+    "gold": 747,
+    "hunts": 0,
+    "maxActionGap": 68,
+    "minHp": 100,
+    "noSales": 0,
+    "renown": 4,
+    "role": 5,
+    "seed": 4294967295,
+    "sharedGold": 705,
+    "surveys": [
+      [
+        1,
+        false,
+        0,
+        true,
+        101
+      ],
+      [
+        2,
+        false,
+        0,
+        false,
+        82
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        72
+      ],
+      [
+        1,
+        false,
+        1,
+        false,
+        102
+      ],
+      [
+        2,
+        false,
+        0,
+        true,
+        70
+      ],
+      [
+        1,
+        false,
+        1,
+        true,
+        31
+      ]
+    ]
+  }
+]

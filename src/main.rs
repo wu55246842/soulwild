@@ -1,9 +1,50 @@
+mod agents;
+#[cfg(test)]
+#[path = "../tests/internal/balance.rs"]
+mod balance;
+mod bonds;
 mod brain;
+mod calling;
+#[cfg(test)]
+#[path = "../tests/internal/callings.rs"]
+mod calling_tests;
+#[cfg(test)]
+mod campaign_tests;
+mod challenge;
 mod cloud;
+mod contracts;
+mod fair;
+mod field;
+mod guild;
+#[cfg(test)]
+#[path = "../tests/internal/guild.rs"]
+mod guild_tests;
+#[cfg(test)]
+#[path = "../tests/internal/harbors.rs"]
+mod harbor_tests;
+mod harbors;
+mod mail;
+#[cfg(test)]
+#[path = "../tests/internal/pledges.rs"]
+mod pledge_tests;
+mod pledges;
+mod rescue;
+mod rounds;
+#[cfg(test)]
+#[path = "../tests/internal/rounds.rs"]
+mod rounds_tests;
 mod server;
 mod sim;
+mod storage;
+mod surplus;
 #[cfg(test)]
 mod tests;
+mod voyage;
+mod watch;
+#[cfg(test)]
+#[path = "../tests/internal/watch.rs"]
+mod watch_tests;
+mod works;
 mod world;
 use std::{
     path::PathBuf,
@@ -114,13 +155,44 @@ async fn main() {
         .and_then(|exe| {
             exe.ancestors()
                 .skip(1)
-                .take(3)
+                .take(5)
                 .find(|p| p.join("runtime").is_dir() || p.join("Cargo.toml").is_file())
                 .map(PathBuf::from)
         })
-        .unwrap_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")));
+        .unwrap_or_else(|| {
+            std::env::current_exe()
+                .unwrap()
+                .parent()
+                .unwrap()
+                .to_owned()
+        });
     let qa = std::env::args().any(|a| a == "--test-world");
-    let port = if qa { 4388 } else { 4387 };
+    let soak = qa && std::env::args().any(|a| a == "--soak");
+    let desktop = std::env::args().any(|a| a == "--desktop");
+    let preview = std::env::args().any(|a| a == "--preview");
+    let port = if soak && std::env::args().any(|a| a == "--promise-test") {
+        4399
+    } else if soak && std::env::args().any(|a| a == "--quest-test") {
+        4396
+    } else if soak && std::env::args().any(|a| a == "--plan-test") {
+        4395
+    } else if soak && std::env::args().any(|a| a == "--stock-test") {
+        4394
+    } else if soak && std::env::args().any(|a| a == "--rescue-test") {
+        4393
+    } else if soak && std::env::args().any(|a| a == "--package-test") {
+        4392
+    } else if soak {
+        4391
+    } else if desktop {
+        4390
+    } else if preview {
+        4389
+    } else if qa {
+        4388
+    } else {
+        4387
+    };
     if std::net::TcpStream::connect_timeout(
         &([127, 0, 0, 1], port).into(),
         Duration::from_millis(200),
@@ -131,13 +203,36 @@ async fn main() {
         return;
     }
     println!("Starting Soulwild. Once ready, open http://127.0.0.1:{port}/");
+    let root = if desktop {
+        PathBuf::from(std::env::var_os("LOCALAPPDATA").expect("Missing local data directory"))
+            .join("Soulwild")
+    } else {
+        root
+    };
     std::fs::create_dir_all(root.join("saves")).unwrap();
-    let file = root.join(if qa {
+    let mut file = root.join(if preview {
+        "saves/preview.json"
+    } else if qa {
         "saves/check.json"
     } else {
         "saves/world.json"
     });
-    let model = if std::env::args().any(|a| a == "--local") {
+    if desktop {
+        std::env::remove_var("OPENROUTER_API_KEY");
+        tokio::task::spawn_blocking(|| {
+            let mut input = String::new();
+            let _ = std::io::stdin().read_line(&mut input);
+            std::process::exit(0);
+        });
+    }
+    if qa {
+        if let Some(test_dir) = std::env::var_os("SOULWILD_TEST_DIR") {
+            file = PathBuf::from(test_dir).join("check.json");
+        }
+    }
+    let model = if std::env::args().any(|a| a == "--local")
+        && !std::env::args().any(|a| a == "--openrouter")
+    {
         start_model(&root)
     } else {
         None

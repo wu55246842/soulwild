@@ -1,0 +1,13 @@
+{
+  "arrivals": 1,
+  "finalTrust": 100,
+  "foodSpent": 1,
+  "initialTrust": 117,
+  "queueAfter": 2,
+  "servedDelta": 1,
+  "startQueue": 4,
+  "archive": "8aada32781bee85c9387e0391b71d675e11400678674f36629b364c1ee3c5b68",
+  "harness": "7575c86b79c46b86e196d54399585d9784a516427300e0da947596a0e5b1e5ee",
+  "script": "f773b23aae3703d6325f48a71de228884b44a2cf6f8c8d881a98c8432c43a1bf",
+  "synthetic": true
+}

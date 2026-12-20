@@ -1,0 +1,6 @@
+
+running 94 tests
+.................................................................................ii..... 88/94
+......
+test result: ok. 92 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 7.19s
+

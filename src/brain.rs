@@ -2,6 +2,27 @@ use crate::sim::*;
 use hyper::{Body, Client, Request};
 use serde_json::{json, Value};
 use std::time::Duration;
+pub fn island_report(g: &Game, i: usize) -> String {
+    let a = &g.agents[i];
+    let mut obs = observation(a);
+    obs.push_str("\n各岛情况，等待0表示可行动。");
+    if let Some(v) = &g.voyage {
+        obs.push_str(&v.recall(i));
+    }
+    for n in 1..=5 {
+        let sites = ["village", "tower", "ruin"].map(|k| g.map.landmark(n, k));
+        obs.push_str(&format!(
+            "\n{}号{} 距离{} 已赠药{} 灯塔等待{} 遗迹等待{}",
+            n,
+            sites[0].name,
+            crate::world::distance(a.pos, sites[0].pos),
+            sites[0].level,
+            sites[1].ready.saturating_sub(g.tick),
+            sites[2].ready.saturating_sub(g.tick)
+        ));
+    }
+    obs
+}
 
 pub fn observation(a: &Agent) -> String {
     format!(

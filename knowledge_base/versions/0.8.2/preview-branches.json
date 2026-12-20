@@ -1,0 +1,223 @@
+{
+  "engine": "9be413dae29881d664d5a9d3ae4f69446bef65bc56957c6aa8cddb726cbca69a",
+  "seed": 741,
+  "paths": [
+    {
+      "branch": 0,
+      "arrival": [
+        true,
+        false
+      ],
+      "depart": 715,
+      "eta": [
+        755,
+        830
+      ],
+      "followups": [
+        {
+          "event": 9,
+          "clinic": true,
+          "route": false,
+          "patientCount": 0,
+          "debt": 0,
+          "boats": 1,
+          "favor": 0
+        },
+        {
+          "event": 10,
+          "clinic": true,
+          "route": false,
+          "patientCount": 0,
+          "debt": 8,
+          "boats": 1,
+          "favor": 0
+        },
+        {
+          "event": 11,
+          "clinic": true,
+          "route": false,
+          "patientCount": 0,
+          "debt": 8,
+          "boats": 1,
+          "favor": 0
+        },
+        {
+          "event": 12,
+          "clinic": true,
+          "route": false,
+          "patientCount": 0,
+          "debt": 8,
+          "boats": 1,
+          "favor": 0
+        }
+      ],
+      "ending": 0,
+      "tick": 2830,
+      "world": "8834fb2d05039832296943db3a9ff459111975de12e55b3b4e3bfa62087bd2b6",
+      "calls": 0
+    },
+    {
+      "branch": 1,
+      "arrival": [
+        false,
+        true
+      ],
+      "depart": 715,
+      "eta": [
+        830,
+        755
+      ],
+      "followups": [
+        {
+          "event": 9,
+          "clinic": false,
+          "route": true,
+          "patientCount": 1,
+          "debt": 0,
+          "boats": 1,
+          "favor": 0
+        },
+        {
+          "event": 10,
+          "clinic": false,
+          "route": true,
+          "patientCount": 1,
+          "debt": 0,
+          "boats": 1,
+          "favor": 0
+        },
+        {
+          "event": 11,
+          "clinic": true,
+          "route": true,
+          "patientCount": 0,
+          "debt": 0,
+          "boats": 1,
+          "favor": 0
+        },
+        {
+          "event": 12,
+          "clinic": true,
+          "route": true,
+          "patientCount": 0,
+          "debt": 0,
+          "boats": 1,
+          "favor": 0
+        }
+      ],
+      "ending": 1,
+      "tick": 2830,
+      "world": "a20812ab6f904bf1b4135eba8b2645be6ffcfa0d44bf3da5fc620fd7bed660bb",
+      "calls": 0
+    },
+    {
+      "branch": 2,
+      "arrival": [
+        true,
+        false
+      ],
+      "depart": 715,
+      "eta": [
+        755,
+        830
+      ],
+      "followups": [
+        {
+          "event": 9,
+          "clinic": true,
+          "route": false,
+          "patientCount": 0,
+          "debt": 0,
+          "boats": 1,
+          "favor": 1
+        },
+        {
+          "event": 10,
+          "clinic": true,
+          "route": false,
+          "patientCount": 0,
+          "debt": 8,
+          "boats": 1,
+          "favor": 1
+        },
+        {
+          "event": 11,
+          "clinic": true,
+          "route": false,
+          "patientCount": 0,
+          "debt": 8,
+          "boats": 1,
+          "favor": 1
+        },
+        {
+          "event": 12,
+          "clinic": true,
+          "route": false,
+          "patientCount": 0,
+          "debt": 8,
+          "boats": 1,
+          "favor": 1
+        }
+      ],
+      "ending": 2,
+      "tick": 2830,
+      "world": "9a01265b40c1ffd2f88cc0ad3665df5427c3d6f9d10a5be40658656a455efeab",
+      "calls": 0
+    },
+    {
+      "branch": 3,
+      "arrival": [
+        true,
+        true
+      ],
+      "depart": 715,
+      "eta": [
+        755,
+        780
+      ],
+      "followups": [
+        {
+          "event": 9,
+          "clinic": true,
+          "route": true,
+          "patientCount": 0,
+          "debt": 0,
+          "boats": 0,
+          "favor": 0
+        },
+        {
+          "event": 10,
+          "clinic": true,
+          "route": true,
+          "patientCount": 0,
+          "debt": 0,
+          "boats": 0,
+          "favor": 0
+        },
+        {
+          "event": 11,
+          "clinic": true,
+          "route": true,
+          "patientCount": 0,
+          "debt": 0,
+          "boats": 0,
+          "favor": 0
+        },
+        {
+          "event": 12,
+          "clinic": true,
+          "route": true,
+          "patientCount": 0,
+          "debt": 0,
+          "boats": 1,
+          "favor": 0
+        }
+      ],
+      "ending": 0,
+      "tick": 2830,
+      "world": "e77aaf933fd4b5e21d8d731cf3a7c0a7ab004a8b57be7137bcd2054e4846d0a9",
+      "calls": 0
+    }
+  ],
+  "checkpoint": "a937d686be41cc6f78d0dc2496f55b6d69d81dfd1aefd9362e06343a81836c15"
+}

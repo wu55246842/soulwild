@@ -1,0 +1,348 @@
+{
+  "engine": "64c7fbbe7866df85fd30ea9ed2e54fead663ed9d4c02ae9eef04c2d0777c0328",
+  "routes": [
+    {
+      "seed": 741,
+      "difficulty": 1,
+      "decisions": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tick": 3093,
+      "calls": 0,
+      "surveys": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "rescues": [
+        1,
+        1,
+        1
+      ],
+      "challenges": [
+        {
+          "cleared": true,
+          "damage": 0,
+          "event": 17,
+          "pattern": [
+            1,
+            0,
+            2,
+            0
+          ],
+          "plays": [
+            1,
+            0,
+            2
+          ],
+          "progress": 3,
+          "required": 3,
+          "retreat": false
+        },
+        {
+          "cleared": true,
+          "damage": 0,
+          "event": 23,
+          "pattern": [
+            2,
+            1,
+            0,
+            1
+          ],
+          "plays": [
+            2,
+            1
+          ],
+          "progress": 3,
+          "required": 3,
+          "retreat": false
+        }
+      ],
+      "hired": 6
+    },
+    {
+      "seed": 0,
+      "difficulty": 2,
+      "decisions": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2
+      ],
+      "tick": 3076,
+      "calls": 0,
+      "surveys": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "rescues": [
+        2,
+        2,
+        2
+      ],
+      "challenges": [
+        {
+          "cleared": true,
+          "damage": 0,
+          "event": 17,
+          "pattern": [
+            0,
+            2,
+            1,
+            2
+          ],
+          "plays": [
+            0,
+            2,
+            1
+          ],
+          "progress": 4,
+          "required": 4,
+          "retreat": false
+        },
+        {
+          "cleared": true,
+          "damage": 0,
+          "event": 23,
+          "pattern": [
+            1,
+            0,
+            2,
+            0
+          ],
+          "plays": [
+            1,
+            0,
+            2,
+            0
+          ],
+          "progress": 4,
+          "required": 4,
+          "retreat": false
+        }
+      ],
+      "hired": 0
+    },
+    {
+      "seed": 49283,
+      "difficulty": 0,
+      "decisions": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "tick": 3070,
+      "calls": 0,
+      "surveys": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "rescues": [
+        1,
+        1,
+        1
+      ],
+      "challenges": [
+        {
+          "cleared": false,
+          "damage": 0,
+          "event": 17,
+          "pattern": [
+            2,
+            1,
+            0,
+            1
+          ],
+          "plays": [
+            3
+          ],
+          "progress": 0,
+          "required": 2,
+          "retreat": true
+        },
+        {
+          "cleared": false,
+          "damage": 0,
+          "event": 23,
+          "pattern": [
+            0,
+            2,
+            1,
+            2
+          ],
+          "plays": [
+            3
+          ],
+          "progress": 1,
+          "required": 2,
+          "retreat": true
+        }
+      ],
+      "hired": 0
+    },
+    {
+      "seed": 4294967295,
+      "difficulty": 2,
+      "decisions": [
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2
+      ],
+      "tick": 3004,
+      "calls": 0,
+      "surveys": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "rescues": [
+        0,
+        0,
+        0
+      ],
+      "challenges": [
+        {
+          "cleared": false,
+          "damage": 64,
+          "event": 17,
+          "pattern": [
+            0,
+            2,
+            1,
+            2
+          ],
+          "plays": [
+            1,
+            0,
+            2,
+            0
+          ],
+          "progress": 1,
+          "required": 4,
+          "retreat": true
+        },
+        {
+          "cleared": false,
+          "damage": 64,
+          "event": 23,
+          "pattern": [
+            1,
+            0,
+            2,
+            0
+          ],
+          "plays": [
+            2,
+            1,
+            0,
+            1
+          ],
+          "progress": 0,
+          "required": 4,
+          "retreat": true
+        }
+      ],
+      "hired": 0
+    }
+  ],
+  "mainOptions": 51
+}

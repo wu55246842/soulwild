@@ -1,0 +1,106 @@
+{
+  "version": "0.8.9-preview",
+  "archive": "c048e71e6be4d794aeea5aca60a2615049465b2e903378af8ad338c75ebf2bbd",
+  "engine": "d7910decb297c7bc069a31c41b9e63b0c3ea41a8fe01754c0d66fae5b6a88995",
+  "releaseApproved": false,
+  "unresolved": {
+    "R01": "two clean devices and removal records",
+    "R02": "human campaign on a disconnected device and recording",
+    "R03": "51 choices and 6 deliveries verified on 0.8.9. Repeat on the final candidate",
+    "R04": "independent player observations and follow-up comparison",
+    "R05": "system fault and recovery review on isolated hardware",
+    "R06": "1080p frame trace and minimum hardware decision",
+    "R07": "continuous 24-hour run, memory and cold-restart review",
+    "R08": "visual, input and sound review on 12 display settings",
+    "R09": "network evidence and billing review",
+    "R10": "manual rights review, signing and deployment rehearsal",
+    "R11": "unresolved reboot incidents and intermittent exits"
+  },
+  "field": {
+    "version": "0.8.9-preview",
+    "engine": "d7910decb297c7bc069a31c41b9e63b0c3ea41a8fe01754c0d66fae5b6a88995",
+    "observations": {
+      "observed": 0,
+      "independentGuidance": 0,
+      "consequenceAndAlternative": 0,
+      "choseToContinue": 0,
+      "thresholdsReached": false
+    },
+    "deviceRecords": 0,
+    "displayRecords": 0,
+    "completedSessions": 0,
+    "failed": [],
+    "partial": [],
+    "missing": [
+      "A",
+      "B",
+      "V01",
+      "V02",
+      "V03",
+      "V04",
+      "V05",
+      "V06",
+      "V07",
+      "V08",
+      "V09",
+      "V10",
+      "V11",
+      "V12",
+      "P01",
+      "P02",
+      "P03",
+      "P04",
+      "P05",
+      "P06",
+      "P07",
+      "P08",
+      "P09",
+      "P10"
+    ],
+    "activeMinutes": [],
+    "releaseApproved": false,
+    "inTargetDuration": 0,
+    "withoutCompletedJourney": []
+  },
+  "endurance": null,
+  "archivedInterrupted": [
+    {
+      "build": "0.8.5-preview-r2",
+      "lastTick": 32744
+    },
+    {
+      "build": "0.8.6-preview",
+      "lastTick": 21943
+    }
+  ],
+  "checks": {
+    "mainOptions": 51,
+    "relationshipDeliveries": 6,
+    "automatedJourneys": [
+      {
+        "lang": "zh",
+        "events": 24,
+        "ending": 0
+      },
+      {
+        "lang": "en",
+        "events": 24,
+        "ending": 2
+      }
+    ],
+    "outcomes": [
+      0,
+      1,
+      2,
+      0
+    ],
+    "syntheticHistories": 10,
+    "daysAfterConstruction": 480,
+    "serviceAssignments": 24,
+    "fairsPerSeason": 5,
+    "syntheticButtonRoutes": 3,
+    "offlineCampaigns": 72,
+    "desktopStarts": 5,
+    "portableCases": 9
+  }
+}

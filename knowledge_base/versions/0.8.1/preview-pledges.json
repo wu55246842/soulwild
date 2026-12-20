@@ -1,0 +1,85 @@
+{
+  "engine": "3261be83993237e63fb1169731fcd9b041e02f67d3e9a114ffb8399b0d1888e2",
+  "previous": "f7c08402bc17beb6a068d09ba8391890ab0837008bd33a42cc58420cc010750b",
+  "migration": [
+    7,
+    9
+  ],
+  "oldWriteBlocked": true,
+  "checkpoint": 95,
+  "pending": {
+    "agent": 0,
+    "canceled": false,
+    "delivered": null,
+    "deposit": 0,
+    "due": 250,
+    "island": 0,
+    "origin": 95,
+    "reward": 6,
+    "serial": 1
+  },
+  "recovered": true,
+  "extension": {
+    "arrived": 150,
+    "benefit": 2224,
+    "event": 2,
+    "missed": null,
+    "notice": 95,
+    "order": 1,
+    "signed": 0,
+    "via_agent": false
+  },
+  "receipt": {
+    "agent": 0,
+    "canceled": false,
+    "delivered": 150,
+    "deposit": 0,
+    "due": 250,
+    "island": 0,
+    "origin": 95,
+    "reward": 6,
+    "serial": 1
+  },
+  "replayBlocked": true,
+  "depositGold": 197,
+  "dues": [
+    [
+      0,
+      3731,
+      6
+    ],
+    [
+      1,
+      3719,
+      1
+    ],
+    [
+      2,
+      3720,
+      22
+    ]
+  ],
+  "repair": {
+    "arrived": 3730,
+    "benefit": null,
+    "event": 2,
+    "missed": 1352,
+    "notice": null,
+    "order": 2,
+    "signed": 0,
+    "via_agent": false
+  },
+  "repairReceipt": {
+    "agent": 0,
+    "canceled": false,
+    "delivered": 3730,
+    "deposit": 4,
+    "due": 3856,
+    "island": 0,
+    "origin": 3668,
+    "reward": 6,
+    "serial": 2
+  },
+  "refundGold": 232,
+  "calls": 0
+}

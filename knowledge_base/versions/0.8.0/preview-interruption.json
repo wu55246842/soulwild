@@ -1,0 +1,10 @@
+{
+  "engine": "ce5e261ea97ee3de8bef8c3773e3e4c0e81f16c96305a0c520348ebdd61e78fc",
+  "temporaryWriteRejected": true,
+  "primaryUnchanged": true,
+  "lastSeenTick": 110,
+  "checkpoint": 108,
+  "herbsAdded": 4,
+  "recoveredArrival": 173,
+  "calls": 0
+}

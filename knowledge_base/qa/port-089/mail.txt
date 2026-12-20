@@ -1,0 +1,10 @@
+
+running 4 tests
+test mail::tests::delegate_at_signal_no_spend_and_return_to_guided ... ok
+test mail::tests::private_memory_reject_stale_and_damaged_offers ... ok
+test mail::tests::three_letters_all_chapters_three_levels_four_seeds ... 12 campaigns, 36 letters, 26 on time, 10 late
+ok
+test mail::tests::tide_boundary_letter_pays_only_after_the_reply ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 96 filtered out; finished in 0.53s
+

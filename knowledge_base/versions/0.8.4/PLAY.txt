@@ -1,0 +1,59 @@
+灵野 · 风栖群岛  /  Soulwild · Windrest Isles
+Windows x64 　0.8.4 　离线试玩版 / Offline playtest
+
+升级前先退出，复制原存档目录并保留旧程序。故事存档现在为格式 10，旧版不能打开新版保存的旅程。先在空槽开始。
+完整旅程新增三种调查方针。准时优先尽量赶上潮窗，取证优先在能及时抵达时绕路。探灯消耗一格，免除本次调查的海路延误，体力耗尽仍需休息。旁观自动点灯默认关闭。旧旅程沿用性格优先。
+主动模式抵达现场后，可选修复拓印。按数字涂黑连续的格子，组间至少空一格，右键或切换工具可标记空格。再次点同一格可擦除。可随时离开日志，下次继续。提交现场报告后本次拓印结束。
+
+Exit and copy your save folder before upgrading. Keep the old program. Campaign saves now use format 10. Older builds cannot open updated saves.
+Choose Personal style, Meet the tide or Seek evidence in a full voyage. A lamp charge removes sea delays for one survey. Scouts still need rest. Automatic lamp use starts off. Older saves keep Personal style.
+In Guided mode, restore an optional print on arrival. Ink the runs shown in each row and column. Leave gaps between groups. Right-click or switch tools to mark empty squares. Tap again to erase. Closing the journal keeps your work. Filing the report ends this puzzle.
+
+地图上选旅人，打开“修改 Soul 与提示词”。选行动和偏好地点，替换或追加心愿。等候首站预览，确认后保存。行动每三次切换，禁令会跳过冲突的阶段。预览无需联网，物资与任务变化会影响实际路线。
+第七幕先试排四种航次，查看两人的承诺、抵达时刻和风暴后果。预演不限次数，按下方的正式选项才会发船。
+
+Select a traveler on the map and open Edit soul & wish. Choose a task and a preferred area. Replace the wish or append a task, review the first stop, then save. Goals rotate every three actions. Restrictions skip conflicting goals. Forecasts run offline. Supplies and assignments can change your route.
+In event 7, compare four sailings to see promises, arrivals and storm consequences. Only the decision buttons below the preview dispatch the boats.
+
+三章与尾声。等候决定时，日志会显示事件插画。首领、第三章与三种结局有专属旋律。音符菜单可分别调节音乐、海浪和提示音。保存出错时先释放空间，再重试保存，保留原存档和两代备份。
+Chapters and endings. The journal illustrates each story decision. Challenges, chapter three and each ending have their own melodies. Use the music menu to set music, surf and cue volumes. If a save fails, free up space, then retry. Keep your saves and both backups.
+
+私信缺货时可比较五港的库存和价格。价格含绕行费，选港后逐件买入，再回到私信确认。诊所缺药时，旅人会等公账备足 2 株药再代签亲送。在人物页可随时收回或开启旁观授权，已签承诺仍然有效。
+Short on cargo? Compare stock and prices across all five ports. Detours are included. Buy one item at a time, then return to the letter. Travelers wait for 2 shared herbs before promising a clinic delivery. Change Watch authority in People at any time. Existing promises still stand.
+
+六封私信。新完整旅程先在人物页签约，再到集市派指定旅人送货。确认约定事件前必须送达，可提前通知延期一次。错过期限会失去信任，补送时的 4 金押金在送达或召回时退还。旁观时默认由你答复，开局可单独授权旅人动用公款代办。
+Six letters. In a new full campaign, sign in People, then dispatch the named traveler at Market. Arrive before confirming the listed event or give notice to extend once. Missing costs trust. A 4 gold deposit for a make-up trip is refunded upon arrival or recall. You control letters even in Watch unless you authorize travelers to act and spend shared gold at embarkation.
+
+五港互助会。新完整旅程通关后，在结局页或集市选择支援港口，再继续自由生活。互助默认关闭。加入后每日从结余中捐助，保留公账 90 金、24 粮、12 药和每人 48 金。可随时暂停或换港。首个筹齐 240 金的港口为下一季留下礼物。
+Island guild. After completing a new full campaign, choose a port on the ending or market screen and continue in free play. Aid is off by default. Daily donations leave reserves of 90 shared gold, 24 food, 12 herbs and 48 gold per traveler. Suspend aid or change ports at any time. The first port to raise 240 gold leaves a gift for next season.
+
+五岛值守。在新完整旅程中，点击相邻的亮格为当地队伍指路。A 防灾，P 救人，先取 K 才能进 B。抵达 E 码头才结算。可预览和采纳旅人的路线，也能随时撤离。地图叹号和年表记录后果。
+Island watch. In new full campaigns, pick a lit neighbor to guide the local crew. A protects the site, P rescues people. Take K to enter B. Reach the pier E to keep results. Preview and accept a traveler's plan or withdraw. Check the map and History for consequences.
+
+集市 → 五港粮船。新完整旅程每日 07–09 时可指定首班目的港。优先支援缺粮的港口或为工程提前备粮。按空格暂停后再选。航行途中可存档。交付港口委托可开启两日支援。
+Market → Island supply boats. In new full campaigns choose a first stop between 07 and 09. Relieve a shortage or stock up before building. Pause with Space before choosing. You can save mid-route. Contracts unlock two days of support.
+
+完整旅程中，打开人物 → 三个人的心愿。每位旅人在不同岛屿完成本职工作后，可分三次选择随身装备或支援港口。人物旁的 ✦ 表示可以决定。旧旅程保留原有节奏。
+In new full campaigns, open People → Personal quests. Work on different islands, then choose personal gear or harbor aid at each of three milestones. A ✦ marks a ready decision. Older voyages keep their existing content.
+
+将整个目录解压到本机，双击 Soulwild.exe。需要 Microsoft Edge WebView2 Runtime，端口 4390 需可用。无需 Rust、本地模型或 API Key。
+默认旅程含六次调查。比较直达与绕行的预估步数，派出一位旅人。抵达后选定现场方案，年表可回看。迟到仍可继续。选择简短旅程可只玩主线。
+完整新旅程还包含三次救援。根据接应人的意愿、费用和预计到达时间决定派谁。会合后可消耗药草或护送回村。无人可用时可以赊账请村民接应。旧存档沿用原有节奏。
+选择空位开启三章旅程。主动模式在关键时刻自动暂停。旁观模式由旅人代为决定，点击侧栏的旁观按钮可随时切回主动。点击地图左上角的来信查看目标，打开集市兑换物资，查看年表核对决定。
+J 打开日志，Esc 返回。空格暂停或继续，1、3、8 调整速度。点击头像跟随，拖动地图，滚轮缩放。音符按钮调整音量和低动态效果。语言切换会重新加载界面，请先保存正在编辑的文字。
+H 查看年表，M 群岛全景，左右方向键切换旅人，F 切换跟随。季末报告会汇总五港状况和旅人经历。
+存档在 %LOCALAPPDATA%\Soulwild\saves。通过日志进入存档页，按步数恢复最近的两次备份。保存退出后再移动文件。保留整个存档目录可回退至对应版本。请勿用旧程序直接覆盖新版存档。
+默认离线。自选付费云端会对外发送角色设定、近期行动、相关记忆和状态，请勿在这些字段填写私人信息。密钥仅在本次运行使用。
+心愿可以写“去松针湾送药再去云岬港送药”，每三次普通互动切换目标。开启模型后可在游玩监控查看建议、预计路线与实际落点。临近交付时会先送完当前一单。
+这是开发测试版，未完成多设备、无障碍、长稳和真人验收。请保留备份。未签名，未在 Steam 发布。
+
+Unzip the complete folder, then run Soulwild.exe on Windows x64 with Microsoft Edge WebView2 Runtime. Local port 4390 must be available. No model or API key required.
+The default campaign includes six surveys. Compare direct and detour estimates, send one scout and choose a response on arrival. Late arrivals can continue. History records outcomes. Short mode skips surveys.
+New full voyages include three rescues. Compare volunteers, costs and arrival estimates. At rendezvous, use a herb or escort the traveler home. Villagers can rescue on credit. Older saves keep their original pacing.
+Start a voyage in an empty slot. Guided mode pauses at letters. Auto lets travelers decide. Use the map letter to read objectives, Market to buy goods and History to review choices.
+Try “help Pine Bay then help Cloud Cape” as a wish. Travelers switch every three regular actions. With a model enabled, Activity shows proposed and actual stops. Nearby deliveries take priority over rerouting.
+J opens the journal. Esc returns. Space pauses. 1, 3 and 8 change speed. Click a portrait to follow. Drag and scroll on the map. The music button opens sound and motion settings. Save edits before changing language.
+H opens history, M shows the islands, Left/Right switch travelers, F toggles follow. The season recap shows all five ports and the travelers’ memories.
+Saves are stored at %LOCALAPPDATA%\Soulwild\saves. Open Saves to restore either backup by step number. Exit before copying files. Keep an entire copy with the corresponding executable for rollback.
+Optional paid cloud planning shares character settings, recent actions, relevant memories and status with your provider. Keep personal information out of those fields. Keys are session only.
+Unsigned playtest build. Multi-device, accessibility, endurance and independent playtests are pending. Keep backups. Not released on Steam.

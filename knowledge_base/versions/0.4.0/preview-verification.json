@@ -1,0 +1,107 @@
+{
+  "version": "0.4.0-preview",
+  "archive": "6ce9f86a4486b5f8ba52ce4fffb0ea2d6a18561565414480fab91d5fbc2fcfc7",
+  "engine": "d1f24dd5b14e9e982b536d41335d8e77863c198c88790e6181da67376cdfe87c",
+  "filesVerified": 6,
+  "httpEvents": 24,
+  "mainOptions": 51,
+  "surveys": 6,
+  "rescues": 3,
+  "automaticRescues": 216,
+  "offlineHintPairs": 48,
+  "economySteps": 240000,
+  "missingMealDebits": 0,
+  "worstShortageRecovery": 36,
+  "lateRescuesByDifficulty": [
+    0,
+    0,
+    20
+  ],
+  "rescueRestoredAt": 1191,
+  "rescueMatchesControl": true,
+  "campaignCases": 72,
+  "lateByDifficulty": [
+    2,
+    21,
+    43
+  ],
+  "branchesVerified": 4,
+  "cloudCalls": 0,
+  "migrationAndRollback": [
+    1,
+    2,
+    1,
+    2
+  ],
+  "mockDomRoutes": [
+    "zh",
+    "en"
+  ],
+  "lettersDelivered": 6,
+  "restoredTick": 108,
+  "dependencyNoticeGroups": 73,
+  "syntheticCampaigns": 36,
+  "syntheticTotals": {
+    "rules": {
+      "proposals": 0,
+      "redirected": 0,
+      "resolved": 0,
+      "arrivals": 0,
+      "jobs": 3430,
+      "steps": 45472,
+      "lateSurvey": 21,
+      "lateRescue": 4
+    },
+    "all": {
+      "proposals": 603,
+      "redirected": 185,
+      "resolved": 527,
+      "arrivals": 348,
+      "jobs": 2918,
+      "steps": 44538,
+      "lateSurvey": 15,
+      "lateRescue": 3
+    },
+    "healer": {
+      "proposals": 195,
+      "redirected": 54,
+      "resolved": 185,
+      "arrivals": 185,
+      "jobs": 3102,
+      "steps": 45154,
+      "lateSurvey": 15,
+      "lateRescue": 7
+    }
+  },
+  "personaTraces": 6,
+  "automaticPersonalQuests": 216,
+  "recentUpgrade": [
+    3,
+    4
+  ],
+  "sponsorTransferred": 18,
+  "legacyExperience": [
+    0,
+    0,
+    2
+  ],
+  "manualStages": [
+    9,
+    9
+  ],
+  "endurance": [
+    {
+      "status": "in-progress",
+      "seconds": 481,
+      "samples": 5,
+      "sameProcess": true,
+      "moving": true,
+      "maxGapSeconds": 300,
+      "maxPrivateBytes": 5402624,
+      "medianPrivateBytes": 5226496,
+      "lastTick": 3875,
+      "events": 24
+    }
+  ],
+  "commercialReleaseApproved": false
+}

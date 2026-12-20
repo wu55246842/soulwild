@@ -1,0 +1,96 @@
+{
+  "source": "c210280ea573d970e150e92dda4be49ac3e9aacbfdecd86240b866e0cd592d2e",
+  "mode": "independent island-only hints on a common offline trajectory",
+  "horizon": 300,
+  "paidCalls": 0,
+  "fixtures": {
+    "ready": {
+      "pairs": 12,
+      "changedFirstSite": 12,
+      "deferred": 0,
+      "earlierTarget": 12,
+      "lateFirstAction": 12,
+      "noFirstAction": 0,
+      "baseline": {
+        "targetReached": 10,
+        "roleTaskAtTarget": 10,
+        "jobs": 66,
+        "actions": 125,
+        "renown": 348
+      },
+      "suggested": {
+        "targetReached": 12,
+        "roleTaskAtTarget": 12,
+        "jobs": 53,
+        "actions": 105,
+        "renown": 278
+      }
+    },
+    "finishing": {
+      "pairs": 12,
+      "changedFirstSite": 0,
+      "deferred": 12,
+      "earlierTarget": 10,
+      "lateFirstAction": 0,
+      "noFirstAction": 0,
+      "baseline": {
+        "targetReached": 10,
+        "roleTaskAtTarget": 10,
+        "jobs": 66,
+        "actions": 124,
+        "renown": 348
+      },
+      "suggested": {
+        "targetReached": 12,
+        "roleTaskAtTarget": 12,
+        "jobs": 60,
+        "actions": 113,
+        "renown": 308
+      }
+    },
+    "injured": {
+      "pairs": 12,
+      "changedFirstSite": 0,
+      "deferred": 0,
+      "earlierTarget": 7,
+      "lateFirstAction": 0,
+      "noFirstAction": 0,
+      "baseline": {
+        "targetReached": 10,
+        "roleTaskAtTarget": 10,
+        "jobs": 61,
+        "actions": 129,
+        "renown": 314
+      },
+      "suggested": {
+        "targetReached": 10,
+        "roleTaskAtTarget": 10,
+        "jobs": 57,
+        "actions": 124,
+        "renown": 300
+      }
+    },
+    "hungry": {
+      "pairs": 12,
+      "changedFirstSite": 0,
+      "deferred": 0,
+      "earlierTarget": 12,
+      "lateFirstAction": 0,
+      "noFirstAction": 0,
+      "baseline": {
+        "targetReached": 10,
+        "roleTaskAtTarget": 10,
+        "jobs": 62,
+        "actions": 128,
+        "renown": 326
+      },
+      "suggested": {
+        "targetReached": 12,
+        "roleTaskAtTarget": 12,
+        "jobs": 51,
+        "actions": 113,
+        "renown": 266
+      }
+    }
+  }
+}

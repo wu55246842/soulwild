@@ -1,0 +1,39 @@
+{
+  "snapshot": "27981b98cc62655d2f4fae69e6583cc1047bdabcd4e7fd0c5fde25c5735912ea",
+  "files": 107,
+  "engine": "64c7fbbe7866df85fd30ea9ed2e54fead663ed9d4c02ae9eef04c2d0777c0328",
+  "commands": [
+    [
+      "cargo",
+      "fmt",
+      "--check"
+    ],
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "--release",
+      "--locked",
+      "--quiet",
+      "-j",
+      "2"
+    ],
+    [
+      "node",
+      "tests/ui.cjs"
+    ],
+    [
+      "node",
+      "tests/trace-ui.cjs"
+    ],
+    [
+      "python",
+      "knowledge_base/build.py",
+      "--check"
+    ]
+  ],
+  "preexistingTarget": false,
+  "privateSaveRequired": false,
+  "offlineCargoCache": true,
+  "cleanHardware": false
+}

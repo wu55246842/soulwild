@@ -348,6 +348,7 @@
       }
       #samples {
         display: flex;
+        flex-wrap: wrap;
         gap: 5px;
       }
       #samples button {
@@ -481,6 +482,7 @@
       #apiError {
         color: #ffb88b;
       }
+      /* STYLE */
     </style>
   </head>
   <body>
@@ -510,12 +512,16 @@
         ><button data-speed="1">1×</button><button data-speed="3">3×</button
         ><button data-speed="8">8×</button>
       </nav>
-      <button id="new">新世界</button><button id="quit">保存退出</button>
+      <button id="book">航海日志</button>
+      <button id="lang">EN</button>
+      <button id="sound" aria-label="音乐 / Music">♫</button>
+      <button id="quit">保存退出</button>
     </header>
     <main>
       <section>
         <canvas id="map"></canvas>
         <div class="floating" id="place"></div>
+        <button id="mission" class="floating" hidden></button>
         <svg id="compass" width="54" height="75" viewBox="0 0 54 75">
           <text
             x="27"
@@ -540,6 +546,7 @@
         <div id="tip" hidden class="floating"></div>
       </section>
       <aside>
+        <div id="dock" class="block"></div>
         <div class="block">
           <div class="row">
             <h2>旅人</h2>
@@ -570,10 +577,23 @@
         </div>
       </aside>
     </main>
-    <dialog id="editor">
+    <dialog id="journal" aria-labelledby="caption">
+      <div class="journalHead">
+        <div>
+          <small>SOULWILD　 /　 ARCHIPELAGO</small>
+          <h2 id="caption"></h2>
+        </div>
+        <button id="back">返回地图</button>
+      </div>
+      <div id="tabs"></div>
+      <div id="warning" role="alert"></div>
+      <div id="paper"></div>
+      <button id="new" hidden>新世界</button>
+    </dialog>
+    <dialog id="editor" aria-labelledby="editTitle">
       <form id="form">
         <div class="row">
-          <h2>旅人设定</h2>
+          <h2 id="editTitle">旅人设定</h2>
           <button type="button" id="close">取消</button>
         </div>
         <label for="name">姓名</label
@@ -582,6 +602,7 @@
         ><textarea id="soul" rows="3" required maxlength="300"></textarea>
         <label for="prompt">提示词 · 你希望旅人做什么？</label
         ><textarea id="prompt" rows="3" required maxlength="300"></textarea>
+        <div id="wishTools" class="actions"></div>
         <div id="samples">
           <button type="button">寻宝者</button
           ><button type="button">灯塔匠</button
@@ -589,12 +610,14 @@
           ><button type="button">守林人</button>
         </div>
         <p>
-          可探索遗迹、赚钱、修灯塔、狩猎、钓鱼、采药、伐木、采矿、助人或采果。试试“去松针湾探索遗迹”。用“先…再…”分配多段任务，每完成三次互动切换一次。开启云端后，设定和近况会发送给阿里云百炼。
+          可探索遗迹、赚钱、修灯塔、狩猎、钓鱼、采药、伐木、采矿、助人或采果。试试“去松针湾探索遗迹”。用“先…再…”分配多段任务，每完成三次互动切换一次。开启云端后，设定与近况会发送给所选模型服务。
         </p>
-        <button class="primary" style="width: 100%">保存并重新规划</button>
+        <div id="wishPlan" aria-live="polite"></div>
+        <div id="editAlert" role="alert"></div>
+        <button id="commitWish" class="primary" style="width: 100%">保存并重新规划</button>
       </form>
     </dialog>
-    <div id="status" hidden></div>
+    <div id="status" role="status" hidden></div>
     <dialog id="monitor">
       <div class="row">
         <h2>游玩监控</h2>
@@ -609,7 +632,7 @@
       <div id="usage"></div>
       <small id="apiError" role="alert"></small>
       <form id="cloudForm" autocomplete="off">
-        <label for="apiKey">阿里云百炼 · 北京区 API Key</label>
+        <label for="apiKey">OpenRouter 或阿里云百炼北京区 API Key</label>
         <input
           id="apiKey"
           type="password"
@@ -625,18 +648,21 @@
           type="number"
           min="1"
           max="3000"
-          value="900"
+          value="90"
           required
         />
-        <button class="primary" id="connect">启用付费 API · qwen-flash</button>
+        <button class="primary" id="connect">启用付费 API</button>
       </form>
       <p>
-        启用后，旅人的 Soul、提示词、最近三条手记与状态会发往阿里云。每人约 5
+        OpenRouter 密钥（sk-or- 开头）使用 DeepSeek V4 Flash，其他密钥使用百炼
+        Qwen Flash。启用后，旅人的
+        Soul、提示词、最近三条手记与状态会发往对应服务。每人约 5
         分钟一次，修改设定或重建世界会提前请求。暂停时不发起新请求。关闭标签页仍会运行，点击停用
         API 可停止后续请求。
       </p>
       <small
-        >密钥不写入存档。费用按接口返回的用量估算，以百炼账单为准。请求失败或次数用尽后，旅人仍会自主行动。</small
+        >密钥不写入存档。OpenRouter
+        费用按接口回传累计，百炼按标价估算。更换服务商需重启。用尽额度后旅人仍会自主行动。</small
       >
     </dialog>
     <dialog id="bye">
@@ -670,7 +696,8 @@
         notice;
       function toast(t) {
         $("status").hidden = false;
-        $("status").textContent = t;
+        $("status").textContent = tr(t);
+        if ($("journal").open) $("warning").textContent = tr(t);
         clearTimeout(notice);
         notice = setTimeout(() => ($("status").hidden = true), 3000);
       }
@@ -687,36 +714,90 @@
           }),
         );
       }
-      function hero(c, x, y, i, k, step = 0) {
+      function hero(
+        c,
+        x,
+        y,
+        i,
+        k,
+        step = 0,
+        facing = 0,
+        hurt = false,
+        work = false,
+      ) {
+        const pal = {
+          "#": "#203535",
+          a: colors[i],
+          b: ["#a24b36", "#8a4260", "#337894"][i],
+          e: "#2d3a33",
+          f: "#ffe3b9",
+          h: "#fff6cd",
+          l: "#fff0aa",
+          w: "#eee3bf",
+          g: "#8fa45b",
+          r: "#c25738",
+          d: "#6a4434",
+          t: "#b37c44",
+          m: "#a9cad0",
+        };
+        const hat = [
+          ["...###...", "..#aaa#..", ".#ahaaa#.", ".#aaaaa#.", "##bbbbb##"],
+          ["...g.g...", "..#ggg#..", ".#aahaa#.", "##aaaaa##", ".#ddddd#."],
+          ["..##.##..", ".#aa#aa#.", ".#aa#aa#.", ".#bbbbb#.", "##mw#wm##"],
+        ][i];
+        const profile = facing === 1 || facing === -1;
+        const back = facing === 2;
+        const body = [
+          ...hat,
+          back ? ".#ddddd#." : profile ? ".#ddfef#." : ".#fefef#.",
+          back ? "..#ddd#.." : profile ? "..#dfff#." : "..#fff#..",
+          hurt ? ".#wwwww#." : ".#aaaaa#.",
+          work ? ".#bbll#f#" : ".#bblbb#.",
+          hurt ? ".#fwbbb#." : ".#bblbb#.",
+          "..#bbb#..",
+          step ? "..##..##." : "..##.##..",
+        ];
+        const mirror = facing === -1;
         sprite(
           c,
-          [
-            "...###...",
-            "..#aaa#..",
-            ".#ahaaa#.",
-            ".#aaaaa#.",
-            "##bbbbb##",
-            ".#fefef#.",
-            "..#fff#..",
-            ".#aaaaa#.",
-            ".#bblbb#.",
-            ".#bblbb#.",
-            "..#bbb#..",
-            step ? "..##..##." : "..##.##..",
-          ],
-          {
-            "#": "#203535",
-            a: colors[i],
-            b: ["#a24b36", "#8a4260", "#337894"][i],
-            e: "#2d3a33",
-            f: "#ffe3b9",
-            h: "#fff6cd",
-            l: "#fff0aa",
-          },
+          mirror ? body.map((row) => [...row].reverse().join("")) : body,
+          pal,
           x - 4 * k,
           y - 12 * k,
           k,
         );
+        const pack = [
+          ["...#w#", "..#ww#", ".#ww#.", "#rr#..", "#ww#..", ".##..."],
+          [".g..g.", "gg.gg.", ".ggg.g", "#tttt#", "#dttd#", ".#dd#."],
+          ["#mmm#.", "#mmm#.", "..d...", "#tttt#", "#dmmd#", ".#dd#."],
+        ][i];
+        sprite(
+          c,
+          mirror ? pack.map((s) => [...s].reverse().join("")) : pack,
+          pal,
+          x + (back ? -2 : mirror ? 1 : -6) * k,
+          y - 8 * k,
+          k,
+        );
+        if (hurt) {
+          sprite(
+            c,
+            ["..rrr..", "..rwr..", "rrwwwrr", "..rwr..", "..rrr.."],
+            pal,
+            x - 3 * k,
+            y - 18 * k,
+            k,
+          );
+        } else if (work) {
+          sprite(
+            c,
+            ["..l..", "..h..", "lhwhl", "..h..", "..l.."],
+            pal,
+            x + 4 * k,
+            y - 12 * k,
+            k,
+          );
+        }
       }
       function tree(c, x, y, k = 1) {
         sprite(
@@ -916,7 +997,8 @@
           c.width = w;
           c.height = h;
         }
-        const progress = Math.min(1, (now - started) / 370);
+        const progress = reduced ? 1 : Math.min(1, (now - started) / 370);
+        if (reduced) now = 0;
         function pos(i) {
           const a = game.agents[i],
             v = old[i] ?? a.pos;
@@ -986,7 +1068,48 @@
             Math.round(y - rows.length * k + 6),
             k,
           );
-          if (major && scale >= 18) labels.push([x, y + 24, s.name]);
+          if (major && scale >= 18) labels.push([x, y + 24, tr(s.name)]);
+          if (s.kind === "village" && game.voyage?.works) {
+            if (watchRisk(game.voyage, s.island - 1)) {
+              const end = game.voyage.alerts[s.island - 1].closed + 720;
+              label(
+                x,
+                y - 66,
+                "! " + watchText(s.island - 1)[0] + " · " + (end - game.tick),
+                "#ffae87",
+              );
+            }
+            const works = game.voyage.works[s.island - 1];
+            if (works.active)
+              label(
+                x,
+                y - 46,
+                "⚒ " + Math.max(0, works.active.ready - game.tick),
+                "#ffcf83",
+              );
+            works.buildings.forEach((t, i) => {
+              if (t !== null) {
+                const dx = x - 28 + i * 14;
+                rect(ctx, dx, y + 5, 10, 7, "#fff0c1");
+                rect(
+                  ctx,
+                  dx - 1,
+                  y + 2,
+                  12,
+                  4,
+                  ["#7bc583", "#ba6849", "#edad40", "#6395ae"][i],
+                );
+                rect(ctx, dx + 4, y + 7, 3, 5, "#244448");
+              }
+            });
+          }
+          if (
+            s.kind === "village" &&
+            game.voyage?.ports[s.island - 1]?.clinic
+          ) {
+            rect(ctx, x + 8, y - 18, 10, 4, "#edfbce");
+            rect(ctx, x + 11, y - 21, 4, 10, "#edfbce");
+          }
         }
         const hour = (Math.floor(game.tick / 15) + 7) % 24;
         if (hour < 6 || hour >= 19) rect(ctx, 0, 0, w, h, "#1b205849");
@@ -1012,6 +1135,50 @@
         for (let p of [...a.path].reverse()) ctx.lineTo(...point(p));
         ctx.stroke();
         ctx.setLineDash([]);
+        routes();
+        for (const ship of game.voyage?.harbors?.sailings ?? []) {
+          const [x, y] = point(ship.pos),
+            k = scale >= 16 ? 2 : 1;
+          ctx.strokeStyle = "#a3f6cb";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          for (let i = ship.path.length - 1; i >= 0; i--)
+            ctx.lineTo(...point(ship.path[i]));
+          ctx.stroke();
+          sprite(
+            ctx,
+            [
+              "....l....",
+              "...wl....",
+              "..wwlw...",
+              "..wwlww..",
+              "....l....",
+              "..gglgg..",
+              "brrrrrrrb",
+              ".bbbbbbb.",
+              "..ccccc..",
+            ],
+            {
+              l: "#542f23",
+              w: "#fff2bd",
+              g: "#fbc34a",
+              r: "#ac4e33",
+              b: "#53271e",
+              c: "#a3f6cb",
+            },
+            Math.round(x - 4 * k),
+            Math.round(y - 6 * k),
+            k,
+          );
+          if (scale >= 17)
+            label(
+              x,
+              y - 22,
+              "+" + ship.qty + " · " + harborName(ship.to),
+              "#c2ffdd",
+            );
+        }
         if (a.dest !== null) {
           let [x, y] = point(game.sites[a.dest].pos);
           ctx.strokeStyle = "#ffea95";
@@ -1019,6 +1186,7 @@
           ctx.arc(x, y, 19 + Math.sin(now / 200) * 2, 0, 7);
           ctx.stroke();
         }
+        const rescue = activeRescue();
         for (const i of [0, 1, 2].sort(
           (i, j) => Number(i === selected) - Number(j === selected),
         )) {
@@ -1028,6 +1196,19 @@
           let b = game.agents[i],
             k = Math.max(2, Math.round(scale / 9)),
             boat = map.tiles[b.pos] < 2;
+          const together =
+            rescue?.helper != null &&
+            game.agents[rescue.scout].pos === game.agents[rescue.helper].pos;
+          if (together && rescueLocked(i))
+            x += (i === rescue.scout ? -1 : 1) * 6 * k;
+          const hurt = rescue?.scout === i && rescue.stage !== "Approach";
+          const next = b.path.at(-1) ?? b.pos,
+            facing =
+              X(next) !== X(b.pos)
+                ? Math.sign(X(next) - X(b.pos))
+                : Y(next) < Y(b.pos)
+                  ? 2
+                  : 0;
           ctx.fillStyle = "#15353088";
           ctx.beginPath();
           ctx.ellipse(x, y + 5, 5 * k, 4, 0, 0, 7);
@@ -1043,7 +1224,10 @@
             y + 4,
             i,
             k,
-            b.path.length && game.speed && Math.floor(now / 180) % 2,
+            !boat && b.path.length && game.speed && Math.floor(now / 180) % 2,
+            facing,
+            hurt,
+            !boat && b.dest == null && b.tired > 0 && !hurt,
           );
           if (boat)
             sprite(
@@ -1054,7 +1238,7 @@
               y,
               k,
             );
-          label(x, y - 12 * k - 7, b.persona.name, colors[i]);
+          label(x, y - (hurt ? 19 : 12) * k - 7, b.persona.name, colors[i]);
         }
         mini.imageSmoothingEnabled = false;
         mini.drawImage(terrain, 0, 0, 224, 160);
@@ -1100,16 +1284,121 @@
         herb: "采药",
         food: "采果",
       };
+      function planningReport(g, t) {
+        if (!t || !(t.applied || t.stale || t.invalid)) return [];
+        const line = (text) => node("small", text);
+        const rows = [
+          line(
+            L("改道 ", "Rerouted ") +
+              t.redirected +
+              "/" +
+              t.applied +
+              L(" · 按计划完成首个行动 ", " · First action as planned ") +
+              t.followed +
+              "/" +
+              t.first_actions +
+              L(" · 中断 ", " · Interrupted ") +
+              t.interrupted,
+          ),
+          line(
+            L("目标修正 ", "Goals adjusted ") +
+              t.overridden +
+              L(" · 过期 ", " · Stale ") +
+              t.stale +
+              L(" · 无效 ", " · Invalid ") +
+              t.invalid +
+              L(
+                " · 目标岛送药、修灯或探险成功 ",
+                " · Aid, lights or ruins on target island ",
+              ) +
+              t.role_tasks,
+          ),
+        ];
+        const d = t.last;
+        if (!d) return rows;
+        function place(id) {
+          const s = g.sites.find((site) => site.id === id);
+          if (!s) return "—";
+          const village = g.sites.find(
+            (v) => v.island === s.island && v.kind === "village",
+          );
+          return (
+            tr(s.name) +
+            (village && village !== s ? " (" + tr(village.name) + ")" : "")
+          );
+        }
+        const why = {
+          near: L("先完成近处的任务", "Finish nearby work first"),
+          injury: L("受伤，暂缓改道", "Injured, reroute deferred"),
+          food: L("缺粮，暂缓改道", "Low food, reroute deferred"),
+          named: L("按心愿指定的地点规划", "Named place takes priority"),
+          wish: L("遵守心愿与禁令", "Adjusted to wishes and bans"),
+          route: L("按现有资源规划", "Planned with available supplies"),
+        }[d.reason];
+        const status = {
+          pending: L("等待完成", "Pending"),
+          arrived: L("抵达目标岛", "On target island"),
+          elsewhere: L("在另一座岛完成", "Completed elsewhere"),
+          done: L("完成", "Completed"),
+          reload: L("重新载入", "Reloaded"),
+          switch: L("切换规划方式", "Planner changed"),
+          edit: L("玩家已修改设定", "Traveler edited"),
+          replaced: L("已有新建议", "Superseded"),
+        }[d.status];
+        rows.push(
+          line(
+            L("最近建议 ", "Last suggestion ") +
+              tr(d.proposed) +
+              " → " +
+              tr(d.accepted) +
+              " · " +
+              why,
+          ),
+        );
+        rows.push(
+          line(
+            L("预计下一站 ", "Projected next stop ") +
+              place(d.before) +
+              " → " +
+              place(d.after),
+          ),
+        );
+        if (d.first != null)
+          rows.push(
+            line(
+              L("实际首站 ", "First action ") +
+                place(d.first) +
+                " · +" +
+                d.delay +
+                L(" 步", " steps"),
+            ),
+          );
+        rows.push(
+          line(
+            status +
+              (d.actual == null
+                ? ""
+                : " · " +
+                  place(d.actual) +
+                  " · +" +
+                  d.elapsed +
+                  L(" 步", " steps")),
+          ),
+        );
+        return rows;
+      }
       function updateMonitor(g) {
         const c = g.cloud,
           s = c.stats;
         const state = !c.active
           ? "API 未启用"
-          : s.calls >= c.limit
-            ? "次数已用尽"
-            : !g.speed
-              ? "云端暂停"
-              : "云端已启用";
+          : c.exhausted
+            ? "预算已用尽"
+            : s.calls >= c.limit
+              ? "次数已用尽"
+              : !g.speed
+                ? "云端暂停"
+                : "云端已启用";
         $("watch").textContent = "游玩监控与 API · " + state;
         if (!$("monitor").open) return;
         $("duration").textContent =
@@ -1137,6 +1426,28 @@
               node("small", top || a.reason),
               node(
                 "small",
+                p.special
+                  ? L("另完成特殊任务 ", "Special tasks ") + p.special
+                  : "",
+              ),
+              node(
+                "small",
+                p.chosen
+                  ? "最近选岛 " +
+                      p.chosen +
+                      " · 计划 " +
+                      p.model_plans +
+                      " · 顺延 " +
+                      (p.deferred || 0) +
+                      " · 到达 " +
+                      (p.resolved
+                        ? p.arrivals + "/" + p.resolved
+                        : L("尚待完成", "pending"))
+                  : "",
+              ),
+              ...planningReport(g, p.tracking),
+              node(
+                "small",
                 (gap > 300 ? "⚠ 检查路线 · " : "") +
                   "距上次互动 " +
                   gap +
@@ -1149,6 +1460,11 @@
           }),
         );
         $("usage").textContent =
+          (c.router
+            ? "OpenRouter · DeepSeek V4 Flash\n"
+            : c.active
+              ? "百炼 · Qwen Flash\n"
+              : "") +
           state +
           " · " +
           s.calls +
@@ -1162,11 +1478,26 @@
           s.input +
           "　输出 " +
           s.output +
-          " tokens　约 ¥" +
-          ((s.input * 0.15 + s.output * 1.5) / 1e6).toFixed(5) +
+          " tokens　" +
+          (c.router
+            ? "\n已回报 $" +
+              s.usd.toFixed(8) +
+              " / $" +
+              c.budget.toFixed(2) +
+              (s.unpriced ? " · " + s.unpriced + " 次费用未知" : "")
+            : "约 ¥" + ((s.input * 0.15 + s.output * 1.5) / 1e6).toFixed(5)) +
           (s.latency_ms ? "\n最近响应 " + s.latency_ms + " ms" : "") +
           (s.missing_usage ? "　有 " + s.missing_usage + " 次用量未知" : "") +
-          (s.error ? "\n" + s.error + " · 请检查密钥、额度或网络" : "");
+          (s.error
+            ? "\n" +
+              tr(s.error) +
+              (s.error.startsWith("监控")
+                ? L(
+                    " · 请检查磁盘空间和目录权限",
+                    " · Check disk space and folder access",
+                  )
+                : " · 请检查密钥、额度或网络")
+            : "");
         $("cloudForm").hidden = c.active;
         $("disconnect").hidden = !c.active;
         $("limit").min = s.calls + 1;
@@ -1188,6 +1519,10 @@
         const key = $("apiKey").value.trim(),
           limit = Number($("limit").value);
         $("apiKey").value = "";
+        if (!/^sk-[a-zA-Z0-9_-]+$/.test(key)) {
+          $("apiError").textContent = "请检查密钥格式。";
+          return;
+        }
         $("connect").disabled = true;
         $("apiError").textContent = (await command({
           action: "Connect",
@@ -1212,7 +1547,9 @@
             ? "正在思考…"
             : a.mind.model
               ? g.cloud.active
-                ? "云端 Qwen + 规划器"
+                ? g.cloud.router
+                  ? "DeepSeek Flash + 规划器"
+                  : "云端 Qwen + 规划器"
                 : "本地 Qwen + 规划器"
               : "本地规划器";
         $("mind").textContent = a.mind.nature + "  /  " + a.mind.aim;
@@ -1286,6 +1623,8 @@
             return e;
           }),
         );
+        journalUpdate();
+        localize();
       }
       let seq = 0,
         stopped = false;
@@ -1303,6 +1642,10 @@
             map = m;
             landscape();
             game = null;
+          }
+          if (game?.slot !== g.slot || game?.voyage?.id !== g.voyage?.id) {
+            game = null;
+            old = [];
           }
           if (game?.tick !== g.tick) {
             old = game?.agents.map((a) => a.pos) || [];
@@ -1333,9 +1676,13 @@
             seq++;
             clearInterval(timer);
             $("bye").showModal();
+            if (game.desktop) window.chrome?.webview?.postMessage("saved");
             return true;
           }
-          if (!saved) toast("已应用，但存档写入失败");
+          if (!saved) {
+            toast("存档写入失败，请重试");
+            return false;
+          }
           await poll();
           return true;
         } catch {
@@ -1351,37 +1698,100 @@
               command({ action: "Speed", value: +b.dataset.speed })),
         );
       $("quit").onclick = () => {
-        if (confirm("保存世界，停止所有旅人和后续模型请求？"))
+        if (confirm(tr("保存世界，停止所有旅人和后续模型请求？")))
           command({ action: "Quit" });
       };
       $("bye").oncancel = (e) => e.preventDefault();
       $("new").onclick = () => {
-        if (confirm("保留三名旅人设定，重新生成群岛？现有进度将被覆盖。"))
+        if (confirm(tr("保留三名旅人设定，重新生成群岛？现有进度将被覆盖。")))
           command({
             action: "New",
             seed: crypto.getRandomValues(new Uint32Array(1))[0],
           });
       };
+      let editing, previewSeq = 0, previewTimer, committing = false;
+      const wishData = () => ({
+        name: $("name").value.trim(),
+        soul: $("soul").value.trim(),
+        prompt: $("prompt").value.trim(),
+      });
+      function schedulePreview() {
+        const id = ++previewSeq;
+        if (previewTimer) clearTimeout(previewTimer);
+        $("editAlert").textContent = "";
+        $("wishPlan").replaceChildren();
+        const persona = wishData();
+        if (Object.values(persona).some((v) => !v)) return;
+        const body = { ...editing.key, action: "PreviewWish", persona };
+        previewTimer = setTimeout(async () => {
+          try {
+            const r = await fetch("/command", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(body),
+            });
+            if (!r.ok) throw Error();
+            const plan = await r.json();
+            if (id !== previewSeq || !$("editor").open) return;
+            showWish(plan);
+          } catch {
+            if (id === previewSeq && $("editor").open)
+              $("editAlert").textContent = L(
+                "暂时无法预览。旅人若正在执行任务，请稍后重新打开设定。",
+                "Preview unavailable. If the traveler is on duty, reopen after the assignment.",
+              );
+          }
+        }, 220);
+      }
       $("edit").onclick = () => {
         if (game) {
-          for (let [k, v] of Object.entries(game.agents[selected].persona))
+          const a = game.agents[selected];
+          editing = {
+            key: {index: selected, generation: game.generation, revision: a.revision},
+            original: a.persona,
+          };
+          for (let [k, v] of Object.entries(a.persona))
             $(k).value = v;
+          wishTools();
           $("editor").showModal();
+          schedulePreview();
         }
       };
-      $("close").onclick = () => $("editor").close();
+      for (const k of ["name", "soul", "prompt"]) $(k).oninput = schedulePreview;
+      $("editor").onclose = () => {
+        previewSeq++;
+        if (previewTimer) clearTimeout(previewTimer);
+      };
+      function discardEdits() {
+        const original = editing.original;
+        if (committing) return false;
+        return (
+          ["name", "soul", "prompt"].every((k) => $(k).value === original[k]) ||
+          confirm(
+            L("放弃未保存的旅人设定？", "Discard your unsaved traveler edits?"),
+          )
+        );
+      }
+      $("close").onclick = () => {
+        if (discardEdits()) $("editor").close();
+      };
+      $("editor").oncancel = (e) => {
+        if (!discardEdits()) e.preventDefault();
+      };
       $("form").onsubmit = async (e) => {
         e.preventDefault();
-        const persona = {
-          name: $("name").value.trim(),
-          soul: $("soul").value.trim(),
-          prompt: $("prompt").value.trim(),
-        };
-        if (Object.values(persona).some((t) => !t)) return;
-        if (await command({ action: "Edit", index: selected, persona })) {
+        const persona = wishData();
+        if (committing || Object.values(persona).some((t) => !t)) return;
+        previewSeq++;
+        if (previewTimer) clearTimeout(previewTimer);
+        committing = $("commitWish").disabled = true;
+        const ok = await command({ action: "Edit", ...editing.key, persona });
+        committing = $("commitWish").disabled = false;
+        if (ok) {
           $("editor").close();
+          selected = editing.key.index;
           setFollow(true);
-        }
+        } else $("editAlert").textContent = $("status").textContent;
       };
       const samples = [
         ["好奇，喜欢海上的未知世界", "探索遗迹，寻找远古宝物"],
@@ -1392,7 +1802,10 @@
       document.querySelectorAll("#samples button").forEach(
         (b, i) =>
           (b.onclick = () => {
-            [$("soul").value, $("prompt").value] = samples[i];
+            [$("soul").value, $("prompt").value] = en
+              ? presets[[0, 2, 3, 4][i]].slice(3, 5)
+              : samples[i];
+            schedulePreview();
           }),
       );
       function setFollow(v) {
@@ -1401,7 +1814,7 @@
       }
       $("follow").onclick = () => setFollow(!follow);
       function zoom(by) {
-        scale = Math.max(9, Math.min(55, scale + by));
+        scale = Math.max(3, Math.min(55, scale + by));
       }
       $("plus").onclick = () => zoom(4);
       $("minus").onclick = () => zoom(-4);
@@ -1440,15 +1853,16 @@
             Math.max(0, Math.min(e.offsetX + 10, ctx.canvas.width - 220)) +
             "px";
           tip.style.top = Math.max(0, e.offsetY - 64) + "px";
-          tip.textContent =
+          tip.textContent = tr(
             s.name +
-            (s.kind === "tower"
-              ? s.ready > game.tick
-                ? " · 已点亮"
-                : " · 需要 2 木材和 1 铜矿"
-              : s.ready > game.tick
-                ? " · 恢复中"
-                : "");
+              (s.kind === "tower"
+                ? s.ready > game.tick
+                  ? " · 已点亮"
+                  : " · 需要 2 木材和 1 铜矿"
+                : s.ready > game.tick
+                  ? " · 恢复中"
+                  : ""),
+          );
         }
       };
       $("mini").onclick = (e) => {
@@ -1458,6 +1872,9 @@
           cy = (map.h * e.offsetY) / e.target.clientHeight;
         }
       };
+      /* STORY */
+      /* LOCALE */
+      /* VOYAGE */
       requestAnimationFrame(render);
       poll();
       const timer = setInterval(poll, 210);

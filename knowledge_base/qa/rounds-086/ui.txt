@@ -1,0 +1,3 @@
+PASS navigation shortcuts, modal and typing guards, unsaved edits, decision pause
+PASS 24 scenes, both languages, three chapters, 2 challenges, ending, crew, log, market, settings
+PASS drawing, selection, edit, preset, speed, monitoring, API controls, exit

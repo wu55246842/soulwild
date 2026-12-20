@@ -13,6 +13,105 @@ fn destination(game: &Game, index: usize) -> &str {
 }
 
 #[test]
+fn preview_is_read_only_and_matches_the_first_move() {
+    for (s, p, expected, kind) in [
+        ("勇敢，绝不狩猎", "先狩猎再去松针湾送药", "助人", "herb"),
+        (
+            "Brave, no hunting",
+            "Hunt then help Pine Bay",
+            "助人",
+            "herb",
+        ),
+        ("谨慎，绝不伐木", "修灯塔再钓鱼", "钓鱼", "fish"),
+        ("Cautious, no mining", "Build then fish", "钓鱼", "fish"),
+        ("谨慎", "不要狩猎再钓鱼", "钓鱼", "fish"),
+        ("谨慎", "不再狩猎再钓鱼", "钓鱼", "fish"),
+        ("Kind", "Never hunt then help", "助人", "herb"),
+    ] {
+        let mut g = Game::new(741);
+        let before = serde_json::to_vec(&g).unwrap();
+        let data = persona(s, p);
+        let result = g.agents[0].wish_preview(data.clone(), &g);
+        assert_eq!(serde_json::to_vec(&g).unwrap(), before);
+        assert_eq!(result["mind"]["aim"], expected);
+        assert_eq!(result["first"]["kind"], kind);
+        assert_eq!(result["stages"][1]["state"], "active");
+        assert_ne!(result["stages"][0]["state"], "active");
+        g.agents[0].change(data, 0);
+        g.step();
+        let a = &g.agents[0];
+        let id = a.dest.or(a.last_action).unwrap();
+        assert_eq!(result["first"]["site"], g.map.sites[id].id);
+    }
+}
+
+#[test]
+fn unknown_and_forbidden_stages_are_not_promised() {
+    let g = Game::new(741);
+    let p = persona(
+        "Cautious, no fishing",
+        "Sing then fish then explore Lost Garden",
+    );
+    let v = g.agents[0].wish_preview(p, &g);
+    assert_eq!(v["stages"][0]["state"], "unknown");
+    assert_eq!(v["stages"][1]["state"], "blocked");
+    assert_eq!(v["stages"][2]["focus"], "失落花园");
+    assert_eq!(v["first"]["name"], "失落花园");
+    let mut wounded = g.agents[0].clone();
+    wounded.hp = 15;
+    let v = wounded.wish_preview(persona("勇敢", "赚钱"), &g);
+    assert_eq!(v["mind"]["aim"], "赚钱");
+    assert_eq!(v["first"]["kind"], "village");
+    assert_eq!(v["reason"], "回村疗伤");
+}
+
+#[test]
+fn finish_nearby_delivery_first() {
+    let mut g = Game::new(741);
+    let a = &mut g.agents[1];
+    a.bag.herb = 2;
+    a.pos = g.map.sites[0].pos + 4;
+    a.dest = Some(0);
+    a.path = g.map.path(a.pos, g.map.sites[0].pos);
+    assert!(a.suggest(&g.map, 1, 0));
+    assert_eq!(a.dest, Some(0));
+    for _ in 0..5 {
+        g.step();
+    }
+    assert_eq!(g.map.sites[0].level, 2);
+    assert_eq!(g.agents[1].priority, Some(1));
+    for _ in 0..250 {
+        g.step();
+    }
+    assert!(g.map.sites[3].level >= 2);
+}
+
+#[test]
+#[ignore = "requires a local pre-trial save"]
+fn replay_trial() {
+    let mut g = crate::storage::read(Path::new("saves/before-flash.json")).unwrap();
+    let start = g.tick;
+    for i in 1..=240 {
+        g.step();
+        for (index, when, island) in [(0, 3, 3), (1, 5, 1), (2, 8, 4)] {
+            if i == when {
+                g.agents[index].suggest(&g.map, island, g.tick);
+            }
+        }
+    }
+    let mut events = g.agents[1]
+        .log
+        .iter()
+        .filter(|e| e.tick > start && e.text.contains("赠药 2"))
+        .map(|e| (e.tick - start, e.text.clone()))
+        .collect::<Vec<_>>();
+    events.reverse();
+    println!("{events:?}");
+    assert!(events[0].0 < 15 && events[0].1.contains("云岬港"));
+    assert!(events[1].1.contains("松针湾"));
+}
+
+#[test]
 fn named_destination_crosses_water() {
     let mut g = Game::new(741);
     g.agents[0].change(persona("好奇", "去松针湾探索遗迹"), 0);

@@ -1,0 +1,4892 @@
+const presets = [
+  [
+    "远行者",
+    "好奇的探险家",
+    "探索遗迹",
+    "Curious explorer",
+    "Explore the ruins",
+    "Explorer",
+  ],
+  [
+    "草药师",
+    "仁慈的医师，绝不狩猎",
+    "为村民送药",
+    "Kind healer, never hunt",
+    "Help villagers with herbs",
+    "Healer",
+  ],
+  [
+    "灯塔匠",
+    "谨慎的工匠",
+    "修复灯塔",
+    "Cautious engineer",
+    "Build beacons",
+    "Builder",
+  ],
+  [
+    "行商",
+    "精明的商人",
+    "赚钱",
+    "Smart merchant",
+    "Trade for gold",
+    "Merchant",
+  ],
+  [
+    "守林人",
+    "勇敢的守林人",
+    "先狩猎再助人",
+    "Brave forest ranger",
+    "Hunt then help",
+    "Ranger",
+  ],
+  [
+    "渔夫",
+    "谨慎的渔夫，绝不狩猎",
+    "钓鱼",
+    "Cautious fisher, never hunt",
+    "Fish along the shore",
+    "Fisher",
+  ],
+];
+const page = $("paper"),
+  journal = $("journal"),
+  story = (e) => stories[Math.min(e, 24) - 1][+en].split("|");
+let tab = "",
+  stamp = "",
+  noticed = "",
+  slots = [],
+  port = 0,
+  crew = [0, 1, 2],
+  mode = 1,
+  expeditions = true,
+  surveyPriority = 1,
+  delegateLetters = false,
+  spectate = false;
+const btn = (label, run, type = "") => {
+  const el = node("button", label);
+  el.className = type;
+  el.onclick = run;
+  return el;
+};
+function div(cls, ...nodes) {
+  const e = node("div", "");
+  e.className = cls;
+  e.append(...nodes);
+  return e;
+}
+function field(text, items, index, fn) {
+  const sel = node("select", "");
+  items.forEach((label, i) => {
+    const o = node("option", label);
+    o.value = i;
+    sel.append(o);
+  });
+  sel.value = index;
+  sel.onchange = () => fn(+sel.value);
+  const l = node("label", text + "　");
+  l.append(sel);
+  return l;
+}
+function wishTools() {
+  const goals = [
+    L("探索遗迹", "Explore ruins"), L("赚钱", "Trade"), L("修灯塔", "Build beacons"),
+    L("狩猎", "Hunt"), L("钓鱼", "Fish"), L("采药", "Gather herbs"),
+    L("伐木", "Gather wood"), L("采矿", "Mine ore"), L("送药", "Help villagers"),
+    L("采果", "Pick berries"),
+  ];
+  let job = 0, place = 0;
+  const islands = game.sites.filter(s => s.kind === "village")
+    .sort((a,b) => a.island - b.island).map(s => tr(s.name));
+  function write(append) {
+    const task = goals[job] + (place ? L(" · ", " · ") + islands[place-1] : "");
+    const old = $("prompt").value.trim();
+    const draft = append && old ? old + L("再", " then ") + task : task;
+    if (draft.length > 300) {
+      $("editAlert").textContent = L("请先缩短心愿。", "Shorten the wish before adding a task.");
+      return;
+    }
+    $("prompt").value = draft;
+    schedulePreview();
+  }
+  const use = btn(L("替换心愿", "Replace wish"),()=>write(false));
+  const add = btn(L("追加一步", "Add task"),()=>write(true));
+  use.type = add.type = "button";
+  $("wishTools").replaceChildren(
+    field(L("行动", "Action"), goals, job, i=>job=i),
+    field(L("偏好地点", "Preferred area"), [L("旅人决定","Traveler chooses"),...islands], place, i=>place=i),
+    use,add,
+  );
+}
+function showWish(plan) {
+  const box = $("wishPlan");
+  const first = plan.first;
+  box.replaceChildren(
+    node("b", L("本地计划　","Offline plan　") + tr(plan.mind.nature) + " · " + tr(plan.mind.aim)),
+  );
+  const states = {
+    blocked: L("受禁令限制，跳过", "Skipped by a restriction"),
+    unknown: L("未识别明确行动", "No clear action recognized"),
+    rule: L("禁令", "Restriction"),
+    active: "",
+  };
+  plan.stages.forEach(({state, aim, focus}, i) => {
+    const row = node("span", (i+1) + "　" + [tr(aim),tr(focus),states[state]].filter(Boolean).join(" · "));
+    row.className = state;
+    box.append(row);
+  });
+  if (plan.blocked.length)
+    box.append(node("small", L("已排除　","Excluded　") + plan.blocked.map(tr).join(" / ")));
+  if (plan.departure > plan.tick + 1)
+    box.append(node("small", L("休整后出发　","Leaving after rest　") + "#" + plan.departure));
+  box.append(
+    node("b", L("预计首站　","First stop　") + harborName(first.island-1) + " · " + tr(first.name)),
+    node("span", tr(plan.reason)),
+    node("small", first.distance + L(" 格，其中水路 ", " tiles, including ") + first.sea +
+      L(" 格。途中可能因健康、库存或任务改道。", " by water. Health, supplies or assignments can change the route.")),
+  );
+}
+let ac,
+  beat = 0,
+  music = +pref("music", 24),
+  effects = +pref("effects", 40),
+  master = +pref("master", 65),
+  sea = +pref("sea", 20),
+  lastAudio = "";
+function appearance() {
+  if (!document.body) return;
+  document.body.dataset.font = pref("font", "0");
+  document.body.classList.toggle("contrast", pref("contrast", "0") === "1");
+}
+appearance();
+function tone(hz, len = 0.45, gain = effects, delay = 0) {
+  if (!ac || !gain || !master) return;
+  const osc = ac.createOscillator(),
+    vol = ac.createGain(),
+    t = ac.currentTime + delay;
+  osc.type = "sine";
+  osc.frequency.value = hz;
+  osc.connect(vol);
+  vol.connect(ac.destination);
+  vol.gain.setValueAtTime(0.0001, t);
+  vol.gain.exponentialRampToValueAtTime(gain * 0.00001 * master, t + 0.04);
+  vol.gain.exponentialRampToValueAtTime(0.0001, t + len);
+  osc.start(t);
+  osc.stop(t + len + 0.01);
+}
+function audioOn() {
+  if (!globalThis.AudioContext) return;
+  if (!ac) {
+    ac = new AudioContext();
+    setInterval(() => {
+      if (stopped || document.hidden || !master) return;
+      if (sea && beat % 6 === 0) {
+        const n = ac.sampleRate * 3,
+          buf = ac.createBuffer(1, n, ac.sampleRate),
+          arr = buf.getChannelData(0);
+        let value = 0;
+        for (let i = 0; i < n; i++) {
+          value = 0.94 * value + 0.06 * (Math.random() * 2 - 1);
+          arr[i] =
+            value * Math.sin((i / n) * Math.PI) ** 2 * sea * master * 0.000025;
+        }
+        const source = ac.createBufferSource();
+        source.buffer = buf;
+        source.connect(ac.destination);
+        source.start();
+      }
+      const e = game?.voyage?.event ?? 0;
+      const motif =
+        e === 25
+          ? [
+              [62, 66, 69, 74, 73, 69, 66, 64, 62, 66, 69, 78, 76, 74, 69, 66],
+              [60, 64, 67, 72, 76, 74, 72, 67, 65, 69, 72, 77, 74, 72, 69, 67],
+              [64, 67, 71, 76, 79, 76, 74, 71, 67, 71, 74, 81, 79, 74, 71, 67],
+            ][game.voyage.ending ?? 0]
+          : e === 17 || e === 23
+            ? [52, 59, 64, 59, 55, 62, 64, 67, 57, 64, 69, 67, 64, 60, 59, 55]
+            : game?.storm
+              ? [50, 57, 62, 65, 60, 57, 53, 55]
+              : e >= 6 && e <= 8
+                ? [57, 64, 69, 67, 65, 62, 60, 57]
+                : e > 16
+                  ? [
+                      55, 62, 67, 71, 74, 76, 71, 69, 64, 71, 76, 79, 78, 74,
+                      71, 67,
+                    ]
+                  : e > 8
+                    ? [
+                        67, 71, 74, 79, 76, 74, 71, 69, 64, 67, 71, 74, 71, 69,
+                        67, 62,
+                      ]
+                    : [
+                        62, 69, 74, 76, 81, 78, 76, 69, 64, 71, 76, 78, 81, 76,
+                        71, 69,
+                      ];
+      const pitch = 440 * 2 ** ((motif[beat % motif.length] - 69) / 12);
+      tone(pitch, 1.5, music * 0.44);
+      if (beat % 4 === 0) tone(pitch / 4, 2.6, music * 0.55);
+      beat++;
+    }, 620);
+  }
+  if (ac.state === "suspended") ac.resume();
+}
+document.addEventListener?.("pointerdown", audioOn, { once: true });
+document.addEventListener?.("keydown", audioOn, { once: true });
+function chime() {
+  tone(523);
+  tone(784, 0.65, effects, 0.13);
+}
+function banner(e) {
+  const c = node("canvas", "");
+  c.width = 322;
+  c.height = 64;
+  c.className = "hero";
+  const pen = c.getContext("2d"),
+    storm = e >= 6 && e <= 8,
+    night = e >= 17 || storm;
+  const ending = e === 25 ? (game.voyage?.ending ?? 0) : -1;
+  const palette =
+    ending === 0
+      ? ["#213a54", "#4c718a", "#87b6ae", "#e5cc8e", "#ffe5a5"]
+      : ending === 1
+        ? ["#633e66", "#b3626e", "#dd846e", "#fbb97e", "#ffdda1"]
+        : ending === 2
+          ? ["#132438", "#284455", "#2d7b77", "#52a893", "#e8c978"]
+          : night
+            ? ["#203352", "#335071", "#666d89", "#db9678", "#ffdb9a"]
+            : ["#417e96", "#79b6b5", "#cad9b5", "#efc990", "#fff0b5"];
+  palette.forEach((col, i) => rect(pen, 0, i * 10, 322, 11, col));
+  const sun = storm ? 65 : 104 + ((e * 17 + Math.max(0, ending) * 27) % 95);
+  if (night && !storm)
+    for (let i = 0; i < 37; i++)
+      rect(
+        pen,
+        (i * 79 + e * 7) % 320,
+        1 + ((i * 17) % 24),
+        i % 4 ? 1 : 2,
+        1,
+        "#f7e8a4",
+      );
+  if (ending === 0)
+    for (let x = 184; x < 260; x++)
+      rect(
+        pen,
+        x,
+        27 - Math.floor((260 - x) * 0.14),
+        1,
+        3 + Math.floor((260 - x) * 0.25),
+        "#fff5bc77",
+      );
+  if (ending === 2)
+    for (let x = 0; x < 322; x++)
+      rect(
+        pen,
+        x,
+        Math.round(9 + 6 * Math.sin(x * 0.055)),
+        1,
+        12 + Math.floor(6 * Math.sin(x * 0.15)),
+        "#88f9bf44",
+      );
+  for (let y = -11; y <= 11; y++) {
+    const r = Math.floor(Math.sqrt(121 - y * y));
+    rect(pen, sun - r, 23 + y, 2 * r + 1, 1, "#fff1bd");
+  }
+  for (let i = 0; i < 16; i++) {
+    let x = (i * 47) % 322,
+      y = 6 + ((i * 13) % 27);
+    rect(pen, x, y, 19 + (i % 7), 2, "#eee5c455");
+    rect(pen, x + 4, y - 2, 11, 2, "#eee5c455");
+  }
+  for (let x = 0; x < 322; x++) {
+    const y =
+      38 +
+      Math.floor(
+        3 * Math.sin(x * 0.09) +
+          4 * Math.cos(x * 0.04) +
+          2 * Math.sin(x * 0.24),
+      );
+    rect(pen, x, y, 1, 50 - y, "#40616c");
+    rect(pen, x, Math.min(45, y + 4), 1, 5, "#294d50");
+  }
+  rect(pen, 0, 46, 322, 18, night ? "#203d53" : "#2e7779");
+  for (let i = 0; i < 130; i++)
+    rect(
+      pen,
+      (i * 51) % 322,
+      46 + ((i * 23) % 18),
+      4 + (i % 12),
+      1,
+      i % 4 ? "#a0d6c944" : "#ffe2a288",
+    );
+  for (let i = 0; i < 85; i++) {
+    const height = Math.floor(18 * Math.sin(i * 0.036));
+    rect(pen, i, 49 - height, 1, height + 16, "#132e32");
+    rect(pen, 322 - i, 52 - height / 2, 1, 20, "#17383b");
+  }
+  for (let i = 0; i < 8; i++)
+    tree(pen, 4 + i * 9, 41 - 6 * Math.sin(i * 0.5), 1);
+  const px = {
+    w: "#ffe4ab",
+    r: "#cc5d40",
+    s: "#a08a74",
+    b: "#352f39",
+    g: "#ffd460",
+  };
+  sprite(
+    pen,
+    [
+      "....b....",
+      "...rrr...",
+      "..rrrrr..",
+      "..bgggb..",
+      "..bgggb..",
+      ".bbbbbbb.",
+      "..wwwws..",
+      "..wrwws..",
+      "..wwwws..",
+      ".wwwwwss.",
+      ".wwbbwws.",
+      ".wwbbwws.",
+      "bbbbbbbbb",
+    ],
+    px,
+    259,
+    20,
+    2,
+  );
+  sprite(
+    pen,
+    [
+      ".....b....",
+      "....wb....",
+      "...wwbr...",
+      "..wwwbrr..",
+      ".wwwwbrrr.",
+      ".....b....",
+      "bbbbbbbbbb",
+      ".rrrrrrrr.",
+      "..bbbbbb..",
+    ],
+    px,
+    128,
+    35,
+    2,
+  );
+  vignette(pen, e);
+  if (storm)
+    for (let i = 0; i < 85; i++)
+      rect(pen, (i * 37) % 322, (i * 13) % 64, 1, 4, "#e8f6ff66");
+  page.append(c);
+}
+// Each chapter has a foreground, a landmark and a crew member at work.
+function vignette(p, e) {
+  const pal = {
+    n: "#192c36",
+    d: "#493b41",
+    w: "#ffe8c2",
+    c: "#72ddd0",
+    a: "#efffd8",
+    r: "#c65648",
+    o: "#e78b52",
+    y: "#ffdb73",
+    g: "#6a9b6d",
+    s: "#719ca4",
+  };
+  const fill = (x, y, w, h, k) => rect(p, x, y, w, h, pal[k]);
+  const draw = (rows, x, y, k = 1) => sprite(p, rows, pal, x, y, k);
+  const house = (x, y, medical = false) => {
+    draw(
+      [
+        ".......n.......",
+        "......non......",
+        ".....noorn.....",
+        "....noorrrn....",
+        "...nooooorrn...",
+        "..nooorrrrrrn..",
+        ".nnnnnnnnnnnnn.",
+        ".nwwwwwwwwwwwn.",
+        ".nwyywdddwyywn.",
+        ".nwyywndnwyown.",
+        ".nwwwwndnwwwwn.",
+        ".nnnnnnnnnnnnn.",
+      ],
+      x,
+      y,
+      2,
+    );
+    if (medical) {
+      fill(x + 10, y + 7, 10, 9, "w");
+      fill(x + 14, y + 8, 2, 7, "r");
+      fill(x + 12, y + 10, 6, 3, "r");
+    }
+  };
+  const crate = (x, y) =>
+    draw(
+      [
+        "nnnnnnnn",
+        "noooooon",
+        "ndwddwdn",
+        "nddwwddn",
+        "ndwddwdn",
+        "nddddddn",
+        "nnnnnnnn",
+      ],
+      x,
+      y,
+    );
+  const wolf = (x, y, k) =>
+    draw(
+      [
+        "n...n...........",
+        "nn.nn.......n...",
+        "ndndn......nn...",
+        "ndddnnnnnnnn....",
+        "nydynndddn......",
+        ".dwdnddddn......",
+        "..nnnssndn......",
+        "...n.n..n.n.....",
+        "...n.n..n.n.....",
+      ],
+      x,
+      y,
+      k,
+    );
+  const rune = (x, y, k) =>
+    draw(
+      [
+        "..nnnnn..",
+        ".nwwsssn.",
+        "nwwsssssn",
+        "nwsnnnssn",
+        "nwsncnssn",
+        "nwscncssn",
+        "nwsscsssn",
+        "nwssssssn",
+        "nssnnnssn",
+        "nsndddnsn",
+        "nsndddnsn",
+        "nnnnnnnnn",
+      ],
+      x,
+      y,
+      k,
+    );
+  const scene = [
+    "",
+    "dock",
+    "clinic",
+    "yard",
+    "stone",
+    "woods",
+    "dock",
+    "storm",
+    "storm",
+    "dock",
+    "clinic",
+    "yard",
+    "mine",
+    "woods",
+    "stone",
+    "mine",
+    "dock",
+    "woods",
+    "yard",
+    "clinic",
+    "stone",
+    "dock",
+    "dock",
+    "gate",
+    "lantern",
+    "lantern",
+  ][e];
+  const focus = [
+    0,
+    0,
+    1,
+    2,
+    0,
+    1,
+    2,
+    1,
+    0,
+    0,
+    1,
+    2,
+    1,
+    2,
+    0,
+    2,
+    0,
+    2,
+    2,
+    1,
+    0,
+    1,
+    2,
+    0,
+    0,
+    game?.voyage?.heir ?? 0,
+  ][e];
+  // Foreground pier and a reflection at the waterline.
+  for (let i = 0; i < 11; i++) {
+    fill(63 + i * 10, 52, 10, 4, "n");
+    fill(63 + i * 10, 52, 9, 2, i % 2 ? "o" : "w");
+    if (i % 3 === 0) {
+      fill(65 + i * 10, 49, 4, 15, "d");
+      fill(65 + i * 10, 49, 4, 2, "y");
+    }
+  }
+  const coast = () => {
+    for (let j = 0; j < 96; j++) {
+      const h = Math.floor(6 + Math.sin(j / 19) * 7 + Math.cos(j / 5) * 2);
+      fill(176 + j, 49 - h, 1, 15 + h, "n");
+    }
+  };
+  if (scene === "woods") {
+    coast();
+    for (let j = 0; j < 9; j++)
+      tree(p, 176 + 10 * j, 43 + (j % 3) * 4, 1 + (j % 2));
+    pal.n = "#0f1725";
+    pal.d = "#928685";
+    pal.s = "#e9cca8";
+    pal.y = "#ffb340";
+    wolf(185, e === 17 ? 30 : 34, e === 17 ? 3 : 2);
+    if (e === 5) wolf(229, 39, 1);
+    if (e === 13)
+      for (let j = 0; j < 5; j++)
+        fill(159 + j * 6, 56 - (j % 2) * 3, 3, 2, "w");
+  } else if (scene === "clinic") {
+    coast();
+    house(211, 19, true);
+    for (let i = 0; i < 7; i++)
+      draw([".g.g.", "ggyg.", ".ggg.", "..g.."], 173 + i * 6, 41 + (i % 3));
+    if (e > 2)
+      for (let i = 0; i < (e === 10 ? 3 : 2); i++)
+        hero(p, 188 + i * 10, 41, i, 1);
+    draw(
+      [
+        ".nnnnnnn.",
+        "nnwwwwwnn",
+        "nwwrrrwwn",
+        "nwwwrwwwn",
+        "nwwrrrwwn",
+        "nnwwwwwnn",
+        ".nnnnnnn.",
+      ],
+      122,
+      38,
+      2,
+    );
+  } else if (scene === "stone" || scene === "gate") {
+    coast();
+    rune(194, 17, 3);
+    if (e !== 4) rune(229, 27, 2);
+    if (e >= 20)
+      for (let i = 0; i < 3; i++) {
+        fill(166 + i * 7, 32 + i * 3, 2, 22, "w");
+        fill(166 + i * 7, 37 + i * 3, 5, 2, "c");
+      }
+    if (e === 23)
+      draw(
+        [
+          "....y.....y....",
+          "...nyyyyyyyn...",
+          "..nscscssscsn..",
+          ".nsnnysssynnsn.",
+          "nsssssncnsssssn",
+          ".nnsnnnnnnnsnn.",
+          "..nccn...nccn..",
+          "..nccn...nccn..",
+        ],
+        199,
+        30,
+        3,
+      );
+  } else if (scene === "yard" || scene === "mine") {
+    coast();
+    if (scene === "mine") {
+      for (let j = 0; j < 54; j++) {
+        const y = Math.floor(
+          16 + Math.abs(j - 26) * 0.9 + Math.sin(j * 0.65) * 2,
+        );
+        fill(185 + j, y, 1, 49 - y, "s");
+      }
+      fill(197, 30, 28, 22, "d");
+      fill(201, 33, 20, 19, "n");
+      fill(195, 28, 32, 4, "o");
+      for (let j = 0; j < 6; j++) {
+        fill(200 - j * 3, 46 + j * 3, 19 + j * 2, 1, "o");
+        fill(205 - j * 3, 45 + j * 3, 2, 3, "s");
+        fill(215 - j, 45 + j * 3, 2, 3, "s");
+      }
+      fill(212, 33, 1, 4, "w");
+      fill(211, 37, 3, 4, "y");
+      if (e === 15) {
+        fill(195, 39, 33, 3, "o");
+        for (let j = 0; j < 6; j++) fill(196 + j * 5, 39, 2, 3, "y");
+      }
+    } else {
+      fill(199, 15, 4, 36, "d");
+      fill(194, 14, 39, 3, "o");
+      fill(228, 17, 1, 17, "n");
+      for (let j = 0; j < 15; j++) fill(202 + j, 31 - j, 3, 2, "d");
+      draw(
+        ["n...........n", "ndddddddddddn", ".nrrrrrrrrrn.", "..nnnnnnnnn.."],
+        201,
+        34,
+        3,
+      );
+      if (e === 18) {
+        house(172, 23);
+        fill(220, 18, 2, 16, "w");
+      }
+    }
+    for (let j = 0; j < (e === 3 ? 1 : 3); j++) crate(118 + j * 9, 45);
+  } else if (scene === "storm") {
+    draw(
+      [
+        "....y..",
+        "...yy..",
+        "..yy...",
+        "..yyyy.",
+        "....y..",
+        "...y...",
+        "..y....",
+        ".y.....",
+      ],
+      201,
+      2,
+      3,
+    );
+    for (let j = 0; j < 6; j++)
+      draw(
+        ["..a..", ".cca.", "accca"],
+        172 + j * 13,
+        46 + Math.round(4 * Math.sin(j + e)),
+        3,
+      );
+    if (e === 7) hero(p, 135, 49, 2, 1);
+    else fill(267, 26, 4, 5, game?.voyage?.fleet?.delivered?.[1] ? "y" : "n");
+  } else {
+    coast();
+    const lit = scene === "lantern";
+    for (let j = 0; j < (e === 1 ? 1 : 3); j++)
+      house(171 + j * 28, 21 + (j % 2) * 6);
+    if (lit || e === 21) {
+      for (let j = 0; j < 13; j++) {
+        const y = 15 + Math.round(3 * Math.sin(j * 0.8));
+        fill(96 + j * 11, y, 11, 1, "d");
+        fill(99 + j * 11, y + 1, 4, 5, "o");
+        fill(100 + j * 11, y + 2, 2, 3, "y");
+      }
+      for (const i of [1, 2]) hero(p, 128 + i * 15, 51, (i + focus) % 3, 1);
+    } else
+      for (let j = 0; j < (e === 6 ? 5 : e === 9 ? 4 : 2); j++)
+        crate(117 + j * 9, 45);
+    if (e === 22) hero(p, 110, 51, 0, 1);
+    if (e === 25 && game.voyage.ending === 1) {
+      house(177, 20, true);
+      house(231, 22, true);
+    }
+  }
+  hero(p, 97, 52, focus, 2, 0, 1, false, [3, 11, 15, 18].includes(e));
+}
+const tabs = () => [
+  L("航程", "Story"),
+  L("集市", "Market"),
+  L("人物", "People"),
+  L("年表", "History"),
+  L("存档", "Saves"),
+  L("设置", "Settings"),
+];
+const showDeck = async (i) => {
+  if (!game) return;
+  journal.scrollTop = 0;
+  tab = i;
+  stamp = "";
+  $("warning").textContent = "";
+  if (!journal.open) journal.showModal();
+  if (i === 4) {
+    try {
+      slots = await (await fetch("/slots")).json();
+    } catch {
+      slots = [];
+    }
+  }
+  draw();
+};
+function closeDeck() {
+  journal.close();
+  tab = "";
+  stamp = "";
+}
+$("back").onclick = closeDeck;
+journal.onclose = () => {
+  if (journal.open) return;
+  tab = "";
+  stamp = "";
+};
+$("book").onclick = () => showDeck(game?.voyage ? 0 : 4);
+$("sound").onclick = () => {
+  audioOn();
+  showDeck(5);
+};
+function draw() {
+  const v = game.voyage;
+  if (tab === "" || !journal.open) return;
+  if (!v && tab < 4) tab = 4;
+  $("caption").textContent = tab === 6 ? L("启航", "Set sail") : tabs()[tab];
+  $("tabs").replaceChildren(
+    ...tabs()
+      .map((s, i) => btn(s, () => showDeck(i), i === tab ? "on" : ""))
+      .slice(v ? 0 : 4),
+  );
+  $("new").hidden = tab !== 4 || !!v;
+  $("new").textContent = L("新沙盒", "New sandbox");
+  page.replaceChildren();
+  if (tab === 4) {
+    banner(0);
+    page.append(
+      node("h3", L("风栖群岛", "Windrest Isles")),
+      node(
+        "p",
+        L(
+          "三名旅人，五座岛。写下他们的心愿，决定风暴前谁能搭上最后一艘快船。剧情与原沙盒独立存档。",
+          "Three travelers. Five islands. Give them wishes and decide who gets the last boat. Story saves are separate from the sandbox.",
+        ),
+      ),
+    );
+    for (const s of slots) {
+      const label = s.slot
+        ? L("航程 ", "Voyage ") + s.slot
+        : L("自由沙盒", "Sandbox");
+      const row = div(
+        "slot",
+        node(
+          "b",
+          label +
+            "  " +
+            (s.world
+              ? " · " +
+                (s.world.event ? code(s.world.event) + " · " : "") +
+                s.world.tick +
+                L(" 步", " steps")
+              : s.newer
+                ? L("请使用更新版本读取", "A newer version is required")
+                : s.exists
+                  ? L("需要恢复", "Needs recovery")
+                  : L("空位", "Empty")),
+        ),
+      );
+      if (s.slot === game.slot)
+        row.append(
+          btn(
+            L("继续", "Continue"),
+            async () => {
+              if (!game.voyage && !game.speed)
+                await command({ action: "Speed", value: 1 });
+              closeDeck();
+            },
+            "primary",
+          ),
+        );
+      else if (s.world)
+        row.append(btn(L("读取", "Load"), () => loadSave(s.slot, 0, null, s.pending)));
+      else if (!s.exists && s.slot)
+        row.append(
+          btn(L("新旅程", "New voyage"), () => {
+            if (!s.pending || confirm(archiveNotice())) setup(s.slot);
+          }, "primary"),
+        );
+      if (s.interrupted && s.slot !== game.slot) {
+        if (s.pending) {
+          const offer = { ...s.pending, generation: game.generation };
+          row.append(btn(L("找回中断进度 · ", "Recover interrupted save · ") + offer.tick + L(" 步", " steps"),
+            () => loadSave(s.slot, 0, offer), "primary"));
+        } else row.append(node("small", L("检测到中断文件，无法直接恢复。请先备份存档目录。", "An interrupted file cannot be restored here. Back up the saves folder first.")));
+      }
+      s.backups.forEach((b, i) => {
+        if (b && !s.newer)
+          row.append(
+            btn(L("恢复 ", "Restore ") + b.tick, () => loadSave(s.slot, i + 1, null, s.pending)),
+          );
+      });
+      page.append(row);
+    }
+  } else if (tab === 5) {
+    page.append(node("h3", L("声音与表现", "Sound & display")));
+    for (const [key, name, value] of [
+      ["master", L("总音量", "Master"), master],
+      ["music", L("音乐", "Music"), music],
+      ["effects", L("提示音", "Chimes"), effects],
+      ["sea", L("海浪", "Waves"), sea],
+    ]) {
+      const slider = node("input", "");
+      slider.type = "range";
+      slider.value = value;
+      slider.min = 0;
+      slider.max = 100;
+      slider.oninput = () => {
+        audioOn();
+        if (key === "music") music = +slider.value;
+        else if (key === "sea") sea = +slider.value;
+        else if (key === "master") master = +slider.value;
+        else effects = +slider.value;
+        keep(key, slider.value);
+      };
+      slider.onchange = chime;
+      const l = node("label", name);
+      l.append(slider);
+      page.append(l);
+    }
+    page.append(
+      field(
+        L("字号", "Text size"),
+        ["100%", "125%", "150%"],
+        pref("font", "0"),
+        (i) => {
+          keep("font", i);
+          appearance();
+        },
+      ),
+    );
+    page.append(
+      div(
+        "actions",
+        btn(
+          L("低动态效果", "Reduced motion"),
+          () => {
+            reduced = !reduced;
+            keep("motion", reduced ? "off" : "on");
+            draw();
+          },
+          reduced ? "on" : "",
+        ),
+        btn(
+          L("高对比", "High contrast"),
+          () => {
+            keep("contrast", pref("contrast", "0") === "0" ? "1" : "0");
+            appearance();
+            draw();
+          },
+          pref("contrast", "0") === "1" ? "on" : "",
+        ),
+        btn(L("English", "简体中文"), $("lang").onclick),
+      ),
+    );
+    page.append(
+      node(
+        "p",
+        L(
+          "空格暂停，1 / 3 / 8 调整速度。J 日志，H 年表，F 跟随，M 群岛全景。左右方向键切换旅人，+ 和 − 缩放。Esc 返回地图。离线无需密钥。",
+          "Space pauses. 1 / 3 / 8 set speed. J opens the log, H history, F follow, M island overview. Left and right switch travelers. + and − zoom. Esc returns to the map. Offline play needs no key.",
+        ),
+      ),
+    );
+  } else if (tab === 0) scene(v);
+  else if (tab === 1) market(v);
+  else if (tab === 2) people(v);
+  else if (tab === 3) {
+    page.append(node("h3", L("已发生的事", "Chronicle")));
+    promiseHistory(v);
+    if (!v.history.length)
+      page.append(
+        node(
+          "p",
+          L("第一个决定将写在这里。", "Your first decision will appear here."),
+        ),
+      );
+    for (const r of [...v.history].reverse()) {
+      const response = v.alerts?.find(
+        (x) => x.opened === r.tick && x.closed != null,
+      );
+      if (response) {
+        const entry = node("article", "");
+        entry.append(
+          node("b", watchText(response.id)[0]),
+          node("p", watchResult(response)),
+          node(
+            "small",
+            L("行动记录　", "Route   ") +
+              response.moves.map(watchCoord).join(" → "),
+          ),
+        );
+        page.append(entry);
+      }
+      const rescue = v.rescues?.find(
+        (x) => x.event === r.event && x.stage === "Done",
+      );
+      if (rescue) {
+        const entry = node("article", "");
+        entry.append(
+          node("b", rescueName(rescue)),
+          node("p", rescueResult(rescue)),
+        );
+        page.append(entry);
+      }
+      const m = v.journal?.missions.find(
+        (m) => m.opened === r.tick && m.closed != null,
+      );
+      if (m) {
+        const survey = node("article", "");
+        survey.append(
+          node("b", surveyName(m)),
+          node("p", surveyText(m)[4 + m.answer]),
+          node("small", surveyResult(m)),
+        );
+        page.append(survey);
+      }
+      const card = node("article", ""),
+        line = story(r.event);
+      card.append(
+        node("b", code(r.event) + "  " + line[0]),
+        node("p", line[2 + r.choice]),
+        node(
+          "small",
+          "#" +
+            r.tick +
+            " · " +
+            r.witnesses
+              .map((id) => game.agents[id - 1].persona.name)
+              .join(" / ") +
+            "  " +
+            cargo(r.cost),
+        ),
+      );
+      if (r.event === 7) card.append(div("insight", verdict(v)));
+      page.append(card);
+    }
+  }
+}
+function setup(slot) {
+  tab = 6;
+  draw();
+  banner(2);
+  page.append(
+    node("h3", L("雾里的约定", "Promises in the Mist")),
+    node(
+      "p",
+      L(
+        "选择三人的起始信念。进入地图后可随时改写心愿。主动模式会在每封重要来信时暂停。",
+        "Pick starting beliefs. Edit wishes on the map. Guided play pauses at each important letter.",
+      ),
+    ),
+  );
+  crew.forEach((role, i) =>
+    page.append(
+      field(
+        [L("领队", "Guide"), L("送药人", "Courier"), L("护灯人", "Keeper")][i],
+        presets.map((r, i) => r[en ? 5 : 0] + " · " + callingText(i)[0]),
+        role,
+        (n) => (crew[i] = n),
+      ),
+    ),
+  );
+  page.append(
+    field(
+      L("旅程内容", "Campaign"),
+      [
+        L("简短 · 主线来信", "Short · story letters"),
+        L(
+          "完整 · 调查、救援、心愿与五岛值守",
+          "Full · surveys, rescues, quests & island watch",
+        ),
+      ],
+      +expeditions,
+      (n) => (expeditions = !!n),
+    ),
+    field(
+      L("难度", "Difficulty"),
+      [
+        L("微风 · 减伤", "Breeze · less damage"),
+        L("季风 · 标准", "Monsoon · normal"),
+        L("逆潮 · 伤害提高", "Undertow · more damage"),
+      ],
+      mode,
+      (n) => (mode = n),
+    ),
+    field(
+      L("决定方式", "Decisions"),
+      [
+        L("主动 · 等我确认", "Guided · wait for me"),
+        L("旁观 · 旅人自动决定", "Watch · automatic decisions"),
+      ],
+      +spectate,
+      (n) => (spectate = !!n),
+    ),
+    field(
+      L("完整旅程 · 旁观时的私信", "Full voyage · letters in Watch mode"),
+      [
+        L("由我答复", "I will reply"),
+        L(
+          "旅人可签约、花公款雇人、延期和派单",
+          "Allow pledges, hires with shared gold, extensions and dispatches",
+        ),
+      ],
+      +delegateLetters,
+      (n) => (delegateLetters = !!n),
+    ),
+    field(L("完整旅程 · 调查方针","Full voyage · survey priority"),surveyPolicies(),surveyPriority,
+      n=>surveyPriority=n),
+  );
+  const seed = node("input", "");
+  seed.type = "number";
+  seed.min = 0;
+  seed.max = 4294967295;
+  seed.value = 741;
+  const seedLabel = node("label", L("群岛种子", "Island seed"));
+  seedLabel.append(seed);
+  page.append(seedLabel);
+  page.append(
+    div(
+      "actions",
+      btn(
+        L("登船", "Embark"),
+        async () => {
+          const personas = crew.map((r, i) => ({
+            name: [L("阿岚", "Lan"), L("小满", "Man"), L("岩舟", "Yan")][i],
+            soul: presets[r][en ? 3 : 1],
+            prompt: presets[r][en ? 4 : 2],
+          }));
+          if (
+            await command({
+              action: "Begin",
+              roles: crew,
+              expeditions,
+              delegate_letters: expeditions && delegateLetters,
+              survey_priority: expeditions ? surveyPriority : 0,
+              slot,
+              auto: spectate,
+              difficulty: mode,
+              seed: +seed.value,
+              personas,
+            })
+          ) {
+            chime();
+            selected = 0;
+            setFollow(true);
+            showDeck(0);
+          }
+        },
+        "primary",
+      ),
+    ),
+  );
+}
+function archiveNotice() {
+  return L("继续后，中断文件将另存为 preserved 副本，无法再从此菜单直接找回。继续吗？",
+    "Continuing archives the interrupted file as a preserved copy. You won't be able to recover it from this menu. Continue?");
+}
+async function loadSave(slot, backup, offer, skipped) {
+  if (skipped && !confirm(archiveNotice())) return;
+  if (offer && !confirm(L(
+    `找回上次未写完的第 ${offer.tick} 步？游戏会暂停，并保留原存档和中断文件的副本。`,
+    `Recover the uncommitted save at step ${offer.tick}? The game will pause and keep copies of the original and interrupted files.`))) return;
+  if (
+    backup &&
+    !confirm(
+      L(
+        "恢复该备份并将它作为当前进度？",
+        "Restore this snapshot as the current save?",
+      ),
+    )
+  )
+    return;
+  if (await command(offer ? { action: "ResumePending", slot, generation: offer.generation, token: offer.token } : { action: "Load", slot, backup })) {
+    selected = 0;
+    setFollow(true);
+    if (game.voyage?.waiting || surveyWaiting()) showDeck(0);
+    else closeDeck();
+  }
+}
+const code = (e) =>
+  e > 24 ? L("终章", "End") : "E" + String(e).padStart(2, "0");
+const cargo = (c) =>
+  Object.entries(c)
+    .filter(([, n]) => n)
+    .map(([k, n]) => tr(names[k]) + " " + n)
+    .join(" · ");
+const provision = (v) =>
+  cargo(v.ledger) + "   /   " + L("负债 ", "Debt ") + v.debt;
+function verdict(v) {
+  const f = v.fleet;
+  if (!f) return "";
+  return (
+    [L("药箱", "Medicine"), L("航灯", "Light")]
+      .map(
+        (name, i) =>
+          name +
+          " · " +
+          (f.on_time
+            ? f.on_time[i]
+              ? L("准时", "on time")
+              : L("迟到", "late")
+            : f.delivered[i]
+              ? L("已交付", "delivered")
+              : f.eta[i] - game.tick + L(" 步", " steps")),
+      )
+      .join("    /    ") +
+    (f.yielded ? L(" · 自愿让船", " · voluntary yield") : "")
+  );
+}
+function tacticsBoard(v,c){
+  const t=game.tactics, b=t.board, wolf=c.event===17;
+  const key={instance:v.id,event:c.event,generation:game.generation,revision:t.revision};
+  const wrap=div("tactic "+(wolf?"forest":"sluice"));
+  const frame=div("tacticGrid"), bar=div("tacticControls");
+  wrap.id="tacticBox";wrap.tabIndex=0;
+  const count=(b.found&1)+((b.found>>1)&1)+((b.found>>2)&1);
+  const tide=x=>x===1?"→":x===-1?"←":"·";
+  const target=wolf?L("受困者","Stranded"):L("闸锁","Locks");
+  const arrows=["↑","→","↓","←",L("等待","Wait")];
+  const names=[L("上","Up"),L("右","Right"),L("下","Down"),L("左","Left"),arrows[4]];
+  const coord=p=>"ABCDEF"[p%6]+(1+Math.floor(p/6));
+  let guard=false,busy=false;
+  const status=node("b",target+" "+count+"/3   ·   "+L("余步 ","Moves ")+(b.limit-b.turn)+"   ·   "+L("体力 ","Stamina ")+b.hearts+"   ·   "+(b.bonus?"★":"☆"));
+  const note=node("small",L("◆ 是你。到达三个编号地点后抵达旗帜 ⚑。先碰 ★ 再通关可额外获得 3 声望。",
+    "You are ◆. Reach all three numbers, then the flag ⚑. Pick up ★ for 3 extra renown on victory."));
+  const warning=node("small",L("红色 ! 为本回合危险，虚线框为下一回合。落在危险格扣 1 体力，结算时每次受击扣 4 生命。防护仅一次。","Red ! means danger now. A dashed outline warns of danger next turn. A hit costs one stamina and 4 HP at the end. Guard works once."));
+  const info=div("tacticNotes",node("b",wolf?L("林场 · 穿过围猎","Woods · Break the circle"):L("潮闸 · 逆流开锁","Sluice · Against the current")),note,warning);
+  if(!wolf)info.append(node("small",L("第 3、5 行先漂移一格再结算。撞墙则停。防护也可定身。水流 本回合 / 下回合　","Rows 3 and 5 drift one space before landing. Walls stop drift. Guard anchors you. Now / next  ")+tide(t.current)+" / "+tide(t.futureCurrent)));
+  info.append(node("small",L("方向键移动，空格等待，G 切换防护。每步保存。","Arrows to move, Space to wait, G to toggle guard. Each move saves.")));
+  async function act(op){
+    if(busy || (op<10 && !t.options[op]))return;
+    const top=journal.scrollTop;busy=true;
+    const ok=await command({action:"Maneuver",...key,op});
+    busy=false;
+    if(!ok){await poll();return;}
+    draw();
+    const el=document.getElementById("tacticBox");
+    if(el){el.focus({preventScroll:true});journal.scrollTop=top;}
+    else chime();
+  }
+  function paint(){
+    frame.replaceChildren();bar.replaceChildren();
+    const offset=guard?5:0;
+    for(let p=0;p<36;p++){
+      const i=b.targets.indexOf(p), here=p===b.pos, wall=b.walls.includes(p);
+      const symbol=here?"◆":wall?"▧":p===t.exit?"⚑":i>=0?((b.found&(1<<i))?"✓":String(i+1)):p===b.star&&!b.bonus?"★":"";
+      const now=t.danger.includes(p)&&!wall, soon=t.next.includes(p)&&!wall;
+      const water=!wolf&&[2,4].includes(Math.floor(p/6))&&!wall;
+      const cell=div("tacticCell"+(water?" drift":"")+(wall?" wall":"")+(now?" danger":"")+(soon?" soon":"")+(here?" pawn":"")+(i>=0?" goal":""));
+      cell.append(node("b",symbol|| (water?tide(t.current):"·")),node("small",coord(p)),node("i",now?"!":""));
+      frame.append(cell);
+    }
+    const toggle=btn(!b.guard?L("防护已用","Guard spent"):guard?L("✓ 本步防护","✓ Guard on"):L("防护 ×1","Guard ×1"),()=>{
+      guard=!guard;paint();wrap.focus({preventScroll:true});
+    },"tacticGuard"+(guard?" primary":""));
+    toggle.disabled=!b.guard;
+    bar.append(toggle);
+    arrows.forEach((mark,i)=>{
+      const op=offset+i, plan=t.options[op];
+      const suffix=!plan?"×":coord(plan.pos)+(plan.won?" ⚑":plan.lost?" "+L("撤离","Out"):plan.hurt?" −1":"");
+      const button=btn(mark+" "+suffix,()=>act(op),"tacticMove"+(plan?.hurt?" hurt":""));
+      button.title=names[i]+" · "+suffix;button.ariaLabel=button.title;
+      button.disabled=!plan;button.id="maneuver"+op;
+      bar.append(button);
+    });
+    bar.append(btn(L("撤离现场","Withdraw"),()=>{if(confirm(L("撤离后改走备用路线，已受的伤会结算。确定撤离？","Withdraw and take the alternative route? Hits still count.")))return act(10);},"tacticQuit"));
+  }
+  wrap.onkeydown=ev=>{
+    if(ev.ctrlKey||ev.metaKey||ev.altKey)return;
+    const k=ev.key.toLowerCase(),i=["arrowup","arrowright","arrowdown","arrowleft"," "].indexOf(k);
+    if(i<0&&k!=="g" || k===" "&&ev.target?.tagName==="BUTTON")return;
+    ev.preventDefault();ev.stopPropagation();
+    if(ev.repeat||busy)return;
+    if(k==="g"){if(b.guard){guard=!guard;paint();wrap.focus({preventScroll:true});}return;}
+    return act(i+(guard?5:0));
+  };
+  paint();
+  wrap.append(status,div("tacticStage",frame,info),bar);
+  page.append(wrap);
+}
+function encounter(v, c) {
+  if(game.tactics && c.tactics){tacticsBoard(v,c);return;}
+  const wolf = c.event === 17,
+    i = wolf ? 0 : 2,
+    a = game.agents[i],
+    n = c.plays.length;
+  const signs = wolf
+    ? [
+        L("狼群贴地逼近，留出退路。", "The pack crouches low. Leave a gap."),
+        L("幼狼在呼唤，用食物引路。", "A cub calls out. Lead with food."),
+        L("头狼扑来，举盾护送。", "The alpha lunges. Guard the escort."),
+      ]
+    : [
+        L("潮位下降，转动绞盘。", "The water falls. Turn the winch."),
+        L("横浪袭来，拉紧缆绳。", "A wave hits. Secure the line."),
+        L("石臂抬起，躲进拱门。", "The stone arm rises. Take cover."),
+      ];
+  const moves = wolf
+    ? [
+        L("让出山道", "Leave a gap"),
+        L("抛出诱饵", "Offer bait"),
+        L("举盾", "Raise shield"),
+      ]
+    : [L("转绞盘", "Winch"), L("收绳", "Secure line"), L("躲避", "Take cover")];
+  page.append(
+    node(
+      "p",
+      a.persona.name +
+        " · HP " +
+        a.hp +
+        "　" +
+        L("进度 ", "Progress ") +
+        c.progress +
+        " / " +
+        c.required +
+        "　" +
+        L("回合 ", "Round ") +
+        (n + 1) +
+        " / 4",
+    ),
+    div("insight", signs[c.pattern[n]]),
+    node(
+      "small",
+      L("判断失误可能损失 ", "A mistake costs up to ") +
+        (8 + v.difficulty * 4) +
+        L(
+          " 生命。撤退仍能走和平或岸修路线。",
+          " HP. Retreat leaves a peaceful or shore-repair route.",
+        ),
+    ),
+  );
+  [...moves, L("撤退回村", "Retreat")].forEach((name, i) =>
+    page.append(
+      btn(
+        name,
+        async () => {
+          if (
+            await command({
+              action: "Respond",
+              instance: v.id,
+              revision: v.revision,
+              round: n,
+              play: i,
+            })
+          ) {
+            chime();
+            draw();
+          }
+        },
+        "choice",
+      ),
+    ),
+  );
+  if(!v.auto && !n){
+    const generation=game.generation;
+    page.append(div("tacticOffer",btn(wolf?L("战术挑战 · 林场营救","Tactics · Forest rescue"):L("战术挑战 · 潮闸破阵","Tactics · Tidal locks"),async()=>{
+      if(await command({action:"Maneuver",generation,instance:v.id,event:c.event,revision:0,op:11})){
+        draw();
+        document.getElementById("tacticBox")?.focus();
+      }
+    },"tacticStart"),node("small",L("可选回合制地图。进入后须完成或撤离，不能切换旁观。","Optional turn-based map. Finish or withdraw before switching to Auto."))));
+  }
+}
+function activeRescue() {
+  return game?.rescue ? game.voyage.rescues.at(-1) : null;
+}
+function rescueLocked(i) {
+  const r = activeRescue();
+  return !!r && (r.scout === i || r.helper === i);
+}
+function rescueName(r) {
+  return {
+    8: L("断灯下的求救", "A flare below the beacon"),
+    15: L("塌方后的回声", "Echoes under the rubble"),
+    22: L("最后一段绳索", "The last rope"),
+  }[r.event];
+}
+function rescueStage(r) {
+  return {
+    Approach: L("前往险区", "Entering danger"),
+    Signal: L("发出求援信号", "Distress signal"),
+    Inbound: L("救援在途", "Help on the way"),
+    Triage: L("现场救护", "Triage"),
+    Carry: L("护送回村", "Returning to port"),
+    Ward: L("留院休养", "In recovery"),
+  }[r.stage];
+}
+function rescueResult(r) {
+  return [
+    game.agents[r.scout].persona.name +
+      "  ←  " +
+      (r.helper == null
+        ? L("村民", "Villagers")
+        : game.agents[r.helper].persona.name),
+    [
+      L("就地包扎", "Field care"),
+      L("同伴护送", "Escort"),
+      L("村民接应", "Village rescue"),
+    ][r.treatment],
+    (r.late ? L("迟到", "Late") : L("准时", "On time")) +
+      (r.reached == null ? "" : " #" + r.reached),
+    L("生命 ", "HP ") + r.hp_after,
+    r.repaid ? L("已还让船人情", "Boat favor repaid") : "",
+    r.bill ? L("负债 +", "Debt +") + r.bill : "",
+    r.herbs
+      ? r.port == null
+        ? L("队伍药草 −1", "Party herb −1")
+        : L("诊所药草 −1", "Clinic herb −1")
+      : "",
+    r.food ? L("口粮 −1", "Ration −1") : "",
+    L("完成 #", "Finished #") + r.finished,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+function rescueCard(v, r) {
+  const info = game.rescue,
+    scout = game.agents[r.scout],
+    target = tr(info.village);
+  banner(r.event);
+  const lines = {
+    8: L(
+      "浪头掀翻了灯塔外的栈桥。碎木间有人举起一盏灯。",
+      "A wave tore out the beacon pier. A lantern lifts above the wreckage.",
+    ),
+    15: L(
+      "废墟的支柱折断，石缝里传来断续的敲击声。",
+      "A prop broke in the ruins. Someone is tapping through the stone.",
+    ),
+    22: L(
+      "继任者在归途中滑落石阶。绳子快磨断了。",
+      "Your successor slipped on the steps home. The rope is fraying.",
+    ),
+  };
+  page.append(
+    node("h3", rescueName(r)),
+    node("small", tr(info.site) + " · " + rescueStage(r)),
+    node(
+      "p",
+      r.stage === "Approach"
+        ? L("跟随旅人前往现场。", "Follow the traveler to the site.")
+        : lines[r.event],
+    ),
+    div(
+      "insight",
+      [
+        scout.persona.name + " · HP " + scout.hp,
+        r.injury ? L("受伤 −", "Injury −") + r.injury : "",
+        r.helper != null
+          ? L("接应者 ", "Responder ") + game.agents[r.helper].persona.name
+          : "",
+        r.deadline ? L("会合期限 #", "Meet by #") + r.deadline : "",
+        r.ward_until ? L("出院 #", "Release #") + r.ward_until : "",
+      ]
+        .filter(Boolean)
+        .join(" · "),
+    ),
+    node("small", provision(v)),
+  );
+  const offer = (title, choice, enabled = true) => {
+    const b = btn(
+      title,
+      async () => {
+        if (
+          await command({
+            action: "Assist",
+            instance: v.id,
+            event: r.event,
+            stage: r.stage,
+            choice,
+            term: info.offered.find((o) => o.agent === choice)?.term,
+          })
+        ) {
+          chime();
+          selected = r.stage === "Signal" && choice < 3 ? choice : r.scout;
+          setFollow(true);
+          if (!surveyWaiting() && !game.voyage.waiting) closeDeck();
+          else showDeck(0);
+        }
+      },
+      "choice",
+    );
+    b.disabled = !enabled;
+    page.append(b);
+  };
+  if (r.stage === "Signal") {
+    const terms = {
+      busy: L("已有任务", "On duty"),
+      injured: L("伤势过重", "Injured"),
+      belief: L("违背信条", "Against beliefs"),
+      risk: L("不愿冒险", "Won’t risk it"),
+      empty: L("缺少口粮", "No rations"),
+      ration: L("需要口粮 ×1", "Costs 1 ration"),
+      favor: L("愿意还人情", "Will repay a favor"),
+      volunteer: L("自愿帮忙", "Volunteers"),
+    };
+    page.append(
+      node(
+        "p",
+        L(
+          "选一位接应者。潮汐会影响抵达时间，迟到会降低现场治疗效果。",
+          "Choose a responder. Tides can change arrival times. Late field care is less effective.",
+        ),
+      ),
+    );
+    for (const o of info.offered) {
+      offer(
+        [
+          game.agents[o.agent].persona.name,
+          terms[o.term],
+          o.enabled
+            ? L("预计 #", "ETA #") +
+              o.eta +
+              (o.eta > r.deadline ? L("（可能迟到）", " (late risk)") : "")
+            : "",
+          info.suggested === o.agent ? L("建议", "Suggested") : "",
+        ]
+          .filter(Boolean)
+          .join(" · "),
+        o.agent,
+        o.enabled,
+      );
+    }
+    offer(
+      L("请求村民接应 → ", "Call villagers → ") +
+        target +
+        L(" · 负债 +", " · Debt +") +
+        (9 + 3 * v.difficulty),
+      3,
+    );
+  } else if (r.stage === "Triage") {
+    page.append(
+      node(
+        "p",
+        (r.late
+          ? L("会合迟了。", "Late rendezvous. ")
+          : L("及时会合。", "Help arrived in time. ")) +
+          target +
+          " · " +
+          (info.clinic
+            ? L("诊所药草 ", "Clinic herbs ") + info.stock
+            : L("尚无诊所", "No clinic")),
+      ),
+    );
+    offer(
+      L(
+        "就地包扎 · 队伍药草 −1 · 生命至少 ",
+        "Field care · Party herb −1 · HP at least ",
+      ) +
+        (r.late ? 65 : 88) +
+        (info.suggested === 0 ? L(" · 建议", " · Suggested") : ""),
+      0,
+      info.medicine,
+    );
+    offer(
+      L("护送至 ", "Escort to ") +
+        target +
+        L(
+          " · 抵达时诊所有药则耗药 1 并恢复满血，否则需静养",
+          " · A stocked clinic uses 1 herb for full HP. Otherwise expect a longer rest.",
+        ) +
+        (info.suggested === 1 ? L(" · 建议", " · Suggested") : ""),
+      1,
+    );
+  } else
+    page.append(
+      btn(
+        L("跟随救援", "Track rescue"),
+        () => {
+          selected = r.stage === "Inbound" ? r.helper : r.scout;
+          setFollow(true);
+          closeDeck();
+        },
+        "primary",
+      ),
+    );
+}
+function surveyWaiting() {
+  if (game?.post?.signal) return true;
+  if (game?.watch) return true;
+  if (["Signal", "Triage"].includes(activeRescue()?.stage)) return true;
+  const m = game?.field?.mission;
+  return !!m && (m.agent == null || m.arrived != null);
+}
+function surveyPolicies(){
+  return [L("性格优先","Personal style"),L("准时优先","Meet the tide"),L("取证优先","Seek evidence")];
+}
+function departureText(m) {
+  const d=m.departure;
+  if(!d)return "";
+  return [d.automatic ? surveyPolicies()[d.priority] : L("手动派遣","Manual dispatch"),
+    L("出发 #","Left #")+d.tick,
+    L("原估 #","Forecast #")+d.expected,
+    d.lamp ? L("探灯 −1，预计节省 ","Lamp −1, expected saving ")+d.saved+L(" 步"," steps") : ""
+  ].filter(Boolean).join(" · ");
+}
+function surveyResult(m) {
+  return [
+    game.agents[m.agent].persona.name,
+    "#" + m.arrived + " / " + m.deadline,
+    m.arrived <= m.deadline
+      ? L("准时 · 信任 +6，声望 +3", "On time · 6 trust, 3 renown")
+      : L("迟到 · 候诊 +1", "Late · one more patient"),
+    m.detour ? surveyText(m)[2] : L("直达", "Direct"),
+    departureText(m),
+    m.rubbing?.solved ? L("拓印已修复","Print restored")+" · "+printTitle(m.id) : "",
+  ].filter(Boolean).join("  ·  ");
+}
+function printTitle(id){
+  return [L("绿药签","The green label"), L("塔顶余辉","Lantern at dusk"), L("海关铜印","Customs seal"),
+    L("湿泥爪印","Paw in the mud"),L("雾中救护站","Fogbound station"),L("闸门图纸","The sluice plan")][id];
+}
+function printMessage(id){
+  return [
+    L("药签背面的十字露了出来。林医师把它别回药箱，往后不识字的船工也能认出它。","A cross emerges. Dr Lin pins it to the chest so every deckhand can recognize the medicine."),
+    L("灯罩上刻着一道小小的刻度。守塔人转动铜环，三长一短的光穿透了雾。","A tiny notch marks the shade. The keeper turns the ring. Three long flashes and a short one cut the fog."),
+    L("铜印里藏着一圈水纹。桐伯翻到旧账簿最后一页，那儿也有同样的纹样。","Ripples circle the seal. Tong turns to the last page of the old ledger. The marks match."),
+    L("泥里的小爪印通向河边。护林人收回了捕兽夹，等母狼把幼崽带走。","Tiny prints lead to the river. The ranger gathers the traps and waits for the mother to return."),
+    L("旧门牌显出了屋顶和三扇窗。救援队终于认出雾中那栋一直空着的房子。","A roof and three windows appear on the plaque. The rescuers recognize the empty house in the fog."),
+    L("图纸上，两道闸门共用一根门轴。澄把拓印交给工匠，自己留下了一份抄本。","Two gates share a pivot. Cheng hands the print to the builders and keeps a copy."),
+  ][id];
+}
+let printSession="";
+function printBoard(v,f) {
+  if(!f.print || v.auto)return;
+  const m=f.mission, key=v.id+"-"+m.id, n=f.print.size;
+  const saved=m.rubbing, revision=saved?.revision??0, solved=!!saved?.solved;
+  const cells=saved?.cells??Array(n*n).fill(0);
+  const reward=[L("救援索","Rope"),L("探灯","Lamp"),L("护甲","Armor")][f.print.reward];
+  const title=printTitle(m.id);
+  const panel=div("printPanel");
+  const prizes=L("经验 +1 · ","XP +1 · ")+reward+" +1 · "+L("声望 +","Renown +")+(saved?.hints?1:3);
+  if(!solved && !saved && printSession!==key){
+    panel.append(btn(L("修复拓印 · ","Restore print · ")+title,()=>{printSession=key;draw();},"printOpen"),
+      node("small",L("可选挑战。直接提交报告将离开现场。","Optional. Filing the survey leaves this site.")),
+      node("small",prizes));
+    page.append(panel);
+    return;
+  }
+  panel.append(node("b",title+"　·　"+n+" × "+n),node("small",prizes));
+  const grid=div("printGrid");
+  grid.style.setProperty("--size",n);
+  const mark=btn(L("当前工具 · 涂黑","Tool · Ink"),toggle,"printTool");
+  let tool=1;
+  function toggle(){
+    tool=tool===1?2:1;
+    mark.textContent=tool===1?L("当前工具 · 涂黑","Tool · Ink"):L("当前工具 · 排除","Tool · Cross");
+    panel.dataset.tool=String(tool);
+  }
+  const controls=[];
+  let busy=false;
+  const generation=game.generation;
+  async function submit(op,cell=0){
+    if(busy || solved)return;
+    busy=true;
+    const position=journal.scrollTop;
+    const ok=await command({action:"RestorePrint",instance:v.id,generation,id:m.id,revision,op,cell});
+    busy=false;
+    if(!ok){await poll();return;}
+    if(game.field?.mission.id!==m.id || game.generation!==generation)return;
+    const box=document.getElementById("printWork");
+    if(box && !game.field.mission.rubbing?.solved){
+      if(tool===2)document.getElementById("printPen")?.click();
+      const focus=op<3?"printTile"+cell:op===5?"printCheck":op===4?"printHint":"printPen";
+      document.getElementById(focus)?.focus({preventScroll:true});
+    }
+    journal.scrollTop=position;
+    if(game.field?.mission.rubbing?.solved)chime();
+  }
+  panel.id="printWork";
+  mark.id="printPen";
+  const clue=(values,index,column)=>{
+    const row=Array.from({length:n},(_,j)=>cells[column?j*n+index:index*n+j]);
+    const actual=row.map(c=>c===1?"#":" ").join("").split(" ").filter(Boolean).map(s=>s.length);
+    const element=node("span",values.length?values.join(column?"\n":" "):"0");
+    element.className="printClue"+(values.join()==actual.join()?" matched":"");
+    return element;
+  };
+  grid.append(node("span",solved?"✦":""));
+  f.print.columns.forEach((values,i)=>grid.append(clue(values,i,true)));
+  for(let r=0;r<n;r++){
+    grid.append(clue(f.print.rows[r],r,false));
+    for(let c=0;c<n;c++){
+      const j=r*n+c;
+      const tile=btn(cells[j]===2?"×":cells[j]===1?"◆":"",()=>submit(cells[j]===tool?0:tool,j),
+        "printTile "+["blank","ink","cross"][cells[j]]);
+      tile.id="printTile"+j;
+      tile.disabled=solved;
+      tile.title=L("行 ","Row ")+(r+1)+L(" 列 "," Col ")+(c+1)+" · "+
+        [L("空白","Blank"),L("已涂","Inked"),L("已排除","Crossed")][cells[j]];
+      tile.setAttribute?.("aria-label",tile.title);
+      tile.oncontextmenu=(e)=>{e.preventDefault();return submit(cells[j]===2?0:2,j);};
+      grid.append(tile);
+    }
+  }
+  if(solved){
+    panel.append(div("printDone",grid,node("p",printMessage(m.id))));
+  }else{
+    panel.append(node("small",L(
+      "数字是每行从左至右、每列从上至下的连续黑格数。不同组之间至少留一格。0 表示全空。再点同一格可撤销，右键或切换工具可标 ×。",
+      "Numbers give runs of ink from left to right or top to bottom. Leave a gap between runs. A 0 means empty. Tap again to erase. Right-click or switch tools to mark ×.")));
+    const reset=btn(L("清空","Clear"),()=>{if(confirm(L("清空图格？提示次数不会重置。","Clear the grid? Hints stay spent.")))return submit(3);},"printReset");
+    reset.disabled=!cells.some(Boolean);
+    const hint=btn(L("提示 ","Hint ")+(3-(saved?.hints??0))+"/3",()=>submit(4),"printHint");
+    hint.id="printHint";
+    hint.disabled=saved?.hints>=3 || f.print.rows.every((line,i)=>grid.children[(i+1)*(n+1)].className.includes("matched"))&&
+      f.print.columns.every((_,j)=>grid.children[j+1].className.includes("matched"));
+    const verify=btn(L("核对拓印","Check print"),()=>submit(5),"printCheck primary");
+    verify.id="printCheck";
+    controls.push(mark,reset,hint,verify);
+    panel.append(grid,div("actions",...controls),
+      node("small",L("每次提示修正或揭开一格。使用提示后，声望奖励改为 1。","A hint fixes or reveals one square and reduces the renown bonus to 1.")));
+    if(saved?.attempts)panel.append(node("small",L("尚未吻合 · 已核对 ","Still working · Checks ")+saved.attempts));
+  }
+  page.append(panel);
+}
+function surveyOrder(v,f,key){
+  if (!f.strategy) return;
+  const {priority,lamps,revision}=f.strategy;
+  const update=async (next,light)=>{
+    await command({action:"SurveyPolicy",...key,revision,generation:game.generation,priority:next,lamps:light});
+  };
+  const bar=div("actions");
+  surveyPolicies().forEach((label,i)=>{
+    const b=btn(label,()=>update(i,lamps),"policyPick"+(priority===i?" current":""));
+    b.disabled=i===priority;
+    bar.append(b);
+  });
+  const note=[
+    L("按专长与性格选择。偏爱探索的旅人可能绕路。","Choose by skill and temperament. Explorers may take the long way."),
+    L("先找能准时抵达的旅人，同样准时则优先省灯。","Prefer on-time routes and keep the lamp when possible."),
+    L("先保准时，能赶上潮窗就绕行取证。","Stay on time. Take the evidence route when it fits."),
+  ][priority];
+  const card=div("surveyOrder",node("b",L("调查方针 · 沿用至下一季","Survey priority · carries into next season")),bar,node("span",note));
+  if(priority!==0)card.append(btn(lamps?L("收回自动点灯授权","Stop automatic lamp use"):L("允许自动点灯","Allow automatic lamp use"),
+    ()=>update(priority,!lamps),"lampPolicy"),
+    node("small",lamps?L("旁观时，只在能抢回潮窗或保住准时取证时消耗探灯。","In Watch mode, use a charge only to meet a deadline or collect evidence on time."):
+      L("旁观不会消耗探灯。你仍可手动点灯。","Automatic surveys conserve lamps. You can still use one manually.")));
+  const recommendation=f.estimates[f.suggested];
+  const time=recommendation[(f.lamp?"lit_":"")+(f.detour?"detour":"direct")];
+  const safe=game.tick+time<=f.mission.deadline;
+  if(!safe)card.append(node("strong",priority===0?
+    L("性格首选预计迟到。可以换人或改走直路。","The personal choice may be late. Consider a different scout or a direct route."):
+    L("按当前方针可能赶不上。仍可取得调查奖励。","This plan may miss the tide. Survey rewards remain available.")));
+  else if(f.favorite!==f.suggested || f.preferred!==f.detour)
+    card.append(node("strong",L("原先人选 ","Personal pick ")+game.agents[f.favorite].persona.name+
+      (f.preferred?L(" · 绕行"," · Detour"):L(" · 直达"," · Direct"))+
+      L("。已按方针调整。"," · Changed to fit the priority.")));
+  if(v.auto)card.append(node("small",L("旁观将在第 ","Automatic dispatch on step ")+(f.mission.opened+20)+
+    L(" 步重新评估。下方按钮会立即派遣。",". The options below dispatch immediately.")));
+  page.append(card);
+}
+function surveyCard(v, f) {
+  const m = f.mission,
+    text = surveyText(m),
+    i = f.suggested,
+    a = game.agents[i];
+  banner(v.event);
+  page.append(node("h3", surveyName(m)), node("p", text[1]));
+  const key = { instance: v.id, id: m.id };
+  if (m.arrived != null) {
+    printBoard(v,f);
+    page.append(
+      div("insight", surveyResult(m)),
+      node("p", text[3]),
+      node("small", provision(v)),
+    );
+    text.slice(4).forEach((title, answer) =>
+      page.append(
+        btn(
+          title +
+            (f.answer === answer ? L("  ·  旅人建议", "  ·  Suggested") : ""),
+          async () => {
+            if (await command({ action: "Report", ...key, answer })) {
+              chime();
+              if (!game.voyage.waiting) closeDeck();
+            }
+          },
+          "choice",
+        ),
+      ),
+    );
+    return;
+  }
+  page.append(
+    div(
+      "insight",
+      tr(f.destination) +
+        "  ·  " +
+        L("潮窗截止 ", "Tide deadline ") +
+        m.deadline +
+        "  /  " +
+        L("当前 ", "Now ") +
+        game.tick,
+    ),
+    node("p", L("绕行 ", "Via ") + tr(f.waypoint) + " · " + text[2]),
+    node(
+      "small",
+      L(
+        "准时可获当地信任 +6、声望 +3。迟到增加一名候诊者。绕行另获 1 经验。",
+        "On time earns 6 trust and 3 renown. A late arrival adds a patient. Detours grant 1 extra XP.",
+      ),
+    ),
+  );
+  if (m.agent != null) {
+    page.append(
+      node("p", a.persona.name + " · " + tr(game.sites[a.dest].name)),
+      node("small",departureText(m)),
+      btn(
+        L("跟随调查员", "Follow scout"),
+        () => {
+          selected = i;
+          setFollow(true);
+          closeDeck();
+        },
+        "primary",
+      ),
+    );
+    return;
+  }
+  surveyOrder(v,f,key);
+  page.append(
+    node(
+      "p",
+      L("推荐 ", "Suggested  ") +
+        a.persona.name +
+        " · " +
+        tr(a.mind.nature) +
+        " / " +
+        tr(a.mind.aim) +
+        " · " +
+        (f.detour ? L("绕行", "Detour") : L("直达", "Direct"))+
+        (f.lamp?L(" · 探灯 −1"," · Lamp −1"):""),
+    ),
+    node(
+      "small",
+      L(
+        "预估已计入天气、体力和航灯。途中灯况可能改变。",
+        "Forecast includes weather, stamina and beacon status. Lights may change en route.",
+      ),
+    ),
+  );
+  f.estimates.forEach((r, agent) => {
+    const person = game.agents[agent],
+      row = div("goods", node("b", person.persona.name + " · HP " + person.hp+
+        (r.charges==null?"":L(" · 探灯 "," · Lamp ")+r.charges)));
+    if (!r.free)
+      row.append(node("small", L("执行港口委托中", "On a delivery")));
+    else
+      [[false,false],[true,false],[false,true],[true,true]].forEach(([detour,lamp]) => {
+        const normal = detour ? r.detour : r.direct;
+        const eta = lamp ? (detour?r.lit_detour:r.lit_direct) : normal;
+        if(lamp && (!r.charges || eta>=normal))return;
+        const margin=m.deadline-game.tick-eta;
+        const selectedRoute=agent===i && detour===f.detour && lamp===!!f.lamp;
+        const credentials=f.strategy ? {generation:game.generation,revision:f.strategy.revision} : {};
+        row.append(
+          btn(
+            (selectedRoute?"★ ":"")+(detour ? L("绕行 ", "Detour ") : L("直达 ", "Direct ")) +
+              eta +
+              L(" 步", " steps") +
+              (margin===0?L(" · 准点"," · on time"):margin<0? L(" · 迟到 "," · late by ")+(-margin):L(" · 提前 "," · early by ")+margin)+
+              (lamp ? L(" · 探灯 −1，省 "," · Lamp −1, save ")+(normal-eta)+L(" 步"," steps") : ""),
+            async () => {
+              if (await command({ action: "Scout", ...key, ...credentials, agent, detour, lamp })) {
+                selected = agent;
+                setFollow(true);
+                chime();
+                if (!surveyWaiting()) closeDeck();
+              }
+            },
+            selectedRoute ? "primary" : "",
+          ),
+        );
+      });
+    page.append(row);
+  });
+}
+function watchText(i) {
+  return [
+    L(
+      "断开的浮桥|桐伯在涨潮前敲响了码头钟。缆桩还在松动，驳船上的孩子正敲打铁盆。|系牢缆桩|所有港口海路每格最多多耗 1 步|抢回绞盘 · 维修 +1|中转仓",
+      "The broken pontoon|Tong rings the pier bell. A mooring post is coming loose. Children on the barge are banging a tin pan.|Secure the post|All sea routes take up to 1 extra step per sea tile|Recover winch · +1 repair|Depot",
+    ),
+    L(
+      "药房窗上的霜|林医师把最后一条毯子裹在病床上。守住炉火，或先把雪地里的病人接回来。|封好药炉|立即冻坏至多 4 株药草，每日再损失至多 3 株|救出值班医师 · 开诊|药圃，或有两株药的诊所",
+      "Frost on the windows|Dr Lin covers a bed with the last blanket. Save the furnace or carry in the patients outside.|Seal the furnace|Lose up to 4 herbs now and 3 per day|Reach the duty doctor · open clinic|Garden or a clinic with two herbs",
+    ),
+    L(
+      "第三声矿铃|远叔听见矿井深处传来第三声铃。回声来自支柱另一侧，还有人活着。|加固矿柱|每日损失至多 3 铜|拖回矿车 · 公共铜矿 +2|港内木材至少 12 份",
+      "The third bell|Yuan hears a third bell deep in the mine. Someone beyond the broken supports is still alive.|Brace the shaft|Lose up to 3 ore a day|Bring back the cart · +2 shared ore|At least 12 local timber",
+    ),
+    L(
+      "根系下的潮水|阿汐看着整排树根露出泥滩。潮水冲向工棚，旧木筏上还有几户人家。|编好护岸篱|每日冲走至多 3 木|回收漂木 · 公共木材 +3|保留林地",
+      "Roots in the tide|Axi sees a tangle of roots above the mud. Water pours toward the shed. Families are still stranded on rafts.|Weave a sea fence|Lose up to 3 timber a day|Salvage driftwood · +3 shared timber|Protected woods",
+    ),
+    L(
+      "会移动的礁石|澄的旧图上是一片深水。现在船底却擦着礁石。信号弹照出了另一艘搁浅的船。|安放航标|驶往琥珀村每格海路最多多耗 1 步|取回测深簿 · 线索 +1|至少 3 条线索或修好船坞",
+      "The moving reef|Cheng’s old chart shows deep water. The keel scrapes rock instead. A flare reveals another stranded boat.|Set the buoy|Sailing to Amber takes up to 1 extra step per sea tile|Save the soundings · +1 clue|Three clues or a repaired dock",
+    ),
+  ][i].split("|");
+}
+const watchCoord = (p) =>
+  p === 26
+    ? L("补给", "Supply")
+    : p === 25
+      ? L("撤离", "Leave")
+      : "ABCDE"[p % 5] + (Math.floor(p / 5) + 1);
+function watchFlags(n) {
+  return (
+    [
+      n & 1 ? L("设施", "Site") : "",
+      n & 2 ? L("物资", "Cache") : "",
+      n & 4 ? L("居民", "People") : "",
+    ]
+      .filter(Boolean)
+      .join(" + ") || L("无", "None")
+  );
+}
+function watchRisk(v, i) {
+  const r = v?.alerts?.[i];
+  return r?.closed != null && !(r.secured & 1) && game.tick < r.closed + 720;
+}
+function watchResult(r) {
+  const line = watchText(r.id);
+  return [
+    r.advisor != null
+      ? game.agents[r.advisor].persona.name + L(" 指路", " guided")
+      : L("亲自指挥", "Your directions"),
+    r.moves.at(-1) === 14
+      ? L("到达码头", "Pier reached")
+      : L("撤离，未能带回成果", "Evacuated empty-handed"),
+    r.secured & 1
+      ? line[2] + L(" · 信任 +5", " · +5 trust")
+      : L("信任 −3，影响至第 ", "−3 trust · disruption ends at step ") +
+        (r.closed + 720) +
+        L(" 步 · ", " · ") +
+        line[3],
+    r.loss ? L("已损失药草 ", "Herbs lost ") + r.loss : "",
+    r.secured & 4
+      ? L(
+          "居民获救 · 信任 +5，候诊最多 −2",
+          "People safe · +5 trust, up to 2 fewer patients",
+        )
+      : L("候诊 +1（上限 10）", "Queue +1 (cap 10)"),
+    r.secured & 2 ? line[4] : "",
+    r.secured && r.advisor != null ? L("指路者经验 +1", "Guide XP +1") : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+function watchCard(v, w) {
+  const r = v.alerts.at(-1),
+    line = watchText(w.id);
+  const title = ["S", ".", "#", "~", "A", "B", "P", "K", "E"];
+  const meaning = [
+    L("起点", "Start"),
+    L("小径", "Path"),
+    L("阻断", "Wall"),
+    L("潮水", "Tide"),
+    line[2],
+    line[4],
+    L("救人", "Rescue"),
+    L("钥匙", "Key"),
+    L("码头", "Pier"),
+  ];
+  const glyph = ["S", "·", "▥", "≈", "A", "B", "P", "K", "E"];
+  const move = async (order) => {
+    if (
+      order === 25 &&
+      !confirm(
+        L(
+          "立即撤离会放弃本次全部目标。仍然撤离？",
+          "Withdraw and lose all objectives from this watch?",
+        ),
+      )
+    )
+      return;
+    if (
+      !(await command({
+        action: "Direct",
+        id: w.id,
+        turn: r.moves.length,
+        order,
+        instance: v.id,
+      }))
+    ) {
+      await poll();
+      draw();
+      return;
+    }
+    if (!game.watch) {
+      chime();
+      closeDeck();
+      return;
+    }
+    tone(order === 26 ? 520 : [294, 330, 392, 440, 494][order % 5], 0.18);
+    draw();
+  };
+  page.append(
+    node(
+      "small",
+      L("值守队  ", "WATCH  ") + (w.id + 1) + " / 5   ·   " + harborName(w.id),
+    ),
+    node("h3", line[0]),
+    node("p", line[1]),
+  );
+  const grid = div("watchGrid"),
+    legend = div("watchKey"),
+    wrap = div("watchWrap");
+  const cells = [];
+  const preview = [];
+  const summary = node("small", "");
+  function trace(path) {
+    cells.forEach((el, j) => el.classList.toggle("proposed", path.includes(j)));
+    summary.textContent = path.length
+      ? path.map(watchCoord).join(" → ")
+      : L("点击相邻亮格前进。", "Pick a lit neighbor to move.");
+  }
+  [...w.tiles].forEach((key, j) => {
+    const t = title.indexOf(key),
+      cost = w.costs[j],
+      current = j === w.at,
+      at = watchCoord(j);
+    const tile = btn(
+      "",
+      () => move(j),
+      "watchCell " +
+        [
+          "start",
+          "trail",
+          "stone",
+          "tide",
+          "safe",
+          "chest",
+          "family",
+          "key",
+          "exit",
+        ][t],
+    );
+    tile.disabled = cost == null;
+    tile.title = at + " · " + meaning[t] + (cost == null ? "" : " −" + cost);
+    tile.setAttribute?.("aria-label", tile.title);
+    tile.classList.toggle("here", current);
+    tile.classList.toggle("taken", r.moves.includes(j));
+    tile.append(
+      node("span", at),
+      node("b", current ? "◆" : glyph[t]),
+      node("em", cost == null ? "" : "−" + cost),
+    );
+    grid.append(tile);
+    cells.push(tile);
+  });
+  grid.onkeydown = (ev) => {
+    const d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -5, ArrowDown: 5 }[
+      ev.key
+    ];
+    if (d == null || ev.repeat || ev.altKey || ev.ctrlKey || ev.metaKey) return;
+    ev.preventDefault();
+    const p = w.at + d;
+    if (w.costs[p] != null) cells[p].onclick();
+  };
+  trace(preview);
+  const terrain = [
+    L(
+      "系牢 A 后，缆绳让潮格只耗 1 点。",
+      "After A, ropes reduce each tide tile to 1.",
+    ),
+    L(
+      "K 有燃料，首次取回恢复 2 点。点燃 A 后冰面只耗 1 点。",
+      "K restores 2 once. Light A to cross ice for 1.",
+    ),
+    L(
+      "带矿车 B 穿越碎轨耗 4 点。可先加固 A。",
+      "Broken track costs 4 with cart B unless A is braced.",
+    ),
+    L(
+      "先救 P，渔民会铺木板，泥滩只耗 1 点。",
+      "Rescue P first. Fishers lay planks to cross mud for 1.",
+    ),
+    L(
+      "向右顺流耗 1 点。安放 A 后，所有方向均耗 1 点。",
+      "Eastbound current costs 1. After A all directions cost 1.",
+    ),
+  ][w.id];
+  legend.append(
+    node("b", L("余力 ", "Energy ") + w.left + " · " + watchCoord(w.at)),
+    node(
+      "small",
+      L("已到访　", "Visited   ") +
+        watchFlags(w.flags) +
+        (w.flags & 8 ? L(" + 钥匙", " + key") : ""),
+    ),
+    node("small", "A　" + line[2]),
+    node(
+      "small",
+      "P　" +
+        L(
+          "救人 · 信任 +5，候诊最多 −2",
+          "Rescue · +5 trust, up to 2 fewer patients",
+        ),
+    ),
+    node("small", "K → B　" + line[4]),
+    node(
+      "small",
+      L(
+        "E　抵达码头才结算。≈ 险地通常耗 2 或 3 点。",
+        "E   Reach the pier to keep results. Rough ground ≈ normally costs 2 or 3.",
+      ),
+    ),
+    node("small", terrain),
+    node(
+      "small",
+      L(
+        "◆ 当前位置 · ▥ 不通 · S 起点 · 聚焦棋盘后可用方向键",
+        "◆ Here · ▥ Blocked · S Start · Focus the board to use arrow keys",
+      ),
+    ),
+  );
+  wrap.append(grid, legend);
+  page.append(
+    wrap,
+    summary,
+    div(
+      "insight",
+      L("漏掉 A 的后果持续两天　", "Miss A for a two-day penalty   ") +
+        line[3] +
+        L("。漏掉 P，候诊 +1。", " · Miss P and the queue grows by 1."),
+    ),
+  );
+  page.append(
+    node(
+      "small",
+      (r.prepared
+        ? L("已准备 · 余力 +2　", "Prepared · +2 energy   ")
+        : L("准备条件　", "Preparation   ")) +
+        line[5] +
+        L("，或村民支援", " or active local support"),
+    ),
+  );
+  if (!r.moves.length) {
+    const material = [
+      L("口粮", "food"),
+      L("木材", "timber"),
+      L("药草", "herbs"),
+      L("铜矿", "ore"),
+    ][w.material];
+    const equip = btn(
+      L(
+        "行前补给 · 余力 +3，消耗港内 ",
+        "Pack supplies · +3 energy, spend local ",
+      ) +
+        material +
+        " ×2 / " +
+        w.stock,
+      () => move(26),
+      "watchPack",
+    );
+    equip.disabled = !w.equip;
+    page.append(equip);
+  }
+  page.append(
+    node(
+      "p",
+      L(
+        "三位旅人通过信号灯为当地值守队指路。可采纳路线走完全程。★ 为旁观模式的选择。",
+        "Travelers signal the local crew. Accept a route to finish. ★ marks the automatic choice.",
+      ),
+    ),
+  );
+  w.plans.forEach((plan, i) => {
+    if (!plan) return;
+    const row = div("watchAdvice");
+    row.append(
+      node("b", game.agents[i].persona.name + (i === w.leader ? " ★" : "")),
+      node(
+        "small",
+        L("优先 ", "Favors ") +
+          watchFlags([1, 2, 4][plan.priority]) +
+          L(" · 带回 ", " · Saves ") +
+          watchFlags(plan.flags) +
+          L(" · 剩余 ", " · Left ") +
+          plan.left,
+      ),
+      btn(
+        L("预览", "Preview"),
+        () => {
+          trace(plan.path);
+          grid.scrollIntoView?.({ block: "nearest" });
+        },
+        "watchPreview",
+      ),
+      btn(L("采纳", "Accept"), () => move(27 + i), "watchAccept"),
+    );
+    page.append(row);
+  });
+  if (!w.plans.some(Boolean))
+    page.append(
+      node(
+        "p",
+        L(
+          "余力已不足以抵达，请撤离。",
+          "The pier is out of reach. Withdraw now.",
+        ),
+      ),
+    );
+  page.append(btn(L("撤离", "Withdraw"), () => move(25), "watchLeave"));
+  if (!v.auto) cells.find((c) => !c.disabled)?.focus?.({ preventScroll: true });
+}
+function crossingBoard(v) {
+  const labels = [L("药箱先行","Medicine"), L("灯芯先行","Wick"),
+    L("协商","Negotiate"), L("双船","Two boats")];
+  const crew = game.agents.slice(1,3).map(a=>tr(a.persona.name));
+  const card = div("crossingBoard"), picks = div("actions"), view = div("crossingView");
+  const routes = labels.map((title,i) => btn(title,()=>inspect(i),"routePick"));
+  function inspect(i) {
+    const {crossing:p,enabled,cost} = game.options[i];
+    routes.forEach((b,j) => b.className = i===j ? "routePick current" : "routePick");
+    view.replaceChildren();
+    for(const [j,t] of p.eta.entries()) {
+      const lead = p.deadline-t;
+      const cause = j===0
+        ? (p.scores[j]>3 ? L("我答应了林医师。","I gave Dr Lin my word.") : L("病人还在等。","Patients are waiting."))
+        : (p.scores[j]>3 ? L("我借了铜，得点亮灯。","I borrowed copper to light the way.") : L("船队看不清暗礁。","The reef is hard to see."));
+      const outcome = j===0
+        ? (p.on_time[j] ? L("诊所开门","Clinic opens") : L("病人 +3","Patients +3"))
+        : (p.on_time[j] ? L("航线畅通","Safe passage") : L("商队绕航","Convoy detours"));
+      view.append(div(p.on_time[j] ? "berth" : "berth late",
+        node("b",crew[j]+" · "+(j===0?L("药箱","Medicine"):L("灯芯","Wick"))+"　"+p.scores[j]),
+        node("span",cause),
+        node("small","#"+t+" · "+(lead===0?L("准点","on time"):lead>0?
+          L("提前 ","early by ")+lead:L("迟到 ","late by ")+(-lead))),
+        node("b",outcome)));
+    }
+    const fast = crew[p.winner], slow = crew[1-p.winner];
+    const account = i===2 ? (p.yielded
+        ? fast+L(" 将欠 "," will owe ")+slow+L(" 一次人情，信任 +6。"," a favor. Trust +6.")
+        : slow+L(" 将向 "," will repay ")+fast+L(" 还一次人情。"," one favor."))
+      : i===3 ? L("消耗一艘备用船。","Uses one skiff.")
+      : L("直接指定，不增减人情。","Direct order. Favors unchanged.");
+    view.append(node("strong",account));
+    if(!enabled) view.append(node("small",i===3&&!v.boats ? L("没有可用的备用船。","No spare skiff.") :
+      L("需备齐物资　","Supplies needed　")+cargo(cost)));
+  }
+  picks.append(...routes);
+  card.append(node("b", L("试排航次 · 风暴 #","Compare sailings · Storm #")+game.options[0].crossing.deadline),
+    node("small",L("切换预演不消耗物资。在下方正式下令。","Preview freely. Give the actual order below.")), picks,view);
+  inspect(2);
+  page.append(card);
+}
+function visitKit(i) {
+  return [L("照护","Care"),L("送药","Herbs"),L("搭诊棚","Field clinic")][i];
+}
+function visitLine(r) {
+  return game.agents[r.agent].persona.name+" → "+harborName(r.port)+" · "+visitKit(r.kit)+
+    L(" · 候诊 "," · Queue ")+r.before+" → "+(r.before-r.served)+
+    L(" · 信任 +"," · Trust +")+r.trust+(r.repeat?L(" · 老相识"," · Familiar face"):"")+
+    (r.opened?L(" · 诊所开放"," · Clinic open"):"");
+}
+function roundsPanel(v,info) {
+  const {row,plans,returning}=info, turn=row.visits.length, generation=game.generation;
+  const paper=div("roundsPaper"), title=div("roundsTitle");
+  paper.id="clinicRounds";
+  const heading=L("绿太阳巡诊","Green Sun rounds");
+  const chapter=[2,10,19].indexOf(v.event);
+  const script=[
+    L("林医师摊开孩子的画。太阳背面，是三个村子写来的求助。","On the back of a child's green sun, Dr Lin finds requests from three villages."),
+    v.fleet?.on_time?.[0]===false
+      ?L("药箱晚了一夜，松针湾又来了一位病人。林医师把旧来信也摊开了。","The late medicine means one more patient at Pine Bay. Dr Lin unfolds the old letters.")
+      :L("林医师把画裁成三张排班卡。有人还记得上次帮忙的旅人。","Dr Lin cuts the drawing into three shift cards. Some villagers still remember who helped."),
+    L("孩子已经能自己写信了。「这次让我给诊棚带路吧。」","The child can write now. “Let me show you the way to the clinic this time.”"),
+  ][chapter];
+  title.append(node("strong","☀  "+heading+"   "+(chapter+1)+"/3"),node("b",L("排班 ","Shifts ")+turn+"/2"));
+  paper.append(title,node("p",script));
+  if(info.clinic!=null)paper.append(node("b",harborName(info.clinic)+L(" 的巡诊棚将留到下一季。"," keeps its clinic next season.")));
+  if(returning!=null)paper.append(node("b",harborName(returning)+L(" 上次没排上班，这次多一人求助。"," missed the last rota. One more person needs help.")));
+  for(const r of row.visits)paper.append(node("small","✓ "+visitLine(r)));
+  if(turn===2){
+    const missed=row.ports.find(p=>!row.visits.some(r=>r.port===p));
+    paper.append(node("strong",harborName(missed)+(chapter===2?L(" 本次未排班，可在集市查看。"," missed this rota. Check the market."):L(" 下次优先来信。"," will write first next time."))));
+    page.append(paper);
+    return;
+  }
+  const start=btn(turn?L("第二班安排","Second shift"):L("试排两班 · 可跳过","Plan two shifts · Optional"),()=>{body.hidden=!body.hidden;start.setAttribute?.("aria-expanded",String(!body.hidden));});
+  const body=div("roundsBody"), ports=div("roundsPorts"), suggestions=div("roundsAdvice"), options=div("roundsPlans"), review=div("roundsReview");
+  body.hidden=!turn;
+  start.setAttribute?.("aria-expanded",String(!body.hidden));
+  review.setAttribute?.("aria-live","polite");
+  body.append(node("small",L("旅人给当地队伍指路。每人、每港限一班。第一次确认时，三港同时登记病人。继续主线会结束排班。","Travelers coordinate local teams. One shift per person and port. Confirming the first shift registers patients at all three ports. Continuing the story ends this rota.")));
+  body.append(node("small",L("照护免费，送药耗 1 药，搭棚耗 2 木并开放诊所。原人回访最多多照护 1 人，信任额外 +1。","Care is free. Herbs cost 1 herb. A clinic costs 2 wood and stays open. Returning helpers can see one extra patient and earn 1 more trust.")));
+  body.append(node("small",L("同一旅人回访计入盟约援助。搭棚后最先完成这种回访的港口，下季保留诊所，信任 +4。","Repeat visits count toward the alliance. The first field clinic with a returning helper stays open next season with +4 trust.")));
+  body.append(ports,node("b",L("旅人的建议","Traveler proposals")),suggestions,options,review);
+  let chosen=plans.find(p=>p.recommendation)??plans[0];
+  const select=plan=>{chosen=plan;render();};
+  function render(){
+    ports.replaceChildren();suggestions.replaceChildren();options.replaceChildren();review.replaceChildren();
+    row.ports.forEach((p,j)=>{
+      const available=plans.filter(x=>x.port===p);
+      const used=row.visits.some(r=>r.port===p);
+      const el=btn(harborName(p),()=>select(available.find(x=>x.agent===chosen?.agent&&x.kit===chosen?.kit)??available[0]),chosen?.port===p?"picked":"");
+      el.append(node("small",used?L("已安排","Assigned"):L("候诊 ","Queue ")+v.ports[p].patients+(turn?"":" + "+row.arrivals[j])));
+      el.disabled=!available.length;
+      ports.append(el);
+    });
+    for(const [i,a] of game.agents.entries()){
+      const p=plans.find(x=>x.agent===i&&x.recommendation);
+      if(!p)continue;
+      const el=btn(a.persona.name+" → "+harborName(p.port)+" · "+visitKit(p.kit),()=>select(p),chosen===p?"picked":"");
+      el.append(node("small",L("预计照护 ","Can see ")+p.served+L(" 人 · 信任 +"," · Trust +")+p.trust+(p.repeat?L(" · 回访"," · Return visit"):"")));
+      suggestions.append(el);
+    }
+    if(!chosen){review.append(node("small",L("没有可排班的旅人。请检查委托和个人禁令，或继续主线。","No helpers available. Check contracts and personal restrictions, or continue the story.")));return;}
+    const helpers=div("roundsOptions"), kits=div("roundsOptions");
+    game.agents.forEach((a,i)=>{
+      const candidate=plans.find(x=>x.agent===i&&x.port===chosen.port&&x.kit===chosen.kit);
+      const b=btn(a.persona.name,()=>select(candidate),i===chosen.agent?"picked":"");
+      b.disabled=!candidate;helpers.append(b);
+    });
+    for(let i=0;i<3;i++){
+      const candidate=plans.find(x=>x.agent===chosen.agent&&x.port===chosen.port&&x.kit===i);
+      const b=btn(visitKit(i),()=>select(candidate),i===chosen.kit?"picked":"");
+      b.disabled=!candidate;kits.append(b);
+    }
+    options.append(node("b",L("自选协调人和物资","Choose helper and supplies")),helpers,kits);
+    const plan=chosen;
+    const send=btn(L("确认第 ","Confirm shift ")+(turn+1)+(en?"":" 班")+"  ·  "+(cargo(plan.cost)||L("免费","Free")),async()=>{
+      send.disabled=true;
+      const ok=await command({action:"Visit",instance:v.id,generation,event:v.event,turn,
+        agent:plan.agent,port:plan.port,kit:plan.kit});
+      if(ok){chime();document.getElementById("clinicRounds")?.scrollIntoView?.({block:"nearest"});}
+      else{send.disabled=false;await poll();}
+    },"primary");
+    review.append(node("strong",visitLine(plan)),send);
+  }
+  render();
+  paper.append(start,body);
+  page.append(paper);
+}
+function postPrize(k) {
+  return ["",L("药草 +2","2 herbs"),L("铜矿 +2","2 ore"),L("木材 +3","3 timber"),L("海图 +1","1 chart")][k];
+}
+function postDue(e) {return e===1?10:19;}
+function postTitle(e) {
+  return e===1?L("桐伯的黑蜡封","Tong’s black wax seal"):e===11?L("船底的两行字","Two lines on the hull"):L("指北针的另一端","The other end of the compass");
+}
+function postReceipt(m) {
+  const o=m.second, timely=m.arrived<=m.first.deadline;
+  const redirected=m.first.port!==o.port;
+  const b=div("postReceipt",node("b",code(m.event)+"　"+postTitle(m.event)+" · "+tr(game.agents[m.agent].persona.name)),
+    node("span",harborName(m.first.port)+(redirected?" → "+harborName(o.port):L(" · 按原路"," · Stayed on course"))+
+      (o.light?L(" · 信号灯 −1 铜"," · Light −1 ore"):"")+(m.automatic?L(" · 旅人自决"," · Courier’s choice"):"")),
+    node("small",L("原估 #","First ETA #")+m.first.eta+L(" · 岸边修订 #"," · Revised #")+o.eta+
+      L(" · 实到 #"," · Arrived #")+m.arrived+L(" · 截止 #"," · Due #")+o.deadline),
+    node("strong",timely?L("准时 · 信任 +3，计入互助港","On time · +3 trust, counts as a helped port"):
+      L("迟到 · 信任 +1，错过回程物资","Late · +1 trust, no return cargo")));
+  b.append(node("small",code(postDue(m.event))+"　"+(m.answered!=null?
+    (timely?L("回信已到账 · ","Received · ")+postPrize(o.port):L("只收到一张回执。","Only a receipt came back.")):
+    (timely?L("决定后将收到 ","After the decision, expect ")+postPrize(o.port):L("等待回执","Awaiting receipt")))));
+  if(m.answered!=null){
+    const reply=timely?["",
+      L("林医师夹了一小枝薄荷。「夜班的人都平安回家了。」","Dr Lin tucked in a mint sprig. “Everyone on the night shift got home.”"),
+      L("回信带着矿尘。「钟声响起来的时候，我们刚巧撤完最后一班。」","There’s ore dust on the note. “The last shift got clear just as the bell rang.”"),
+      L("阿汐画了三根浮木。「你那张纸，比我们的船先到。」","Axi drew three planks. “Your scrap of paper got here before the boat.”"),
+      L("澄把罗盘上的划痕连成航线。「祭坛边还有一条退路。」","Cheng traced the scratches into a route. “There’s another way out by the altar.”")][o.port]:
+      L("「船走了。我们把信贴在门口，下一班人也能读到。」","“The boat had sailed. We pinned your letter to the door for the next shift.”");
+    b.append(node("span",reply));
+  }
+  return b;
+}
+function postPanel(v,p) {
+  const m=p.active?v.mail.at(-1):null;
+  const paper=div("postPaper");
+  const heading=div("postHead",node("small","✉　"+L("潮邮","TIDE POST")+"   /   "+code(v.event)),node("strong",postTitle(v.event)));
+  paper.append(heading);
+  if(m&&!p.signal){
+    const o=m.second??m.first;
+    paper.append(node("p",tr(game.agents[m.agent].persona.name)+" → "+harborName(o.port)+
+      L(" · 预计 #"," · ETA #")+o.eta+L(" · 截止 #"," · Due #")+o.deadline),
+      node("small",m.second?L("信件已封好，抵达后继续主线。","Sealed. The main decision returns on arrival."):
+        L("抵达信号点时会再问你一次。","The courier will ask again at the signal post.")),
+      btn(L("跟随送信人","Follow courier"),()=>{selected=m.agent;setFollow(true);closeDeck();show();},"primary"));
+    page.append(paper);return;
+  }
+  const body=div("postBody");
+  const storyLine=v.event===1?L("桐伯把潮位抄了两遍，却只剩一枚防水蜡封。送往药圃，还是让铜矿队先收工？",
+    "Tong copied the tide table twice, but has one waterproof seal left. Warn the herb beds or the copper crews?"):
+    v.event===11?L("阿汐从船底揭下一张干燥的货单。木场和药房都在等船，先让哪边备货？",
+      "Axi peels a dry manifest from the keel. Should the mill or the dispensary prepare its cargo?"):
+      L("失散船员把暗礁方位刻在罗盘背面。送给绘图人，还是先让伐木队认准回港的路？",
+        "The survivors scratched a reef bearing on a compass. Send it to the cartographer or guide the timber crew home?");
+  if(!m){
+    const expand=btn(L("比较送信路线 · 可跳过","Compare routes · Optional"),()=>{
+      body.hidden=!body.hidden;expand.setAttribute?.("aria-expanded",String(!body.hidden));
+    },"postOpen");
+    expand.setAttribute?.("aria-expanded","false");body.hidden=true;
+    paper.append(expand);
+    body.append(node("p",storyLine),node("small",L("只送一处。占用一名旅人，其他人照常行动。送达后回到这封主线来信。直接选下方主线可跳过。",
+      "One destination. Your courier leaves their routine while the others keep working. Return here on delivery, or skip by making the main choice below.")));
+  }else{
+    body.append(node("p",tr(game.agents[m.agent].persona.name)+L(" 举起信号旗。原定 "," raises a flag. Original destination ")+harborName(m.first.port)+
+      L("，原估 #"," · ETA #")+m.first.eta+L("。现在可以转投。"," · You can redirect now.")),
+      node("small",L("点亮信号免去余下海路的额外等待，花公用铜矿 1。切换旁观只会选免费路线。",
+        "A signal light skips extra sea delays for 1 shared ore. Auto chooses only a free route.")));
+  }
+  const rows=div("postRoutes"),preview=div("postReview");
+  preview.setAttribute?.("aria-live","polite");
+  const buttons=[];
+  const options=p.offers;
+  const label=o=>harborName(o.port)+(o.light?L(" · 点灯"," · Light"):L(" · 常规"," · Plain"));
+  function inspect(o) {
+    for(const [b,opt] of buttons){
+      b.className="postRoute"+(o===opt?" picked":"");
+      b.setAttribute?.("aria-pressed",String(o===opt));
+    }
+    const a=game.agents[o.agent];
+    const alternative=options.find(x=>x.agent===o.agent&&x.port!==o.port&&!x.light);
+    const lead=o.deadline-o.eta;
+    const note=["",L("心愿点名了这里。","My wish names this place."),L("我上次在这里准时交过信。","I made the tide here before."),
+      L("我会少走险路，也算上扎营时间。","I weigh rough crossings and rest stops."),
+      L("我会先看诊所门口有多少人在等。","I look at the clinic queue first."),
+      L("我惦记着矿道和礁石边的线索。","The mines and reefs may hold clues."),
+      L("我愿意试险路，尤其是木场那一带。","I’ll risk a hard crossing, especially for the mill."),
+      L("我偏爱能带回矿石或木材的航线。","I favor routes that bring ore or timber."),
+      L("两条免费路线中，只有这一条预计赶得上。","Only this free route is forecast to make the tide.")];
+    const delta=alternative?alternative.eta-o.eta:0;
+    const why=o.pick?note[o.reason]:o.light?L("点灯用公仓的铜，可能影响修船。","The light uses ore you may need for repairs."):
+      L("这条路线由你指定。","This is your override.");
+    const commit=btn(!m?L("交给这位旅人","Hand over the seal"):o.light?L("点灯出发 · 铜矿 −1","Light the way · −1 ore"):
+      o.port===m.first.port?L("照原路送达","Stay on course"):L("改送这里","Redirect here"),async()=>{
+      commit.disabled=true;
+      if(await command({action:"Post",instance:v.id,generation:game.generation,offer:o})){
+        selected=o.agent;setFollow(true);
+        if(game.post?.signal||game.voyage?.waiting)showDeck(0);else closeDeck();
+      }else{commit.disabled=false;await poll();}
+    },"postCommit");
+    preview.replaceChildren(node("b",tr(a.persona.name)+" → "+label(o)+" · "+L("体力 ","Stamina ")+a.energy),
+      node("span",why),node("small",L("剩余路程 ","Distance ")+o.distance+L(" 格 · 海路 "," tiles · Water ")+o.sea+
+       L(" · 风雨 "," · Rain ")+o.storms+L(" · 绕航 "," · Detours ")+o.detours+L(" · 扎营 "," · Camps ")+o.camps),
+      node("span",L("预计 #","ETA #")+o.eta+L(" / 截止 #"," / Due #")+o.deadline+"　"+
+        (lead<0?L("迟到 ","Late by ")+(-lead):lead===0?L("刚好赶上","Just in time"):L("提前 ","Early by ")+lead)),
+      node("small",L("准时可获信任 +3，","Timely delivery earns +3 trust. ")+code(p.reply)+L(" 决定后收到 "," returns ")+postPrize(o.port)+
+        L("。迟到仅获信任 +1。灯塔变化会影响预计时间。"," after your decision. Late mail gives +1 trust only. Beacon changes can affect timing.")));
+    const base=options.find(x=>x.agent===o.agent&&x.port===o.port&&!x.light);
+    if(o.light&&base)preview.append(node("strong",L("点灯比原路快 ","Light saves ")+(base.eta-o.eta)+L(" 步"," steps")+
+      (lead<0?L("，仍赶不上。"," but still misses the tide."):"")));
+    if(o.phase&&!o.light&&o.sea&&v.ledger.ore===0)preview.append(node("small",L("公仓缺铜，不能点灯。","No shared ore for a signal light.")));
+    if(alternative)preview.append(node("small",L("相比常规路线去 ","Compared to plain passage to ")+harborName(alternative.port)+" · "+
+      (delta===0?L("同时到达","Same arrival"):delta>0?L("快 ","Faster by ")+delta:L("慢 ","Slower by ")+(-delta))+
+      (alternative.eta<=alternative.deadline?L(" · 另一港回报 "," · Other return ")+postPrize(alternative.port):L(" · 另一条常规路线预计迟到"," · Other plain route arrives late"))));
+    preview.append(commit);
+  }
+  for(const [i,a] of game.agents.entries()){
+    if(m&&m.agent!==i)continue;
+    const row=div("postRow",node("strong",tr(a.persona.name)));
+    const plans=options.filter(o=>o.agent===i);
+    if(!plans.length)row.append(node("small",["",L("正在执行其他任务","On assignment"),L("需要疗伤 · 生命低于 40","Needs care · HP below 40"),
+      L("个人禁令不允许助人","Helping is against my orders")][p.refused[i]]));
+    for(const o of plans){
+      const b=btn((o.pick?"★ ":"")+label(o),()=>inspect(o),"postRoute");
+      b.append(node("small","#"+o.eta+"  ·  "+(o.eta<=o.deadline?L("准时","On time"):L("迟到","Late"))));
+      buttons.push([b,o]);row.append(b);
+    }
+    rows.append(row);
+  }
+  body.append(node("small",L("★ 旅人建议　选路线只看预估","★ Courier’s pick · Select to preview")),rows);
+  if(options.length){
+    inspect(options.find(o=>o.pick)??options[0]);body.append(preview);
+  }else body.append(node("p",L("目前没有人能接信，可继续主线。","No courier is free. Continue the main story.")));
+  paper.append(body);
+  page.append(paper);
+}
+function scene(v) {
+  if(game.post?.active)return postPanel(v,game.post);
+  if (game.watch) return watchCard(v, game.watch);
+  if (game.rescue) return rescueCard(v, activeRescue());
+  if (game.field) return surveyCard(v, game.field);
+  const e = v.event,
+    line = story(e),
+    f = v.fleet;
+  banner(e);
+  page.append(
+    node(
+      "small",
+      e > 24
+        ? L("结局", "Epilogue")
+        : code(e) + "　/　" + chapters[Math.floor((e - 1) / 8)][+en],
+    ),
+  );
+  if (e === 25) {
+    page.append(
+      btn(L("归档并传承至新一季", "Archive & begin next season"), async () => {
+        if (
+          !confirm(
+            L(
+              "将本季归档，在当前槽位开启新一季？",
+              "Archive this season and start the next in this slot?",
+            ),
+          )
+        )
+          return;
+        if (await command({ action: "Inherit", instance: v.id })) showDeck(0);
+      }),
+    );
+    page.append(
+      node("h3", endings[v.ending][+en]),
+      node(
+        "p",
+        [
+          L("守灯人留下了维修图。", "The keepers leave a repair plan."),
+          L("五岛开始共享救援委托。", "The islands share relief work."),
+          L(
+            "一段回忆将在下一季陪伴你。",
+            "A memory accompanies you into the next season.",
+          ),
+        ][v.ending],
+      ),
+      node(
+        "p",
+        L("继任者　", "Successor   ") +
+          game.agents[v.heir].persona.name +
+          " · " +
+          v.jobs +
+          L(" 次行动", " actions"),
+      ),
+      btn(
+        L("继续自由生活", "Continue in free play"),
+        async () => {
+          if (await command({ action: "Speed", value: 1 })) closeDeck();
+        },
+        "primary",
+      ),
+    );
+    guildPanel(v);
+    seasonReport(v);
+    return;
+  }
+  page.append(node("h3", line[0]));
+  const watch = v.alerts?.at(-1);
+  if (watch?.closed != null && watch.opened === v.history.at(-1)?.tick)
+    page.append(
+      div("insight", watchText(watch.id)[0] + " · " + watchResult(watch)),
+    );
+  const future = [3, 10, 12, 14, 19].indexOf(e);
+  if (v.alerts && future >= 0 && v.waiting) {
+    const x = watchText(future);
+    page.append(
+      div(
+        "insight",
+        L("值守预警　", "Watch forecast   ") +
+          x[0] +
+          L(" · 准备可多得 2 点余力　", " · +2 energy for ") +
+          x[5] +
+          L("或当地村民支援", " or active local support"),
+      ),
+    );
+  }
+  const ready = game.milestones?.filter((x) => x.ready).length;
+  if (ready)
+    page.append(
+      btn(L("有待决定的个人心愿 · ", "Personal quests ready · ") + ready, () =>
+        showDeck(2),
+      ),
+    );
+  const last = v.rescues?.at(-1);
+  if (last?.event === e - 1)
+    page.append(div("insight", rescueName(last) + " · " + rescueResult(last)));
+  const latest = v.journal?.missions.at(-1);
+  if (latest?.closed != null && v.history.at(-1)?.tick === latest.opened)
+    page.append(
+      div("insight", surveyName(latest) + " · " + surveyResult(latest)),
+      node("small", surveyText(latest)[4 + latest.answer]),
+    );
+  if (v.legacy && e === 1) {
+    const l = v.legacy;
+    if(l.fair!=null)page.append(div("insight",L("五港灯会 · ","Lantern circuit · ")+harborName(l.fair)+L(" 上季主场，信任 +6，港粮 +8，公仓粮 +2。"," hosted last season. +6 trust, +8 local food, +2 shared food.")));
+    if(l.clinic!=null)page.append(div("insight",L("绿太阳诊棚 · ","Green Sun clinic · ")+harborName(l.clinic)+L(" 留下了上季的诊所，信任 +4。"," kept its clinic from last season. Trust +4.")));
+    if (l.patron != null)
+      page.append(
+        div(
+          "insight",
+          L("上季互助 · ", "Last season’s guild · ") +
+            harborName(l.patron) +
+            " · " +
+            guildGift(l.patron),
+        ),
+      );
+    page.append(
+      div(
+        "insight",
+        L("第 ", "Season ") +
+          l.season +
+          " · " +
+          endings[l.ending][+en] +
+          " · " +
+          game.agents[l.witness].persona.name +
+          " / " +
+          story(l.memory)[0],
+      ),
+    );
+  }
+  const boss = v.encounters?.find((c) => c.event === e);
+  if (boss && !boss.cleared && !boss.retreat) {
+    encounter(v, boss);
+    return;
+  }
+  if (boss)
+    page.append(
+      div(
+        "insight",
+        (boss.cleared
+          ? L("挑战通过 · 声望 +", "Cleared · renown +")+(game.tactics?.board.bonus?7:4)
+          : L("已撤离 · 可选择替代路线", "Retreated · fallback available")) +
+          " · HP −" +
+          boss.damage,
+      ),
+    );
+  const callbacks = {
+    7: () =>
+      (v.boats
+        ? L("备用船已备妥", "Skiff ready")
+        : L("缺少备用船", "No spare skiff")),
+    8: () => verdict(v),
+    9: () =>
+      f.on_time[1]
+        ? L("商队准时，运费 10 金。", "On time. Freight pays 10 gold.")
+        : L(
+            "灯芯迟到，绕航只剩 3 金运费。",
+            "The late light cut freight pay to 3 gold.",
+          ),
+    10: () =>
+      f.on_time[0]
+        ? L("当夜诊所正常运行。", "The clinic stayed open.")
+        : L(
+            "药箱迟到，当夜新增 3 名病人。",
+            "Medicine arrived late. Three patients joined the queue.",
+          ),
+    11: () =>
+      v.history[6].choice === 3
+        ? L("备用船耐久耗尽。", "The spare skiff wore out.")
+        : v.boats
+          ? L("旧船仍在，甲板受损。", "Your spare skiff has a damaged deck.")
+          : L("阿汐找到了残骸。", "Axi found a wreck."),
+    12: () =>
+      f.yielded
+        ? game.agents[f.winner + 1].persona.name +
+          (v.rescues?.[0]?.repaid
+            ? L(
+                " 已在救援中还了让船人情。",
+                " repaid the boat favor during the rescue.",
+              )
+            : L(" 欠下了一次让船人情。", " owes a favor for the boat."))
+        : L("无人欠让船人情。", "No favor is owed for the boat."),
+    13: () =>
+      v.safe_woods
+        ? L("山道安全，可取 8 木。", "Safe pass. Recover 8 timber.")
+        : L("山道不稳，可取 5 木。", "Risky pass. Recover 5 timber."),
+    16: () =>
+      v.saved_crew
+        ? L("风眼中找回的名单仍在。", "You kept the recovered manifest.")
+        : L("需要补录失散者。", "The list must be reconstructed."),
+    17: () =>
+      v.safe_woods
+        ? L("安全山道，预计受伤 10。", "Safe pass. Expected damage 10.")
+        : L("正面遭遇，预计受伤 26。", "Exposed. Expected damage 26."),
+    22: () =>
+      v.mentor
+        ? L("导师在场。", "Mentor present.")
+        : L("靠笔记自学。", "Study the notes alone."),
+    23: () =>
+      L("潮汐线索 ", "Tide clues ") +
+      v.charts +
+      " · " +
+      (v.dock ? L("船坞就绪", "Dock ready") : L("无船坞", "No dock")),
+  };
+  if (callbacks[e]) page.append(div("insight", callbacks[e]()));
+  if (v.pledges)
+    for (const [id, t] of game.threads.entries()) {
+      const r = v.pledges.entries[id];
+      const due = r.notice == null ? t.callback : t.returnEvent;
+      if (
+        !t.opened ||
+        !(
+          (t.source + 1 === e && t.answer == null) ||
+          (due === e && !t.voluntary && (t.answer == null || !t.fulfilled)) ||
+          (t.returnEvent === e &&
+            !t.voluntary &&
+            t.answer === 0 &&
+            r.missed == null) ||
+          (r.missed != null && !t.fulfilled && due + 1 === e)
+        )
+      )
+        continue;
+      page.append(
+        div(
+          "promiseBox",
+          node("b", letterName(id) + " · " + promiseLabel(t)),
+          node(
+            "small",
+            t.state === "missed"
+              ? L(
+                  "未按期送达。补送可挽回部分信任。",
+                  "Deadline missed. A delivery can restore some trust.",
+                )
+              : t.fulfilled
+                ? returnLine(id)
+                : L("在确认 ", "Deliver before confirming ") +
+                  code(due) +
+                  L(
+                    " 前送达。未签约可略过。",
+                    ". Unsigned letters are optional.",
+                  ),
+          ),
+          btn(
+            L("查看私信", "Read letter"),
+            async () => {
+              await showDeck(2);
+              $("promise" + id)?.scrollIntoView?.({ block: "center" });
+            },
+            "promiseOpen",
+          ),
+        ),
+      );
+    }
+  if (e === 7 && v.waiting && game.options[0]?.crossing) {
+    crossingBoard(v);
+  } else if (e === 7 && v.waiting) {
+    const deadline = v.opened + 90;
+    const eta = (travel) => {
+      const d = deadline - game.tick - travel;
+      return d >= 0 ? L("提前 ", "early by ") + d : L("迟到 ", "late by ") + -d;
+    };
+    page.append(
+      div(
+        "insight",
+        L("快船 ", "Fast ") +
+          eta(40) +
+          " · " +
+          L("普通船 ", "Slow ") +
+          eta(115) +
+          (v.boats ? " · " + L("渔船 ", "Skiff ") + eta(65) : ""),
+      ),
+    );
+  }
+  page.append(node("small", provision(v)));
+  if (!v.waiting) {
+    page.append(
+      node(
+        "p",
+        L(
+          "旅人正在行动。可在地图上跟随旅人，或去集市准备物资。",
+          "The party is on the move. Follow them on the map or stock up at market.",
+        ),
+      ),
+      btn(L("查看地图", "Watch on map"), closeDeck, "primary"),
+    );
+    return;
+  }
+  page.append(node("p", line[1]));
+  if(game.post)postPanel(v,game.post);
+  for(const m of v.mail??[])if(m.arrived!=null&&(m.event===e||postDue(m.event)===e||postDue(m.event)+1===e))page.append(postReceipt(m));
+  if(game.rounds?.row?.event===e)roundsPanel(v,game.rounds);
+  game.options.forEach(({ cost, enabled }, i) => {
+    const pick = btn(
+      line[i + 2],
+      async () => {
+        pick.disabled = true;
+        if (
+          await command({
+            action: "Decide",
+            instance: v.id,
+            revision: v.revision,
+            choice: i,
+            command: crypto.randomUUID(),
+          })
+        ) {
+          chime();
+          if (e === 7) {
+            setFollow(false);
+            cx = 40;
+            cy = 31;
+            scale = 12;
+          }
+          if (e === 24 || surveyWaiting()) showDeck(0);
+          else closeDeck();
+        } else {
+          pick.disabled = false;
+          await poll();
+        }
+      },
+      "choice",
+    );
+    if (cargo(cost)) pick.append(node("small", cargo(cost)));
+    if (v.auto && game.recommended === i)
+      pick.append(node("small", L("自动计划", "Planned")));
+    pick.disabled = !enabled;
+    page.append(pick);
+    if (
+      !enabled &&
+      Object.keys(cost).some((k) => cost[k] > v.ledger[k] && k !== "gold") &&
+      i < 2
+    ) {
+      page.append(
+        btn(
+          L("赊借差额物资 · 负债 +", "Borrow missing goods · debt +") +
+            Object.entries({ food: 3, wood: 5, herb: 7, ore: 9 }).reduce(
+              (n, [k, price]) =>
+                n + Math.max(0, (cost[k] || 0) - v.ledger[k]) * price,
+              0,
+            ),
+          async () => {
+            if (
+              await command({
+                action: "Borrow",
+                instance: v.id,
+                revision: v.revision,
+                choice: i,
+              })
+            )
+              draw();
+          },
+        ),
+      );
+    }
+  });
+  if (e === 17 && !game.options[1].enabled)
+    page.append(
+      node(
+        "small",
+        L(
+          "撤退或领队禁猎时不能武装防守。",
+          "Defense is unavailable after retreat or with a non-hunting guide.",
+        ),
+      ),
+    );
+}
+function harborName(i) {
+  return tr(
+    game.sites.find((s) => s.kind === "village" && s.island === i + 1).name,
+  );
+}
+function harborBoard(v) {
+  const h = v.harbors;
+  if (!h) return;
+  const card = node("article", ""),
+    day = Math.floor(game.tick / 360),
+    phase = game.tick % 360;
+  const next = [30, 90, 150, 390].find((t) => t > phase) + day * 360;
+  card.append(
+    node("b", L("五港粮船", "Island supply boats")),
+    node(
+      "small",
+      L(
+        "苇风镇每日 9、13、17 时发船。前两班遇风暴且灯灭会顺延。下个班次在第 ",
+        "From Reedwind at 09, 13 and 17. Storms with a dark beacon delay the first two runs. Next slot at step ",
+      ) +
+        next +
+        L(" 步。", "."),
+    ),
+  );
+  for (let i = 0; i < 5; i++) {
+    const at = v.ports[i].stock[0],
+      ship = h.sailings.find((s) => s.to === i);
+    const row = div("stockline");
+    row.append(
+      node("b", harborName(i)),
+      node("span", L("口粮 ", "Food ") + at),
+    );
+    if (ship)
+      row.append(
+        node(
+          "small",
+          "+" +
+            ship.qty +
+            L(" 在途 · 剩余 ", " en route · ") +
+            ship.path.length +
+            L(" 格", " tiles left"),
+        ),
+      );
+    else if (h.priority === i)
+      row.append(node("small", L("优先靠港", "First call")));
+    else if (i > 0 && phase < 30 && at < 40 && h.priority == null) {
+      const b = btn(L("优先送达", "Send first"), async () => {
+        b.disabled = true;
+        if (await command({ action: "Priority", instance: v.id, day, port: i }))
+          tone(440, 0.2);
+        await poll();
+        draw();
+      });
+      row.append(b);
+    }
+    card.append(row);
+  }
+  card.append(
+    node(
+      "small",
+      L(
+        "每日 7 至 9 时可指定首班目的地，选定后当天不能更改。保留 8 份，每船最多运 5 份。其余班次优先送往库存低于 16 的缺粮港。",
+        "Choose the first stop once a day from 07 to 09. Reedwind keeps 8 rations and ships up to 5 at a time. Other runs favor the lowest stock below 16.",
+      ),
+    ),
+    node(
+      "small",
+      L("累计捕捞 ", "Landed ") +
+        h.catch +
+        L(" · 运输 ", " · Shipped ") +
+        h.shipped +
+        L(" · 延班 ", " · Delays ") +
+        h.held,
+    ),
+  );
+  page.append(card);
+}
+function jobs(v) {
+  const card = node("article", ""),
+    orders = v.contracts,
+    current = orders.current;
+  card.append(node("b", L("港口委托", "Harbor contracts")));
+  if (v.harbors) {
+    const w = v.harbors.staff[port];
+    const duty = [
+      L("桐伯 · 码头 05–20", "Tong · Pier 05–20"),
+      L(
+        "林医师 · 诊所 06–18，夜间接急诊",
+        "Dr Lin · Clinic 06–18, emergency cover at night",
+      ),
+      L("远叔 · 矿井 07–17", "Yuan · Mine 07–17"),
+      L("阿汐 · 船坞 06–19，风暴停工", "Axi · Yard 06–19, closed in storms"),
+      L("澄 · 观测站 17–06", "Cheng · Observatory 17–06"),
+    ][port];
+    const effect = [
+      L("风暴中也按时发粮船", "Keep supply boats departing through storms"),
+      L(
+        "早班可多用 1 株药草救治 1 人",
+        "Treat an extra patient at dawn for 1 local herb",
+      ),
+      L(
+        "早班用 1 铜续点即将熄灭的矿灯",
+        "Use 1 local ore at dawn to renew a fading beacon",
+      ),
+      L("粮船不再受绕行减速", "Supply boats bypass detour delays"),
+      L("粮船免受海上风暴减速", "Supply boats avoid storm delays at sea"),
+    ][port];
+    card.append(
+      node("p", duty),
+      node("small", L("交付后两日 · ", "Two days after delivery · ") + effect),
+    );
+    if (w.last != null)
+      card.append(
+        div(
+          "insight",
+          L("上次由 ", "Last helped by ") +
+            game.agents[w.last].persona.name +
+            L(" 送达，已交接 ", " · Handovers ") +
+            w.met[w.last] +
+            (w.until > game.tick
+              ? L(" · 生效至第 ", " · Active until step ") +
+                w.until +
+                L(" 步", "")
+              : L(" · 支援已结束", " · Support ended")),
+        ),
+      );
+    if (game.offers[port].emergency)
+      card.append(node("b", L("急诊求援中", "Emergency call")));
+  }
+  const people = [
+    L("桐伯 · 补给码头 · 口粮 2", "Tong · provision the pier · 2 food"),
+    L("林医师 · 急诊 · 药草 2", "Dr Lin · urgent care · 2 herbs"),
+    L("远叔 · 支撑矿井 · 木材 1", "Yuan · brace the mine · 1 wood"),
+    L("阿汐 · 修复甲板 · 铜矿 1", "Axi · refit deck · 1 ore"),
+    L("澄 · 夜间测绘 · 药草 1", "Cheng · night survey · 1 herb"),
+  ];
+  if (current) {
+    if (current.deposit)
+      card.append(
+        div(
+          "insight",
+          L(
+            "押金 4 金 · 送达或召回时退还",
+            "4 gold held · refunded on delivery or recall",
+          ),
+        ),
+      );
+    card.append(
+      node(
+        "p",
+        game.agents[current.agent].persona.name +
+          " · " +
+          people[current.island],
+      ),
+      node(
+        "small",
+        L("时限 ", "Deadline ") +
+          current.due +
+          L(" 步 · 超时酬金减半", " steps · late arrivals earn half"),
+      ),
+      btn(L("召回并退款", "Recall & refund"), async () => {
+        await command({
+          action: "Recall",
+          instance: v.id,
+          serial: orders.serial,
+        });
+        draw();
+      }),
+    );
+  } else {
+    const offer = game.offers[port];
+    const deposit = offer.deposit?.[selected] ?? 0;
+    if (deposit)
+      card.append(
+        div(
+          "insight",
+          L(
+            "失约后补送需押 4 金。送达或召回时退还。",
+            "Missed pledge · hold 4 gold until delivery or recall.",
+          ),
+        ),
+      );
+    if (v.people[selected].xp >= 2) {
+      const x = game.agents[selected].pos,
+        y = offer.position;
+      const distance = Math.abs(X(x) - X(y)) + Math.abs(Y(x) - Y(y));
+      card.append(
+        node(
+          "small",
+          L("最短距离 ", "Minimum distance ") +
+            distance +
+            L(" 格，最少 ", " tiles. At least ") +
+            (distance + 1) +
+            L(" 步", " steps"),
+        ),
+      );
+    }
+    card.append(
+      node("p", people[port]),
+      node(
+        "small",
+        L("完成次数 ", "Completed ") +
+          orders.completed[port] +
+          "　" +
+          (offer.available
+            ? L("在岗", "On duty")
+            : !offer.open
+              ? L("休息中 · 稍后再来", "Off shift")
+              : offer.next > game.tick
+                ? L("下次开放于 ", "Reopens at ") + offer.next
+                : L("主线期间暂停", "Story lock")),
+      ),
+    );
+    const b = btn(
+      L("派遣 ", "Send ") +
+        game.agents[selected].persona.name +
+        " · +" +
+        offer.reward +
+        L(" 金", " gold"),
+      async () => {
+        if (
+          await command({
+            action: "Dispatch",
+            instance: v.id,
+            serial: orders.serial,
+            port,
+            agent: selected,
+          })
+        ) {
+          closeDeck();
+          setFollow(true);
+        }
+      },
+    );
+    b.disabled =
+      rescueLocked(selected) ||
+      game.field?.mission.agent === selected ||
+      !offer.available ||
+      v.ledger.gold < deposit ||
+      game.agents[selected].hp < 30 ||
+      [
+        v.ledger.food < 2,
+        v.ledger.herb < 2,
+        v.ledger.wood < 1,
+        v.ledger.ore < 1,
+        v.ledger.herb < 1,
+      ][port];
+    card.append(b);
+  }
+  for (const d of orders.past.slice(0, 3))
+    card.append(
+      node(
+        "small",
+        people[d.island] +
+          " · " +
+          (d.canceled ? L("已退还", "Refunded") : "+" + d.reward),
+      ),
+    );
+  page.append(card);
+}
+function construction(v) {
+  const works = v.works?.[port];
+  if (!works) return;
+  const card = node("article", ""),
+    active = works.active;
+  const names = [
+    L("药圃 · 诊所与供药", "Garden · clinic & herbs"),
+    v.harbors
+      ? L(
+          "中转仓 · 粮木，早班捕捞 3 份，风暴 1 份，船坞另加 1 份",
+          "Depot · food & timber. Catch 3 at dawn, 1 in storms, +1 with dock",
+        )
+      : L("中转仓 · 粮食与木材", "Depot · food & timber"),
+    L("夜航灯 · 自动补灯芯", "Night beacon · auto relight"),
+    L("船坞 · 恢复航线与铜矿", "Dock · reopen lane & ore"),
+  ];
+  const build = async (kind) => {
+    if (
+      kind === 4 &&
+      !confirm(
+        L(
+          "撤销该工程？开工 10 步后只退还一半材料与费用，向下取整。",
+          "Cancel construction? After 10 steps only half of each cost is returned, rounded down.",
+        ),
+      )
+    )
+      return;
+    await command({
+      action: "Build",
+      port,
+      kind,
+      revision: works.revision,
+      instance: v.id,
+    });
+    draw();
+  };
+  card.append(
+    node("b", L("港口工程", "Port works")),
+    node(
+      "p",
+      L(
+        "生产每日消耗 1 份当地口粮，灯塔需要 1 铜补给。缺货时暂停生产。",
+        "Daily production uses one local ration. Beacon refills use one ore. Shortages halt production.",
+      ),
+    ),
+  );
+  if (v.harbors)
+    card.append(
+      node(
+        "small",
+        L("本地中转仓累计渔获 ", "Local depot catch ") +
+          v.harbors.staff[port].fish,
+      ),
+    );
+  if (active)
+    card.append(
+      div(
+        "insight",
+        names[active.kind] + " · " + L("完工步数 ", "Due at ") + active.ready,
+      ),
+      btn(L("撤销工程", "Cancel project"), () => build(4)),
+    );
+  for (const [i, r] of game.recipes.entries()) {
+    if (works.buildings[i] != null) {
+      card.append(node("p", "✓ " + names[i] + " · ×" + works.output[i]));
+      continue;
+    }
+    if (active) continue;
+    const b = btn(
+      names[i] + " · " + r.duration + L(" 步", " steps"),
+      () => build(i),
+      "choice",
+    );
+    b.append(node("small", cargo(r.cost)));
+    b.disabled = Object.entries(r.cost).some(([k, n]) => v.ledger[k] < n);
+    card.append(b);
+  }
+  page.append(card);
+}
+function guildGift(i) {
+  return (
+    L("信任 +5，", "Trust +5, ") +
+    [
+      L("粮 +4", "food +4"),
+      L("药 +2", "herbs +2"),
+      L("铜 +2", "ore +2"),
+      L("木 +3", "timber +3"),
+      L("线索 +1", "clue +1"),
+    ][i]
+  );
+}
+let fairPort = 0, fairHost = 1;
+function fairPanel(v) {
+  const info = game.fair;
+  if (!info || v.event !== 25) return;
+  const visits = v.fair?.invitations ?? [];
+  const title = k => k ? L("义诊夜", "Clinic night") : L("长桌宴", "Long-table feast");
+  const supplies = a => L("金 ", "Gold ") + a.gold + L(" · 粮 ", " · Food ") + a.food + L(" · 药 ", " · Herbs ") + a.herb;
+  const card = div("fairBoard", div("fairHead",node("h3",L("五港灯会","Lantern circuit")), node("b",visits.length+" / 5")));
+  const receipt = o => harborName(o.port)+" · "+title(o.kind)+" · "+tr(game.agents[o.host].persona.name);
+  const effect = o => (o.kind ?
+    L("开诊 · 接诊 ","Open clinic · Treated ")+o.treated+"/"+o.patients+L(" 人 · 主持人生命 +"," · Host HP +")+o.healed :
+    L("港粮 +","Local food +")+o.food+L(" · 主持人体力 +"," · Host energy +")+o.energy)+L(" · 信任 +"," · Trust +")+o.goodwill;
+  const ports=div("fairStops");
+  for (let k=0;k<5;k++) {
+    const done=visits.find(o=>o.port===k);
+    const b=btn((done?"✓ ":"◇ ")+harborName(k),()=>{fairPort=k;draw();},"fairStop"+(k===fairPort?" chosen":"")+(done?" lit":""));
+    b.title=done?receipt(done):L("候诊 ","Queue ")+v.ports[k].patients+L(" · 港粮 "," · Local food ")+v.ports[k].stock[0];
+    ports.append(b);
+  }
+  card.append(ports);
+  if(info.hometown!=null){
+    card.append(node("b",L("五盏灯齐亮 · ","Five lights · ")+harborName(info.hometown)+L(" 下季信任 +6、港粮 +8、公仓粮 +2。"," gets +6 trust and +8 local food next season. Shared food +2.")));
+  }else{
+    card.append(node("p",L("自愿出资，每港限一次。办齐五港，下季主场按接诊数、补粮数、先后顺序选出，同步时港号小者优先。","Optional, once per port. Complete all five. Next season’s host is chosen by patients treated, then food added, earliest step and lowest port number.")),
+      node("small",L("主场下季信任 +6，港粮 +8，公仓粮 +2。","Next season the host gains 6 trust and 8 local food. Shared food +2.")));
+  }
+  const past=visits.find(o=>o.port===fairPort);
+  if (past) {
+    card.append(node("b","✓ "+receipt(past)+" · #"+past.tick),node("span",effect(past)),
+      node("small",L("支出 ","Spent ")+supplies(past.cost)+L("　结余 ","　Left ")+supplies(past.after)));
+  } else if(game.speed) {
+    card.append(btn(L("暂停，比较灯会方案","Pause to compare fairs"),async()=>{await command({action:"Speed",value:0});await poll();draw();},"primary"));
+  } else {
+    const p=v.ports[fairPort];
+    card.append(node("b",harborName(fairPort)+L(" · 候诊 "," · Queue ")+p.patients+L(" · 港粮 "," · Local food ")+p.stock[0]+L(" · 信任 "," · Trust ")+p.trust),
+      node("span",L("公仓 ","Shared ")+supplies(v.ledger)),node("small",L("只动用公仓，至少留下 90 金、24 粮、12 药。可在集市补货。","Uses shared supplies only. Keep 90 gold, 24 food and 12 herbs. Restock at Market.")),
+      field(L("主持人","Host"),game.agents.map((a,i)=>tr(a.persona.name)+(info.hosts[i]?"":L(" · 忙碌或拒绝助人"," · Busy or declines helping"))),fairHost,i=>{fairHost=i;draw();}));
+    const options=div("fairPlans");
+    for (const [k,c] of info.costs.entries()) {
+      const plan=div("fairPlan",node("b",title(k)),node("span",L("支出 ","Cost ")+supplies(c)));
+      const o=info.offers.find(r=>r.kind===k&&r.port===fairPort&&r.host===fairHost);
+      const generation=game.generation;
+      if(o) {
+        plan.append(node("span",effect(o)),node("small",L("结余 ","Left ")+supplies(o.after)),
+          btn(L("点灯 · ","Light · ")+title(k),async()=>{
+            if(!confirm(receipt(o)+"\n"+L("支出 ","Spend ")+supplies(c)+"\n"+effect(o)+"\n"+L("本季该港不能再办，确定吗？","Only one fair here this season. Confirm?")))return;
+            if(await command({action:"Fair",instance:v.id,generation,offer:o}))tone(659,.22);
+            await poll();draw();
+          },"fairCommit"));
+      }else{
+        const gaps=["gold","food","herb"].map((key,j)=>Math.max(0,[90,24,12][j]+c[key]-v.ledger[key]));
+        plan.append(node("small",k?L("开诊、接诊至多 12 人，主持人生命最多 +35。","Open clinic, treat up to 12, host HP up to +35."):L("补港粮至多 12 份，主持人体力最多 +35。","Up to 12 local food and 35 host energy.")),
+          node("span",info.hosts[fairHost]?L("尚缺 ","Need ")+supplies({gold:gaps[0],food:gaps[1],herb:gaps[2]}):L("请更换主持人","Choose another host")));
+      }
+      options.append(plan);
+    }
+    card.append(options);
+  }
+  page.append(card);
+}
+let serviceOpen=false;
+function harborServices(v) {
+  const plan=game.service;
+  if(!plan) return;
+  const s=v.surplus, focus=s?.focus??5, none=[0,0,0,0,0,0];
+  const pending=s?.pending??none, paid=s?.settled??none, receipts=s?.recent??[];
+  const money=a=>a[0]+a[3]+a[4]+a[5];
+  const text=a=>a[0]+L(" 金 · "," gold · ")+a[1]+L(" 粮 · "," food · ")+a[2]+L(" 药"," herbs");
+  const label=i=>i===5?L("按需轮换","Rotate by need"):harborName(i);
+  const heading=div("serviceHead",node("h3",L("港务站","Harbor services")),
+    node("b",label(focus)));
+  const board=div("serviceBoard",heading);
+  const current=plan.pilot;
+  board.append(node("span",current==null?L("暂无引航","No active pilot"):
+    L("正在引航 · ","Pilot on duty · ")+harborName(current)+L(" · 剩 "," · ")+(360-game.tick%360)+L(" 步"," steps left")));
+  board.append(node("small",L("收工后，公仓自动收入存到 ","After the ending, passive income fills shared stock to ")+text(plan.target)+
+    L("，各人存到 "," and each wallet to ")+plan.target[3]+L(" 金。仅将新增余量用于港务。保留存款、采购和委托酬金。互助会另行结算。"," gold. Only new surplus pays for services. Existing funds, purchases and delivery fees are kept. Guild dues are separate.")));
+  const latest=receipts.at(-1);
+  if(latest)board.append(node("b",harborName(latest.port)+L(" · 最近补粮 +"," · Last restock +")+latest.stocked+
+    L(" · 接诊 "," · Treated ")+latest.treated+L(" · 信任 +"," · Trust +")+latest.trust));
+  const toggle=btn(serviceOpen?L("收起港务","Hide details"):L("查看收支与调度","View accounts & assign port"),()=>{
+    serviceOpen=!serviceOpen;draw();
+  },"serviceToggle");
+  toggle.setAttribute?.("aria-expanded",String(serviceOpen));
+  board.append(toggle);
+  page.append(board);
+  if(!serviceOpen)return;
+  board.append(node("small",L("每天 07 时结算，有余量时该港信任最多 +1。先看能接诊几人，再看补粮缺口，平手优先较少受助的港口。指定港后保持到更改或换季。","At 07:00 surplus gives up to +1 trust. Rotation favors patients who can be treated, then food needed, then fewer prior visits. A manual assignment lasts until changed or the season ends.")),
+    node("small",L("当天合计满 ","At ")+plan.fee+L(" 金，下一天前往该港的旅人、委托和粮船免去风暴额外等待。结余用于当日码头维护。"," gold in a day, a pilot removes storm delays for travelers, deliveries and grain ships heading there for one day. Remaining gold pays for dock upkeep.")));
+  const generation=game.generation;
+  const options=div("serviceChoices");
+  const choose=async i=>{
+    if(!confirm(L("港务调度改为","Change assignment to ")+label(i)+L("？不动已有存款。","? Current balances are unchanged.")))return;
+    if(await command({action:"HarborService",instance:v.id,generation,revision:plan.revision,choice:i}))tone(440,.12);
+    await poll();draw();
+  };
+  if(game.speed)board.append(btn(L("暂停并调度","Pause to assign"),async()=>{
+    await command({action:"Speed",value:0});await poll();draw();
+  },"servicePause"));
+  else {
+    for(const i of [5,0,1,2,3,4]) {
+      const b=btn((focus===i?"✓ ":"")+label(i),()=>choose(i),"serviceChoice");
+      b.disabled=focus===i;
+      if(i!==5)b.append(node("small",L("候诊 ","Queue ")+v.ports[i].patients+L(" · 港粮 "," · Food ")+v.ports[i].stock[0]+L(" · 获助 "," · Visits ")+(s?.visits[i]??0)));
+      options.append(b);
+    }
+    board.append(options);
+  }
+  const line=(label,a)=>div("serviceRow",node("b",label),node("span",L("公仓来源 ","From shared income ")+text(a)),
+    node("small",L("个人来源 · ","From earnings · ")+a.slice(3).map((n,i)=>game.agents[i].persona.name+" "+n).join(" / ")));
+  board.append(line(L("待结算 · ","Pending · ")+money(pending)+L(" 金"," gold"),pending),
+    line(L("本季已结算 · ","This season · ")+(s?.days??0)+L(" 次"," settlements"),paid));
+  board.append(node("small",L("港粮最多补到 40。剩余粮药用于食堂和急救站。下季重新分配，不继承港务账。","Stock up to 40 local food. Extra food and herbs go to the canteen and first aid station. Assignments and accounts reset each season.")));
+  for(const r of [...receipts].reverse()){
+    const n=money(r.amount);
+    const row=line("#"+r.tick+" · "+harborName(r.port),r.amount);
+    row.append(node("span",L("入库 ","Stocked ")+r.stocked+L(" · 食堂 "," · Meals ")+(r.amount[1]-r.stocked)+
+       L(" · 接诊 "," · Treated ")+r.treated+L(" · 急救站 "," · First aid ")+(r.amount[2]-r.treated)),
+       node("small",L("引航 ","Pilot ")+(r.pilot?plan.fee:0)+L(" 金 · 维护 "," gold · Upkeep ")+(n-(r.pilot?plan.fee:0))+L(" 金 · 信任 +"," gold · Trust +")+r.trust));
+    board.append(row);
+  }
+}
+function guildPanel(v) {
+  const h = v.guild,
+    data = game.guild;
+  if (!h || !data || v.event !== 25) return;
+  fairPanel(v);
+  harborServices(v);
+  const card = div("guildPanel"),
+    day = Math.floor(game.tick / 360);
+  const costs = (a) =>
+    L("公账 ", "Shared ") +
+    a[0] +
+    L(" 金 · 粮 ", " gold · food ") +
+    a[1] +
+    L(" · 药 ", " · herbs ") +
+    a[2] +
+    " / " +
+    a
+      .slice(3)
+      .map((n, i) => game.agents[i].persona.name + " " + n + L(" 金", " gold"))
+      .join(" · ");
+  card.append(
+    node("h3", L("五港互助会", "Island guild")),
+    node(
+      "b",
+      h.focus == null
+        ? L("未扣款 · 选港加入", "Off · Choose a port to join")
+        : L("每日支援 · ", "Daily aid · ") + harborName(h.focus),
+    ),
+    node(
+      "p",
+      L(
+        "继续沙盒后，每天 07 时按当时结余扣款。公账和每人超出保留额的金币取四分之一，口粮和药取三分之一，向上取整。粮用于食堂，信任 +1。每株药可救治一人。互助信任奖励加至 100，已超出时保留原值。",
+        "In free play, each day at 07:00 the guild takes a quarter of surplus gold from shared and personal funds and a third of surplus food and herbs, rounded up. Meals give +1 trust. Each herb can treat one patient. Guild trust gains stop at 100. Higher scores are kept.",
+      ),
+    ),
+    node("small", L("保留额 · ", "Reserves · ") + costs(data.reserve)),
+    node(
+      "small",
+      L("按当前余额预计 · ", "Estimate at current balances · ") +
+        costs(data.preview),
+    ),
+    node(
+      "p",
+      L("每凑齐 ", "Every ") +
+        data.cost +
+        L(
+          " 金完成一期，信任 +3。首个完工港为下一季留下礼物。",
+          " gold completes a project for +3 trust. Only the first port to finish leaves a gift for next season.",
+        ),
+    ),
+    node(
+      "b",
+      h.first == null
+        ? L("尚未留下礼物", "No gift earned yet")
+        : L("下季礼物 · ", "Next season · ") +
+            harborName(h.first) +
+            " · " +
+            guildGift(h.first),
+    ),
+  );
+  const pick = (i, label) => {
+    const b = btn(
+      label,
+      async () => {
+        b.disabled = true;
+        if (
+          await command({
+            action: "Subscribe",
+            instance: v.id,
+            day,
+            revision: h.revision,
+            choice: i,
+          })
+        )
+          tone(522, 0.2);
+        await poll();
+        draw();
+      },
+      i === 5 ? "guildStop" : "guildJoin",
+    );
+    b.disabled = i === h.focus;
+    return b;
+  };
+  if (h.focus != null) card.append(pick(5, L("暂停互助", "Suspend aid")));
+  const projects = [
+    L(
+      "接通航线，灯火延长一天",
+      "Open the route and extend beacon light by one day",
+    ),
+    L("开诊，额外治疗两人", "Open clinic and treat two extra patients"),
+    L("开设驿站，三人精力 +12", "Rest stop · +12 energy for all"),
+    L("派出巡医，三人生命 +8", "Visiting medic · +8 HP for all"),
+    L("疏通五港航线", "Open all five routes"),
+  ];
+  h.funding.forEach((sum, i) => {
+    const row = div("guildRow"),
+      meter = div("guildMeter", div("guildFill"));
+    meter.children[0].style.width = ((sum % data.cost) / data.cost) * 100 + "%";
+    row.append(
+      node(
+        "b",
+        harborName(i) +
+          " · " +
+          Math.floor(sum / data.cost) +
+          L(" 期 · ", " done · ") +
+          (sum % data.cost) +
+          "/" +
+          data.cost,
+      ),
+      meter,
+      node(
+        "small",
+        projects[i] +
+          (h.first == null
+            ? L(" · 下季 ", " · Next season ") + guildGift(i)
+            : ""),
+      ),
+      pick(i, h.focus === i ? L("支援中", "Active") : L("支援", "Support")),
+    );
+    card.append(row);
+  });
+  if (h.days) {
+    card.append(node("b", L("累计支出 · ", "Total paid · ") + costs(h.total)));
+    for (const r of [...h.recent].reverse())
+      card.append(
+        node(
+          "small",
+          L("第 ", "Day ") +
+            (1 + Math.floor(r.tick / 360)) +
+            L(" 天 · ", " · ") +
+            harborName(r.port) +
+            " · " +
+            costs(r.amount),
+        ),
+      );
+  }
+  page.append(card);
+}
+let shoppingFor = null;
+function supplyChoices(v, t) {
+  const good = [0, 2, 1, 3, 2][t.port],
+    qty = [2, 2, 1, 1, 1][t.port],
+    key = ["food", "wood", "herb", "ore"][good];
+  const need = Math.max(0, qty - v.ledger[key]);
+  const name = [
+    L("口粮", "food"),
+    L("木材", "wood"),
+    L("药草", "herbs"),
+    L("铜矿", "ore"),
+  ][good];
+  const prices = v.ports
+    .map((p, k) => ({
+      k,
+      price: game.prices[k][good] + (p.route ? 0 : 3),
+      left: p.stock[good],
+    }))
+    .sort(
+      (a, b) =>
+        Number(b.left >= need) - Number(a.left >= need) ||
+        a.price - b.price ||
+        a.k - b.k,
+    );
+  return { need, good, name, prices };
+}
+async function openPrivate(id) {
+  shoppingFor = null;
+  await showDeck(2);
+  $("promise" + id)?.scrollIntoView?.({ block: "center" });
+}
+function supplyPanel(v) {
+  if (!shoppingFor || shoppingFor.world !== v.id || !v.pledges) return;
+  const id = shoppingFor.id,
+    t = game.threads[id];
+  if (t.fulfilled || !t.opened) {
+    shoppingFor = null;
+    return;
+  }
+  const { need, good, name, prices } = supplyChoices(v, t);
+  const head = div(
+    "promiseBox",
+    node(
+      "b",
+      letterName(id) +
+        " · " +
+        (need
+          ? L("还缺 ", "Short by ") + need + " " + name
+          : L("货物已备齐", "Cargo ready")),
+    ),
+  );
+  if (need) {
+    head.append(
+      node(
+        "small",
+        L(
+          "按单价排序，足量港口优先。含绕行费。选择港口后点买入，每次一份。",
+          "Ports with enough stock first, then unit price including detours. Choose a port, then buy one unit at a time.",
+        ),
+      ),
+    );
+    const options = div("actions");
+    for (const { k, price, left } of prices) {
+      const link = btn(
+        harborName(k) +
+          " · " +
+          left +
+          L(" 份 · ", " in stock · ") +
+          price +
+          L(" 金", " gold"),
+        () => {
+          port = k;
+          draw();
+          $("marketGood" + good)?.scrollIntoView?.({ block: "center" });
+        },
+        k === port ? "on supplyPort" : "supplyPort",
+      );
+      link.disabled = left === 0;
+      options.append(link);
+    }
+    head.append(options);
+  }
+  head.append(
+    btn(L("回到私信", "Back to letter"), () => openPrivate(id), "supplyReturn"),
+  );
+  page.append(head);
+}
+function market(v) {
+  page.append(
+    node("h3", L("公共物资", "Shared stores")),
+    node("p", provision(v)),
+    field(
+      L("港口", "Port"),
+      [1, 2, 3, 4, 5].map((n) =>
+        tr(game.sites.find((s) => s.island === n && s.kind === "village").name),
+      ),
+      port,
+      (n) => {
+        port = n;
+        draw();
+      },
+    ),
+  );
+  const p = v.ports[port];
+  for (const [i, r] of (v.alerts ?? []).entries())
+    if (watchRisk(v, i) && (i === 0 || i === port))
+      page.append(
+        div(
+          "insight",
+          watchText(i)[0] +
+            " · " +
+            watchText(i)[3] +
+            L(" · 至第 ", " · Ends at step ") +
+            (r.closed + 720) +
+            L(" 步", ""),
+        ),
+      );
+  page.append(
+    div(
+      "insight",
+      (p.route ? L("通航", "Open") : L("绕行 +3 金", "Detour +3 gold")) +
+        " · " +
+        (p.clinic ? L("诊所开放", "Clinic open") : L("临时救护", "First aid")) +
+        " · " +
+        L("候诊 ", "Queue ") +
+        p.patients +
+        " · " +
+        L("信任 ", "Trust ") +
+        p.trust + L(" · 累计照护 "," · Care recorded ") + (p.served ?? 0),
+    ),
+  );
+  page.append(
+    node(
+      "small",
+      L(
+        "装备交给当前旅人，使用 3 次。交易前请核对价格，库存每日变化。",
+        "Gear goes to the selected traveler for 3 uses. Prices follow stock. Check before buying.",
+      ),
+    ),
+    field(
+      L("当前旅人", "Traveler"),
+      game.agents.map((a) => a.persona.name),
+      selected,
+      (i) => {
+        selected = i;
+        draw();
+      },
+    ),
+  );
+  supplyPanel(v);
+  guildPanel(v);
+  harborBoard(v);
+  jobs(v);
+  construction(v);
+  [
+    L("口粮", "Food"),
+    L("木材", "Wood"),
+    L("药草", "Herbs"),
+    L("铜矿", "Ore"),
+    L("护甲 · 减伤", "Armor · guard"),
+    L("救援索 · 急救", "Rope · rescue"),
+    L("探灯 · 寻宝", "Lamp · loot"),
+  ].forEach((name, i) => {
+    const [k, q, fee] = [
+        [0, 1, 0],
+        [1, 1, 0],
+        [2, 1, 0],
+        [3, 1, 0],
+        [3, 2, 3],
+        [1, 2, 2],
+        [2, 1, 4],
+      ][i],
+      price =
+        game.prices[port][k] * q +
+        fee +
+        (!p.route ? 3 : 0) -
+        (i >= 4 && v.people[selected].xp >= 5 ? 2 : 0);
+    const buy = btn(
+      L("买入  ", "Buy  ") + price + L(" 金", " gold"),
+      async () => {
+        buy.disabled = true;
+        await command({
+          action: "Trade",
+          instance: v.id,
+          port,
+          good: i,
+          person: selected,
+          order: v.supplies,
+          quote: price,
+        });
+        await poll();
+        draw();
+      },
+    );
+    buy.disabled =
+      rescueLocked(selected) ||
+      game.field?.mission.agent === selected ||
+      price > v.ledger.gold ||
+      p.stock[k] < q ||
+      (i > 3 && v.people[selected][["armor", "rope", "lamp"][i - 4]] > 6) ||
+      (selected > 0 && (v.event === 7 || (v.event === 8 && !v.waiting))) ||
+      v.contracts.current?.agent === selected;
+    const row = div(
+      "goods",
+      node("b", name),
+      node("small", L("可售 ", "Available ") + Math.floor(p.stock[k] / q)),
+      buy,
+    );
+    row.id = "marketGood" + i;
+    if (
+      shoppingFor?.world === v.id &&
+      v.pledges &&
+      game.threads[shoppingFor.id] &&
+      supplyChoices(v, game.threads[shoppingFor.id]).good === i
+    ) {
+      row.className += " shopping";
+      row.append(
+        btn(
+          L("回到私信", "Back to letter"),
+          () => openPrivate(shoppingFor.id),
+          "supplyReturn",
+        ),
+      );
+    }
+    page.append(row);
+  });
+}
+function callingText(role) {
+  return [
+    [
+      L("失落海图", "The lost chart"),
+      L("探索不同岛屿的遗迹", "Explore ruins on distinct islands"),
+      L("探灯", "Lamp"),
+      [
+        L("贝壳上的刻度", "Marks on a shell"),
+        L("澄的底片", "Cheng’s negative"),
+        L("最后一块空白", "The last blank"),
+      ],
+      [
+        L(
+          "灯光透过薄壳，照出了潮汐线。要留下它，还是把这条线抄上公图？",
+          "Light through the shell reveals a tide line. Keep the shell or trace the line for everyone?",
+        ),
+        L(
+          "澄送来一张怕光的底片。密封起来带走，还是现在就冲洗？",
+          "Cheng’s negative will fade in daylight. Carry it sealed or develop it for the survey?",
+        ),
+        L(
+          "岛民等着你标出暗礁。你还想独自去看看礁石后面的海。",
+          "The harbor needs a reef chart. You still want to see the sea beyond it.",
+        ),
+      ],
+    ],
+    [
+      L("巡诊的第二把钥匙", "A second clinic key"),
+      L("在不同村庄亲手赠药", "Donate herbs at distinct villages"),
+      L("救援索", "Rope"),
+      [
+        L("门外的药篮", "The basket"),
+        L("出诊的雨夜", "Rain rounds"),
+        L("值夜人", "Night watch"),
+      ],
+      [
+        L(
+          "药篮底下压着一截新绳。带上它，还是把药篮系在窗口供人取药？",
+          "A new rope lies under the basket. Carry it or hang the basket at the clinic window?",
+        ),
+        L(
+          "雨夜里有人敲门。你可以背上救援包出诊，也可以请医师留下会诊。",
+          "A knock in the rain. Pack for the road or ask the doctor to stay for consultations?",
+        ),
+        L(
+          "林医师把备用钥匙放在你手中。下一班是跟你走，还是守住松针湾？",
+          "Dr Lin hands you the spare key. Should the next shift travel or keep Pine Bay open?",
+        ),
+      ],
+    ],
+    [
+      L("夜航木工坊", "Night shipwrights"),
+      L("在不同岛上点灯", "Light towers on distinct islands"),
+      L("护甲", "Armor"),
+      [
+        L("一块旧船板", "Salvaged plank"),
+        L("潮水的重量", "Weight of the tide"),
+        L("最后一锤", "The last rivet"),
+      ],
+      [
+        L(
+          "旧板正好能挡住飞石。码头那条跳板也缺一截。",
+          "A plank can block flying stones or patch the pier.",
+        ),
+        L(
+          "船肋被潮水冲上岸。把它弯成护肩，还是撑住引桥？",
+          "A curved rib washed up. Make shoulder guards or brace the gangway?",
+        ),
+        L(
+          "阿汐只剩一炉铜钉。打在护甲上，还是留给船坞？",
+          "Axi has one batch of rivets. Finish the armor or the dock?",
+        ),
+      ],
+    ],
+    [
+      L("没有利息的账本", "An interest-free ledger"),
+      L(
+        "在不同村庄取得交易或赠药收入",
+        "Earn village sales or donation pay on distinct islands",
+      ),
+      L("探灯", "Lamp"),
+      [
+        L("赊欠的油钱", "Oil on credit"),
+        L("夜市的空摊", "An empty stall"),
+        L("账页的背面", "The reverse page"),
+      ],
+      [
+        L(
+          "账房多出一份灯油。带它去夜航，还是抵掉一笔小债？",
+          "Spare lamp oil can light the crossing or settle a small debt.",
+        ),
+        L(
+          "夜市的摊位空了。收下照明器材，还是替摊主还账？",
+          "The stall is empty. Keep the lights or settle the vendor’s account?",
+        ),
+        L(
+          "桐伯翻开旧账本。最后一行可以写下自用的物资，也可以划去村债。",
+          "Tong opens the old ledger. Claim supplies or strike off a village debt?",
+        ),
+      ],
+    ],
+    [
+      L("山路上的足印", "Tracks on the ridge"),
+      L(
+        "在不同岛上驱狼或赠药，禁猎时可只送药",
+        "Drive off wolves or donate herbs on distinct islands. Aid alone works.",
+      ),
+      L("护甲", "Armor"),
+      [
+        L("碎石坡", "The scree"),
+        L("绕路的孩子", "A child’s detour"),
+        L("山口的界桩", "The boundary post"),
+      ],
+      [
+        L(
+          "碎石擦破了膝盖。用皮革护住自己，还是包扎伤员？",
+          "The stones cut deep. Make knee guards or bind the wounded?",
+        ),
+        L(
+          "孩子们要多走一座山。留下护具，还是请人护送他们？",
+          "Children face a long detour. Keep the guards or arrange an escort?",
+        ),
+        L(
+          "新的界桩可以隔开兽道和林道。也有人需要这批防具。",
+          "Boundary posts can separate the forest path from the animal trail. The patrol also needs armor.",
+        ),
+      ],
+    ],
+    [
+      L("渔汛日历", "A calendar of shoals"),
+      L("在不同岛屿的浅滩捕鱼", "Fish at shoals on distinct islands"),
+      L("救援索", "Rope"),
+      [
+        L("网眼", "The mesh"),
+        L("折断的浮标", "A broken buoy"),
+        L("晒网的屋檐", "Drying nets"),
+      ],
+      [
+        L(
+          "退潮留下了半张好网。拆成救援索，还是标记浅滩入口？",
+          "Half a net survived the tide. Make a rope or mark the shoal entrance?",
+        ),
+        L(
+          "系好浮标，渔船就能回来。绳子也可以装进你的行囊。",
+          "Secure the buoy for returning boats or pack the line for rescue.",
+        ),
+        L(
+          "苇风镇想把晾网棚改成粮仓。你也可以把余网做成救援索。",
+          "Reedwind wants a granary in the net shed. The spare nets could also outfit your rescue kit.",
+        ),
+      ],
+    ],
+  ][role];
+}
+function callingCard(v, i, c) {
+  const m = game.milestones[i],
+    j = c.story.length,
+    r = c.role,
+    [title, task, item, titles, body] = callingText(r);
+  const card = div("quest"),
+    name = game.agents[i].persona.name;
+  const place = (k) =>
+    tr(
+      game.sites.find((s) => s.kind === "village" && s.island === k + 1)
+        ?.name ?? "",
+    );
+  card.append(
+    node("b", name + " · " + title + "　" + j + "/3"),
+    node("small", task),
+  );
+  if (c.heirloom != null)
+    card.append(
+      node(
+        "small",
+        c.heirloom === 0
+          ? L("继承手艺 · 开局经验 +2", "Inherited craft · 2 starting XP")
+          : L("继承人脉 · 开局信任 +8", "Inherited ties · 8 starting trust"),
+      ),
+    );
+  const seals = div("stamps");
+  c.evidence.forEach((mark, k) =>
+    seals.append(
+      node(
+        "span",
+        (mark ? "✓ " : "○ ") + place(k) + (mark ? " · " + mark.tick : ""),
+      ),
+    ),
+  );
+  card.append(seals);
+  c.story.forEach((d, k) =>
+    card.append(
+      node(
+        "small",
+        titles[k] +
+          " · " +
+          (d.choice === 0 ? item : place(m.home)) +
+          " · " +
+          code(d.event) +
+          " · " +
+          d.tick +
+          (d.fee ? L(" · 代办 −", " · Hired −") + d.fee : "") +
+          (d.auto ? L(" · 自主", " · Auto") : ""),
+      ),
+    ),
+  );
+  if (j === 3) {
+    card.append(
+      node(
+        "p",
+        L(
+          "心愿达成。成为继任者时，最后一次选择将传到下一季。",
+          "Complete. The successor carries the last choice into next season.",
+        ),
+      ),
+    );
+    return card;
+  }
+  const n = j + 1;
+  card.append(node("p", titles[j] + "　" + body[j]));
+  const publicBenefit = [
+    L("航图 +1", "Chart +1"),
+    L("候诊减少 ", "Queue −") +
+      n +
+      (j === 2 ? L("，开放诊所", ", clinic opens") : ""),
+    L("恢复航线", "Reopen route") +
+      (j === 2 ? L("，解锁船坞", ", unlock dock") : ""),
+    L("最多抵债 ", "Clear debt up to ") + 2 * n,
+    L("候诊减少 ", "Queue −") +
+      n +
+      (j === 2 ? L("，山道安全", ", safe trail") : ""),
+    L("恢复航线", "Reopen route") +
+      (j === 2 ? L("，解锁粮仓", ", unlock granary") : ""),
+  ][r];
+  const available = m.ready || m.sponsor;
+  card.append(
+    node(
+      "small",
+      v.event < m.opens
+        ? L("开放于 ", "Available at ") + code(m.opens)
+        : m.busy
+          ? L("旅人执行任务中", "Away on duty")
+          : m.ready
+            ? L("亲历达标 · 经验 +2", "Earned · 2 XP")
+            : L("亲历岛屿 ", "Islands ") +
+              m.count +
+              "/" +
+              n +
+              (m.count
+                ? L(" · 可在主动模式支付 ", " · Guided play can pay ") +
+                  m.cost +
+                  L(" 金请人补齐，经验 +1", " gold for help, 1 XP")
+                : L(
+                    " · 先亲自完成第一站",
+                    " · Complete the first stop yourself",
+                  )),
+    ),
+  );
+  const choices = div("actions");
+  [
+    item + " +" + n,
+    place(m.home) +
+      L(" · 信任最多 +", " · Trust up to +") +
+      4 * n +
+      " · " +
+      publicBenefit,
+  ].forEach((label, choice) => {
+    const b = btn(label, async () => {
+      if (
+        m.sponsor &&
+        !confirm(
+          L("从公账支付 ", "Pay ") +
+            m.cost +
+            L(
+              " 金，请人补齐这一步？",
+              " gold from stores to complete this stage?",
+            ),
+        )
+      )
+        return;
+      b.disabled = true;
+      if (
+        await command({
+          action: "Milestone",
+          instance: v.id,
+          agent: i,
+          stage: j,
+          choice,
+          sponsor: m.sponsor,
+          quote: m.cost,
+        })
+      )
+        chime();
+      await poll();
+      draw();
+    });
+    b.disabled = !available;
+    choices.append(b);
+  });
+  card.append(choices);
+  return card;
+}
+function letterName(id) {
+  return [
+    L("让船的那天", "The crossing"),
+    L("海图上的最后一笔", "The missing line"),
+    L("第二把钥匙", "A second key"),
+    L("谁来掌锤", "The hammer"),
+    L("账页的背面", "On the reverse"),
+    L("罗盘的主人", "The compass"),
+  ][id];
+}
+function returnLine(id) {
+  return [
+    L(
+      "「这次，我们拉同一条绳。」第二、三位旅人各得 1 根救援索。",
+      "“This time we pull together.” Travelers two and three each gain a rope.",
+    ),
+    L(
+      "「我把暗礁描红了。」夜航路线开通，潮汐线索 +1。",
+      "“I marked the reefs in red.” Open the night route and gain 1 tide clue.",
+    ),
+    L(
+      "「天亮前，最后一个病人回家了。」诊所开门，病人清零，药草 +2。",
+      "“The last patient went home at dawn.” Clinic opens, all patients treated, +2 herbs.",
+    ),
+    L(
+      "「敲三下，听见了吗？」两种修船方案都少用 2 木，另得 1 艘船。",
+      "“Three taps. Hear that?” Both refits cost 2 less wood. Gain a boat.",
+    ),
+    L(
+      "「翻到背面，笔迹还在。」偿债方案少付至多 5 金，两种选择都得 2 铜。",
+      "“Turn it over. Your name is still there.” Save up to 5 gold on repayment. Gain 2 ore either way.",
+    ),
+    L(
+      "「让学徒来领航吧。」继承人经验 +2，救援索 +1。",
+      "“Let the apprentice take the helm.” Your heir gains 2 XP and a rope.",
+    ),
+  ][id];
+}
+function promiseLabel(t) {
+  if (t.voluntary && t.answer !== 1)
+    return t.fulfilled
+      ? L("志愿送达", "Volunteer delivery")
+      : L("志愿帮忙", "Voluntary");
+  return {
+    open: L("未答复", "Unanswered"),
+    hired: L("已雇人", "Hired help"),
+    pledged: L("待送达", "Promised"),
+    notice: L("已延期", "Extension granted"),
+    kept: L("准时守约", "Kept"),
+    extended: L("延期内送达", "Kept after extension"),
+    missed: L("失约", "Missed"),
+    repaired: L("已补送", "Made amends"),
+  }[t.state];
+}
+function promiseLog(t, r) {
+  return [
+    [t.tick, r.via_agent ? L("旅人代签", "Agent reply") : L("答复", "Reply")],
+    [r.notice, L("延期", "Extension")],
+    [r.missed, L("失约", "Missed")],
+    [r.arrived, L("送达", "Arrived") + " #" + r.order],
+    [r.benefit, L("回礼", "Return")],
+  ]
+    .filter(([n]) => n != null)
+    .map(([n, label]) => label + " · " + n)
+    .join("  /  ");
+}
+function promiseHistory(v) {
+  if (!v.pledges) return;
+  const lines = [];
+  for (const [id, t] of game.threads.entries()) {
+    if (t.answer == null) continue;
+    const r = v.pledges.entries[id];
+    lines.push(
+      div(
+        "promiseLog",
+        node("b", letterName(id) + " · " + promiseLabel(t)),
+        node("small", promiseLog(t, r)),
+        ...(r.benefit != null ? [node("small", returnLine(id))] : []),
+      ),
+    );
+  }
+  if (lines.length)
+    page.append(
+      div(
+        "promiseBox",
+        node(
+          "b",
+          L("私信往来 · 按步数记录", "Correspondence · simulation steps"),
+        ),
+        ...lines,
+      ),
+    );
+}
+function promiseDetail(card, v, t, id, person) {
+  const r = v.pledges.entries[id],
+    due = r.notice == null ? t.callback : t.returnEvent;
+  const cargo = [
+    L("口粮 2", "2 food"),
+    L("药草 2", "2 herbs"),
+    L("木材 1", "1 wood"),
+    L("铜矿 1", "1 ore"),
+    L("药草 1", "1 herb"),
+  ][t.port];
+  const lines = div(
+    "promiseBox",
+    node(
+      "b",
+      promiseLabel(t) +
+        " · " +
+        person +
+        " → " +
+        harborName(t.port) +
+        " · " +
+        cargo,
+    ),
+  );
+  if (t.answer != null) lines.append(node("small", promiseLog(t, r)));
+  else
+    lines.append(
+      node(
+        "small",
+        person +
+          " · " +
+          [
+            L("我愿意跑这一趟。", "Let me take it."),
+            L("我想花钱请人代办。", "I'd hire help."),
+            L("再等等，别急着签。", "Wait before signing."),
+          ][game.advice[id]],
+      ),
+    );
+  if (t.answer !== 1) {
+    const trip = v.contracts.current;
+    const sailing = trip?.agent === t.agent && trip.island === t.port;
+    if (sailing && t.answer === 0)
+      lines.append(
+        node(
+          "small",
+          L("货已装船 · 订单 ", "Cargo in transit · order ") + trip.serial,
+        ),
+      );
+    if (!t.fulfilled && !sailing) {
+      const { need, name, prices } = supplyChoices(v, t);
+      if (need) {
+        const store = prices.find((x) => x.left > 0);
+        lines.append(
+          node(
+            "small",
+            L("公账还缺 ", "Shared stores need ") +
+              need +
+              " " +
+              name +
+              " · " +
+              (store
+                ? harborName(store.k) +
+                  L(" 单价 ", " · ") +
+                  store.price +
+                  L(
+                    " 金。可补货、雇人或等候。",
+                    " gold each. Restock, hire help or wait.",
+                  )
+                : L(
+                    "五港暂时缺货，等补给或雇人。",
+                    "No stock. Wait for supplies or hire help.",
+                  )),
+          ),
+        );
+        if (id === 2 && t.answer === null && game.advice[id] !== 1)
+          lines.append(
+            node(
+              "small",
+              L(
+                "「先把两株药备齐，我再替诊所签字。」",
+                "“I'll wait until both herbs are here before I promise the clinic.”",
+              ),
+            ),
+          );
+        lines.append(
+          btn(
+            L("比较五港货价", "Compare five ports"),
+            async () => {
+              shoppingFor = { world: v.id, id };
+              port = store?.k ?? t.port;
+              selected = t.agent;
+              await showDeck(1);
+            },
+            "supplyCompare",
+          ),
+        );
+      }
+    }
+    if (t.voluntary)
+      lines.append(
+        node(
+          "small",
+          L(
+            "回访已结束。可继续帮忙，无期限和回礼。",
+            "The meeting is over. You can still help, without a deadline or follow-up gift.",
+          ),
+        ),
+      );
+    else if (r.missed != null)
+      lines.append(
+        node(
+          "small",
+          L(
+            "失约扣 10 信任。补送需押 4 金，另得 5 信任和 1 经验，原奖励失效。",
+            "Missed · −10 trust. Deliver with a refundable 4 gold deposit for +5 trust and +1 XP in place of letter rewards.",
+          ),
+        ),
+      );
+    else {
+      if (!t.fulfilled)
+        lines.append(
+          node(
+            "small",
+            L(
+              "先签约，再去集市派遣。确认 ",
+              "Promise first, then dispatch at Market. Deliver before confirming ",
+            ) +
+              code(due) +
+              L(
+                " 前送达。失约 −10 信任，补送需押 4 金。未签约无惩罚。",
+                ". Missing costs 10 trust and adds a 4 gold deposit. No penalty for skipping.",
+              ),
+          ),
+        );
+      lines.append(
+        node(
+          "small",
+          code(t.returnEvent) +
+            (r.benefit != null
+              ? L(" 已收到 · ", " Received · ")
+              : L(" 守约回礼 · ", " If kept · ")) +
+            returnLine(id),
+        ),
+      );
+    }
+    if (t.state === "pledged" && !t.voluntary)
+      lines.append(
+        btn(
+          L(
+            "提前告知 · 信任 −2 · 延至 ",
+            "Give notice · −2 trust · extend to ",
+          ) + code(t.returnEvent),
+          async () => {
+            if (
+              await command({
+                action: "Notify",
+                instance: v.id,
+                id,
+                version: v.pledges.version,
+              })
+            )
+              draw();
+          },
+          "promiseNotice",
+        ),
+      );
+  }
+  card.append(lines);
+}
+function people(v) {
+  if (v.callings && game.milestones) {
+    page.append(
+      node("h3", L("三个人的心愿", "Personal quests")),
+      node(
+        "small",
+        L(
+          "每座岛只记录第一次成功。改写当前指令会改变行动，保留启航时的心愿。",
+          "Only the first success per island counts. Editing current orders preserves the original quest.",
+        ),
+      ),
+    );
+    v.callings.forEach((c, i) => page.append(callingCard(v, i, c)));
+  }
+  const arcs = [
+    [
+      L("同伴 · 让船的那天", "Partners · the day of the crossing"),
+      L(
+        "「欠过的情可以还，失去的信任呢？」帮工匠送去矿井支架。双方信任各加 6。",
+        "“Favors can be repaid. What about trust?” Deliver pit props. Both couriers gain 6 trust.",
+      ),
+    ],
+    [
+      L("澄 · 海图上的最后一笔", "Cheng · the missing line"),
+      L(
+        "「缺的那条线在夜里才看得见。」陪澄夜测，得线索和探灯。",
+        "“That line only appears by night.” Survey with Cheng for a tide clue and lamp.",
+      ),
+    ],
+    [
+      L("林医师 · 第二把钥匙", "Dr Lin · a second key"),
+      L(
+        "「如果我出诊了，谁来开门？」亲自送药，解锁诊所与药圃。",
+        "“Who opens the door when I’m on rounds?” Hand-deliver herbs to open the clinic and garden.",
+      ),
+    ],
+    [
+      L("阿汐 · 谁来掌锤", "Axi · the hammer"),
+      L(
+        "「上次是我教你，这次你来。」送来铜钉，得木材 2 和护甲 2。",
+        "“I taught you last time. Show me.” Deliver ore for 2 wood and 2 armor uses.",
+      ),
+    ],
+    [
+      L("桐伯 · 账页的背面", "Tong · on the reverse"),
+      L(
+        "「我在背面记下了你替谁搬过货。」帮码头补给，抵债 5 金，获铜 1。",
+        "“I wrote down everyone you helped.” Supply the pier to clear 5 debt and gain 1 ore.",
+      ),
+    ],
+    [
+      L("幸存者 · 罗盘的主人", "Survivors · the compass"),
+      L(
+        "「送行的那天，把它交给学徒。」送来口粮，解锁导师和救援索。",
+        "“Give it to the apprentice when we leave.” Deliver rations for a mentor and rope.",
+      ),
+    ],
+  ];
+  page.append(node("h3", L("六封私信", "Six private letters")));
+  if (v.pledges)
+    page.append(
+      node(
+        "small",
+        v.pledges.delegate
+          ? L(
+              "旁观时旅人可代签、雇人、延期和派遣。切回主动可接手。",
+              "In Watch mode travelers can promise, hire, extend and dispatch. Switch to Guided to take over.",
+            )
+          : L(
+              "私信由你决定，旁观时也一样。",
+              "You decide on letters, even in Watch mode.",
+            ),
+      ),
+    );
+  if (v.pledges)
+    page.append(
+      btn(
+        v.pledges.delegate
+          ? L("收回私信授权", "Revoke letter authority")
+          : L("授权旅人处理私信", "Delegate letters"),
+        async () => {
+          if (
+            !v.pledges.delegate &&
+            !confirm(
+              L(
+                "允许旁观时签约、用公款雇人、延期和派单？可随时收回。",
+                "Allow pledges, hiring with shared gold, extensions and dispatches in Watch mode? You can revoke at any time.",
+              ),
+            )
+          )
+            return;
+          if (
+            await command({
+              action: "Mandate",
+              instance: v.id,
+              version: v.pledges.version,
+              revision: v.pledges.mandate_revision,
+              value: !v.pledges.delegate,
+            })
+          )
+            draw();
+        },
+        "mandate",
+      ),
+    );
+  for (const [id, t] of (game.threads ?? []).entries()) {
+    const card = node("article", ""),
+      person = game.agents[t.agent].persona.name;
+    card.id = "promise" + id;
+    card.append(
+      node(
+        "b",
+        arcs[id][0] + "  ·  " + code(t.source) + " → " + code(t.callback),
+      ),
+    );
+    if (!t.opened) {
+      card.append(node("small", L("等待 ", "Awaiting ") + story(t.source)[0]));
+      page.append(card);
+      continue;
+    }
+    card.append(
+      node("p", arcs[id][1]),
+      node("small", L("起因  ", "Origin  ") + story(t.source)[2 + t.origin]),
+    );
+    if (t.outcome != null)
+      card.append(
+        node(
+          "small",
+          L("回访  ", "Follow-up  ") + story(t.callback)[2 + t.outcome],
+        ),
+      );
+    if (v.pledges) promiseDetail(card, v, t, id, person);
+    const cost = t.fee;
+    if (t.answer == null) {
+      const reply = async (choice) => {
+        if (await command({ action: "Letter", instance: v.id, id, choice }))
+          draw();
+      };
+      const pay = btn(
+        L("托人代办 · 信任 +3 · ", "Hire help · trust +3 · ") +
+          cost +
+          L(" 金", " gold"),
+        () => reply(1),
+      );
+      pay.disabled = v.ledger.gold < cost;
+      const pending =
+        v.pledges &&
+        v.contracts.current?.agent === t.agent &&
+        v.contracts.current.island === t.port;
+      const sign = btn(
+        pending
+          ? L("请先结束同路委托", "Finish this trip first")
+          : person +
+              (t.voluntary
+                ? L(" 志愿帮忙", " volunteers")
+                : L(" 亲自承诺", " promises")),
+        () => reply(0),
+        "primary promiseSign",
+      );
+      sign.disabled = !!pending;
+      card.append(div("actions", sign, pay));
+    } else if (t.fulfilled && !v.pledges)
+      card.append(
+        div(
+          "insight",
+          t.answer === 1
+            ? L("已委托完成", "Help arranged")
+            : L("已亲自履约", "Promise kept"),
+        ),
+      );
+    else if (!t.fulfilled)
+      card.append(
+        btn(
+          person + L(" · 前往集市派遣", " · Dispatch at market"),
+          () => {
+            shoppingFor = null;
+            port = t.port;
+            selected = t.agent;
+            return showDeck(1);
+          },
+          "promiseGo",
+        ),
+      );
+    page.append(card);
+  }
+  page.append(node("h3", L("旅人记忆", "Traveler memories")));
+  for (const [i, p] of v.people.entries()) {
+    const a = game.agents[i],
+      card = node("article", "");
+    card.append(
+      node(
+        "b",
+        a.persona.name +
+          " · XP " +
+          p.xp +
+          " · Lv " +
+          [2, 5, 9].filter((n) => p.xp >= n).length,
+      ),
+      node(
+        "small",
+        L(
+          "2 点预估路程 · 5 点装备便宜 2 金 · 9 点护送海路加速",
+          "2 XP estimate distance · 5 XP gear costs 2 less · 9 XP faster sea escorts",
+        ),
+      ),
+      node("p", a.persona.prompt),
+      node(
+        "small",
+        L("护甲 / 救援索 / 探灯  ", "Armor / rope / lamp  ") +
+          [p.armor, p.rope, p.lamp].join(" / "),
+      ),
+    );
+    if (game.bans) {
+      const flags = div("actions");
+      const locked =
+        (game.post?.active&&v.mail.at(-1).agent===i) ||
+        rescueLocked(i) ||
+        game.field?.mission.agent === i ||
+        (i > 0 && (v.event === 7 || (v.event === 8 && !v.waiting))) ||
+        v.contracts.current?.agent === i;
+      [
+        L("禁猎", "No hunting"),
+        L("禁伐", "No logging"),
+        L("禁采矿", "No mining"),
+        L("禁渔", "No fishing"),
+      ].forEach((name, k) => {
+        const on = game.bans[i][k];
+        const button = btn(
+          (on ? "✓ " : "") + name,
+          async () => {
+            if (
+              await command({
+                action: "Ban",
+                index: i,
+                kind: k,
+                enabled: !on,
+                revision: a.revision,
+                generation: game.generation,
+              })
+            ) {
+              draw();
+              if (on && game.bans[i][k])
+                $("warning").textContent = L(
+                  "原有性格或心愿仍包含这条禁令。",
+                  "This rule also appears in the original soul or wish.",
+                );
+            }
+          },
+          on ? "on" : "",
+        );
+        button.disabled = locked;
+        flags.append(button);
+      });
+      card.append(flags);
+    }
+    for (let j = 0; j < 3; j++)
+      if (i !== j)
+        card.append(
+          node(
+            "small",
+            game.agents[j].persona.name +
+              " · " +
+              L("信任 ", "Trust ") +
+              p.trust[j] +
+              L(" · 欠人情 ", " · Favors owed ") +
+              p.favor[j],
+          ),
+        );
+    card.append(
+      node(
+        "p",
+        L("亲历　", "Witnessed   ") +
+          p.facts.map((e) => story(e)[0]).join(" · "),
+      ),
+    );
+    for(const m of v.mail??[])if(m.agent===i&&m.arrived!=null)card.append(postReceipt(m));
+    card.append(
+      btn(L("跟随", "Follow"), () => {
+        selected = i;
+        setFollow(true);
+        closeDeck();
+        show();
+      }),
+    );
+    page.append(card);
+  }
+}
+function seasonReport(v) {
+  for(const m of v.mail??[])page.append(postReceipt(m));
+  if(v.rounds?.length){
+    const receipts=v.rounds.flatMap(r=>r.visits), total=receipts.reduce((n,r)=>n+r.served,0);
+    const summary=div("roundsPaper",node("strong",L("绿太阳巡诊 · 照护 ","Green Sun rounds · Visits ")+total+
+      L(" · 新诊所 "," · New clinics ")+receipts.filter(r=>r.opened).length));
+    const staffed=new Set();
+    let carried=null;
+    for(const r of receipts){
+      summary.append(node("small",code(r.event)+"   "+visitLine(r)));
+      if(r.repeat&&staffed.has(r.port)&&carried==null)carried=r.port;
+      if(r.opened)staffed.add(r.port);
+    }
+    if(carried!=null)summary.append(node("strong",harborName(carried)+L(" 的巡诊棚下季继续开放，信任 +4。"," keeps its clinic next season. Trust +4.")));
+    page.append(summary);
+  }
+  const rescues = (v.rescues ?? []).filter((r) => r.finished != null);
+  const surveys = v.journal?.missions ?? [];
+  const lines = game.threads ?? [];
+  page.append(
+    node("h3", L("这一季，你改变了什么？", "What changed this season?")),
+    div(
+      "insight",
+      [
+        L("准时调查 ", "On-time surveys ") +
+          surveys.filter((m) => m.arrived != null && m.arrived <= m.deadline)
+            .length +
+          "/" +
+          surveys.length,
+        L("同伴接应 ", "Peer rescues ") +
+          rescues.filter((r) => r.helper != null).length +
+          "/" +
+          rescues.length,
+        L("完成私信 ", "Letters resolved ") +
+          lines.filter((t) => t.fulfilled).length +
+          "/" +
+          lines.length,
+        L("尚欠 ", "Outstanding debt ") + v.debt,
+      ].join(" · "),
+    ),
+  );
+  promiseHistory(v);
+  const atlas = node("canvas", "");
+  atlas.width = map.w * 3;
+  atlas.height = map.h * 3;
+  atlas.className = "chart";
+  const pen = atlas.getContext("2d");
+  pen.imageSmoothingEnabled = false;
+  pen.drawImage(terrain, 0, 0, atlas.width, atlas.height);
+  const list = div("islands");
+  for (const [i, p] of v.ports.entries()) {
+    const site = game.sites.find(
+      (s) => s.kind === "village" && s.island === i + 1,
+    );
+    if (!site) continue;
+    const x = X(site.pos) * 3,
+      y = Y(site.pos) * 3;
+    rect(pen, x - 8, y - 8, 17, 17, "#092c32");
+    pen.fillStyle = p.route ? "#ffdf89" : "#ffac98";
+    pen.font = "bold 12px monospace";
+    pen.fillText(String(i + 1), x - 3, y + 5);
+    const row = node("article", "");
+    row.append(
+      node("b", i + 1 + " · " + tr(site.name)),
+      node(
+        "small",
+        [
+          p.route ? L("通航", "Open") : L("绕行", "Detour"),
+          p.clinic ? L("诊所", "Clinic") : L("临时救护", "First aid"),
+          L("候诊 ", "Queue ") + p.patients,
+          L("信任 ", "Trust ") + p.trust,
+        ].join(" · "),
+      ),
+    );
+    if (v.harbors)
+      row.append(
+        node(
+          "small",
+          L("收到口粮 ", "Rations received ") +
+            v.harbors.staff[i].received +
+            L(" · 委托 ", " · Jobs ") +
+            v.contracts.completed[i],
+        ),
+      );
+    list.append(row);
+  }
+  page.append(
+    div("atlas", atlas, list),
+    node("h3", L("旅人留下的记忆", "What the travelers remember")),
+  );
+  for (const [i, a] of game.agents.entries()) {
+    const card = node("article", "");
+    card.append(
+      node("b", a.persona.name + " · XP " + v.people[i].xp),
+      node("p", a.persona.prompt),
+    );
+    const witness = v.people[i].facts.filter((n) => n < 24).at(-1);
+    const quest = v.callings?.[i];
+    if (quest)
+      card.append(
+        node(
+          "small",
+          callingText(quest.role)[0] +
+            " · " +
+            quest.story.length +
+            "/3" +
+            (quest.story.length === 3
+              ? quest.story[2].choice
+                ? L(" · 港口人脉", " · Harbor ties")
+                : L(" · 随身手艺", " · Personal craft")
+              : ""),
+        ),
+      );
+    if (witness)
+      card.append(
+        node(
+          "small",
+          story(witness)[0] +
+            " · " +
+            story(witness)[2 + v.history[witness - 1].choice],
+        ),
+      );
+    for (const r of rescues.filter((r) => r.scout === i || r.helper === i)) {
+      card.append(node("small", rescueName(r) + " · " + rescueResult(r)));
+    }
+    for (const t of lines.filter(
+      (t) => t.agent === i && t.opened && t.answer === 0,
+    )) {
+      card.append(
+        node(
+          "small",
+          story(t.source)[0] +
+            " · " +
+            (t.fulfilled
+              ? L("已兑现承诺", "Promise kept")
+              : L("仍在等你履约", "Promise pending")),
+        ),
+      );
+    }
+    page.append(card);
+  }
+}
+function routes() {
+  const v = game.voyage;
+  const r = activeRescue();
+  if (r) {
+    const [x, y] = point(game.agents[r.scout].pos);
+    ctx.save();
+    ctx.strokeStyle = "#ffae79";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(x, y, 17, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+  const scout = game.field?.mission.agent;
+  if (!r && scout == null && (v?.event !== 8 || v.waiting)) return;
+  for (const i of r
+    ? [r.scout, r.helper].filter((n) => n != null)
+    : scout != null
+      ? [scout]
+      : [1, 2]) {
+    const a = game.agents[i];
+    ctx.strokeStyle = colors[i];
+    ctx.lineWidth = 3;
+    ctx.setLineDash([7, 5]);
+    ctx.beginPath();
+    ctx.moveTo(...point(a.pos));
+    for (const pos of [...a.path].reverse()) ctx.lineTo(...point(pos));
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+}
+let booted = false;
+function journalUpdate() {
+  if (game.desktop && !booted) {
+    booted = true;
+    showDeck(4);
+  }
+  const v = game.voyage,
+    e = v?.event;
+  $("book").textContent = L("航海日志", "Journal");
+  $("back").textContent = L("返回地图", "Map");
+  $("edit").disabled =
+    (game.post?.active&&v.mail.at(-1).agent===selected) ||
+    rescueLocked(selected) ||
+    game.field?.mission.agent === selected ||
+    !!(selected > 0 && (e === 7 || (e === 8 && !v.waiting))) ||
+    v?.contracts?.current?.agent === selected;
+  document
+    .querySelectorAll("nav button")
+    .forEach(
+      (b) =>
+        (b.disabled = !!(
+          (v?.waiting || surveyWaiting()) &&
+          !v.auto &&
+          +b.dataset.speed
+        )),
+    );
+  const dock = $("dock");
+  $("mission").hidden = !v;
+  if (!v) {
+    if (!dock.lastChild || stamp !== "sandbox")
+      dock.replaceChildren(
+        btn(
+          L("✦　开启三章航程", "✦　Start campaign"),
+          () => showDeck(4),
+          "primary",
+        ),
+      );
+    stamp = "sandbox";
+    noticed = "";
+    return;
+  }
+  const current =
+    JSON.stringify([
+      game.rounds ? [game.generation,game.rounds] : null,
+      game.post ? [game.generation,game.post,v.mail] : null,
+      game.fair ? [game.generation, game.fair, v.fair, game.speed] : null,
+      game.service ? [game.service,v.surplus,game.speed===0?game.tick:Math.floor(game.tick/12)] : null,
+      v.pledges?.version,
+      v.pledges?.mandate_revision,
+      game.field?.strategy?.revision,
+      game.field?.mission.agent==null && game.field ? [game.tick,game.field.estimates] : null,
+      tab === 2 && v.pledges
+        ? [v.ledger, game.prices, v.ports.map((p) => [p.route, p.stock])]
+        : null,
+      tab === 2 ? game.advice : null,
+      v.guild?.revision,
+      v.guild?.days,
+      game.guild?.preview,
+    ]) +
+    JSON.stringify(v.alerts?.at(-1)) +
+    JSON.stringify(game.watch) +
+    JSON.stringify(game.milestones) +
+    JSON.stringify(game.rescue) +
+    JSON.stringify(activeRescue()) +
+    JSON.stringify(game.field?.mission) +
+    v.id +
+    "-" +
+    v.revision +
+    "-" +
+    v.waiting +
+    "-" +
+    v.auto +
+    "-" +
+    v.supplies +
+    "-" +
+    v.debt +
+    "-" +
+    v.fleet?.on_time +
+    "-" +
+    v.contracts?.current?.serial +
+    "-" +
+    v.encounters?.at(-1)?.plays.length+"-"+game.tactics?.revision;
+  if (tab === 1 && journal.open) {
+    const key = JSON.stringify([
+      game.offers[port],
+      shoppingFor?.world === v.id
+        ? [game.prices, v.ports.map((p) => [p.route, p.stock])]
+        : null,
+      v.alerts?.map((r, i) => watchRisk(v, i)),
+      v.harbors?.staff[port],
+      v.harbors?.priority,
+      v.guild?.revision,
+      v.guild?.days,
+      game.guild?.preview,
+      v.harbors?.sailings.map((s) => [
+        s.to,
+        s.qty,
+        Math.ceil(s.path.length / 5),
+      ]),
+      v.harbors && [
+        Math.floor(game.tick / 30),
+        v.ports.map((p) => p.stock[0]),
+        v.harbors.staff[port].until > game.tick,
+      ],
+      v.works?.[port]?.revision,
+      v.ports[port].served,
+      game.fair ? [game.generation,game.fair,v.fair,game.speed] : null,
+      game.service ? [game.service,v.surplus,game.speed===0?game.tick:Math.floor(game.tick/12)] : null,
+      game.prices[port],
+      v.ports[port].stock,
+      v.ledger,
+      selected,
+    ]);
+    if (page.marketKey !== key) {
+      page.marketKey = key;
+      draw();
+    }
+  }
+  const label = e === 25 ? endings[v.ending][+en] : story(e)[0];
+  const voyage = e === 8 && !v.waiting;
+  if (voyage) {
+    const cue = v.fleet.delivered.join("-") + !!v.fleet.on_time;
+    if (cue !== lastAudio) {
+      if (v.fleet.on_time) tone(196, 1.2);
+      else if (v.fleet.delivered[0]) tone(659, 0.8);
+      else if (v.fleet.delivered[1]) tone(880, 0.8);
+      lastAudio = cue;
+    }
+  }
+  const left = Math.max(0, (v.waiting ? v.opened + 20 : v.due) - game.tick);
+  $("mission").textContent =
+    code(e) +
+    "  " +
+    label +
+    "　›\n" +
+    (voyage
+      ? verdict(v) +
+        "\n" +
+        (v.fleet.on_time
+          ? L("风暴已至", "Storm arrived")
+          : L("风暴倒计时 ", "Storm in ") + (v.opened + 90 - game.tick))
+      : e === 25
+        ? L("自由生活", "Free play")
+        : v.waiting && !v.auto
+          ? L("已暂停 · 打开来信", "Paused · Open letter")
+          : (v.waiting
+              ? L("自动决定 ", "Auto in ")
+              : L("下一封信 ", "Next letter in ")) +
+            left +
+            L(" 步", " steps"));
+  const m = game.field?.mission;
+  if (m) {
+    const msg =
+      m.agent == null
+        ? L("选人出发", "Choose scout")
+        : m.arrived != null
+          ? L("现场决定", "On-site decision")
+          : game.agents[m.agent].persona.name +
+            " → " +
+            tr(game.sites[game.agents[m.agent].dest].name);
+    $("mission").textContent =
+      surveyName(m) +
+      "　›\n" +
+      msg +
+      " · " +
+      (surveyWaiting() && !v.auto
+        ? L("暂停", "Paused")
+        : L("潮窗 ", "Tide ") + (m.deadline - game.tick));
+  }
+  const rescue = activeRescue();
+  if (rescue) {
+    const limit = rescue.ward_until ?? rescue.deadline;
+    $("mission").textContent =
+      rescueName(rescue) +
+      "　›\n" +
+      game.agents[rescue.scout].persona.name +
+      " · " +
+      rescueStage(rescue) +
+      (surveyWaiting() && !v.auto
+        ? L(" · 暂停", " · Paused")
+        : limit != null
+          ? " · " + (limit - game.tick)
+          : "");
+  }
+  if (game.watch)
+    $("mission").textContent =
+      watchText(game.watch.id)[0] +
+      "　›\n" +
+      L("余力 ", "Energy ") +
+      game.watch.left +
+      " · " +
+      (v.auto ? L("自动指路", "Auto guide") : L("暂停", "Paused"));
+  if(game.post?.active){
+    const letter=v.mail.at(-1),o=letter.second??letter.first;
+    $("mission").textContent=postTitle(e)+"　›\n"+(game.post.signal?L("等待信号","Awaiting signal"):
+      tr(game.agents[o.agent].persona.name)+" → "+harborName(o.port)+" · "+(o.deadline-game.tick));
+  }
+  $("mission").onclick = () => showDeck(0);
+  if (stamp !== current) {
+    stamp = current;
+    dock.replaceChildren(
+      btn(L("来信", "Letter"), () => showDeck(0), "primary"),
+      btn(L("集市", "Market"), () => showDeck(1)),
+      btn(
+        L("人物", "People") +
+          (game.milestones?.some((m) => m.ready) ? " ✦" : ""),
+        () => showDeck(2),
+      ),
+      game.tactics && !game.tactics.board.won && !game.tactics.board.lost ? node("small",L("战术中","Tactics")) : btn(v.auto ? L("旁观中", "Auto") : L("主动中", "Guided"), () =>
+        command({ action: "Auto", instance: v.id, value: !v.auto }),
+      ),
+      node("small", provision(v)),
+    );
+    if (journal.open && tab === 0) draw();
+    if (journal.open && tab === 1) draw();
+    if (journal.open && tab === 2) draw();
+    const notice =
+      v.id +
+      "-" +
+      e +
+      "-" +
+      (game.post?.signal?"mail":game.post?.active?"transit":v.mail?.at(-1)?.event===e?"delivered":game.watch
+        ? "watch"
+        : (rescue?.stage ?? (m ? (m.arrived ?? "choose") : "main")));
+    if (
+      (((v.waiting || surveyWaiting()) && !v.auto) || e === 25) &&
+      noticed !== notice
+    ) {
+      noticed = notice;
+      if (!journal.open && !$("editor").open && !$("monitor").open) showDeck(0);
+      chime();
+    }
+  }
+  if (dock.lastChild) dock.lastChild.textContent = provision(v);
+}
+document.addEventListener?.("keydown", (event) => {
+  if (
+    !game ||
+    event.repeat ||
+    event.altKey ||
+    event.ctrlKey ||
+    event.metaKey ||
+    document.querySelector("dialog[open]") ||
+    event.target.closest("button,input,select,textarea")
+  )
+    return;
+  if (event.key.toLowerCase() === "j") $("book").onclick();
+  const key = event.key.toLowerCase();
+  if (key === "h" && game.voyage) showDeck(3);
+  if (key === "f") setFollow(!follow);
+  if (key === "m" && map) {
+    setFollow(false);
+    cx = (map.w - 1) / 2;
+    cy = (map.h - 1) / 2;
+    scale = Math.max(
+      1,
+      Math.min(ctx.canvas.clientWidth / map.w, ctx.canvas.clientHeight / map.h),
+    );
+  }
+  if (["arrowleft", "arrowright"].includes(key)) {
+    event.preventDefault();
+    selected = (selected + (key === "arrowleft" ? 2 : 1)) % 3;
+    setFollow(true);
+    show();
+  }
+  if (["+", "=", "-"].includes(key)) zoom(key === "-" ? -4 : 4);
+  if ([" ", "1", "3", "8"].includes(event.key)) {
+    event.preventDefault();
+    if ((game.voyage?.waiting || surveyWaiting()) && !game.voyage.auto) return;
+    command({
+      action: "Speed",
+      value: event.key === " " ? (game.speed ? 0 : 1) : +event.key,
+    });
+  }
+});

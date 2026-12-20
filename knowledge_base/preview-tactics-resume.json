@@ -1,0 +1,67 @@
+{
+  "engine": "37a371de11d441526fbe7285fd43410dd45081762b2396c52321841e7ad73414",
+  "previous": "503a984d1b82be7fce10b4e0744e24f6bb719330eb9f34c866374ad0f0deafd0",
+  "migration": [
+    10,
+    11
+  ],
+  "script": "b9ad43e853761c5bdb4c7da1f37004d5fe837b848cb6c396798e574fb0cdd5a6",
+  "refused": 56,
+  "faults": [
+    [
+      17,
+      0,
+      11
+    ],
+    [
+      17,
+      2,
+      0
+    ],
+    [
+      17,
+      20,
+      0
+    ],
+    [
+      23,
+      0,
+      11
+    ],
+    [
+      23,
+      2,
+      3
+    ],
+    [
+      23,
+      20,
+      0
+    ]
+  ],
+  "wins": [
+    {
+      "event": 17,
+      "steps": 21,
+      "delta": [
+        7,
+        2
+      ],
+      "tick": 1930,
+      "resumed": 4
+    },
+    {
+      "event": 23,
+      "steps": 21,
+      "delta": [
+        7,
+        2
+      ],
+      "tick": 2690,
+      "resumed": 4
+    }
+  ],
+  "oldWriteBlocked": true,
+  "interruptions": 2,
+  "calls": 0
+}

@@ -1,0 +1,13 @@
+{
+  "pins": {
+    "Soulwild-0.8.9-preview.zip": "c048e71e6be4d794aeea5aca60a2615049465b2e903378af8ad338c75ebf2bbd",
+    "Soulwild-0.8.9-preview-source.zip": "7bfd3bb5a8c48be0511905f806b09280c28a24da0b2aa17fbd921499f252dc02",
+    "Soulwild-0.8.9-preview-qa.zip": "1dff2d906a52fd581f57cca0ff8e17966d83aa4b603e445a52a885ff50dd5730",
+    "Soulwild-0.8.9-preview-field-kit.zip": "3ea6632dcf1af0ba9a9d931bb57ae3b7c0e03f7500b295442b03b7f312d155fd",
+    "Soulwild-0.8.9-preview-checks.zip": "44d9ef98b5bc69ff1527798f141623bab3893ac3a9e63863b4821f5d3c9952a7"
+  },
+  "files": 62,
+  "digest": "bd8538be1d4d7c2b75c8010dfab261102878e6ce729e8f2398b8b2680ba5cf5b",
+  "articles": 38,
+  "traces": 6
+}

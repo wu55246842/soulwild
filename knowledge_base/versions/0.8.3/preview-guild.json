@@ -1,0 +1,158 @@
+{
+  "engine": "5451c8005918e176a3e07e78be2dfe5e5fe6549fe126b72471d918854490999f",
+  "previous": "0e1154a170cf37ebf54dd42b46852bc2616125c465737afc0280225d1667615b",
+  "migration": [
+    6,
+    9
+  ],
+  "oldWriteBlocked": true,
+  "checkpoint": 3984,
+  "before": {
+    "days": 1,
+    "first": 1,
+    "focus": 1,
+    "funding": [
+      0,
+      280,
+      0,
+      0,
+      0
+    ],
+    "recent": [
+      {
+        "amount": [
+          34,
+          0,
+          0,
+          89,
+          41,
+          116
+        ],
+        "port": 1,
+        "tick": 3960
+      }
+    ],
+    "revision": 1,
+    "total": [
+      34,
+      0,
+      0,
+      89,
+      41,
+      116
+    ]
+  },
+  "after": {
+    "days": 9,
+    "first": 1,
+    "focus": 4,
+    "funding": [
+      0,
+      280,
+      0,
+      0,
+      1663
+    ],
+    "recent": [
+      {
+        "amount": [
+          34,
+          1,
+          0,
+          73,
+          38,
+          110
+        ],
+        "port": 4,
+        "tick": 5040
+      },
+      {
+        "amount": [
+          32,
+          1,
+          0,
+          60,
+          34,
+          97
+        ],
+        "port": 4,
+        "tick": 5400
+      },
+      {
+        "amount": [
+          27,
+          2,
+          0,
+          51,
+          32,
+          93
+        ],
+        "port": 4,
+        "tick": 5760
+      },
+      {
+        "amount": [
+          29,
+          2,
+          0,
+          49,
+          31,
+          83
+        ],
+        "port": 4,
+        "tick": 6120
+      },
+      {
+        "amount": [
+          25,
+          2,
+          0,
+          42,
+          28,
+          77
+        ],
+        "port": 4,
+        "tick": 6480
+      },
+      {
+        "amount": [
+          25,
+          2,
+          0,
+          40,
+          28,
+          74
+        ],
+        "port": 4,
+        "tick": 6840
+      },
+      {
+        "amount": [
+          24,
+          2,
+          0,
+          41,
+          28,
+          71
+        ],
+        "port": 4,
+        "tick": 7200
+      }
+    ],
+    "revision": 3,
+    "total": [
+      268,
+      12,
+      0,
+      530,
+      303,
+      842
+    ]
+  },
+  "newSeason": 2,
+  "patron": 1,
+  "pausedAcrossDay": true,
+  "replayBlocked": true,
+  "calls": 0,
+  "recovered": true
+}

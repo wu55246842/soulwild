@@ -23,13 +23,40 @@ fn noise(x: f64, y: f64, seed: u32) -> f64 {
 }
 #[derive(Clone, Serialize, Deserialize, Debug)]
 pub struct Site {
+    #[serde(default)]
+    pub id: u32,
+    #[serde(default)]
+    pub island: u8,
     pub pos: usize,
     pub kind: String,
     pub name: String,
     pub ready: u64,
     pub level: u32,
 }
-#[derive(Serialize, Deserialize)]
+impl Site {
+    pub fn english(&self) -> Option<&'static str> {
+        let names = match self.kind.as_str() {
+            "village" => ["Reedwind", "Pine Bay", "Cloud Cape", "Oakmarket", "Amber"],
+            "tower" => [
+                "Homeward Light",
+                "Mistpine Light",
+                "Aurora Light",
+                "Tidesong Light",
+                "Morningstar Light",
+            ],
+            "ruin" => [
+                "Stone Bell",
+                "Lost Garden",
+                "Wind Temple",
+                "Bone Arch",
+                "Glass Altar",
+            ],
+            _ => return None,
+        };
+        names.get(self.island.checked_sub(1)? as usize).copied()
+    }
+}
+#[derive(Clone, Serialize, Deserialize)]
 pub struct Map {
     pub seed: u32,
     pub tiles: Vec<u8>,
@@ -37,6 +64,45 @@ pub struct Map {
 }
 
 impl Map {
+    pub fn named_goal(&self, prompt: &str) -> Option<&Site> {
+        let lower = prompt.to_ascii_lowercase();
+        for part in lower.split(['，', '。', ',', '；', ';', '.', '!', '！', '\n']) {
+            if [
+                "不要", "别去", "避开", "远离", "不去", "禁止", "never ", "don't ", "do not ",
+                "avoid ", "skip ",
+            ]
+            .iter()
+            .any(|word| part.contains(word))
+            {
+                continue;
+            }
+            let mut first = None;
+            for site in &self.sites {
+                let Some(name) = site.english() else { continue };
+                let english = name.to_ascii_lowercase();
+                let at = part.find(&site.name).or_else(|| {
+                    part.match_indices(&english).find_map(|(n, _)| {
+                        let boundary = |c: char| !c.is_ascii_alphanumeric();
+                        (part[..n].chars().next_back().map_or(true, boundary)
+                            && part[n + english.len()..]
+                                .chars()
+                                .next()
+                                .map_or(true, boundary))
+                        .then_some(n)
+                    })
+                });
+                if let Some(n) = at {
+                    if first.map_or(true, |(k, _)| n < k) {
+                        first = Some((n, site))
+                    }
+                }
+            }
+            if let Some((_, site)) = first {
+                return Some(site);
+            }
+        }
+        None
+    }
     pub fn generate(seed: u32) -> Self {
         let islands = [
             (55., 39., 23., 21.),
@@ -84,6 +150,8 @@ impl Map {
                 tiles[p] = 3;
             }
             sites.push(Site {
+                id: p as u32 + 1,
+                island: (sites.len() / 3 + 1) as u8,
                 pos: p,
                 kind: kind.into(),
                 name: name.into(),
@@ -129,7 +197,15 @@ impl Map {
                     suitable && sites.iter().all(|s| distance(s.pos, p) > 3)
                 });
                 if let Some(pos) = candidate {
+                    let island = sites
+                        .iter()
+                        .filter(|s| s.kind == "village")
+                        .min_by_key(|s| distance(pos, s.pos))
+                        .unwrap()
+                        .island;
                     sites.push(Site {
+                        id: pos as u32 + 1,
+                        island,
                         pos,
                         kind: kind.to_string(),
                         name: ["浆果丛", "杉林", "铜矿脉", "荒原狼", "浅滩鱼群", "月光草"][i]
@@ -141,6 +217,12 @@ impl Map {
             }
         }
         Self { seed, tiles, sites }
+    }
+    pub fn landmark(&self, island: u8, kind: &str) -> &Site {
+        self.sites
+            .iter()
+            .find(|s| s.island == island && s.kind == kind)
+            .expect("validated landmark")
     }
     // Crossing open water uses a slower folding boat. Paths are stored in reverse pop order.
     pub fn path(&self, start: usize, goal: usize) -> Vec<usize> {

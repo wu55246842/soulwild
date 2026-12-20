@@ -1,0 +1,73 @@
+{
+  "previous": "5451c8005918e176a3e07e78be2dfe5e5fe6549fe126b72471d918854490999f",
+  "engine": "37a371de11d441526fbe7285fd43410dd45081762b2396c52321841e7ad73414",
+  "script": "d99d7f38737985415237438b062fca0c6d45fa47746290258786bbaa80559125",
+  "migration": [
+    9,
+    11
+  ],
+  "refused": 13,
+  "faults": [
+    "SurveyPolicy",
+    "Scout",
+    "RestorePrint",
+    "RestorePrint"
+  ],
+  "actor": 0,
+  "depart": {
+    "automatic": false,
+    "expected": 124,
+    "lamp": true,
+    "priority": 2,
+    "saved": 10,
+    "tick": 95
+  },
+  "checkpoint": 96,
+  "oldWriteBlocked": true,
+  "via": 113,
+  "arrived": 124,
+  "old": [
+    0,
+    1,
+    4
+  ],
+  "new": [
+    1,
+    2,
+    7
+  ],
+  "solved": {
+    "attempts": 2,
+    "cells": [
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "hints": 0,
+    "revision": 11,
+    "solved": true
+  },
+  "calls": 0
+}

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'">
+<title>灵野 0.8.8 · 真人试玩观察表</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f4ec;color:#173933;font:16px/1.65 "Microsoft YaHei UI",sans-serif}main{max-width:1000px;margin:auto;padding:24px}h1,h2,p{margin:0 0 12px}h1{font: bold 30px Georgia,serif}h2{font-size:18px}header,section{background:#fffef9;border:1px solid #d1dbd1;padding:24px;border-radius:14px;margin-bottom:16px}header{background:#153c38;color:#f2f0df}header small{letter-spacing:2px;color:#ffd48a}button,input,textarea,select{font:inherit;color:inherit;border:1px solid #a6bab0;border-radius:7px;background:white;padding:7px 11px;max-width:100%}textarea{display:block;width:100%;resize:vertical}button{cursor:pointer;background:#eaf1e9}button:hover,button.active{background:#154c43;color:white}button:disabled{opacity:.5;cursor:default}.rows{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.rows>*{flex:auto}label{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #e6e8df}strong{font-size:24px;color:#0f574a;font-variant-numeric:tabular-nums}#status{color:#8c3d24}#summary{color:#ffdc92}small{display:block}.actions{margin-top:16px}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #c9812e}input[type=number]{max-width:110px}
+</style>
+<main>
+<header><small>SOULWILD　/　0.8.8 PREVIEW　·　E26C95FF</small>
+<h1>风栖群岛　试玩观察表</h1>
+<p>主持人专用　·　离线　·　种子 741　·　完整旅程　·　季风　·　主动模式</p>
+<div id="summary"></div></header>
+<section><h2>选择一位未参与开发的玩家</h2><div class="rows" id="roster"></div>
+<small>不记录姓名、联系方式、账号或密钥。只在当前页面内存中保存。切换编号前保存本条，每次结束后导出 CSV，关闭页面会清空记录。</small>
+</section>
+<section>
+<h2 id="title"></h2>
+<p>开场仅告知可以随时结束。使用一致的起始条件，不提示具体操作。首次有效引导要求玩家主动改变任务或方针，旅人实际完成，玩家找到结果。</p>
+<div class="rows"><strong id="clock">00:00</strong><button id="start">开始计时</button><button id="stop">记录首次有效引导或终止时间</button></div>
+<div id="fields"></div>
+<p>回访时询问“发生了什么？哪些变化与你有关？如果再来一次你准备怎么做？”随后告知本次试玩已结束，可以退出或继续。记录实际行为。</p>
+<label>匿名证据编号<input id="evidence" placeholder="如 T01-A" maxlength="48"></label>
+<p>记录操作、提示、原话和退出原因，可留空。</p><textarea rows="4" id="notes" maxlength="1200"></textarea>
+<div class="rows actions"><button class="active" id="save">保存本条</button><button id="download">导出已保存的 CSV</button></div>
+<p role="status" id="status"></p>
+</section></main>
+<script>
+const $=id=>document.getElementById(id);
+const columns="participant,independent,seconds,helped,guided,explained,alternative,continued,route,evidence,notes,version,engine".split(",");
+const ids=Array.from({length:10},(_,i)=>"P"+String(i+1).padStart(2,"0"));
+const rows=ids.map(participant=>({participant}));
+const questions=[
+ ["independent","确认未参与游戏开发"],
+ ["seconds","首次有效引导或终止时的秒数"],
+ ["helped","引导前是否得到主持人提示"],
+ ["guided","是否完成首次有效引导"],
+ ["route","E07 选择",[["medicine","先送药"],["light","先点灯"],["delegate","交给旅人"],["split","双船"],["exit","未到达便退出"]]],
+ ["explained","能否说明自己的选择、旅人的行动和持续后果"],
+ ["alternative","能否提出另一种可行策略"],
+ ["continued","结束后是否主动续玩或重试"]
+];
+const control={};
+for(const [key,name,opts] of questions){
+ const label=document.createElement("label");
+ label.textContent=name;
+ const field=document.createElement(key==="seconds"?"input":"select");
+ if(key==="seconds"){field.type="number";field.min="1"}else{
+  for(const [val,t] of [["","待记录"],...(opts||[["1","是"],["0","否"]])])field.append(new Option(t,val));
+ }
+ control[key]=field;label.append(field);$("fields").append(label)
+}
+control.evidence=$("evidence");control.notes=$("notes");
+let active=0,started=null,dirty=false,pending=false;
+function counts(list){
+ const finished=list.filter(r=>r.independent==="1");
+ const n=fn=>finished.filter(fn).length;
+ return [finished.length,n(r=>r.guided==="1"&&r.helped==="0"&&+r.seconds<=300),n(r=>r.route!=="exit"&&r.explained==="1"&&r.alternative==="1"),n(r=>r.route!=="exit"&&r.continued==="1")];
+}
+function refresh(){
+ const [n,a,b,c]=counts(rows);
+ $("summary").textContent="已记录 "+n+"/10　独立引导 "+a+" 人（目标 8）　解释与替代 "+b+" 人（目标 7）　实际续玩 "+c+" 人（目标 6）";
+ $("roster").replaceChildren(...ids.map((id,i)=>{
+   const b=document.createElement("button");b.textContent=id+(rows[i].evidence?" ✓":"");b.className=i===active?"active":"";
+   b.onclick=()=>{if(dirty&&!confirm("放弃当前未保存的修改和计时？"))return;select(i)};return b;
+ }));
+ $("download").disabled=!n;
+}
+function time(s){return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+function elapsed(){return Math.max(1,Math.ceil((performance.now()-started)/1000))}
+function select(i){
+ active=i;started=null;dirty=false;
+ for(const [k,el] of Object.entries(control))el.value=rows[i][k]||"";
+ $("title").textContent=ids[i]+"　观察与回访";$("clock").textContent=time(+control.seconds.value);
+ $("start").disabled=false;$("stop").disabled=true;$("status").textContent="";refresh();
+}
+for(const f of Object.values(control))f.oninput=()=>dirty=true;
+$("start").onclick=()=>{started=performance.now();dirty=true;$("start").disabled=true;$("stop").disabled=false;$("clock").textContent="00:00"};
+setInterval(()=>{if(started!==null)$("clock").textContent=time(elapsed())},250);
+$("stop").onclick=()=>{if(started===null)return;const s=elapsed();control.seconds.value=s;$("clock").textContent=time(s);started=null;$("start").disabled=false;$("stop").disabled=true};
+$("save").onclick=()=>{
+ const status=t=>$("status").textContent=t;
+ if(started!==null)return status("请先结束计时。");
+ const r={participant:ids[active],version:"0.8.8-preview",engine:"e26c95ff938fdae98498fca3350de6b9b6d4b0eeb367dc5b00ecc5541832c1e5"};
+ for(const [k,el] of Object.entries(control)){r[k]=el.value.trim();if(!r[k]&&k!=="notes")return status("请填写所有必填项。")}
+ if(r.independent!=="1")return status("参与开发的人员不计入独立样本。");
+ if(!/^[1-9][0-9]*$/.test(r.seconds))return status("请输入正整数秒。");
+ if(!/^[A-Za-z0-9][A-Za-z0-9_-]{0,47}$/.test(r.evidence)||rows.some((row,i)=>i!==active&&row.evidence?.toLowerCase()===r.evidence.toLowerCase()))return status("请输入未使用的匿名编号，只用字母、数字、下划线与短横线。");
+ if(r.route==="exit"&&[r.continued,r.explained,r.alternative].includes("1"))return status("未到快船事件的记录不能计入后果、替代方案和续玩。");
+ rows[active]=r;dirty=false;pending=true;refresh();status("已保存到本页。请导出后妥善保管。")
+};
+function csv(list){
+ const cell=v=>{let text=String(v??"");if(/^[\s]*[=+@-]/.test(text))text="'"+text;return '"'+text.replaceAll('"','""')+'"'};
+ return "\ufeff"+columns.join(",")+"\r\n"+list.map(row=>columns.map(k=>cell(row[k])).join(",")).join("\r\n")+"\r\n"
+}
+$("download").onclick=()=>{
+ if(dirty){$("status").textContent="请先保存本条。";return}
+ const a=document.createElement("a"),url=URL.createObjectURL(new Blob([csv(rows)],{type:"text/csv;charset=utf-8"}));
+ a.href=url;a.download="soulwild-0.8.8-e26c95ff-"+Date.now()+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);pending=false;
+};
+window.addEventListener("beforeunload",e=>{if(dirty||pending){e.preventDefault();e.returnValue=""}});
+select(0)
+</script></html>

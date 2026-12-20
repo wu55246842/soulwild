@@ -1,0 +1,43 @@
+{
+  "audit": {
+    "engine": "998d2120de968f63eb7a68a56f882df9836f932eec8d90b0ec081ccd10da8004",
+    "source": "860da158c3fc07d0df077368f80a5443e7c5bd1cf2e3ecbcd32084cff324a206",
+    "visits": 12,
+    "branches": 4,
+    "campaigns": 72,
+    "medianSeconds": 1478.82,
+    "approvals": false
+  },
+  "archive": "5a71b5cb1eafe52ee3948a7778ab5f20b5ed2e1a9a21b76ae94775cd05b179e0",
+  "evidence": {
+    "desktop-engine.txt": "c450d8a9c43f76e7cfc01ee553cc27d1da79a833b2698c3b21fa09f81b09aa53",
+    "preview-branches.json": "385161c44c978bba0945e3e78626e3e5b9b37fce7b51a0fd80bd9998cb22f077",
+    "preview-expeditions.json": "74dccce7778775ee2d6e95250ca992af97719728033bc934aeedf7ec794f252e",
+    "preview-http.json": "3f2a59eb996c661f08d0a86f866ed93d94e802cb81ee706d4312a56a4fa24cc5",
+    "preview-inventory.json": "6ce4486a147e9b1a8514cf46e93e3671daf779bc9f60ef0502c6cc4fe2855faf",
+    "preview-journey.json": "1279f6ee532e603367cbe2d64dc0afd6529ad5ffe09e50077f430292bc3dbadf",
+    "preview-resume.json": "41b93bdce60631b9493040ea03f457c423d336c0c9d79fa20515869fc36d50b9",
+    "ui.txt": "66a77121b1095677557e56098b8d5aca6a2494ac1f9b04491464c74e9126827d",
+    "unit.txt": "04bd0cea51a372e2b7dd52143f2f4fcc7731df2d924109a09e6b454410bd9867"
+  },
+  "scripts": {
+    "desktop/rounds_package.py": "c2a42b5ed0a0474dd111144b25fb2469409ab452d53845e6d592e876d1f236d0",
+    "desktop/versioned_launcher.py": "45ec816ca2d227992dd9737a6ee0938cf0b004093c9fc65f8f8dca87ab76c169",
+    "knowledge_base/PLAY-086.txt": "953ecead4fb89b4f7bae7d17c157f2b83a3b95576788f078db9cd22aa4f5d8b6",
+    "knowledge_base/PLAY.txt": "9d95888fc229c16a1a5071418fb42bb6046e0e8bac57922f8c9e863513fbed12",
+    "tests/inventory.py": "64aa02e1ab0cb7fb75c8367b6e97aee0034c7e172ead06504c4b0e05e3502c45",
+    "tests/dom.cjs": "d331eb9c76da006d9ab92df29c394e9dca8b162b597f2a1cd2e2bb0f79488cd8",
+    "tests/journey.cjs": "a6cd587f35a9853972ff4184c8264bae5be06339a9f13581f751ebf73ee4c619",
+    "tests/branches.cjs": "fad236f5c1c1711c5de5d3ccab54c9ee73c1ee9031125319e9187f5973d75093",
+    "tests/desktop-engine.cjs": "24cabd108b737a87648ab43c31d6c3ea70eb8a5d93112aad6c4b0233f0157260",
+    "tests/service.cjs": "c75faea30260a75e32d5f81649c4fcaf04d203b11f9d14c563e3a9919c6ebfec",
+    "tests/ui.cjs": "d77157ae65b362cfb0dfcc764ded5169f372c589e96311678e7bab7ffb62d789",
+    "tests/route_tactics.cjs": "815a5356eddbe4fe97af62a8fb9528066e6fcad5e326e9ed1b22c2d2b22bd95f",
+    "tests/solve_print.cjs": "ec60785ada2a6aa44a00eef97a7033ce47a1573a871259cae904a7aaa7e011dd",
+    "tests/rounds_resume.py": "47a8d11c6e2cc87cb50af9befa504e68993eb6850d8cdcf72b7a64dad155bd2d",
+    "tests/upgrade.py": "98eaee151976484b7fe6b2faf0990810f9594bd28aabd39ce39069fa8c398363",
+    "tests/rescue_resume.py": "58bb84039cd80b66b2c2aea282026360b7fe9bc4c455e091f38582469e3374c7"
+  },
+  "webview": false,
+  "humanTrials": 0
+}

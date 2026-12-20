@@ -1,0 +1,330 @@
+{
+  "version": "0.8.2-preview",
+  "archive": "8697308e9245b6f069e0618d94d41ad3b13370ab2899493a62c1b6e614d0ce26",
+  "engine": "9be413dae29881d664d5a9d3ae4f69446bef65bc56957c6aa8cddb726cbca69a",
+  "delivery": {
+    "artFrames": 27,
+    "motifs": 9,
+    "simulatedWriteFailures": 36,
+    "backupRestored": true,
+    "oldRetry": [
+      3,
+      3,
+      3
+    ],
+    "newRetry": [
+      3,
+      3,
+      2
+    ],
+    "desktopReads": 300,
+    "desktopLoads": 30,
+    "desktopRestartMatched": true,
+    "stateP95Ms": [
+      16.037,
+      17.52,
+      16.618
+    ]
+  },
+  "campaignAudit": {
+    "cases": 120,
+    "steps": 425218,
+    "receipts": 2880,
+    "options": 51,
+    "transactions": 14667,
+    "counts": {
+      "award": 741,
+      "dues": 10399,
+      "choice": 691,
+      "send": 375,
+      "order": 370,
+      "letter": 108,
+      "daily": 869,
+      "medicine": 304,
+      "surveyRelief": 45,
+      "watch": 61,
+      "settle": 45,
+      "thanks": 108,
+      "hire": 96,
+      "survey": 239,
+      "ration": 95,
+      "letterRelief": 24,
+      "project": 12,
+      "credit": 75,
+      "recall": 5,
+      "evidence": 5
+    }
+  },
+  "pledges": {
+    "counts": {
+      "kept": 255,
+      "skipped": 120,
+      "extended": 33,
+      "hired": 24
+    },
+    "byLetter": [
+      {
+        "kept": 48,
+        "extended": 24
+      },
+      {
+        "kept": 36,
+        "skipped": 24,
+        "hired": 12
+      },
+      {
+        "kept": 72
+      },
+      {
+        "kept": 63,
+        "extended": 9
+      },
+      {
+        "skipped": 24,
+        "kept": 36,
+        "hired": 12
+      },
+      {
+        "skipped": 72
+      }
+    ],
+    "teams": {
+      "cases": 1296,
+      "canceledThenResent": 6,
+      "byLetter": [
+        {
+          "skipped": 645,
+          "extended": 318,
+          "hired": 216,
+          "kept": 117
+        },
+        {
+          "kept": 648,
+          "skipped": 432,
+          "hired": 216
+        },
+        {
+          "skipped": 599,
+          "kept": 432,
+          "hired": 216,
+          "extended": 49
+        },
+        {
+          "skipped": 432,
+          "kept": 596,
+          "extended": 52,
+          "hired": 216
+        },
+        {
+          "skipped": 414,
+          "kept": 652,
+          "hired": 216,
+          "extended": 14
+        },
+        {
+          "extended": 10,
+          "skipped": 399,
+          "kept": 671,
+          "hired": 216
+        }
+      ],
+      "totals": {
+        "skipped": 2921,
+        "extended": 443,
+        "hired": 1296,
+        "kept": 3116
+      },
+      "durationSteps": [
+        3312,
+        4055
+      ]
+    },
+    "clinicComparison": {
+      "baselineMisses": 15,
+      "purchaseMisses": 13,
+      "waitMisses": 0,
+      "waitSkipped": 15,
+      "matched": 1296
+    },
+    "authorityUpgrade": [
+      8,
+      9
+    ],
+    "migration": [
+      7,
+      9
+    ],
+    "delivered": 150,
+    "repaired": 3730
+  },
+  "referenceMixes": 15,
+  "referencePeak": 0.2917929959126665,
+  "filesVerified": 6,
+  "httpEvents": 24,
+  "mainOptions": 51,
+  "surveys": 6,
+  "rescues": 3,
+  "automaticRescues": 216,
+  "offlineHintPairs": 48,
+  "economySteps": 240000,
+  "missingMealDebits": 0,
+  "worstShortageRecovery": 38,
+  "lateRescuesByDifficulty": [
+    0,
+    4,
+    15
+  ],
+  "rescueRestoredAt": 1190,
+  "rescueMatchesControl": true,
+  "campaignCases": 72,
+  "lateByDifficulty": [
+    0,
+    37,
+    59
+  ],
+  "branchesVerified": 4,
+  "cloudCalls": 0,
+  "migrationAndRollback": [
+    1,
+    2,
+    1,
+    2
+  ],
+  "mockDomRoutes": [
+    "zh",
+    "en"
+  ],
+  "lettersDelivered": 6,
+  "restoredTick": 108,
+  "dependencyNoticeGroups": 73,
+  "syntheticCampaigns": 36,
+  "syntheticTotals": {
+    "rules": {
+      "proposals": 0,
+      "redirected": 0,
+      "resolved": 0,
+      "arrivals": 0,
+      "jobs": 3206,
+      "steps": 42380,
+      "lateSurvey": 31,
+      "lateRescue": 1
+    },
+    "all": {
+      "proposals": 578,
+      "redirected": 163,
+      "resolved": 524,
+      "arrivals": 332,
+      "jobs": 2770,
+      "steps": 41748,
+      "lateSurvey": 17,
+      "lateRescue": 1
+    },
+    "healer": {
+      "proposals": 183,
+      "redirected": 55,
+      "resolved": 159,
+      "arrivals": 159,
+      "jobs": 2863,
+      "steps": 42563,
+      "lateSurvey": 27,
+      "lateRescue": 3
+    }
+  },
+  "personaTraces": 6,
+  "automaticPersonalQuests": 216,
+  "recentUpgrade": [
+    3,
+    9
+  ],
+  "sponsorTransferred": 18,
+  "legacyExperience": [
+    0,
+    0,
+    2
+  ],
+  "manualStages": [
+    9,
+    9
+  ],
+  "guildComparison": {
+    "controls": 3888000,
+    "withEffects": 3888000,
+    "runs": 18,
+    "days": 9000,
+    "maxIdle": 298,
+    "maxLowEnergyNoFood": 59,
+    "peakIndividual": 376
+  },
+  "guildUpgrade": [
+    6,
+    9
+  ],
+  "guildRecoveredAt": 3976,
+  "letterRetries": 3,
+  "shiftChanges": 1,
+  "watch": {
+    "automated": 360,
+    "guided": 35,
+    "leaders": [
+      108,
+      172,
+      80
+    ],
+    "allGoals": 129,
+    "protected": 320,
+    "families": 341,
+    "upgrade": [
+      5,
+      9
+    ],
+    "resumed": 215
+  },
+  "supplyUpgrade": [
+    4,
+    9
+  ],
+  "shipmentRestoredAt": 36,
+  "accelerated": {
+    "steps": 4950000,
+    "sharedGold": [
+      168,
+      158,
+      161
+    ],
+    "peakSampledGold": 342,
+    "guildSettlements": 13719,
+    "checkpoints": 198,
+    "largestSave": 55655,
+    "shipped": 90536,
+    "received": 90525,
+    "afloat": 11,
+    "portDaysWithoutFood": 0,
+    "capacitySteps": 270000,
+    "slowestPortRestart": 780,
+    "missedProductionAfterWarmup": 0
+  },
+  "endurance": [
+    {
+      "status": "in-progress",
+      "seconds": 781,
+      "samples": 6,
+      "sameProcess": true,
+      "moving": true,
+      "maxGapSeconds": 300,
+      "maxPrivateBytes": 5865472,
+      "medianPrivateBytes": 4886528.0,
+      "guildDays": 2,
+      "guildGold": 514,
+      "boards": 5,
+      "lastTick": 4271,
+      "events": 24,
+      "shipped": 16,
+      "accepted": 4,
+      "kept": 4,
+      "reloads": 0,
+      "coldRestart": false,
+      "zeroCalls": true
+    }
+  ],
+  "commercialReleaseApproved": false
+}

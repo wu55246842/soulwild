@@ -1,0 +1,54 @@
+{
+  "engine": "0e1154a170cf37ebf54dd42b46852bc2616125c465737afc0280225d1667615b",
+  "previous": "2c9f9cc44800aff27625796358732d7ca6d9bafa6b0030ee2a6ac86fdf1698c3",
+  "migration": [
+    5,
+    6
+  ],
+  "oldWriteBlocked": true,
+  "plan": {
+    "flags": 7,
+    "left": 1,
+    "path": [
+      5,
+      0,
+      1,
+      2,
+      3,
+      2,
+      7,
+      12,
+      13,
+      18,
+      23,
+      22,
+      23,
+      18,
+      13,
+      14
+    ],
+    "priority": 2
+  },
+  "charged": 2,
+  "pausedAt": 375,
+  "interruptedAt": 215,
+  "moves": [
+    26,
+    5,
+    0
+  ],
+  "calls": 0,
+  "matchesControl": true,
+  "replayBlocked": true,
+  "autoDelay": 20,
+  "autoPath": [
+    11,
+    16,
+    21,
+    22,
+    23,
+    18,
+    13,
+    14
+  ]
+}

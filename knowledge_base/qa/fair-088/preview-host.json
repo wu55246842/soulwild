@@ -1,0 +1,163 @@
+{
+  "engine": "e26c95ff938fdae98498fca3350de6b9b6d4b0eeb367dc5b00ecc5541832c1e5",
+  "previous": "10ebbc0c9372d94fbf8140229fbbf428d5431651dc3e4a02945a929877b845f4",
+  "fixtureSurplus": true,
+  "calls": 0,
+  "script": "a9f27d0491e187ceed7b953de3ea13cd457a7cc753897a853c4700ef9c5e5c70",
+  "offers": [
+    {
+      "after": {
+        "food": 276,
+        "gold": 528,
+        "herb": 100,
+        "ore": 4,
+        "wood": 4
+      },
+      "cost": {
+        "food": 24,
+        "gold": 72,
+        "herb": 0,
+        "ore": 0,
+        "wood": 0
+      },
+      "energy": 35,
+      "food": 5,
+      "goodwill": 5,
+      "healed": 0,
+      "host": 1,
+      "kind": 0,
+      "patients": 2,
+      "port": 0,
+      "revision": 13,
+      "tick": 3680,
+      "treated": 0,
+      "trust": 15
+    },
+    {
+      "after": {
+        "food": 268,
+        "gold": 480,
+        "herb": 88,
+        "ore": 4,
+        "wood": 4
+      },
+      "cost": {
+        "food": 8,
+        "gold": 48,
+        "herb": 12,
+        "ore": 0,
+        "wood": 0
+      },
+      "energy": 0,
+      "food": 0,
+      "goodwill": 5,
+      "healed": 0,
+      "host": 1,
+      "kind": 1,
+      "patients": 2,
+      "port": 1,
+      "revision": 13,
+      "tick": 3680,
+      "treated": 2,
+      "trust": 15
+    },
+    {
+      "after": {
+        "food": 244,
+        "gold": 408,
+        "herb": 88,
+        "ore": 4,
+        "wood": 4
+      },
+      "cost": {
+        "food": 24,
+        "gold": 72,
+        "herb": 0,
+        "ore": 0,
+        "wood": 0
+      },
+      "energy": 26,
+      "food": 5,
+      "goodwill": 0,
+      "healed": 0,
+      "host": 1,
+      "kind": 0,
+      "patients": 2,
+      "port": 2,
+      "revision": 13,
+      "tick": 3680,
+      "treated": 0,
+      "trust": 117
+    },
+    {
+      "after": {
+        "food": 236,
+        "gold": 360,
+        "herb": 76,
+        "ore": 4,
+        "wood": 4
+      },
+      "cost": {
+        "food": 8,
+        "gold": 48,
+        "herb": 12,
+        "ore": 0,
+        "wood": 0
+      },
+      "energy": 0,
+      "food": 0,
+      "goodwill": 5,
+      "healed": 0,
+      "host": 1,
+      "kind": 1,
+      "patients": 7,
+      "port": 3,
+      "revision": 13,
+      "tick": 3680,
+      "treated": 7,
+      "trust": 15
+    },
+    {
+      "after": {
+        "food": 212,
+        "gold": 288,
+        "herb": 76,
+        "ore": 4,
+        "wood": 4
+      },
+      "cost": {
+        "food": 24,
+        "gold": 72,
+        "herb": 0,
+        "ore": 0,
+        "wood": 0
+      },
+      "energy": 0,
+      "food": 5,
+      "goodwill": 5,
+      "healed": 0,
+      "host": 1,
+      "kind": 0,
+      "patients": 2,
+      "port": 4,
+      "revision": 13,
+      "tick": 3680,
+      "treated": 0,
+      "trust": 15
+    }
+  ],
+  "refused": 55,
+  "writeFailure": true,
+  "legacy": {
+    "ending": 2,
+    "fair": 3,
+    "memory": 23,
+    "patron": null,
+    "repairs": [
+      0,
+      2
+    ],
+    "season": 2,
+    "witness": 0
+  }
+}

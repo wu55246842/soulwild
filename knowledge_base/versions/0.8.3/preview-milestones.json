@@ -1,0 +1,70 @@
+{
+  "engine": "5451c8005918e176a3e07e78be2dfe5e5fe6549fe126b72471d918854490999f",
+  "previous": "64c7fbbe7866df85fd30ea9ed2e54fead663ed9d4c02ae9eef04c2d0777c0328",
+  "migration": [
+    3,
+    9
+  ],
+  "calls": 0,
+  "debited": 18,
+  "credited": 18,
+  "healer": [
+    {
+      "auto": false,
+      "choice": 1,
+      "event": 25,
+      "fee": 0,
+      "sponsor": false,
+      "tick": 3066
+    },
+    {
+      "auto": false,
+      "choice": 1,
+      "event": 25,
+      "fee": 6,
+      "sponsor": true,
+      "tick": 3066
+    },
+    {
+      "auto": false,
+      "choice": 1,
+      "event": 25,
+      "fee": 12,
+      "sponsor": true,
+      "tick": 3066
+    }
+  ],
+  "builder": [
+    {
+      "auto": false,
+      "choice": 0,
+      "event": 25,
+      "fee": 0,
+      "sponsor": false,
+      "tick": 3066
+    },
+    {
+      "auto": false,
+      "choice": 0,
+      "event": 25,
+      "fee": 0,
+      "sponsor": false,
+      "tick": 3066
+    },
+    {
+      "auto": false,
+      "choice": 0,
+      "event": 25,
+      "fee": 0,
+      "sponsor": false,
+      "tick": 3066
+    }
+  ],
+  "nextXP": [
+    0,
+    0,
+    2
+  ],
+  "replayBlocked": true,
+  "stalePriceBlocked": true
+}

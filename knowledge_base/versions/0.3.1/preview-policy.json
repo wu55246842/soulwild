@@ -1,0 +1,264 @@
+{
+  "source": "620f5367a27657a40ad5d32691208295cfab76ede9305919f59889b4207ca1ec",
+  "mode": "independent island-only hints on a common offline trajectory",
+  "horizon": 300,
+  "paidCalls": 0,
+  "fixtures": {
+    "ready": {
+      "pairs": 12,
+      "changedFirstSite": 12,
+      "deferred": 0,
+      "earlierTarget": 12,
+      "lateFirstAction": 12,
+      "noFirstAction": 0,
+      "baseline": {
+        "targetReached": 10,
+        "roleTaskAtTarget": 10,
+        "jobs": 66,
+        "actions": 125,
+        "renown": 348
+      },
+      "suggested": {
+        "targetReached": 12,
+        "roleTaskAtTarget": 12,
+        "jobs": 53,
+        "actions": 105,
+        "renown": 278
+      }
+    },
+    "finishing": {
+      "pairs": 12,
+      "changedFirstSite": 0,
+      "deferred": 12,
+      "earlierTarget": 10,
+      "lateFirstAction": 0,
+      "noFirstAction": 0,
+      "baseline": {
+        "targetReached": 10,
+        "roleTaskAtTarget": 10,
+        "jobs": 66,
+        "actions": 124,
+        "renown": 348
+      },
+      "suggested": {
+        "targetReached": 12,
+        "roleTaskAtTarget": 12,
+        "jobs": 60,
+        "actions": 113,
+        "renown": 308
+      }
+    },
+    "injured": {
+      "pairs": 12,
+      "changedFirstSite": 0,
+      "deferred": 0,
+      "earlierTarget": 7,
+      "lateFirstAction": 0,
+      "noFirstAction": 0,
+      "baseline": {
+        "targetReached": 10,
+        "roleTaskAtTarget": 10,
+        "jobs": 61,
+        "actions": 129,
+        "renown": 314
+      },
+      "suggested": {
+        "targetReached": 10,
+        "roleTaskAtTarget": 10,
+        "jobs": 57,
+        "actions": 124,
+        "renown": 300
+      }
+    },
+    "hungry": {
+      "pairs": 12,
+      "changedFirstSite": 0,
+      "deferred": 0,
+      "earlierTarget": 12,
+      "lateFirstAction": 0,
+      "noFirstAction": 0,
+      "baseline": {
+        "targetReached": 10,
+        "roleTaskAtTarget": 10,
+        "jobs": 62,
+        "actions": 128,
+        "renown": 326
+      },
+      "suggested": {
+        "targetReached": 12,
+        "roleTaskAtTarget": 12,
+        "jobs": 51,
+        "actions": 113,
+        "renown": 266
+      }
+    }
+  },
+  "historical": {
+    "recordedCalls": 90,
+    "valid": 89,
+    "unknownPrice": 1,
+    "unknownUsage": 1,
+    "input": 30549,
+    "output": 1395,
+    "reportedUSD": "0.002417294",
+    "paired": {
+      "pairs": 89,
+      "changedFirstSite": 19,
+      "deferred": 11,
+      "earlierTarget": 30,
+      "lateFirstAction": 14,
+      "noFirstAction": 0,
+      "baseline": {
+        "targetReached": 52,
+        "roleTaskAtTarget": 46,
+        "jobs": 350,
+        "actions": 725,
+        "renown": 1814
+      },
+      "suggested": {
+        "targetReached": 69,
+        "roleTaskAtTarget": 61,
+        "jobs": 333,
+        "actions": 694,
+        "renown": 1722
+      }
+    },
+    "byTraveler": [
+      {
+        "pairs": 29,
+        "changedFirstSite": 7,
+        "deferred": 6,
+        "earlierTarget": 5,
+        "lateFirstAction": 5,
+        "noFirstAction": 0,
+        "baseline": {
+          "targetReached": 26,
+          "roleTaskAtTarget": 26,
+          "jobs": 110,
+          "actions": 156,
+          "renown": 220
+        },
+        "suggested": {
+          "targetReached": 25,
+          "roleTaskAtTarget": 25,
+          "jobs": 107,
+          "actions": 151,
+          "renown": 214
+        }
+      },
+      {
+        "pairs": 30,
+        "changedFirstSite": 9,
+        "deferred": 3,
+        "earlierTarget": 24,
+        "lateFirstAction": 7,
+        "noFirstAction": 0,
+        "baseline": {
+          "targetReached": 12,
+          "roleTaskAtTarget": 10,
+          "jobs": 183,
+          "actions": 370,
+          "renown": 1098
+        },
+        "suggested": {
+          "targetReached": 29,
+          "roleTaskAtTarget": 26,
+          "jobs": 168,
+          "actions": 343,
+          "renown": 1008
+        }
+      },
+      {
+        "pairs": 30,
+        "changedFirstSite": 3,
+        "deferred": 2,
+        "earlierTarget": 1,
+        "lateFirstAction": 2,
+        "noFirstAction": 0,
+        "baseline": {
+          "targetReached": 14,
+          "roleTaskAtTarget": 10,
+          "jobs": 57,
+          "actions": 199,
+          "renown": 496
+        },
+        "suggested": {
+          "targetReached": 15,
+          "roleTaskAtTarget": 10,
+          "jobs": 58,
+          "actions": 200,
+          "renown": 500
+        }
+      }
+    ],
+    "healerOnly": {
+      "selected": 30,
+      "pairs": 89,
+      "changedFirstSite": 9,
+      "deferred": 3,
+      "earlierTarget": 24,
+      "lateFirstAction": 7,
+      "noFirstAction": 0,
+      "baseline": {
+        "targetReached": 52,
+        "roleTaskAtTarget": 46,
+        "jobs": 350,
+        "actions": 725,
+        "renown": 1814
+      },
+      "suggested": {
+        "targetReached": 69,
+        "roleTaskAtTarget": 62,
+        "jobs": 335,
+        "actions": 698,
+        "renown": 1724
+      }
+    },
+    "healerReady": {
+      "selected": 9,
+      "pairs": 89,
+      "changedFirstSite": 9,
+      "deferred": 0,
+      "earlierTarget": 8,
+      "lateFirstAction": 7,
+      "noFirstAction": 0,
+      "baseline": {
+        "targetReached": 52,
+        "roleTaskAtTarget": 46,
+        "jobs": 350,
+        "actions": 725,
+        "renown": 1814
+      },
+      "suggested": {
+        "targetReached": 57,
+        "roleTaskAtTarget": 50,
+        "jobs": 344,
+        "actions": 712,
+        "renown": 1778
+      }
+    },
+    "readyOnly": {
+      "selected": 51,
+      "pairs": 89,
+      "changedFirstSite": 19,
+      "deferred": 0,
+      "earlierTarget": 14,
+      "lateFirstAction": 14,
+      "noFirstAction": 0,
+      "baseline": {
+        "targetReached": 52,
+        "roleTaskAtTarget": 46,
+        "jobs": 350,
+        "actions": 725,
+        "renown": 1814
+      },
+      "suggested": {
+        "targetReached": 57,
+        "roleTaskAtTarget": 49,
+        "jobs": 343,
+        "actions": 710,
+        "renown": 1778
+      }
+    }
+  }
+}

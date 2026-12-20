@@ -1,0 +1,40 @@
+{
+  "previous": "5a71b5cb1eafe52ee3948a7778ab5f20b5ed2e1a9a21b76ae94775cd05b179e0",
+  "bundle": "b53145ac0358e30498ed620f27cf052c44494e70d60ef47656b26dab79db1afb",
+  "oldEngine": "998d2120de968f63eb7a68a56f882df9836f932eec8d90b0ec081ccd10da8004",
+  "engine": "10ebbc0c9372d94fbf8140229fbbf428d5431651dc3e4a02945a929877b845f4",
+  "script": "b927401db6ed2b39c1b6adfa50d0e5723c5b5633826bc46c5eb95cd516879d22",
+  "webview": false,
+  "before": {
+    "world.json": "ad95d722a4b664a003eefc2ce74314535e0c826242b2df881024ca52a3bb8193",
+    "world.slot1.bak1": "4fb5b7273fa6c0380bba8b3ceada35f501b668e13e2bbf9e945a320cf2b31cc2",
+    "world.slot1.json": "b26e660e7c3cabd921f92435e14993aab5ea30ea6922eb25addd219bdc0f6289",
+    "world.slot2.bak1": "0a080d22ff16c34bc392b31e2bf64b256a017ac064cde32bae5ec543a2e12acf",
+    "world.slot2.json": "a7fed427beb3a9fc2b816ffa87433004b18031c437f0e6bdefc868cd0ff256eb",
+    "world.slot3.bak1": "603d86c61a7e3c9eb10c87db18562fcd0ef93010c3560f2db0ec930bc1045847",
+    "world.slot3.json": "b62ddb2209378b2f978e20b2b23172c40a72bdd3354994a8773039182c8148e9"
+  },
+  "after": {
+    "world.json": "ad95d722a4b664a003eefc2ce74314535e0c826242b2df881024ca52a3bb8193",
+    "world.slot1.bak1": "1fec03cca819273db118189ab34cb84ac1908009a8f0b1b99da79e450b41c62c",
+    "world.slot1.bak2": "b26e660e7c3cabd921f92435e14993aab5ea30ea6922eb25addd219bdc0f6289",
+    "world.slot1.json": "e7b20dbb98efa30d92b1c26adfb7b5b1bcf9a65b3f32025adbd95a15e3f612a3",
+    "world.slot2.bak1": "61433d8ee495377c4c2fa1d35a335f6120f40764124dd40534a81337554cb7a0",
+    "world.slot2.bak2": "a7fed427beb3a9fc2b816ffa87433004b18031c437f0e6bdefc868cd0ff256eb",
+    "world.slot2.json": "67e9051c1e5adb06dc4bdaacc7bf50b61e675a5447a3f77a9ac55eacbf2e5f64",
+    "world.slot3.bak1": "73c7830abb837de59aa496cfa2cb51b1a30c7451d21a60ee7fee5a0b8bfb2526",
+    "world.slot3.bak2": "b62ddb2209378b2f978e20b2b23172c40a72bdd3354994a8773039182c8148e9",
+    "world.slot3.json": "05cd0557787df514d8a84cdb17c2c062108bd32fcc03a7dc88af0f3d881a9514"
+  },
+  "slots": [
+    1,
+    2,
+    3
+  ],
+  "purchases": 3,
+  "revisions": 3,
+  "restored": true,
+  "retained": true,
+  "desktopStarts": 5,
+  "calls": 0
+}

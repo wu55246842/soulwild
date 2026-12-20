@@ -1,0 +1,111 @@
+{
+  "network": false,
+  "paidCalls": 0,
+  "rows": [
+    {
+      "award": 0,
+      "branch": 0,
+      "mode": "offline",
+      "outcome": "offline",
+      "recallViews": 0,
+      "simulatedCost": 0.0,
+      "tick": 1335,
+      "unknown": 0
+    },
+    {
+      "award": 0,
+      "branch": 0,
+      "mode": "fixed",
+      "outcome": "applied",
+      "recallViews": 0,
+      "simulatedCost": 1e-05,
+      "tick": 1335,
+      "unknown": 0
+    },
+    {
+      "award": 0,
+      "branch": 0,
+      "mode": "timeout",
+      "outcome": "invalid",
+      "recallViews": 0,
+      "simulatedCost": 0.0,
+      "tick": 1335,
+      "unknown": 1
+    },
+    {
+      "award": 0,
+      "branch": 0,
+      "mode": "stale",
+      "outcome": "stale",
+      "recallViews": 0,
+      "simulatedCost": 1e-05,
+      "tick": 1335,
+      "unknown": 0
+    },
+    {
+      "award": 0,
+      "branch": 0,
+      "mode": "bad-island",
+      "outcome": "invalid",
+      "recallViews": 0,
+      "simulatedCost": 1e-05,
+      "tick": 1335,
+      "unknown": 0
+    },
+    {
+      "award": 2,
+      "branch": 2,
+      "mode": "offline",
+      "outcome": "offline",
+      "recallViews": 4,
+      "simulatedCost": 0.0,
+      "tick": 1335,
+      "unknown": 0
+    },
+    {
+      "award": 2,
+      "branch": 2,
+      "mode": "fixed",
+      "outcome": "applied",
+      "recallViews": 4,
+      "simulatedCost": 1e-05,
+      "tick": 1335,
+      "unknown": 0
+    },
+    {
+      "award": 2,
+      "branch": 2,
+      "mode": "timeout",
+      "outcome": "invalid",
+      "recallViews": 4,
+      "simulatedCost": 0.0,
+      "tick": 1335,
+      "unknown": 1
+    },
+    {
+      "award": 2,
+      "branch": 2,
+      "mode": "stale",
+      "outcome": "stale",
+      "recallViews": 4,
+      "simulatedCost": 1e-05,
+      "tick": 1335,
+      "unknown": 0
+    },
+    {
+      "award": 2,
+      "branch": 2,
+      "mode": "bad-island",
+      "outcome": "invalid",
+      "recallViews": 4,
+      "simulatedCost": 1e-05,
+      "tick": 1335,
+      "unknown": 0
+    }
+  ],
+  "seed": 741,
+  "archive": "7bfd3bb5a8c48be0511905f806b09280c28a24da0b2aa17fbd921499f252dc02",
+  "harness": "8da56c7ca57c8feeb763c054a9d961a28d2d218f305b1a0a875e8cee09fe2436",
+  "script": "defa69845745f37cb419f40f5904447badabb5de08e00092afb76bc44c23fb24",
+  "synthetic": true
+}

@@ -4,9 +4,13 @@ use serde_json::{json, Value};
 use std::time::{Duration, Instant};
 
 const ENDPOINT: &str = "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions";
+const ROUTER: &str = "https://openrouter.ai/api/v1/chat/completions";
+pub const FLASH: &str = "deepseek/deepseek-v4-flash";
+pub const BUDGET: f64 = 0.05;
+const RESERVE: f64 = 0.002;
 pub const PERIOD: Duration = Duration::from_secs(300);
 
-#[derive(Default, Serialize)]
+#[derive(Default, Serialize, serde::Deserialize)]
 pub struct Stats {
     pub calls: u32,
     pub success: u32,
@@ -16,6 +20,8 @@ pub struct Stats {
     pub missing_usage: u32,
     pub error: String,
     pub latency_ms: u64,
+    pub usd: f64,
+    pub unpriced: u32,
 }
 pub struct Cloud {
     pub client: reqwest::Client,
@@ -25,6 +31,8 @@ pub struct Cloud {
     pub due: Vec<Instant>,
     pub retry: Instant,
     streak: u32,
+    pub router: bool,
+    pub choice: Option<usize>,
 }
 impl Cloud {
     pub fn new(n: usize) -> Self {
@@ -36,17 +44,23 @@ impl Cloud {
                 .build()
                 .unwrap(),
             key: None,
-            limit: 900,
+            limit: 90,
             stats: Stats::default(),
             due: vec![Instant::now(); n],
             retry: Instant::now(),
             streak: 0,
+            router: false,
+            choice: None,
         }
     }
     pub fn active(&self) -> bool {
         self.key.is_some()
     }
     pub fn configure(&mut self, key: String, limit: u32) -> bool {
+        let router = key.starts_with("sk-or-");
+        if self.stats.calls > 0 && self.router != router {
+            return false;
+        }
         if !(1..=3000).contains(&limit)
             || !(12..=512).contains(&key.len())
             || !key.bytes().all(|b| b.is_ascii_graphic())
@@ -54,6 +68,7 @@ impl Cloud {
             return false;
         }
         self.key = Some(key);
+        self.router = router;
         self.limit = limit;
         self.retry = Instant::now();
         self.streak = 0;
@@ -64,8 +79,12 @@ impl Cloud {
     pub fn stop(&mut self) {
         self.key = None;
     }
+    pub fn exhausted(&self) -> bool {
+        self.router && self.stats.usd + (self.stats.unpriced + 1) as f64 * RESERVE > BUDGET
+    }
     pub fn next(&self, now: Instant) -> Option<usize> {
-        if !self.active() || now < self.retry || self.stats.calls >= self.limit {
+        if !self.active() || self.exhausted() || now < self.retry || self.stats.calls >= self.limit
+        {
             return None;
         }
         self.due
@@ -78,6 +97,18 @@ impl Cloud {
     pub fn request(&mut self, i: usize, obs: String) -> reqwest::RequestBuilder {
         self.due[i] = Instant::now() + PERIOD;
         self.stats.calls += 1;
+        if self.router {
+            return self.client.post(ROUTER).bearer_auth(self.key.as_ref().unwrap()).json(&json!({
+                "model":FLASH,"max_tokens":192,"temperature":0.25,
+                "reasoning":{"enabled":false},
+                "provider":{"sort":"price","max_price":{"prompt":0.20,"completion":0.40,"request":0}},
+                "response_format":{"type":"json_object"},
+                "messages":[
+                    {"role":"system","content":format!("你扮演群岛上的旅人。根据愿望、性格和实时岛况，选行动和接下来优先前往的岛号。性格限{}，行动限{}。探险优先已开放遗迹，助人优先赠药少的村庄，修灯优先熄灭的塔。距离越大航程越远。只输出JSON，例如{{\"nature\":\"好奇\",\"aim\":\"探险\",\"island\":2}}。",TRAITS.join("、"),AIMS.join("、"))},
+                    {"role":"user","content":obs}
+                ]
+            }));
+        }
         self.client.post(ENDPOINT).bearer_auth(self.key.as_ref().unwrap()).json(&json!({
             "model":"qwen-flash","enable_thinking":false,"max_tokens":80,"temperature":0.2,
             "response_format":{"type":"json_object"},
@@ -94,6 +125,18 @@ impl Cloud {
         live: bool,
     ) -> Option<Mind> {
         self.stats.latency_ms = start.elapsed().as_millis() as u64;
+        self.choice = None;
+        if self.router {
+            match result
+                .as_ref()
+                .ok()
+                .and_then(|v| v["usage"]["cost"].as_f64())
+                .filter(|c| c.is_finite() && *c >= 0.)
+            {
+                Some(c) => self.stats.usd += c,
+                None => self.stats.unpriced += 1,
+            }
+        }
         if let Ok(v) = &result {
             if let (Some(input), Some(output)) = (
                 v["usage"]["prompt_tokens"].as_u64(),
@@ -107,7 +150,24 @@ impl Cloud {
         } else {
             self.stats.missing_usage += 1;
         }
-        let result = result.and_then(|v| parse(&v).ok_or_else(|| "返回的决策无效".into()));
+        let result = result.and_then(|v| {
+            let m = parse(&v).ok_or_else(|| "返回的决策无效".to_string())?;
+            if self.router {
+                self.choice = serde_json::from_str::<Value>(
+                    v["choices"][0]["message"]["content"]
+                        .as_str()
+                        .unwrap_or_default(),
+                )
+                .ok()
+                .and_then(|o| o["island"].as_u64())
+                .filter(|n| (1..=5).contains(n))
+                .map(|n| n as usize - 1);
+                if self.choice.is_none() {
+                    return Err("岛号无效".into());
+                }
+            }
+            Ok(m)
+        });
         match result {
             Ok(m) => {
                 self.stats.success += 1;
@@ -158,6 +218,27 @@ pub async fn send(req: reqwest::RequestBuilder) -> Result<Value, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn router_cost_and_route_validation() {
+        let mut c = Cloud::new(3);
+        let key = ["sk-or-", "unit-test"].concat();
+        assert!(c.configure(key.clone(), 90));
+        let req = c.request(0, "测试".into()).build().unwrap();
+        assert_eq!(req.url().as_str(), ROUTER);
+        let body: Value = serde_json::from_slice(req.body().unwrap().as_bytes().unwrap()).unwrap();
+        assert_eq!(body["model"], FLASH);
+        assert!(!body.to_string().contains(&key));
+        for n in [2, 6] {
+            let v = json!({"choices":[{"message":{"content":json!({"island":n,"aim":"助人","nature":"仁慈"}).to_string()}}],"usage":{"cost":0.000025,"prompt_tokens":350,"completion_tokens":15}});
+            assert_eq!(c.finish(Ok(v), Instant::now(), true).is_some(), n == 2);
+            assert_eq!(c.choice, if n == 2 { Some(1) } else { None });
+        }
+        assert_eq!(c.stats.usd, 0.00005);
+        c.stats.usd = BUDGET - 0.001;
+        assert!(c.exhausted());
+        assert_eq!(c.next(Instant::now() + PERIOD), None);
+        assert!(!serde_json::to_string(&c.stats).unwrap().contains(&key));
+    }
     #[test]
     fn schedule_and_response() {
         let mut c = Cloud::new(3);

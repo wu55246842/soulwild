@@ -1,8 +1,18 @@
 # 灵野 · 风栖群岛
 
-一款由三名 AI 旅人自行游玩的开放世界沙盒。你为他们设定性格与愿望，观察他们在同一个世界里寻找资源、乘船、做生意、修复灯塔或救助村民。游戏逻辑、寻路、存档和推理调度用 Rust 编写，浏览器用 Canvas 绘制地图。当前界面为简体中文。
+[设计与开发知识库](knowledge_base/README.md) · [离线阅读版](knowledge_base/index.html) · [商业版开发定义和验收条件](knowledge_base/01-commercial.md) · 当前版本为开发原型。
 
-## 开始游戏
+三名旅人在五座岛屿间航行。你可以为他们写下性格和心愿，分配风暴前的最后一艘船，兑现同伴的承诺，决定下一季要留下什么。游戏逻辑、寻路、存档和推理调度使用 Rust，地图使用 Canvas，试玩版提供简体中文和英文。
+
+## Windows x64 桌面试玩
+
+可直接查看[0.8.9 旅人航迹对照](knowledge_base/routes-089.html)及[现场测试说明](knowledge_base/14-qa.md)。回放由离线引擎实测数据生成。
+
+在本地生成的 dist/Soulwild-0.8.9-preview 文件夹内运行 Soulwild.exe。升级前退出游戏，复制整个 %LOCALAPPDATA%\Soulwild\saves 目录。本版故事存档格式为 15。进入空槽位，选择主动模式的完整旅程。需要 WebView2 运行时，默认离线。桌面包不进源码仓库。详见[港务站、存档升级与试玩核验](knowledge_base/37-services.md)。
+
+旧版 0.8.5 R2 的[目录管理器与存档恢复指南](knowledge_base/31-installation.md)只适用于该旧版本。0.8.6 管理器也不适用于本版。新版请使用独立 ZIP，保留旧程序和升级前的备份。试验版 MSI 已撤除。
+
+## 开发环境与原沙盒
 
 1. 在 Windows 上双击 [Play.cmd](Play.cmd)。默认直接使用 Rust 规划器，启动不依赖本地模型或 API。
 2. 打开 [风栖群岛](http://127.0.0.1:4387/)。游戏服务只监听本机，地址请使用 127.0.0.1。
@@ -14,10 +24,11 @@
 
 在旅人下方点击「游玩监控与 API」，可以对比本次运行中三人的主要活动、互动次数、最长间隔。超过 300 步未互动时会提示检查路线。换世界或重启会重置行为统计。
 
-1. 在[阿里云百炼](https://help.aliyun.com/zh/model-studio/get-api-key)创建北京地域的 API Key。仅在本机游戏的密码框中填写，选择请求次数上限后点击「启用付费 API」。可先用 30 次试跑。密钥只在运行时使用，程序不会把它写入存档或返回给状态接口。
-2. 启用后，Rust 服务向百炼发送当前旅人的 Soul、提示词、最近三条手记及生命、物资等状态。模型为 qwen-flash，关闭思考模式，输出限制 80 tokens。每人约 5 分钟一次，修改设定、重建世界或重新接入会提前请求。倍速不改变轮询周期。暂停会阻止新请求，已发出的请求仍可能结算。
-3. 默认全体共用 900 次请求上限，含失败请求。每次启动重新计数，换世界或再次接入沿用计数。次数用尽后沿用已有计划。鉴权失败或连续三次失败会自动停用。点击「停用 API」即恢复默认规划。退出重启后若需要云端，须重新输入密钥。
-4. 费用仅根据接口返回的用量和[百炼北京短上下文标价](https://help.aliyun.com/zh/model-studio/model-pricing)估算，每百万输入和输出 tokens 分别为 0.15 元和 1.5 元。未返回用量的请求不计入估算。实际费用请查百炼账单。
+1. 支持 OpenRouter 的 [DeepSeek V4 Flash](https://openrouter.ai/deepseek/deepseek-v4-flash) 和阿里云百炼北京区的 Qwen Flash。仅在本机游戏密码框中填写对应密钥，确认服务商与次数上限后点击「启用付费 API」。以 sk-or- 开头的密钥发往 OpenRouter，其他支持的密钥发往百炼。变更服务商前先保存退出。密钥不写入存档、监控记录或状态接口。
+2. 云端会收到旅人的 Soul、提示词、最近三条手记、生命、物资等。DeepSeek 还会收到各岛距离、赠药量与灯塔和遗迹的恢复时间，并建议下一站。Rust 负责校验、寻路和结算，优先处理明确地名、疗伤、补给和即将完成的交付。监控中的到达数按完成目标互动时距所选村庄不超过 19 格统计，分母为已结算的建议数。到达不等于模型改变了原定路线。
+3. 每人约 5 分钟一次，修改设定、重建世界或重新接入会提前请求。倍速不改变周期，暂停阻止新请求。已发出的请求仍可能结算。默认全体共用 90 次请求，失败也计数。换世界或在本次运行重新接入沿用计数。次数用尽后旅人继续自主行动。鉴权失败或连续三次失败会停用云端。点击「停用 API」停止后续调用。
+4. OpenRouter 显示 [usage.cost](https://openrouter.ai/docs/guides/guides/usage-accounting) 回报的累计费用。应用内预算为 0.05 美元，下一次请求和每笔未知费用各预留 0.002 美元。此限制只作用于本次游戏试跑，无法限制其他应用或代替服务商的账户限额。百炼按[北京短上下文标价](https://help.aliyun.com/zh/model-studio/model-pricing)估算，每百万输入和输出 tokens 分别为 0.15 元和 1.5 元。
+5. 开发时可通过进程环境变量 `OPENROUTER_API_KEY` 和启动参数 `--openrouter` 开启新一轮试跑。密钥不能写进启动参数或源码。附加 `--resume-trial` 可从同一时刻的 `saves/world.trial.json` 恢复本轮统计和预算，世界进度不符时拒绝恢复。默认启动会重新计数。每个云端响应的累计用量与行为摘要保存在 `saves/world.metrics.jsonl`。不要把各行的累计费用相加。
 
 ## 试试这些组合
 
@@ -47,9 +58,9 @@
 cargo build --release --locked
 cargo test --locked --release
 cargo test --locked --release gameplay_report -- --nocapture
-cargo test --locked --release -- --include-ignored
+cargo test --locked --release real_model -- --ignored
 node tests/ui.cjs
 .\target\release\soulwild.exe --test-world
 ```
 
-带 include-ignored 的测试会启动真实模型。Node 测试使用内存中的界面和画布替身，检查绘制调用和操作逻辑。测试世界使用 4388 端口与 `saves/check.json`。修改内嵌界面后须重新编译并重启。Windows 下请在重新编译前先点击「保存退出」。
+real_model 测试需要本地模型。replay_trial 仅适用于开发机上特定的脱机回放快照。Node 测试使用内存中的界面和画布替身，检查绘制调用和操作逻辑。测试世界使用 4388 端口与 `saves/check.json`。修改内嵌界面后须重新编译并重启。Windows 下请在重新编译前先点击「保存退出」。

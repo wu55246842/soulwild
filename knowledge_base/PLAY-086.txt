@@ -1,0 +1,10 @@
+Windows x64 　0.8.6 　离线试玩版 / Offline playtest
+
+升级前先退出游戏，完整复制 %LOCALAPPDATA%\Soulwild\saves，保留 0.8.5 原程序。本版保存旅程会升级到格式 12。回退程序前先还原旧存档副本。0.8.5 的安装管理器不能安装此包。请解压到新目录，双击 Soulwild.exe。
+Exit the game and copy the entire %LOCALAPPDATA%\Soulwild\saves directory before upgrading. Keep your old game. Campaigns saved here use format 12. Restore your old copy before rolling back. The 0.8.5 manager does not install this build. Extract to a new folder and open Soulwild.exe.
+
+绿太阳巡诊。在完整旅程的主动模式中，第 2、10、19 幕可以为当地队伍安排两个班次。点击「试排两班」先比较，不扣物资。每位旅人只能协调一港，确认首班时三港同时登记新病人。主线选择会结束排班，错过一班也能继续。旁观默认跳过。
+Green Sun rounds. In a full Guided voyage, open Plan two shifts at events 2, 10 and 19. Compare plans for free. Choose a different helper and port each time. Confirming the first shift adds new patients at all three ports. A story choice ends the rota, even with unused shifts. Auto skips this activity.
+
+照护免费，送药消耗一份公仓药草，搭棚需要两份木材并开放诊所。提前搭棚可能影响修船备料。让同一人回访能计入盟约援助。搭棚后最先完成同人回访的港口，下季保留诊所，信任 +4。
+Care is free. Herbs cost one shared herb. Building a clinic costs two timber, which may leave less for the skiff. A returning helper counts toward the alliance. The first field clinic with a returning helper remains open next season with +4 trust.

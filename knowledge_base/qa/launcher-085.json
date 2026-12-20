@@ -1,0 +1,27 @@
+{
+  "archive": "247f15660fa8bd5b0c5201f26af48e81849378546887b6106bda48352fbc75ab",
+  "kit": "098589888409db5b1de7a3a8bd4acf8e759bd4c06e19112e7153935788b8a69c",
+  "versions": [
+    "0.8.5-preview",
+    "0.8.5.0"
+  ],
+  "launcher": "f1322e003dcf319e0b2d5311d501a5c892dfe69639149bc0c5e47428dd83ff4b",
+  "engine": "37a371de11d441526fbe7285fd43410dd45081762b2396c52321841e7ad73414",
+  "original": "2887dde1d5b5c57497765b99d6da4a14e9bc1fde29dfe26cd75734a049d86a39",
+  "unchanged": [
+    "Soulwild-0.8.5-preview/Engine.exe",
+    "Soulwild-0.8.5-preview/LICENSE.txt",
+    "Soulwild-0.8.5-preview/PLAY.txt",
+    "Soulwild-0.8.5-preview/ThirdParty.txt"
+  ],
+  "launcherTested": false,
+  "engineRetested": true,
+  "shippedSource": "05f0eb04178f33e101377fe328eebaf875e81e838933aa5f9f16ec778b2665c5",
+  "scripts": {
+    "desktop/package.py": "0d2df34178e1ac9e8ee01a9ad139a045d035b0d5fe89f3558a8c84cb9133e2ff",
+    "desktop/revise_launcher.py": "20f8a9399224ba668f1f6f0a4287557d631975763e21e6cee34f66decd2822db",
+    "desktop/versioned_launcher.py": "45ec816ca2d227992dd9737a6ee0938cf0b004093c9fc65f8f8dca87ab76c169",
+    "tests/snapshot.py": "b630d0a25803b985db0dc9c34084968b68ad5028fb00dd22ab095888854d4973",
+    "tests/rebuild.py": "96a84be560c01cd37adee6ad0db7b8f31eaa661ef9d55c20890ceb244c230f09"
+  }
+}

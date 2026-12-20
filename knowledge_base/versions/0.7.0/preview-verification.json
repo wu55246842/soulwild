@@ -1,0 +1,168 @@
+{
+  "version": "0.7.0-preview",
+  "archive": "3742bd9b1b4ff65504b4884dd278a27beb6d44da5eb25ddd86d3c5448d686443",
+  "engine": "f7c08402bc17beb6a068d09ba8391890ab0837008bd33a42cc58420cc010750b",
+  "filesVerified": 6,
+  "httpEvents": 24,
+  "mainOptions": 51,
+  "surveys": 6,
+  "rescues": 3,
+  "automaticRescues": 216,
+  "offlineHintPairs": 48,
+  "economySteps": 240000,
+  "missingMealDebits": 0,
+  "worstShortageRecovery": 38,
+  "lateRescuesByDifficulty": [
+    0,
+    4,
+    10
+  ],
+  "rescueRestoredAt": 1174,
+  "rescueMatchesControl": true,
+  "campaignCases": 72,
+  "lateByDifficulty": [
+    2,
+    23,
+    47
+  ],
+  "branchesVerified": 4,
+  "cloudCalls": 0,
+  "migrationAndRollback": [
+    1,
+    2,
+    1,
+    2
+  ],
+  "mockDomRoutes": [
+    "zh",
+    "en"
+  ],
+  "lettersDelivered": 6,
+  "restoredTick": 108,
+  "dependencyNoticeGroups": 73,
+  "syntheticCampaigns": 36,
+  "syntheticTotals": {
+    "rules": {
+      "proposals": 0,
+      "redirected": 0,
+      "resolved": 0,
+      "arrivals": 0,
+      "jobs": 3355,
+      "steps": 44500,
+      "lateSurvey": 23,
+      "lateRescue": 1
+    },
+    "all": {
+      "proposals": 603,
+      "redirected": 154,
+      "resolved": 533,
+      "arrivals": 339,
+      "jobs": 2955,
+      "steps": 44607,
+      "lateSurvey": 20,
+      "lateRescue": 2
+    },
+    "healer": {
+      "proposals": 193,
+      "redirected": 54,
+      "resolved": 185,
+      "arrivals": 185,
+      "jobs": 3008,
+      "steps": 45138,
+      "lateSurvey": 19,
+      "lateRescue": 5
+    }
+  },
+  "personaTraces": 6,
+  "automaticPersonalQuests": 216,
+  "recentUpgrade": [
+    3,
+    7
+  ],
+  "sponsorTransferred": 18,
+  "legacyExperience": [
+    0,
+    0,
+    2
+  ],
+  "manualStages": [
+    9,
+    9
+  ],
+  "guildComparison": {
+    "controls": 3888000,
+    "withEffects": 3888000,
+    "runs": 18,
+    "days": 9000,
+    "maxIdle": 298,
+    "maxLowEnergyNoFood": 59,
+    "peakIndividual": 376
+  },
+  "guildUpgrade": [
+    6,
+    7
+  ],
+  "guildRecoveredAt": 3968,
+  "letterRetries": 3,
+  "shiftChanges": 1,
+  "watch": {
+    "automated": 360,
+    "guided": 35,
+    "leaders": [
+      165,
+      144,
+      51
+    ],
+    "allGoals": 128,
+    "protected": 312,
+    "families": 338,
+    "upgrade": [
+      5,
+      7
+    ],
+    "resumed": 215
+  },
+  "supplyUpgrade": [
+    4,
+    7
+  ],
+  "shipmentRestoredAt": 36,
+  "accelerated": {
+    "steps": 4950000,
+    "sharedGold": [
+      168,
+      158,
+      161
+    ],
+    "peakSampledGold": 342,
+    "guildSettlements": 13719,
+    "checkpoints": 198,
+    "largestSave": 54891,
+    "shipped": 90536,
+    "received": 90525,
+    "afloat": 11,
+    "portDaysWithoutFood": 0,
+    "capacitySteps": 270000,
+    "slowestPortRestart": 780,
+    "missedProductionAfterWarmup": 0
+  },
+  "endurance": [
+    {
+      "status": "in-progress",
+      "seconds": 481,
+      "samples": 5,
+      "sameProcess": true,
+      "moving": true,
+      "maxGapSeconds": 300,
+      "maxPrivateBytes": 5406720,
+      "medianPrivateBytes": 5197824,
+      "guildDays": 0,
+      "guildGold": 0,
+      "boards": 5,
+      "lastTick": 3680,
+      "events": 24,
+      "shipped": 3
+    }
+  ],
+  "commercialReleaseApproved": false
+}

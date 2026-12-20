@@ -34,18 +34,26 @@ pub struct Mind {
     pub model: bool,
 }
 impl Mind {
+    pub fn allowed_goals(p: &Persona) -> Vec<&'static str> {
+        let ban = Self::restrictions(p);
+        AIMS.iter()
+            .enumerate()
+            .filter(|(i, _)| !ban[*i])
+            .map(|(_, v)| *v)
+            .collect()
+    }
     fn instructions(text: &str) -> (Option<usize>, [bool; 10]) {
         let words = [
             "探险|探索|遗迹|旅行|神殿|祭坛|失落花园|白骨拱门|explore",
             "赚钱|挣钱|经商|贸易|金币|发财|致富|trade",
             "灯塔|建造|build",
-            "狩猎|打猎|猎狼|杀狼|hunt",
+            "狩猎|打猎|猎狼|杀狼|禁猎|伤害动物|hunt|harm animals",
             "钓|鱼|fish",
             "采药|草药|herb",
-            "伐木|砍树|木材|wood",
-            "采矿|挖矿|铜矿|mine",
+            "伐木|砍树|木材|wood|logging",
+            "采矿|挖矿|铜矿|mine|mining",
             "助人|救|帮助|送药|送给|帮忙|赠药|help",
-            "果|berry",
+            "果|berry|berries",
         ];
         let mut choice = None;
         let mut denied = [false; 10];
@@ -60,6 +68,10 @@ impl Mind {
                 "别",
                 "不要",
                 "禁止",
+                "不再",
+                "不钓",
+                "不伐木",
+                "不采矿",
                 "不想",
                 "避免",
                 "不去",
@@ -67,6 +79,12 @@ impl Mind {
                 "绝不",
                 "不打猎",
                 "不狩猎",
+                "禁猎",
+                "不伤害",
+                "no hunting",
+                "no fishing",
+                "no logging",
+                "no mining",
                 "never",
                 "don't",
                 "avoid",
@@ -89,21 +107,43 @@ impl Mind {
         (choice, denied)
     }
     fn restrictions(p: &Persona) -> [bool; 10] {
-        let mut denied = Self::instructions(&format!("{}，{}", p.soul, p.prompt)).1;
+        let mut denied = Self::instructions(&format!(
+            "{}，{}",
+            p.soul,
+            Self::sequence(p).replace('再', "，")
+        ))
+        .1;
         denied[2] |= denied[6] || denied[7];
         denied[8] |= denied[5];
         denied
     }
+    fn sequence(p: &Persona) -> String {
+        p.prompt
+            .to_ascii_lowercase()
+            .replace("不再", "不要")
+            .replace(" then ", "再")
+    }
+    fn stage(p: &Persona, actions: u64, denied: &[bool; 10]) -> (Option<usize>, String) {
+        let normalized = Self::sequence(p);
+        let parts: Vec<_> = normalized
+            .split('再')
+            .filter_map(|part| {
+                Self::instructions(part)
+                    .0
+                    .filter(|&i| !denied[i])
+                    .map(|i| (i, part))
+            })
+            .collect();
+        if parts.is_empty() {
+            return (None, normalized);
+        }
+        let (i, part) = parts[actions as usize / 3 % parts.len()];
+        (Some(i), part.to_owned())
+    }
     pub fn align(&mut self, p: &Persona, actions: u64) {
         let denied = Self::restrictions(p);
-        let sequence: Vec<_> = p
-            .prompt
-            .split('再')
-            .filter_map(|part| Self::instructions(part).0)
-            .filter(|i| !denied[*i])
-            .collect();
-        if let Some(i) = sequence.get((actions as usize / 3) % sequence.len().max(1)) {
-            self.aim = AIMS[*i].into();
+        if let (Some(i), _) = Self::stage(p, actions, &denied) {
+            self.aim = AIMS[i].into();
         } else if AIMS
             .iter()
             .enumerate()
@@ -179,6 +219,8 @@ pub struct Entry {
 }
 #[derive(Serialize, Deserialize, Clone)]
 pub struct Agent {
+    #[serde(default)]
+    pub id: u32,
     pub persona: Persona,
     pub mind: Mind,
     pub pos: usize,
@@ -195,10 +237,80 @@ pub struct Agent {
     pub next_thought: u64,
     pub tired: u32,
     pub history: Vec<usize>,
+    #[serde(skip)]
+    pub priority: Option<usize>,
+    #[serde(skip)]
+    pub queued: Option<usize>,
+    #[serde(skip)]
+    pub last_action: Option<usize>,
 }
 impl Agent {
+    // Project the next plan on a copy. No model request or simulation advance.
+    pub fn wish_preview(&self, p: Persona, game: &Game) -> serde_json::Value {
+        use serde_json::json;
+        let denied = Mind::restrictions(&p);
+        let mut segments = vec![];
+        for part in Mind::sequence(&p).split('再') {
+            let (aim, negative) = Mind::instructions(part);
+            let state = match aim {
+                Some(i) if denied[i] => "blocked",
+                Some(_) => "active",
+                None if negative.contains(&true) => "rule",
+                None => "unknown",
+            };
+            segments.push(json!({"aim":aim.map(|i|AIMS[i]),"state":state,
+                "focus":game.map.named_goal(part).map(|s|s.name.as_str())}));
+        }
+        let mut candidate = self.clone();
+        candidate.change(p, game.tick);
+        let delay = candidate.tired;
+        candidate.tired = 0;
+        let mut departure = game.tick + 1 + u64::from(delay);
+        if !candidate.prepare(departure) {
+            departure += 1 + u64::from(candidate.tired);
+        }
+        candidate.plan(&game.map, departure, game.voyage.as_ref());
+        let next = &game.map.sites[candidate.dest.unwrap()];
+        let blocked: Vec<_> = AIMS
+            .iter()
+            .enumerate()
+            .filter_map(|(i, key)| denied[i].then_some(*key))
+            .collect();
+        json!({"mind":candidate.mind,"stages":segments,"blocked":blocked,"reason":candidate.reason,
+            "first":{"site":next.id,"name":next.name,"kind":next.kind,"island":next.island,
+                "distance":candidate.path.len(),"sea":candidate.path.iter().filter(|&&i|game.map.tiles[i]<2).count()},
+            "tick":game.tick,"departure":departure})
+    }
+    pub fn set_ban(&mut self, kind: usize, enabled: bool, tick: u64) -> bool {
+        let Some(tag) = ["绝不狩猎", "绝不伐木", "绝不采矿", "绝不钓鱼"].get(kind)
+        else {
+            return false;
+        };
+        let suffix = format!("，{tag}");
+        let mut persona = self.persona.clone();
+        persona.soul = persona.soul.replace(&suffix, "");
+        if enabled {
+            persona.soul.push_str(&suffix);
+        }
+        if !persona.valid() {
+            return false;
+        }
+        if self.persona.soul == persona.soul {
+            return true;
+        }
+        self.change(persona, tick);
+        true
+    }
+    pub fn bans(&self) -> [bool; 4] {
+        let rules = Mind::restrictions(&self.persona);
+        [3, 6, 7, 4].map(|i| rules[i])
+    }
+    pub fn bans_hunting(&self) -> bool {
+        Mind::restrictions(&self.persona)[3]
+    }
     pub fn new(p: Persona, pos: usize) -> Self {
         Self {
+            id: 0,
             mind: Mind::fallback(&p),
             persona: p,
             pos,
@@ -218,6 +330,9 @@ impl Agent {
             next_thought: 0,
             tired: 0,
             history: vec![pos],
+            priority: None,
+            queued: None,
+            last_action: None,
         }
     }
     pub fn note(&mut self, tick: u64, text: impl Into<String>) {
@@ -232,6 +347,8 @@ impl Agent {
     }
     pub fn change(&mut self, p: Persona, tick: u64) {
         self.revision += 1;
+        self.priority = None;
+        self.queued = None;
         self.decisions = 0;
         self.next_thought = 0;
         self.mind = Mind::fallback(&p);
@@ -239,7 +356,48 @@ impl Agent {
         self.cancel();
         self.note(tick, "收到了新的心愿，重新规划旅程。");
     }
+    pub fn suggest(&mut self, map: &Map, n: usize, tick: u64) -> bool {
+        let center = map.landmark(n as u8 + 1, "village");
+        let change = self.dest.is_some_and(|id| {
+            let site = &map.sites[id];
+            matches!(site.kind.as_str(), "tower" | "ruin" | "village")
+                && site.island != center.island
+        });
+        let defer = change
+            && (self.path.len() <= 12 || self.hp < 70 || (self.energy < 19 && self.bag.food == 0));
+        if defer {
+            self.queued = Some(n);
+            self.note(tick, format!("先完成当前行程，再前往{}一带", center.name));
+        } else {
+            if change {
+                self.cancel();
+            }
+            self.queued = None;
+            self.priority = Some(n);
+            self.note(tick, format!("航程计划 · 优先前往{}一带", center.name));
+        }
+        defer
+    }
+    pub fn planned_site(
+        &self,
+        map: &Map,
+        tick: u64,
+        voyage: Option<&crate::voyage::Voyage>,
+    ) -> Option<u32> {
+        if let Some(id) = self.dest.filter(|&id| map.sites[id].ready <= tick) {
+            return Some(map.sites[id].id);
+        }
+        let mut candidate = self.clone();
+        if candidate.dest.is_some() {
+            candidate.cancel();
+        }
+        candidate.plan(map, tick, voyage);
+        candidate.dest.map(|id| map.sites[id].id)
+    }
     pub fn cancel(&mut self) {
+        if let Some(n) = self.queued.take() {
+            self.priority = Some(n);
+        }
         self.path.clear();
         self.dest = None;
         self.reason = "重新规划".into();
@@ -299,24 +457,22 @@ impl Agent {
             _ => ("village", "回村等待新的机会"),
         }
     }
-    fn plan(&mut self, map: &Map, tick: u64) {
+    fn plan(&mut self, map: &Map, tick: u64, voyage: Option<&crate::voyage::Voyage>) {
         self.mind.align(&self.persona, self.decisions);
         let (kind, why) = self.wants(map, tick);
         let curious = self.mind.nature == "好奇";
-        let focus = map.sites.iter().find(|s| {
-            matches!(s.kind.as_str(), "village" | "tower" | "ruin")
-                && self
-                    .persona
-                    .prompt
-                    .split(['，', '。', ',', '；'])
-                    .any(|part| {
-                        part.contains(&s.name)
-                            && !["不要", "别去", "避开", "远离"]
-                                .iter()
-                                .any(|k| part.contains(k))
-                    })
-        });
+        let focus = self.focus(map);
         let local = self.hp < 43 || (self.energy < 19 && self.bag.food == 0);
+        let preferred = self.priority.filter(|_| {
+            !local
+                && focus.is_none()
+                && match self.mind.aim.as_str() {
+                    "助人" => kind == "village" && self.bag.herb > 0,
+                    "修灯塔" => kind == "tower",
+                    "探险" => kind == "ruin",
+                    _ => !matches!(kind, "village" | "food"),
+                }
+        });
         let find = |k: &str| {
             map.sites
                 .iter()
@@ -325,9 +481,37 @@ impl Agent {
                 .min_by_key(|(i, s)| {
                     let preference = match focus {
                         Some(place) if !local => distance(place.pos, s.pos) * 5,
+                        _ if preferred.is_some() => {
+                            distance(
+                                map.landmark(preferred.unwrap() as u8 + 1, "village").pos,
+                                s.pos,
+                            ) * 5
+                        }
                         _ => 0,
                     };
+                    let market = if k == "village" && !local && self.hp >= 70 {
+                        voyage.map_or(0, |v| v.market_penalty(self, s.island))
+                    } else {
+                        0
+                    };
                     preference
+                        + market
+                        + voyage.map_or(0, |v| {
+                            let island = usize::from(s.island - 1);
+                            if !local
+                                && ((matches!((island, k), (1, "herb") | (2, "ore") | (3, "wood"))
+                                    && v.risk(island, tick))
+                                    || (island == 4 && v.risk(4, tick)))
+                            {
+                                if self.mind.nature == "谨慎" {
+                                    60
+                                } else {
+                                    20
+                                }
+                            } else {
+                                0
+                            }
+                        })
                         + if k == "village"
                             && self.mind.aim == "助人"
                             && self.bag.herb > 0
@@ -360,8 +544,29 @@ impl Agent {
         if let Some(place) = focus.filter(|_| !local) {
             self.reason.push_str(&format!(" · {}一带", place.name));
         }
+        if let Some(n) = preferred {
+            self.reason.push_str(&format!(
+                " · 优先{}一带",
+                map.landmark(n as u8 + 1, "village").name
+            ));
+        }
         self.path = map.path(self.pos, s.pos);
         self.dest = Some(id);
+    }
+    pub fn focus<'a>(&self, map: &'a Map) -> Option<&'a Site> {
+        let prompt = &self.persona.prompt;
+        if prompt.contains('再') || prompt.to_ascii_lowercase().contains(" then ") {
+            map.named_goal(
+                &Mind::stage(
+                    &self.persona,
+                    self.decisions,
+                    &Mind::restrictions(&self.persona),
+                )
+                .1,
+            )
+        } else {
+            map.named_goal(prompt)
+        }
     }
     fn act(&mut self, map: &mut Map, tick: u64) {
         let id = self.dest.take().unwrap();
@@ -372,6 +577,16 @@ impl Agent {
         }
         if !self.visited.contains(&id) {
             self.visited.push(id)
+        }
+        if self.priority.is_some()
+            && match self.mind.aim.as_str() {
+                "助人" => s.kind == "village" && self.bag.herb > 0,
+                "修灯塔" => s.kind == "tower",
+                "探险" => s.kind == "ruin",
+                _ => s.kind != "village",
+            }
+        {
+            self.priority = None;
         }
         self.energy = (self.energy - 4).max(0);
         let b = &mut self.bag;
@@ -457,15 +672,19 @@ impl Agent {
             _ => "材料不足".into(),
         };
         s.ready = tick + cooldown;
+        self.last_action = Some(id);
         self.decisions += 1;
+        if let Some(n) = self.queued.take() {
+            self.priority = Some(n);
+        }
         self.tired = 4;
         self.reason = result.clone();
         self.note(tick, format!("{} · {result}", s.name));
     }
-    fn step(&mut self, map: &mut Map, tick: u64, storm: bool) {
+    fn prepare(&mut self, tick: u64) -> bool {
         if self.tired > 0 {
             self.tired -= 1;
-            return;
+            return false;
         }
         if self.energy < if self.mind.nature == "谨慎" { 38 } else { 25 } && self.bag.food > 0 {
             self.bag.food -= 1;
@@ -475,13 +694,25 @@ impl Agent {
             self.energy = 57;
             self.tired = 10;
             self.note(tick, "就地扎营休息，恢复体力");
-            return;
+            return false;
+        }
+        true
+    }
+    fn step(
+        &mut self,
+        map: &mut Map,
+        tick: u64,
+        storm: bool,
+        voyage: Option<&crate::voyage::Voyage>,
+    ) -> Option<Bag> {
+        if !self.prepare(tick) {
+            return None;
         }
         if self.dest.is_some_and(|id| map.sites[id].ready > tick) {
             self.cancel()
         }
         if self.dest.is_none() {
-            self.plan(map, tick)
+            self.plan(map, tick, voyage)
         }
         if let Some(pos) = self.path.pop() {
             self.pos = pos;
@@ -493,14 +724,23 @@ impl Agent {
             if map.tiles[pos] < 2 {
                 self.tired = if storm { 2 } else { 1 }
             }
+            None
         } else {
-            self.act(map, tick)
+            // Market settlement needs the inventory after the travel meal,
+            // immediately before the village consumes or sells any goods.
+            let arriving = voyage.map(|_| self.bag.clone());
+            self.act(map, tick);
+            arriving
         }
     }
 }
 
-#[derive(Serialize, Deserialize)]
+#[derive(Clone, Serialize, Deserialize)]
 pub struct Game {
+    #[serde(default)]
+    pub schema: u32,
+    #[serde(default)]
+    pub voyage: Option<crate::voyage::Voyage>,
     pub tick: u64,
     pub speed: u32,
     pub map: Map,
@@ -529,17 +769,21 @@ impl Game {
         .into_iter()
         .enumerate()
         .map(|(i, (n, s, p))| {
-            Agent::new(
+            let mut a = Agent::new(
                 Persona {
                     name: n.into(),
                     soul: s.into(),
                     prompt: p.into(),
                 },
                 map.sites[0].pos + [0, 4, W * 3][i],
-            )
+            );
+            a.id = i as u32 + 1;
+            a
         })
         .collect();
         Self {
+            schema: 1,
+            voyage: None,
             tick: 0,
             map,
             speed: 1,
@@ -547,13 +791,60 @@ impl Game {
         }
     }
     pub fn storm(&self) -> bool {
+        if let Some(active) = self.voyage.as_ref().and_then(|v| v.weather()) {
+            return active;
+        }
         hash(self.map.seed ^ (self.tick / 90) as u32) % 5 == 0
     }
     pub fn step(&mut self) {
+        if self.voyage.as_ref().is_some_and(|v| v.blocked()) {
+            return;
+        }
         self.tick += 1;
         let storm = self.storm();
+        let mut voyage = self.voyage.take();
         for a in &mut self.agents {
-            a.step(&mut self.map, self.tick, storm)
+            a.last_action = None;
+        }
+        let count = self.agents.len();
+        for offset in 0..count {
+            let i = if voyage.is_some() {
+                (offset + self.tick as usize) % count
+            } else {
+                offset
+            };
+            if voyage.as_ref().is_some_and(|v| v.busy(i)) {
+                continue;
+            }
+            let a = &mut self.agents[i];
+            let (count, hp) = (a.decisions, a.hp);
+            let from = a.pos;
+            let arrival = a.step(&mut self.map, self.tick, storm, voyage.as_ref());
+            if let Some(v) = &mut voyage {
+                if let Some(d) = a
+                    .dest
+                    .filter(|_| self.map.tiles[a.pos] < 2 && a.pos != from)
+                {
+                    let k = (self.map.sites[d].island - 1) as usize;
+                    if a.tired == 1 + u32::from(storm) {
+                        a.tired = crate::voyage::Voyage::sea_delay(
+                            &self.map,
+                            k,
+                            self.tick,
+                            storm && !v.pilot(k, self.tick),
+                            v.passage(k, self.tick),
+                        );
+                    }
+                }
+                if let Some(bag) = arrival {
+                    v.after_action(i, a, &self.map, self.tick, (count, bag, hp));
+                }
+            }
+        }
+        if let Some(mut v) = voyage {
+            v.courier(self, storm);
+            v.advance(self);
+            self.voyage = Some(v);
         }
     }
 }

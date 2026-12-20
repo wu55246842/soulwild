@@ -1,0 +1,206 @@
+{
+  "verification": "offline serial, temporary paused profiles",
+  "script": "a5e89f864f501e5b0a09dd42449a48736563e2b787c480c7d8dab77a5f42409c",
+  "approved": false,
+  "coldReads": [
+    {
+      "tag": "0.8.5-preview-r2",
+      "mode": "original",
+      "engine": "37a371de11d441526fbe7285fd43410dd45081762b2396c52321841e7ad73414",
+      "fixture": "json",
+      "input": "9ccb1ba9b10991eb541af08d52ce1ac7632f9b0d7de713f7a7d7112f7df01a3e",
+      "tick": 34296,
+      "history": 24,
+      "before": 11,
+      "after": 11,
+      "visits": 0
+    },
+    {
+      "tag": "0.8.5-preview-r2",
+      "mode": "original",
+      "engine": "37a371de11d441526fbe7285fd43410dd45081762b2396c52321841e7ad73414",
+      "fixture": "bak1",
+      "input": "9ccb1ba9b10991eb541af08d52ce1ac7632f9b0d7de713f7a7d7112f7df01a3e",
+      "tick": 34296,
+      "history": 24,
+      "before": 11,
+      "after": 11,
+      "visits": 0
+    },
+    {
+      "tag": "0.8.5-preview-r2",
+      "mode": "original",
+      "engine": "37a371de11d441526fbe7285fd43410dd45081762b2396c52321841e7ad73414",
+      "fixture": "bak2",
+      "input": "2537af1133635ecae92a817cc018c97e5f265e6a20f661ed9c88a516a09c5018",
+      "tick": 34284,
+      "history": 24,
+      "before": 11,
+      "after": 11,
+      "visits": 0
+    },
+    {
+      "tag": "0.8.5-preview-r2",
+      "mode": "original",
+      "engine": "37a371de11d441526fbe7285fd43410dd45081762b2396c52321841e7ad73414",
+      "fixture": "json.pending",
+      "input": "9f59490e00d7675af18a2e75eeb00aeb0cb80c6eedc7be09eb00bc820606cd47",
+      "tick": 34308,
+      "history": 24,
+      "before": 11,
+      "after": 11,
+      "visits": 0
+    },
+    {
+      "tag": "0.8.5-preview-r2",
+      "mode": "upgrade",
+      "engine": "10ebbc0c9372d94fbf8140229fbbf428d5431651dc3e4a02945a929877b845f4",
+      "fixture": "json",
+      "input": "9ccb1ba9b10991eb541af08d52ce1ac7632f9b0d7de713f7a7d7112f7df01a3e",
+      "tick": 34296,
+      "history": 24,
+      "before": 11,
+      "after": 13,
+      "visits": 0
+    },
+    {
+      "tag": "0.8.5-preview-r2",
+      "mode": "upgrade",
+      "engine": "10ebbc0c9372d94fbf8140229fbbf428d5431651dc3e4a02945a929877b845f4",
+      "fixture": "bak1",
+      "input": "9ccb1ba9b10991eb541af08d52ce1ac7632f9b0d7de713f7a7d7112f7df01a3e",
+      "tick": 34296,
+      "history": 24,
+      "before": 11,
+      "after": 13,
+      "visits": 0
+    },
+    {
+      "tag": "0.8.5-preview-r2",
+      "mode": "upgrade",
+      "engine": "10ebbc0c9372d94fbf8140229fbbf428d5431651dc3e4a02945a929877b845f4",
+      "fixture": "bak2",
+      "input": "2537af1133635ecae92a817cc018c97e5f265e6a20f661ed9c88a516a09c5018",
+      "tick": 34284,
+      "history": 24,
+      "before": 11,
+      "after": 13,
+      "visits": 0
+    },
+    {
+      "tag": "0.8.5-preview-r2",
+      "mode": "upgrade",
+      "engine": "10ebbc0c9372d94fbf8140229fbbf428d5431651dc3e4a02945a929877b845f4",
+      "fixture": "json.pending",
+      "input": "9f59490e00d7675af18a2e75eeb00aeb0cb80c6eedc7be09eb00bc820606cd47",
+      "tick": 34308,
+      "history": 24,
+      "before": 11,
+      "after": 13,
+      "visits": 0
+    },
+    {
+      "tag": "0.8.6-preview",
+      "mode": "original",
+      "engine": "998d2120de968f63eb7a68a56f882df9836f932eec8d90b0ec081ccd10da8004",
+      "fixture": "json",
+      "input": "9d86060b4b2f81d8e6ed71fd655b01f4ce30387f859c05451e251bbf12d0ce45",
+      "tick": 22008,
+      "history": 24,
+      "before": 12,
+      "after": 12,
+      "visits": 2
+    },
+    {
+      "tag": "0.8.6-preview",
+      "mode": "original",
+      "engine": "998d2120de968f63eb7a68a56f882df9836f932eec8d90b0ec081ccd10da8004",
+      "fixture": "bak1",
+      "input": "9981ef4577d91e817a81f5464736abda063acddb1dc96adf9e3edcd062800bad",
+      "tick": 21996,
+      "history": 24,
+      "before": 12,
+      "after": 12,
+      "visits": 2
+    },
+    {
+      "tag": "0.8.6-preview",
+      "mode": "original",
+      "engine": "998d2120de968f63eb7a68a56f882df9836f932eec8d90b0ec081ccd10da8004",
+      "fixture": "bak2",
+      "input": "ba22f578ffd199cc6dd9161120dd390c65d0cc263d588c6335867501d2f475fa",
+      "tick": 21984,
+      "history": 24,
+      "before": 12,
+      "after": 12,
+      "visits": 2
+    },
+    {
+      "tag": "0.8.6-preview",
+      "mode": "upgrade",
+      "engine": "10ebbc0c9372d94fbf8140229fbbf428d5431651dc3e4a02945a929877b845f4",
+      "fixture": "json",
+      "input": "9d86060b4b2f81d8e6ed71fd655b01f4ce30387f859c05451e251bbf12d0ce45",
+      "tick": 22008,
+      "history": 24,
+      "before": 12,
+      "after": 13,
+      "visits": 2
+    },
+    {
+      "tag": "0.8.6-preview",
+      "mode": "upgrade",
+      "engine": "10ebbc0c9372d94fbf8140229fbbf428d5431651dc3e4a02945a929877b845f4",
+      "fixture": "bak1",
+      "input": "9981ef4577d91e817a81f5464736abda063acddb1dc96adf9e3edcd062800bad",
+      "tick": 21996,
+      "history": 24,
+      "before": 12,
+      "after": 13,
+      "visits": 2
+    },
+    {
+      "tag": "0.8.6-preview",
+      "mode": "upgrade",
+      "engine": "10ebbc0c9372d94fbf8140229fbbf428d5431651dc3e4a02945a929877b845f4",
+      "fixture": "bak2",
+      "input": "ba22f578ffd199cc6dd9161120dd390c65d0cc263d588c6335867501d2f475fa",
+      "tick": 21984,
+      "history": 24,
+      "before": 12,
+      "after": 13,
+      "visits": 2
+    }
+  ],
+  "logs": [
+    {
+      "tag": "0.8.5-preview-r2",
+      "digest": "00263e89b8efaa017d06b638ef78f93ef3d61fbd1edeef17182f74ecbe135063",
+      "samples": 18,
+      "last": 32744,
+      "start": "2026-12-20T12:12:29.067Z",
+      "end": "2026-12-20T13:25:37.664Z",
+      "complete": false
+    },
+    {
+      "tag": "0.8.6-preview",
+      "digest": "ca681dcff5b968d63eb6c04c3e3fec601c6c08acee919f95fc6e42384639bdc9",
+      "samples": 12,
+      "last": 21943,
+      "start": "2026-12-20T12:45:33.842Z",
+      "end": "2026-12-20T13:28:48.819Z",
+      "complete": false
+    }
+  ],
+  "recovery": {
+    "before": 34296,
+    "after": 34308,
+    "engine": "10ebbc0c9372d94fbf8140229fbbf428d5431651dc3e4a02945a929877b845f4",
+    "refused": 3,
+    "kept": [
+      "9ccb1ba9b10991eb541af08d52ce1ac7632f9b0d7de713f7a7d7112f7df01a3e",
+      "9f59490e00d7675af18a2e75eeb00aeb0cb80c6eedc7be09eb00bc820606cd47"
+    ],
+    "paused": true
+  }
+}

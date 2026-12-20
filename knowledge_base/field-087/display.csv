@@ -1,0 +1,13 @@
+﻿case,language,screen,text_size,device,os_scale,new_game,map,people,market,survey,fast_boat,rescue,watch,challenge1,challenge2,history,ending,save_reload,keyboard,translation,no_clipping,contrast,motion,audio_channels,muted,background,rounds,rounds_reload,rounds_legacy,mail,mail_reload,pending,three_chapters,evidence,defect
+V01,zh-CN,1280x720,100%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+V02,zh-CN,1280x720,125%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+V03,zh-CN,1280x720,150%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+V04,zh-CN,1920x1080,100%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+V05,zh-CN,1920x1080,125%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+V06,zh-CN,1920x1080,150%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+V07,en,1280x720,100%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+V08,en,1280x720,125%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+V09,en,1280x720,150%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+V10,en,1920x1080,100%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+V11,en,1920x1080,125%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+V12,en,1920x1080,150%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,

@@ -1,0 +1,28 @@
+{
+  "changes": [
+    "desktop/package.py",
+    "desktop/revise_launcher.py",
+    "desktop/versioned_launcher.py",
+    "knowledge_base/15-release.md",
+    "knowledge_base/30-tactics.md",
+    "knowledge_base/index.html",
+    "knowledge_base/preview-verification.json",
+    "knowledge_base/qa/launcher-085.json",
+    "knowledge_base/qa/README.md",
+    "README.md",
+    "tests/rebuild.py",
+    "tests/snapshot.py"
+  ],
+  "gameCodeUnchanged": true,
+  "freshLauncher": "f1322e003dcf319e0b2d5311d501a5c892dfe69639149bc0c5e47428dd83ff4b",
+  "launcherMatches": true,
+  "source": "2ce9bb5756ccac6a0586166718ffc38b87a55248faf5c8b52942765c9896fc2d",
+  "engine": "37a371de11d441526fbe7285fd43410dd45081762b2396c52321841e7ad73414",
+  "windows": [
+    "0.8.5-preview",
+    "0.8.5.0"
+  ],
+  "archive": "247f15660fa8bd5b0c5201f26af48e81849378546887b6106bda48352fbc75ab",
+  "launcherStarted": false,
+  "approved": false
+}

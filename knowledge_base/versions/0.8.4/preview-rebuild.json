@@ -1,0 +1,163 @@
+{
+  "snapshot": "ed1da48db272a7ae0566e53c84b8607913045f4f00491f6e6b6a2111d2f72836",
+  "files": 203,
+  "engine": "503a984d1b82be7fce10b4e0744e24f6bb719330eb9f34c866374ad0f0deafd0",
+  "commands": [
+    [
+      "cargo",
+      "fmt",
+      "--check"
+    ],
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "--release",
+      "--locked",
+      "--quiet",
+      "-j",
+      "1"
+    ],
+    [
+      "node",
+      "tests/ui.cjs"
+    ],
+    [
+      "node",
+      "tests/trace-ui.cjs"
+    ],
+    [
+      "python",
+      "-B",
+      "tests/check_long_run.py"
+    ],
+    [
+      "python",
+      "-B",
+      "tests/check_watch.py"
+    ],
+    [
+      "python",
+      "-B",
+      "tests/check_guild.py"
+    ],
+    [
+      "python",
+      "knowledge_base/build.py",
+      "--check"
+    ],
+    [
+      "node",
+      "tests/audio.cjs",
+      "--sampler"
+    ],
+    [
+      "python",
+      "-B",
+      "tests/check_pledges.py"
+    ],
+    [
+      "node",
+      "tests/scenes.cjs",
+      "--sheet"
+    ],
+    [
+      "python",
+      "-B",
+      "tests/check_delivery.py"
+    ],
+    [
+      "python",
+      "-B",
+      "tests/check_market.py"
+    ],
+    [
+      "python",
+      "-B",
+      "tests/check_dispatch.py"
+    ],
+    [
+      "python",
+      "-B",
+      "tests/policy/survey.py",
+      "--compare"
+    ],
+    [
+      "python",
+      "-B",
+      "tests/field_kit.py"
+    ],
+    [
+      "python",
+      "-B",
+      "knowledge_base/qa/test_review.py"
+    ],
+    [
+      "python",
+      "-B",
+      "tests/policy/seasons.py",
+      "--compare"
+    ],
+    [
+      "python",
+      "-B",
+      "tests/policy/campaign.py",
+      "--check"
+    ],
+    [
+      "python",
+      "-B",
+      "tests/policy/campaign.py"
+    ],
+    [
+      "dotnet",
+      "restore",
+      "desktop/Soulwild.csproj",
+      "--source",
+      "empty-feed",
+      "--locked-mode",
+      "--nologo"
+    ],
+    [
+      "dotnet",
+      "publish",
+      "desktop/Soulwild.csproj",
+      "-c",
+      "Release",
+      "--no-restore",
+      "--nologo",
+      "-o",
+      "target/desktop"
+    ],
+    [
+      "cargo",
+      "build",
+      "--release",
+      "--locked",
+      "--offline",
+      "-j",
+      "1"
+    ],
+    [
+      "node",
+      "tests/service.cjs",
+      "target/release/soulwild.exe"
+    ]
+  ],
+  "preexistingTarget": false,
+  "privateSaveRequired": false,
+  "offlineCargoCache": true,
+  "cleanHardware": false,
+  "launcherCompiled": true,
+  "launcherTested": false,
+  "mediaReproduced": true,
+  "offlineNugetCache": true,
+  "campaignReproduced": true,
+  "seasonsReproduced": true,
+  "dispatchCampaignsReproduced": 648,
+  "defaultSaveFiles": 0,
+  "rebuiltEngine": "231cb50c8e97ec978088b06d10391c9e13a7688d3edc1af2b093aba4e7455af6",
+  "rebuiltOfflineEvents": 24,
+  "rebuiltCloudCalls": 0,
+  "rebuiltTick": 2999
+}

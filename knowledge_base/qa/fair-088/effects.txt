@@ -1,0 +1,15 @@
+
+running 4 tests
+test fair::tests::fair_real_surplus_from_play ... port 0 tick 3960 left Cargo { wood: 4, ore: 4, herb: 12, food: 24, gold: 99 }
+port 1 tick 5040 left Cargo { wood: 4, ore: 4, herb: 12, food: 26, gold: 96 }
+port 2 tick 6480 left Cargo { wood: 4, ore: 4, herb: 12, food: 24, gold: 96 }
+port 3 tick 7920 left Cargo { wood: 4, ore: 4, herb: 12, food: 28, gold: 102 }
+port 4 tick 9360 left Cargo { wood: 4, ore: 4, herb: 12, food: 24, gold: 111 }
+ok
+test fair::tests::five_ports_one_legacy_and_personal_memory ... ok
+test fair::tests::reserve_and_consent ... ok
+test voyage::clinic_and_support ... {"arrivals":1,"finalTrust":117,"foodSpent":1,"initialTrust":117,"queueAfter":2,"servedDelta":3,"startQueue":4}
+ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 90 filtered out; finished in 0.17s
+

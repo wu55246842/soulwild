@@ -1,0 +1,77 @@
+{
+  "engine": "37a371de11d441526fbe7285fd43410dd45081762b2396c52321841e7ad73414",
+  "source": "05f0eb04178f33e101377fe328eebaf875e81e838933aa5f9f16ec778b2665c5",
+  "script": "cc4b5116c00f81d62e439d6eb47f35dadd37756b4a8f67539d8e28c63c04a228",
+  "experiments": [
+    {
+      "test": "campaign",
+      "probe": "a285a58dee42d45e912685d391c830593298c4d6c0625af3e9b3b9956e49e70b",
+      "binary": "d0a83b777a94a4c7f46d7a4f614bbcfc307a5091ffaada3cc1f16ee1f274debb",
+      "rows": [
+        {
+          "mib": 1,
+          "status": 0,
+          "overflowMessage": false,
+          "matched": 120,
+          "output": "eff5b6b1342ee2c1ecd8d0e3e9b4f427bbe0bf54a6a4363a9685f07b104f6a25"
+        },
+        {
+          "mib": 2,
+          "status": 0,
+          "overflowMessage": false,
+          "matched": 120,
+          "output": "eff5b6b1342ee2c1ecd8d0e3e9b4f427bbe0bf54a6a4363a9685f07b104f6a25"
+        },
+        {
+          "mib": 4,
+          "status": 0,
+          "overflowMessage": false,
+          "matched": 120,
+          "output": "eff5b6b1342ee2c1ecd8d0e3e9b4f427bbe0bf54a6a4363a9685f07b104f6a25"
+        },
+        {
+          "mib": 8,
+          "status": 0,
+          "overflowMessage": false,
+          "matched": 120,
+          "output": "eff5b6b1342ee2c1ecd8d0e3e9b4f427bbe0bf54a6a4363a9685f07b104f6a25"
+        }
+      ]
+    },
+    {
+      "test": "crews",
+      "probe": "f3afff51ff32dbf3ec39798aac5c80ff627d9cdb415dd98578456c0ae020ef4c",
+      "binary": "64bae4419a19e1ebedb851f0cab69df224ed07cdb73b84acf65f9b532f98598c",
+      "rows": [
+        {
+          "mib": 1,
+          "status": 0,
+          "overflowMessage": false,
+          "matched": 1296,
+          "output": "448db5e8f7b189d3ac0e604d5f07306df962c8b1043218790190a9c55c7b9cd7"
+        },
+        {
+          "mib": 2,
+          "status": 0,
+          "overflowMessage": false,
+          "matched": 1296,
+          "output": "448db5e8f7b189d3ac0e604d5f07306df962c8b1043218790190a9c55c7b9cd7"
+        },
+        {
+          "mib": 4,
+          "status": 0,
+          "overflowMessage": false,
+          "matched": 1296,
+          "output": "448db5e8f7b189d3ac0e604d5f07306df962c8b1043218790190a9c55c7b9cd7"
+        },
+        {
+          "mib": 8,
+          "status": 0,
+          "overflowMessage": false,
+          "matched": 1296,
+          "output": "448db5e8f7b189d3ac0e604d5f07306df962c8b1043218790190a9c55c7b9cd7"
+        }
+      ]
+    }
+  ]
+}

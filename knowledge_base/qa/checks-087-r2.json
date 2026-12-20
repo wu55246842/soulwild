@@ -1,0 +1,11 @@
+{
+  "archive": "c7f6c6692ce3df36440d051dded5de05bdfd0f5922262d0a4ef313ddfe3131f6",
+  "files": 21,
+  "required": {
+    "Soulwild-0.8.7-preview.r2.zip": "9ca368d7286e987c424308591b89fe7e931bc3ed71451a8fab45f5e69f7ec312",
+    "Soulwild-0.8.7-preview.r2-source.zip": "8aada32781bee85c9387e0391b71d675e11400678674f36629b364c1ee3c5b68",
+    "Soulwild-0.8.7-preview.r2-qa.zip": "9d40ae14bfeb5842ed5d9b71496f2e85ab8c83512f61d59e0e14e23549c2ef8c",
+    "Soulwild-0.8.7-preview.r2-field-kit.zip": "7b4068ba4efe9b495dd0ae86da708215987727e22f4be0cdb36ed1cd658a7133"
+  },
+  "releaseApproved": false
+}

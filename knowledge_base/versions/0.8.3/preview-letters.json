@@ -1,0 +1,124 @@
+{
+  "engine": "5451c8005918e176a3e07e78be2dfe5e5fe6549fe126b72471d918854490999f",
+  "letters": [
+    {
+      "thread": 4,
+      "source": 1,
+      "callback": 9,
+      "courier": 0,
+      "port": 0,
+      "delivered": 3778,
+      "xpGain": 4
+    },
+    {
+      "thread": 1,
+      "source": 4,
+      "callback": 14,
+      "courier": 0,
+      "port": 4,
+      "delivered": 3871,
+      "xpGain": 4
+    },
+    {
+      "thread": 2,
+      "source": 2,
+      "callback": 10,
+      "courier": 1,
+      "port": 1,
+      "delivered": 4077,
+      "xpGain": 4
+    },
+    {
+      "thread": 0,
+      "source": 7,
+      "callback": 12,
+      "courier": 1,
+      "port": 2,
+      "delivered": 4452,
+      "xpGain": 4
+    },
+    {
+      "thread": 3,
+      "source": 3,
+      "callback": 11,
+      "courier": 2,
+      "port": 3,
+      "delivered": 4552,
+      "xpGain": 4
+    },
+    {
+      "thread": 5,
+      "source": 8,
+      "callback": 16,
+      "courier": 2,
+      "port": 0,
+      "delivered": 4700,
+      "xpGain": 4
+    }
+  ],
+  "tick": 4712,
+  "calls": 0,
+  "staff": [
+    {
+      "fish": 0,
+      "last": 2,
+      "last_drop": null,
+      "met": [
+        1,
+        0,
+        1
+      ],
+      "received": 0,
+      "until": 5420
+    },
+    {
+      "fish": 0,
+      "last": 1,
+      "last_drop": 4459,
+      "met": [
+        0,
+        1,
+        0
+      ],
+      "received": 7,
+      "until": 4797
+    },
+    {
+      "fish": 0,
+      "last": 1,
+      "last_drop": 4104,
+      "met": [
+        0,
+        1,
+        0
+      ],
+      "received": 2,
+      "until": 5172
+    },
+    {
+      "fish": 0,
+      "last": 2,
+      "last_drop": 4402,
+      "met": [
+        0,
+        0,
+        1
+      ],
+      "received": 5,
+      "until": 5272
+    },
+    {
+      "fish": 0,
+      "last": 0,
+      "last_drop": 4520,
+      "met": [
+        1,
+        0,
+        0
+      ],
+      "received": 4,
+      "until": 4591
+    }
+  ],
+  "replayBlocked": true
+}

@@ -1,0 +1,125 @@
+{
+  "version": "0.5.0-preview",
+  "archive": "f2163a94f2feff5affdc4647eeac00919da57c4b0b40d545e54d3673d6988dfd",
+  "engine": "2c9f9cc44800aff27625796358732d7ca6d9bafa6b0030ee2a6ac86fdf1698c3",
+  "filesVerified": 6,
+  "httpEvents": 24,
+  "mainOptions": 51,
+  "surveys": 6,
+  "rescues": 3,
+  "automaticRescues": 216,
+  "offlineHintPairs": 48,
+  "economySteps": 240000,
+  "missingMealDebits": 0,
+  "worstShortageRecovery": 36,
+  "lateRescuesByDifficulty": [
+    0,
+    0,
+    20
+  ],
+  "rescueRestoredAt": 1191,
+  "rescueMatchesControl": true,
+  "campaignCases": 72,
+  "lateByDifficulty": [
+    2,
+    21,
+    43
+  ],
+  "branchesVerified": 4,
+  "cloudCalls": 0,
+  "migrationAndRollback": [
+    1,
+    2,
+    1,
+    2
+  ],
+  "mockDomRoutes": [
+    "zh",
+    "en"
+  ],
+  "lettersDelivered": 6,
+  "restoredTick": 108,
+  "dependencyNoticeGroups": 73,
+  "syntheticCampaigns": 36,
+  "syntheticTotals": {
+    "rules": {
+      "proposals": 0,
+      "redirected": 0,
+      "resolved": 0,
+      "arrivals": 0,
+      "jobs": 3430,
+      "steps": 45472,
+      "lateSurvey": 21,
+      "lateRescue": 4
+    },
+    "all": {
+      "proposals": 603,
+      "redirected": 185,
+      "resolved": 527,
+      "arrivals": 348,
+      "jobs": 2918,
+      "steps": 44538,
+      "lateSurvey": 15,
+      "lateRescue": 3
+    },
+    "healer": {
+      "proposals": 195,
+      "redirected": 54,
+      "resolved": 185,
+      "arrivals": 185,
+      "jobs": 3102,
+      "steps": 45154,
+      "lateSurvey": 15,
+      "lateRescue": 7
+    }
+  },
+  "personaTraces": 6,
+  "automaticPersonalQuests": 216,
+  "recentUpgrade": [
+    3,
+    5
+  ],
+  "sponsorTransferred": 18,
+  "legacyExperience": [
+    0,
+    0,
+    2
+  ],
+  "manualStages": [
+    9,
+    9
+  ],
+  "supplyUpgrade": [
+    4,
+    5
+  ],
+  "shipmentRestoredAt": 36,
+  "accelerated": {
+    "steps": 4950000,
+    "checkpoints": 198,
+    "largestSave": 53658,
+    "shipped": 89806,
+    "received": 89797,
+    "afloat": 9,
+    "portDaysWithoutFood": 0,
+    "capacitySteps": 270000,
+    "slowestPortRestart": 798,
+    "missedProductionAfterWarmup": 0
+  },
+  "endurance": [
+    {
+      "status": "in-progress",
+      "seconds": 481,
+      "samples": 5,
+      "sameProcess": true,
+      "moving": true,
+      "maxGapSeconds": 300,
+      "maxPrivateBytes": 5062656,
+      "medianPrivateBytes": 4190208,
+      "lastTick": 3875,
+      "events": 24,
+      "shipped": 10
+    }
+  ],
+  "commercialReleaseApproved": false
+}

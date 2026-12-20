@@ -1,0 +1,638 @@
+{
+  "engine": "48f1efdaa9d4b29cf40ea2b646c531c74f347349a761dc88c6aa0ab2e8404b98",
+  "seed": 741,
+  "mode": "offline-accelerated-http",
+  "calls": 0,
+  "tick": 3053,
+  "history": [
+    {
+      "choice": 1,
+      "command": "test-1",
+      "cost": {
+        "food": 0,
+        "gold": 0,
+        "herb": 0,
+        "ore": 0,
+        "wood": 0
+      },
+      "event": 1,
+      "tick": 0,
+      "witnesses": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "choice": 0,
+      "command": "qa-2",
+      "cost": {
+        "food": 0,
+        "gold": 0,
+        "herb": 0,
+        "ore": 0,
+        "wood": 0
+      },
+      "event": 2,
+      "tick": 95,
+      "witnesses": [
+        2
+      ]
+    },
+    {
+      "choice": 0,
+      "command": "qa-3",
+      "cost": {
+        "food": 0,
+        "gold": 0,
+        "herb": 0,
+        "ore": 1,
+        "wood": 4
+      },
+      "event": 3,
+      "tick": 215,
+      "witnesses": [
+        3
+      ]
+    },
+    {
+      "choice": 0,
+      "command": "qa-4",
+      "cost": {
+        "food": 0,
+        "gold": 0,
+        "herb": 0,
+        "ore": 0,
+        "wood": 0
+      },
+      "event": 4,
+      "tick": 375,
+      "witnesses": [
+        1
+      ]
+    },
+    {
+      "choice": 0,
+      "command": "qa-5",
+      "cost": {
+        "food": 2,
+        "gold": 0,
+        "herb": 0,
+        "ore": 0,
+        "wood": 0
+      },
+      "event": 5,
+      "tick": 522,
+      "witnesses": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "choice": 0,
+      "command": "qa-6",
+      "cost": {
+        "food": 0,
+        "gold": 0,
+        "herb": 0,
+        "ore": 0,
+        "wood": 0
+      },
+      "event": 6,
+      "tick": 622,
+      "witnesses": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "choice": 2,
+      "command": "qa-7",
+      "cost": {
+        "food": 0,
+        "gold": 0,
+        "herb": 2,
+        "ore": 1,
+        "wood": 2
+      },
+      "event": 7,
+      "tick": 762,
+      "witnesses": [
+        2,
+        3
+      ]
+    },
+    {
+      "choice": 0,
+      "command": "qa-8",
+      "cost": {
+        "food": 0,
+        "gold": 0,
+        "herb": 0,
+        "ore": 0,
+        "wood": 0
+      },
+      "event": 8,
+      "tick": 912,
+      "witnesses": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "choice": 0,
+      "command": "qa-9",
+      "cost": {
+        "food": 0,
+        "gold": 0,
+        "herb": 0,
+        "ore": 0,
+        "wood": 0
+      },
+      "event": 9,
+      "tick": 1137,
+      "witnesses": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "choice": 0,
+      "command": "qa-10",
+      "cost": {
+        "food": 0,
+        "gold": 0,
+        "herb": 0,
+        "ore": 0,
+        "wood": 0
+      },
+      "event": 10,
+      "tick": 1264,
+      "witnesses": [
+        2
+      ]
+    },
+    {
+      "choice": 0,
+      "command": "qa-11",
+      "cost": {
+        "food": 0,
+        "gold": 0,
+        "herb": 0,
+        "ore": 0,
+        "wood": 2
+      },
+      "event": 11,
+      "tick": 1384,
+      "witnesses": [
+        3
+      ]
+    },
+    {
+      "choice": 0,
+      "command": "qa-12",
+      "cost": {
+        "food": 0,
+        "gold": 0,
+        "herb": 0,
+        "ore": 0,
+        "wood": 0
+      },
+      "event": 12,
+      "tick": 1514,
+      "witnesses": [
+        2,
+        3
+      ]
+    },
+    {
+      "choice": 0,
+      "command": "qa-13",
+      "cost": {
+        "food": 0,
+        "gold": 0,
+        "herb": 0,
+        "ore": 0,
+        "wood": 0
+      },
+      "event": 13,
+      "tick": 1629,
+      "witnesses": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "choice": 0,
+      "command": "qa-14",
+      "cost": {
+        "food": 0,
+        "gold": 0,
+        "herb": 0,
+        "ore": 0,
+        "wood": 0
+      },
+      "event": 14,
+      "tick": 1779,
+      "witnesses": [
+        1
+      ]
+    },
+    {
+      "choice": 0,
+      "command": "qa-15",
+      "cost": {
+        "food": 0,
+        "gold": 2,
+        "herb": 0,
+        "ore": 0,
+        "wood": 0
+      },
+      "event": 15,
+      "tick": 1884,
+      "witnesses": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "choice": 0,
+      "command": "qa-16",
+      "cost": {
+        "food": 0,
+        "gold": 0,
+        "herb": 0,
+        "ore": 0,
+        "wood": 0
+      },
+      "event": 16,
+      "tick": 1989,
+      "witnesses": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "choice": 0,
+      "command": "qa-17",
+      "cost": {
+        "food": 3,
+        "gold": 0,
+        "herb": 0,
+        "ore": 0,
+        "wood": 0
+      },
+      "event": 17,
+      "tick": 2109,
+      "witnesses": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "choice": 0,
+      "command": "qa-18",
+      "cost": {
+        "food": 0,
+        "gold": 0,
+        "herb": 0,
+        "ore": 4,
+        "wood": 8
+      },
+      "event": 18,
+      "tick": 2259,
+      "witnesses": [
+        3
+      ]
+    },
+    {
+      "choice": 0,
+      "command": "qa-19",
+      "cost": {
+        "food": 0,
+        "gold": 0,
+        "herb": 0,
+        "ore": 0,
+        "wood": 0
+      },
+      "event": 19,
+      "tick": 2389,
+      "witnesses": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "choice": 0,
+      "command": "qa-20",
+      "cost": {
+        "food": 0,
+        "gold": 0,
+        "herb": 0,
+        "ore": 0,
+        "wood": 0
+      },
+      "event": 20,
+      "tick": 2499,
+      "witnesses": [
+        1
+      ]
+    },
+    {
+      "choice": 0,
+      "command": "qa-21",
+      "cost": {
+        "food": 0,
+        "gold": 9,
+        "herb": 0,
+        "ore": 0,
+        "wood": 0
+      },
+      "event": 21,
+      "tick": 2639,
+      "witnesses": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "choice": 0,
+      "command": "qa-22",
+      "cost": {
+        "food": 0,
+        "gold": 0,
+        "herb": 0,
+        "ore": 0,
+        "wood": 0
+      },
+      "event": 22,
+      "tick": 2749,
+      "witnesses": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "choice": 0,
+      "command": "qa-23",
+      "cost": {
+        "food": 0,
+        "gold": 0,
+        "herb": 0,
+        "ore": 0,
+        "wood": 0
+      },
+      "event": 23,
+      "tick": 2913,
+      "witnesses": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "choice": 0,
+      "command": "qa-24",
+      "cost": {
+        "food": 0,
+        "gold": 0,
+        "herb": 0,
+        "ore": 0,
+        "wood": 0
+      },
+      "event": 24,
+      "tick": 3053,
+      "witnesses": [
+        1,
+        2,
+        3
+      ]
+    }
+  ],
+  "surveys": [
+    {
+      "agent": 0,
+      "answer": 0,
+      "arrived": 129,
+      "closed": 129,
+      "deadline": 257,
+      "detour": false,
+      "id": 0,
+      "opened": 95,
+      "via": null
+    },
+    {
+      "agent": 1,
+      "answer": 1,
+      "arrived": 510,
+      "closed": 510,
+      "deadline": 499,
+      "detour": true,
+      "id": 1,
+      "opened": 375,
+      "via": 445
+    },
+    {
+      "agent": 2,
+      "answer": 0,
+      "arrived": 1252,
+      "closed": 1252,
+      "deadline": 1285,
+      "detour": false,
+      "id": 2,
+      "opened": 1137,
+      "via": null
+    },
+    {
+      "agent": 0,
+      "answer": 1,
+      "arrived": 1709,
+      "closed": 1709,
+      "deadline": 1775,
+      "detour": true,
+      "id": 3,
+      "opened": 1629,
+      "via": 1698
+    },
+    {
+      "agent": 1,
+      "answer": 0,
+      "arrived": 2266,
+      "closed": 2266,
+      "deadline": 2391,
+      "detour": false,
+      "id": 4,
+      "opened": 2259,
+      "via": null
+    },
+    {
+      "agent": 2,
+      "answer": 1,
+      "arrived": 2601,
+      "closed": 2601,
+      "deadline": 2629,
+      "detour": true,
+      "id": 5,
+      "opened": 2499,
+      "via": 2579
+    }
+  ],
+  "rescues": [
+    {
+      "bill": 0,
+      "deadline": 1136,
+      "event": 8,
+      "finished": 1125,
+      "food": 0,
+      "helper": 1,
+      "herbs": 1,
+      "hp_after": 100,
+      "injury": 24,
+      "late": false,
+      "port": 1,
+      "reached": 1020,
+      "repaid": true,
+      "scout": 2,
+      "signal": 976,
+      "site": 6191,
+      "stage": "Done",
+      "started": 912,
+      "treatment": 1,
+      "ward_until": 1125
+    },
+    {
+      "bill": 9,
+      "deadline": 2083,
+      "event": 15,
+      "finished": 1965,
+      "food": 0,
+      "helper": null,
+      "herbs": 0,
+      "hp_after": 86,
+      "injury": 14,
+      "late": false,
+      "port": 2,
+      "reached": null,
+      "repaid": false,
+      "scout": 2,
+      "signal": 1923,
+      "site": 2773,
+      "stage": "Done",
+      "started": 1884,
+      "treatment": 2,
+      "ward_until": 1965
+    },
+    {
+      "bill": 0,
+      "deadline": 3023,
+      "event": 22,
+      "finished": 2901,
+      "food": 0,
+      "helper": 1,
+      "herbs": 1,
+      "hp_after": 100,
+      "injury": 14,
+      "late": false,
+      "port": 4,
+      "reached": 2874,
+      "repaid": false,
+      "scout": 0,
+      "signal": 2863,
+      "site": 7358,
+      "stage": "Done",
+      "started": 2749,
+      "treatment": 1,
+      "ward_until": 2901
+    }
+  ],
+  "ending": 0,
+  "encounters": [
+    {
+      "cleared": true,
+      "damage": 0,
+      "event": 17,
+      "pattern": [
+        1,
+        0,
+        2,
+        0
+      ],
+      "plays": [
+        1
+      ],
+      "progress": 2,
+      "required": 2,
+      "retreat": false
+    },
+    {
+      "cleared": true,
+      "damage": 0,
+      "event": 23,
+      "pattern": [
+        2,
+        1,
+        0,
+        1
+      ],
+      "plays": [
+        2
+      ],
+      "progress": 2,
+      "required": 2,
+      "retreat": false
+    }
+  ],
+  "fleet": {
+    "cargo": {
+      "food": 0,
+      "gold": 0,
+      "herb": 0,
+      "ore": 0,
+      "wood": 0
+    },
+    "delivered": [
+      true,
+      true
+    ],
+    "depart": 762,
+    "eta": [
+      802,
+      877
+    ],
+    "lengths": [
+      49,
+      11
+    ],
+    "on_time": [
+      true,
+      false
+    ],
+    "scores": [
+      6,
+      3
+    ],
+    "winner": 0,
+    "yielded": true
+  },
+  "legacy": {
+    "ending": 0,
+    "memory": 23,
+    "repairs": [
+      0,
+      2
+    ],
+    "season": 2,
+    "witness": 0
+  }
+}

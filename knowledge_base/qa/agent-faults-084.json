@@ -1,0 +1,883 @@
+{
+  "base": "12a9e682f30ff97d98a2a4853b978177ca10c4ace1bd755e93e10bf8688c8d4a",
+  "scripts": {
+    "agent_faults.py": "55df50fec17d75eb99022645ad4d03e130ff6f2f84613c1adb637706818b992d",
+    "agent_faults.rs": "219e9a632e04159a75b8250fb252bfaeb387fd73c693caf123300f9f9e83481f"
+  },
+  "mode": "synthetic offline, build and discard requests, inject responses through Cloud.finish",
+  "sent": 0,
+  "rows": [
+    {
+      "backoffSeconds": [],
+      "built": 0,
+      "ending": 2,
+      "events": 24,
+      "failures": 0,
+      "jobs": 257,
+      "ledger": {
+        "food": 18,
+        "gold": 209,
+        "herb": 0,
+        "ore": 4,
+        "wood": 4
+      },
+      "scenario": "offline",
+      "scheduled": [],
+      "seed": 741,
+      "simulatedCost": 0.0,
+      "staleDropped": 0,
+      "syntheticUsage": 0,
+      "tick": 3680,
+      "unpriced": 0
+    },
+    {
+      "backoffSeconds": [
+        30,
+        60
+      ],
+      "built": 3,
+      "ending": 2,
+      "events": 24,
+      "failures": 3,
+      "jobs": 257,
+      "ledger": {
+        "food": 18,
+        "gold": 209,
+        "herb": 0,
+        "ore": 4,
+        "wood": 4
+      },
+      "scenario": "timeout",
+      "scheduled": [
+        0,
+        1,
+        2
+      ],
+      "seed": 741,
+      "simulatedCost": 0.0,
+      "staleDropped": 0,
+      "syntheticUsage": 0,
+      "tick": 3680,
+      "unpriced": 3
+    },
+    {
+      "backoffSeconds": [
+        30,
+        60
+      ],
+      "built": 3,
+      "ending": 2,
+      "events": 24,
+      "failures": 3,
+      "jobs": 257,
+      "ledger": {
+        "food": 18,
+        "gold": 209,
+        "herb": 0,
+        "ore": 4,
+        "wood": 4
+      },
+      "scenario": "rate_limit",
+      "scheduled": [
+        0,
+        1,
+        2
+      ],
+      "seed": 741,
+      "simulatedCost": 0.0,
+      "staleDropped": 0,
+      "syntheticUsage": 0,
+      "tick": 3680,
+      "unpriced": 3
+    },
+    {
+      "backoffSeconds": [],
+      "built": 1,
+      "ending": 2,
+      "events": 24,
+      "failures": 1,
+      "jobs": 257,
+      "ledger": {
+        "food": 18,
+        "gold": 209,
+        "herb": 0,
+        "ore": 4,
+        "wood": 4
+      },
+      "scenario": "rejected",
+      "scheduled": [
+        0
+      ],
+      "seed": 741,
+      "simulatedCost": 0.0,
+      "staleDropped": 0,
+      "syntheticUsage": 0,
+      "tick": 3680,
+      "unpriced": 1
+    },
+    {
+      "backoffSeconds": [
+        30,
+        60
+      ],
+      "built": 3,
+      "ending": 2,
+      "events": 24,
+      "failures": 3,
+      "jobs": 257,
+      "ledger": {
+        "food": 18,
+        "gold": 209,
+        "herb": 0,
+        "ore": 4,
+        "wood": 4
+      },
+      "scenario": "invalid_island",
+      "scheduled": [
+        0,
+        1,
+        2
+      ],
+      "seed": 741,
+      "simulatedCost": 6.000000000000001e-05,
+      "staleDropped": 0,
+      "syntheticUsage": 450,
+      "tick": 3680,
+      "unpriced": 0
+    },
+    {
+      "backoffSeconds": [],
+      "built": 1,
+      "ending": 2,
+      "events": 24,
+      "failures": 0,
+      "jobs": 257,
+      "ledger": {
+        "food": 18,
+        "gold": 209,
+        "herb": 0,
+        "ore": 4,
+        "wood": 4
+      },
+      "scenario": "request_limit",
+      "scheduled": [
+        0
+      ],
+      "seed": 741,
+      "simulatedCost": 2e-05,
+      "staleDropped": 1,
+      "syntheticUsage": 150,
+      "tick": 3680,
+      "unpriced": 0
+    },
+    {
+      "backoffSeconds": [],
+      "built": 1,
+      "ending": 2,
+      "events": 24,
+      "failures": 0,
+      "jobs": 257,
+      "ledger": {
+        "food": 18,
+        "gold": 209,
+        "herb": 0,
+        "ore": 4,
+        "wood": 4
+      },
+      "scenario": "cost_reserve",
+      "scheduled": [
+        0
+      ],
+      "seed": 741,
+      "simulatedCost": 0.049,
+      "staleDropped": 1,
+      "syntheticUsage": 150,
+      "tick": 3680,
+      "unpriced": 0
+    },
+    {
+      "backoffSeconds": [
+        30,
+        60
+      ],
+      "built": 3,
+      "ending": 2,
+      "events": 24,
+      "failures": 3,
+      "jobs": 257,
+      "ledger": {
+        "food": 18,
+        "gold": 209,
+        "herb": 0,
+        "ore": 4,
+        "wood": 4
+      },
+      "scenario": "malformed",
+      "scheduled": [
+        0,
+        1,
+        2
+      ],
+      "seed": 741,
+      "simulatedCost": 0.0,
+      "staleDropped": 0,
+      "syntheticUsage": 0,
+      "tick": 3680,
+      "unpriced": 3
+    },
+    {
+      "backoffSeconds": [],
+      "built": 0,
+      "ending": 2,
+      "events": 24,
+      "failures": 0,
+      "jobs": 291,
+      "ledger": {
+        "food": 18,
+        "gold": 229,
+        "herb": 0,
+        "ore": 4,
+        "wood": 4
+      },
+      "scenario": "offline",
+      "scheduled": [],
+      "seed": 49283,
+      "simulatedCost": 0.0,
+      "staleDropped": 0,
+      "syntheticUsage": 0,
+      "tick": 3799,
+      "unpriced": 0
+    },
+    {
+      "backoffSeconds": [
+        30,
+        60
+      ],
+      "built": 3,
+      "ending": 2,
+      "events": 24,
+      "failures": 3,
+      "jobs": 291,
+      "ledger": {
+        "food": 18,
+        "gold": 229,
+        "herb": 0,
+        "ore": 4,
+        "wood": 4
+      },
+      "scenario": "timeout",
+      "scheduled": [
+        0,
+        1,
+        2
+      ],
+      "seed": 49283,
+      "simulatedCost": 0.0,
+      "staleDropped": 0,
+      "syntheticUsage": 0,
+      "tick": 3799,
+      "unpriced": 3
+    },
+    {
+      "backoffSeconds": [
+        30,
+        60
+      ],
+      "built": 3,
+      "ending": 2,
+      "events": 24,
+      "failures": 3,
+      "jobs": 291,
+      "ledger": {
+        "food": 18,
+        "gold": 229,
+        "herb": 0,
+        "ore": 4,
+        "wood": 4
+      },
+      "scenario": "rate_limit",
+      "scheduled": [
+        0,
+        1,
+        2
+      ],
+      "seed": 49283,
+      "simulatedCost": 0.0,
+      "staleDropped": 0,
+      "syntheticUsage": 0,
+      "tick": 3799,
+      "unpriced": 3
+    },
+    {
+      "backoffSeconds": [],
+      "built": 1,
+      "ending": 2,
+      "events": 24,
+      "failures": 1,
+      "jobs": 291,
+      "ledger": {
+        "food": 18,
+        "gold": 229,
+        "herb": 0,
+        "ore": 4,
+        "wood": 4
+      },
+      "scenario": "rejected",
+      "scheduled": [
+        0
+      ],
+      "seed": 49283,
+      "simulatedCost": 0.0,
+      "staleDropped": 0,
+      "syntheticUsage": 0,
+      "tick": 3799,
+      "unpriced": 1
+    },
+    {
+      "backoffSeconds": [
+        30,
+        60
+      ],
+      "built": 3,
+      "ending": 2,
+      "events": 24,
+      "failures": 3,
+      "jobs": 291,
+      "ledger": {
+        "food": 18,
+        "gold": 229,
+        "herb": 0,
+        "ore": 4,
+        "wood": 4
+      },
+      "scenario": "invalid_island",
+      "scheduled": [
+        0,
+        1,
+        2
+      ],
+      "seed": 49283,
+      "simulatedCost": 6.000000000000001e-05,
+      "staleDropped": 0,
+      "syntheticUsage": 450,
+      "tick": 3799,
+      "unpriced": 0
+    },
+    {
+      "backoffSeconds": [],
+      "built": 1,
+      "ending": 2,
+      "events": 24,
+      "failures": 0,
+      "jobs": 291,
+      "ledger": {
+        "food": 18,
+        "gold": 229,
+        "herb": 0,
+        "ore": 4,
+        "wood": 4
+      },
+      "scenario": "request_limit",
+      "scheduled": [
+        0
+      ],
+      "seed": 49283,
+      "simulatedCost": 2e-05,
+      "staleDropped": 1,
+      "syntheticUsage": 150,
+      "tick": 3799,
+      "unpriced": 0
+    },
+    {
+      "backoffSeconds": [],
+      "built": 1,
+      "ending": 2,
+      "events": 24,
+      "failures": 0,
+      "jobs": 291,
+      "ledger": {
+        "food": 18,
+        "gold": 229,
+        "herb": 0,
+        "ore": 4,
+        "wood": 4
+      },
+      "scenario": "cost_reserve",
+      "scheduled": [
+        0
+      ],
+      "seed": 49283,
+      "simulatedCost": 0.049,
+      "staleDropped": 1,
+      "syntheticUsage": 150,
+      "tick": 3799,
+      "unpriced": 0
+    },
+    {
+      "backoffSeconds": [
+        30,
+        60
+      ],
+      "built": 3,
+      "ending": 2,
+      "events": 24,
+      "failures": 3,
+      "jobs": 291,
+      "ledger": {
+        "food": 18,
+        "gold": 229,
+        "herb": 0,
+        "ore": 4,
+        "wood": 4
+      },
+      "scenario": "malformed",
+      "scheduled": [
+        0,
+        1,
+        2
+      ],
+      "seed": 49283,
+      "simulatedCost": 0.0,
+      "staleDropped": 0,
+      "syntheticUsage": 0,
+      "tick": 3799,
+      "unpriced": 3
+    },
+    {
+      "backoffSeconds": [],
+      "built": 0,
+      "ending": 2,
+      "events": 24,
+      "failures": 0,
+      "jobs": 292,
+      "ledger": {
+        "food": 21,
+        "gold": 249,
+        "herb": 0,
+        "ore": 4,
+        "wood": 4
+      },
+      "scenario": "offline",
+      "scheduled": [],
+      "seed": 0,
+      "simulatedCost": 0.0,
+      "staleDropped": 0,
+      "syntheticUsage": 0,
+      "tick": 3686,
+      "unpriced": 0
+    },
+    {
+      "backoffSeconds": [
+        30,
+        60
+      ],
+      "built": 3,
+      "ending": 2,
+      "events": 24,
+      "failures": 3,
+      "jobs": 292,
+      "ledger": {
+        "food": 21,
+        "gold": 249,
+        "herb": 0,
+        "ore": 4,
+        "wood": 4
+      },
+      "scenario": "timeout",
+      "scheduled": [
+        0,
+        1,
+        2
+      ],
+      "seed": 0,
+      "simulatedCost": 0.0,
+      "staleDropped": 0,
+      "syntheticUsage": 0,
+      "tick": 3686,
+      "unpriced": 3
+    },
+    {
+      "backoffSeconds": [
+        30,
+        60
+      ],
+      "built": 3,
+      "ending": 2,
+      "events": 24,
+      "failures": 3,
+      "jobs": 292,
+      "ledger": {
+        "food": 21,
+        "gold": 249,
+        "herb": 0,
+        "ore": 4,
+        "wood": 4
+      },
+      "scenario": "rate_limit",
+      "scheduled": [
+        0,
+        1,
+        2
+      ],
+      "seed": 0,
+      "simulatedCost": 0.0,
+      "staleDropped": 0,
+      "syntheticUsage": 0,
+      "tick": 3686,
+      "unpriced": 3
+    },
+    {
+      "backoffSeconds": [],
+      "built": 1,
+      "ending": 2,
+      "events": 24,
+      "failures": 1,
+      "jobs": 292,
+      "ledger": {
+        "food": 21,
+        "gold": 249,
+        "herb": 0,
+        "ore": 4,
+        "wood": 4
+      },
+      "scenario": "rejected",
+      "scheduled": [
+        0
+      ],
+      "seed": 0,
+      "simulatedCost": 0.0,
+      "staleDropped": 0,
+      "syntheticUsage": 0,
+      "tick": 3686,
+      "unpriced": 1
+    },
+    {
+      "backoffSeconds": [
+        30,
+        60
+      ],
+      "built": 3,
+      "ending": 2,
+      "events": 24,
+      "failures": 3,
+      "jobs": 292,
+      "ledger": {
+        "food": 21,
+        "gold": 249,
+        "herb": 0,
+        "ore": 4,
+        "wood": 4
+      },
+      "scenario": "invalid_island",
+      "scheduled": [
+        0,
+        1,
+        2
+      ],
+      "seed": 0,
+      "simulatedCost": 6.000000000000001e-05,
+      "staleDropped": 0,
+      "syntheticUsage": 450,
+      "tick": 3686,
+      "unpriced": 0
+    },
+    {
+      "backoffSeconds": [],
+      "built": 1,
+      "ending": 2,
+      "events": 24,
+      "failures": 0,
+      "jobs": 292,
+      "ledger": {
+        "food": 21,
+        "gold": 249,
+        "herb": 0,
+        "ore": 4,
+        "wood": 4
+      },
+      "scenario": "request_limit",
+      "scheduled": [
+        0
+      ],
+      "seed": 0,
+      "simulatedCost": 2e-05,
+      "staleDropped": 1,
+      "syntheticUsage": 150,
+      "tick": 3686,
+      "unpriced": 0
+    },
+    {
+      "backoffSeconds": [],
+      "built": 1,
+      "ending": 2,
+      "events": 24,
+      "failures": 0,
+      "jobs": 292,
+      "ledger": {
+        "food": 21,
+        "gold": 249,
+        "herb": 0,
+        "ore": 4,
+        "wood": 4
+      },
+      "scenario": "cost_reserve",
+      "scheduled": [
+        0
+      ],
+      "seed": 0,
+      "simulatedCost": 0.049,
+      "staleDropped": 1,
+      "syntheticUsage": 150,
+      "tick": 3686,
+      "unpriced": 0
+    },
+    {
+      "backoffSeconds": [
+        30,
+        60
+      ],
+      "built": 3,
+      "ending": 2,
+      "events": 24,
+      "failures": 3,
+      "jobs": 292,
+      "ledger": {
+        "food": 21,
+        "gold": 249,
+        "herb": 0,
+        "ore": 4,
+        "wood": 4
+      },
+      "scenario": "malformed",
+      "scheduled": [
+        0,
+        1,
+        2
+      ],
+      "seed": 0,
+      "simulatedCost": 0.0,
+      "staleDropped": 0,
+      "syntheticUsage": 0,
+      "tick": 3686,
+      "unpriced": 3
+    },
+    {
+      "backoffSeconds": [],
+      "built": 0,
+      "ending": 2,
+      "events": 24,
+      "failures": 0,
+      "jobs": 282,
+      "ledger": {
+        "food": 19,
+        "gold": 220,
+        "herb": 0,
+        "ore": 4,
+        "wood": 4
+      },
+      "scenario": "offline",
+      "scheduled": [],
+      "seed": 4294967295,
+      "simulatedCost": 0.0,
+      "staleDropped": 0,
+      "syntheticUsage": 0,
+      "tick": 3735,
+      "unpriced": 0
+    },
+    {
+      "backoffSeconds": [
+        30,
+        60
+      ],
+      "built": 3,
+      "ending": 2,
+      "events": 24,
+      "failures": 3,
+      "jobs": 282,
+      "ledger": {
+        "food": 19,
+        "gold": 220,
+        "herb": 0,
+        "ore": 4,
+        "wood": 4
+      },
+      "scenario": "timeout",
+      "scheduled": [
+        0,
+        1,
+        2
+      ],
+      "seed": 4294967295,
+      "simulatedCost": 0.0,
+      "staleDropped": 0,
+      "syntheticUsage": 0,
+      "tick": 3735,
+      "unpriced": 3
+    },
+    {
+      "backoffSeconds": [
+        30,
+        60
+      ],
+      "built": 3,
+      "ending": 2,
+      "events": 24,
+      "failures": 3,
+      "jobs": 282,
+      "ledger": {
+        "food": 19,
+        "gold": 220,
+        "herb": 0,
+        "ore": 4,
+        "wood": 4
+      },
+      "scenario": "rate_limit",
+      "scheduled": [
+        0,
+        1,
+        2
+      ],
+      "seed": 4294967295,
+      "simulatedCost": 0.0,
+      "staleDropped": 0,
+      "syntheticUsage": 0,
+      "tick": 3735,
+      "unpriced": 3
+    },
+    {
+      "backoffSeconds": [],
+      "built": 1,
+      "ending": 2,
+      "events": 24,
+      "failures": 1,
+      "jobs": 282,
+      "ledger": {
+        "food": 19,
+        "gold": 220,
+        "herb": 0,
+        "ore": 4,
+        "wood": 4
+      },
+      "scenario": "rejected",
+      "scheduled": [
+        0
+      ],
+      "seed": 4294967295,
+      "simulatedCost": 0.0,
+      "staleDropped": 0,
+      "syntheticUsage": 0,
+      "tick": 3735,
+      "unpriced": 1
+    },
+    {
+      "backoffSeconds": [
+        30,
+        60
+      ],
+      "built": 3,
+      "ending": 2,
+      "events": 24,
+      "failures": 3,
+      "jobs": 282,
+      "ledger": {
+        "food": 19,
+        "gold": 220,
+        "herb": 0,
+        "ore": 4,
+        "wood": 4
+      },
+      "scenario": "invalid_island",
+      "scheduled": [
+        0,
+        1,
+        2
+      ],
+      "seed": 4294967295,
+      "simulatedCost": 6.000000000000001e-05,
+      "staleDropped": 0,
+      "syntheticUsage": 450,
+      "tick": 3735,
+      "unpriced": 0
+    },
+    {
+      "backoffSeconds": [],
+      "built": 1,
+      "ending": 2,
+      "events": 24,
+      "failures": 0,
+      "jobs": 282,
+      "ledger": {
+        "food": 19,
+        "gold": 220,
+        "herb": 0,
+        "ore": 4,
+        "wood": 4
+      },
+      "scenario": "request_limit",
+      "scheduled": [
+        0
+      ],
+      "seed": 4294967295,
+      "simulatedCost": 2e-05,
+      "staleDropped": 1,
+      "syntheticUsage": 150,
+      "tick": 3735,
+      "unpriced": 0
+    },
+    {
+      "backoffSeconds": [],
+      "built": 1,
+      "ending": 2,
+      "events": 24,
+      "failures": 0,
+      "jobs": 282,
+      "ledger": {
+        "food": 19,
+        "gold": 220,
+        "herb": 0,
+        "ore": 4,
+        "wood": 4
+      },
+      "scenario": "cost_reserve",
+      "scheduled": [
+        0
+      ],
+      "seed": 4294967295,
+      "simulatedCost": 0.049,
+      "staleDropped": 1,
+      "syntheticUsage": 150,
+      "tick": 3735,
+      "unpriced": 0
+    },
+    {
+      "backoffSeconds": [
+        30,
+        60
+      ],
+      "built": 3,
+      "ending": 2,
+      "events": 24,
+      "failures": 3,
+      "jobs": 282,
+      "ledger": {
+        "food": 19,
+        "gold": 220,
+        "herb": 0,
+        "ore": 4,
+        "wood": 4
+      },
+      "scenario": "malformed",
+      "scheduled": [
+        0,
+        1,
+        2
+      ],
+      "seed": 4294967295,
+      "simulatedCost": 0.0,
+      "staleDropped": 0,
+      "syntheticUsage": 0,
+      "tick": 3735,
+      "unpriced": 3
+    }
+  ]
+}

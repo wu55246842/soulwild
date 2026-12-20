@@ -1,0 +1,42 @@
+[
+  {
+    "engine": "3261be83993237e63fb1169731fcd9b041e02f67d3e9a114ffb8399b0d1888e2",
+    "attempts": 3,
+    "before": [
+      3,
+      2,
+      1
+    ],
+    "after": [
+      3,
+      3,
+      3
+    ],
+    "beforeGold": 22,
+    "afterGold": 17,
+    "primaryIdentical": true,
+    "replayRejected": true,
+    "recovered": true,
+    "calls": 0
+  },
+  {
+    "engine": "37a371de11d441526fbe7285fd43410dd45081762b2396c52321841e7ad73414",
+    "attempts": 3,
+    "before": [
+      3,
+      2,
+      1
+    ],
+    "after": [
+      3,
+      3,
+      2
+    ],
+    "beforeGold": 22,
+    "afterGold": 17,
+    "primaryIdentical": true,
+    "replayRejected": true,
+    "recovered": true,
+    "calls": 0
+  }
+]

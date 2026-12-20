@@ -1,0 +1,38 @@
+{
+  "engine": "6161321dc001227ee15f85e289c41804d984f23ab167df9c4056f2628390f31c",
+  "mode": "mock-dom-real-engine",
+  "runs": [
+    {
+      "lang": "zh",
+      "slot": 1,
+      "inspections": 42,
+      "tick": 2830,
+      "events": 24,
+      "surveys": 6,
+      "ending": 0,
+      "retreat": [
+        false,
+        false
+      ],
+      "actions": 43,
+      "drawCalls": 446395,
+      "apiCalls": 0
+    },
+    {
+      "lang": "en",
+      "slot": 2,
+      "inspections": 39,
+      "tick": 2908,
+      "events": 24,
+      "surveys": 6,
+      "ending": 2,
+      "retreat": [
+        true,
+        true
+      ],
+      "actions": 40,
+      "drawCalls": 431996,
+      "apiCalls": 0
+    }
+  ]
+}

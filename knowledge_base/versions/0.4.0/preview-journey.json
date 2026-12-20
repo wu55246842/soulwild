@@ -1,0 +1,84 @@
+{
+  "engine": "d1f24dd5b14e9e982b536d41335d8e77863c198c88790e6181da67376cdfe87c",
+  "mode": "mock-dom-real-engine",
+  "runs": [
+    {
+      "lang": "zh",
+      "quests": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "slot": 1,
+      "inspections": 48,
+      "tick": 2986,
+      "events": 24,
+      "surveys": 6,
+      "rescues": [
+        1,
+        1,
+        1
+      ],
+      "ports": 5,
+      "ending": 0,
+      "retreat": [
+        false,
+        false
+      ],
+      "actions": 58,
+      "drawCalls": 477403,
+      "apiCalls": 0
+    },
+    {
+      "lang": "en",
+      "quests": [
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1
+        ]
+      ],
+      "slot": 2,
+      "inspections": 42,
+      "tick": 3020,
+      "events": 24,
+      "surveys": 6,
+      "rescues": [
+        2,
+        2,
+        2
+      ],
+      "ports": 5,
+      "ending": 2,
+      "retreat": [
+        true,
+        true
+      ],
+      "actions": 52,
+      "drawCalls": 457335,
+      "apiCalls": 0
+    }
+  ]
+}

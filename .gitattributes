@@ -1,0 +1,5 @@
+# Build manifests and archived QA receipts use SHA-256 of the working files.
+# Preserve the original bytes on checkout, including mixed-ending fixtures.
+* -text
+*.png binary
+*.wav binary

@@ -1,0 +1,712 @@
+{
+  "source": "2a2fdb273ca22de455fef09443b2e5fd75dfaba24540e0e55dc0561e3c6ae9ed",
+  "engine": "48f1efdaa9d4b29cf40ea2b646c531c74f347349a761dc88c6aa0ab2e8404b98",
+  "noticeFile": "a2727f274188b831b959ea8e4a3492c2ae5425d9baa60b902477941379f2b4aa",
+  "sourceFiles": {
+    "Cargo.toml": "7f7414172cdc557e0397e1a648b651e27df45d2d94073766bdd0095fd1fff61f",
+    "Cargo.lock": "787c136e185b37c08f0e2c74a7d4a33255de3379b810660328cb6933deddddfe",
+    "desktop/packages.lock.json": "623e9c455d22d0bc9f84ae0fbbc600f15af09528b35bdb6493a3314b4847895b",
+    "desktop/Soulwild.csproj": "1037b9f8d5837b9da5063440d7ab89e32d180728fe4174673fa2c91d3af8bfb9",
+    "desktop/Program.cs": "8df7ceccaeba7851254de86b873fe851bc6906983c164c13bdf02de67a361946",
+    "src/agents.rs": "1ecb6eb70d682b084076c7019c5ed5301cd80c7656b36cb584ca1ddf4e8de63c",
+    "src/bonds.rs": "5932be9a878841c47455f8aac71ce5ea72f0f675b3cf7763ca5f66d337ee040f",
+    "src/brain.rs": "90187f0a813ab3e1f8ed980b4b2dfd68640e8ccb098cfc316a5e49f551ffa86f",
+    "src/campaign_tests.rs": "dff410a6114fcfc42b0bbbcb09dc69838cddd61445c3ca7f2d7c3c667b366514",
+    "src/challenge.rs": "bb053bc3b208c786b7c3c864788981641b2306a4a9904b9557825ec6b94ceab1",
+    "src/cloud.rs": "5fcd11e9862b663d3ee78266adfbc5fd744b1b6b0f96975361f1d1e9162c7ca1",
+    "src/contracts.rs": "64fb24e3f05431bc96fcf66875be9e11cd543319217a59384dcbeb2447773d04",
+    "src/field.rs": "e178d2d1b73623f42dbc9a87d0d3037acf695b71c723eee71dd3dd0477c9f32d",
+    "src/main.rs": "76eca1c63d637c9bc0b14fb91aaef5ee2f7c38b50c68a5272110e4ca8dd70d0a",
+    "src/rescue.rs": "8753d9bec36b341df091ca698adb2f95a568d1cb8d769a23dee963ceaaf930de",
+    "src/server.rs": "bd77828eaf3ff6b1d92abbc897abbe2f011f9549e4ba0e5f06aa430fe29477be",
+    "src/sim.rs": "8808f82c76a6a62e338f7dee4b374dcc4d99b11e9eae76cf0a95db36713c0cb3",
+    "src/storage.rs": "fd4a65e17780ff7859a41ce826cd4f4325e4ce0c43144337e40a2e390990830e",
+    "src/tests.rs": "d79b3bea007130e649bdf3489fc6441c717ac6f95bd53f1d8b845ec0d94e6b07",
+    "src/voyage.rs": "3b772c39ed10d8af92ee8ef04e075935de3dcc64b47928acc29673334dc45e64",
+    "src/works.rs": "77696dcf35f32b8c2790e2bc32c54b185bba114b0f1521103d34a433e1c7dc42",
+    "src/world.rs": "7793afa345a61b5f3284ebc41d25f7ecf84b6dc84a1fa40968b289818cfaec42",
+    "ui/index.html": "eb0e50ccb2e7a741ee562f2c7356defdbc88870ad14606f6a6f613b2f97dc6d3",
+    "ui/locale.js": "acad2ef89beb56919219b1dc0d1c0f558bfa2381ea2cac696ed750020430b770",
+    "ui/story.js": "634f44046c959920abaa6fa7e4a5ca41692d07aa302a01a115a3fd0cced772fe",
+    "ui/voyage.css": "3869f4d441ffd06f7706b31b5088f81b5514197a78efd08764c4487fe222e8b5",
+    "ui/voyage.js": "b16d76660714610d545401bf461186372e0264eec7903c66652c553db991cb21",
+    "tests/internal/balance.rs": "055174ab207a101405e199b2caeebedaae4c1583878def7ee30a32d1ec554bc0"
+  },
+  "rustTargetDependencies": [
+    {
+      "name": "autocfg 1.1.0",
+      "upstream": "https://github.com/cuviper/autocfg",
+      "declared": "Apache-2.0 OR MIT",
+      "notices": {
+        "LICENSE-APACHE": "954f335b8baf5e1a5748b3a1bf6eeb2ec0b28ae19813f02063d64be005765a76",
+        "LICENSE-MIT": "99afaa30c17801207692138b8a7d9f7522b52711dabb4cde25855dadc950e4c8"
+      }
+    },
+    {
+      "name": "base64 0.21.7",
+      "upstream": "https://github.com/marshallpierce/rust-base64",
+      "declared": "MIT OR Apache-2.0",
+      "notices": {
+        "LICENSE-APACHE": "954f335b8baf5e1a5748b3a1bf6eeb2ec0b28ae19813f02063d64be005765a76",
+        "LICENSE-MIT": "6a8da4c78c729176907b068222cc6e8e612b09c7345628c98cbceb22c0f06979"
+      }
+    },
+    {
+      "name": "bytes 1.5.0",
+      "upstream": "https://github.com/tokio-rs/bytes",
+      "declared": "MIT",
+      "notices": {
+        "LICENSE": "51f778ffff2c0705f0392f4202c932c7c93124850ced31abb7eef1e937da42c4"
+      }
+    },
+    {
+      "name": "cfg-if 1.0.0",
+      "upstream": "https://github.com/alexcrichton/cfg-if",
+      "declared": "MIT/Apache-2.0",
+      "notices": {
+        "LICENSE-APACHE": "954f335b8baf5e1a5748b3a1bf6eeb2ec0b28ae19813f02063d64be005765a76",
+        "LICENSE-MIT": "84e1bbfebd74e4196cfa0ea5cf58e677aa24b47c6661adbb19fb07920d089d1d"
+      }
+    },
+    {
+      "name": "encoding_rs 0.8.33",
+      "upstream": "https://github.com/hsivonen/encoding_rs",
+      "declared": "(Apache-2.0 OR MIT) AND BSD-3-Clause",
+      "notices": {
+        "LICENSE-APACHE": "283ea6cc2997a1a70da0049e09adf9317bb60ca1b51279b65196b83a69e1996b",
+        "LICENSE-MIT": "7dc2f64024477c92b147ae4a93bbcef90031b33ba0de6a84bd570d59e6c0688b",
+        "LICENSE-WHATWG": "b1d6d97b0476a82862312e776bd4f2b902fb6c53e46f28166ccd2f63b17d4f8a"
+      }
+    },
+    {
+      "name": "equivalent 1.0.1",
+      "upstream": "https://github.com/cuviper/equivalent",
+      "declared": "Apache-2.0 OR MIT",
+      "notices": {
+        "LICENSE-APACHE": "954f335b8baf5e1a5748b3a1bf6eeb2ec0b28ae19813f02063d64be005765a76",
+        "LICENSE-MIT": "4428cd87371acbd49f9f6380125492cd1e89df621d2fd7f55e30a0891f96a433"
+      }
+    },
+    {
+      "name": "fnv 1.0.7",
+      "upstream": "https://github.com/servo/rust-fnv",
+      "declared": "Apache-2.0 / MIT",
+      "notices": {
+        "LICENSE-APACHE": "954f335b8baf5e1a5748b3a1bf6eeb2ec0b28ae19813f02063d64be005765a76",
+        "LICENSE-MIT": "c48b7333c00b9776f5571ecaaabf73b9a5343b049bdad89ed05894b45cdc7cc5"
+      }
+    },
+    {
+      "name": "form_urlencoded 1.2.1",
+      "upstream": "https://github.com/servo/rust-url",
+      "declared": "MIT OR Apache-2.0",
+      "notices": {
+        "LICENSE-APACHE": "954f335b8baf5e1a5748b3a1bf6eeb2ec0b28ae19813f02063d64be005765a76",
+        "LICENSE-MIT": "33ed9a8ecf556f161ec5d7e8761712f404d082bf9eeb8f6085d43517b5938be4"
+      }
+    },
+    {
+      "name": "futures-channel 0.3.30",
+      "upstream": "https://github.com/rust-lang/futures-rs",
+      "declared": "MIT OR Apache-2.0",
+      "notices": {
+        "LICENSE-APACHE": "27480f391bd92f66f0261466abd9456bcd58a7d8552955af6d2acc051acec5af",
+        "LICENSE-MIT": "b420d8add23b5cf7663f17f012b06a4c16b722c5dd8fb049b285417214b5702e"
+      }
+    },
+    {
+      "name": "futures-core 0.3.30",
+      "upstream": "https://github.com/rust-lang/futures-rs",
+      "declared": "MIT OR Apache-2.0",
+      "notices": {
+        "LICENSE-APACHE": "27480f391bd92f66f0261466abd9456bcd58a7d8552955af6d2acc051acec5af",
+        "LICENSE-MIT": "b420d8add23b5cf7663f17f012b06a4c16b722c5dd8fb049b285417214b5702e"
+      }
+    },
+    {
+      "name": "futures-sink 0.3.30",
+      "upstream": "https://github.com/rust-lang/futures-rs",
+      "declared": "MIT OR Apache-2.0",
+      "notices": {
+        "LICENSE-APACHE": "27480f391bd92f66f0261466abd9456bcd58a7d8552955af6d2acc051acec5af",
+        "LICENSE-MIT": "b420d8add23b5cf7663f17f012b06a4c16b722c5dd8fb049b285417214b5702e"
+      }
+    },
+    {
+      "name": "futures-task 0.3.30",
+      "upstream": "https://github.com/rust-lang/futures-rs",
+      "declared": "MIT OR Apache-2.0",
+      "notices": {
+        "LICENSE-APACHE": "27480f391bd92f66f0261466abd9456bcd58a7d8552955af6d2acc051acec5af",
+        "LICENSE-MIT": "b420d8add23b5cf7663f17f012b06a4c16b722c5dd8fb049b285417214b5702e"
+      }
+    },
+    {
+      "name": "futures-util 0.3.30",
+      "upstream": "https://github.com/rust-lang/futures-rs",
+      "declared": "MIT OR Apache-2.0",
+      "notices": {
+        "LICENSE-APACHE": "27480f391bd92f66f0261466abd9456bcd58a7d8552955af6d2acc051acec5af",
+        "LICENSE-MIT": "b420d8add23b5cf7663f17f012b06a4c16b722c5dd8fb049b285417214b5702e"
+      }
+    },
+    {
+      "name": "h2 0.3.24",
+      "upstream": "https://github.com/hyperium/h2",
+      "declared": "MIT",
+      "notices": {
+        "LICENSE": "f5352eaa5597c02c95e541596fe44c4cd73ca822230bd7283287ebb8b5d56cda"
+      }
+    },
+    {
+      "name": "hashbrown 0.14.3",
+      "upstream": "https://github.com/rust-lang/hashbrown",
+      "declared": "MIT OR Apache-2.0",
+      "notices": {
+        "LICENSE-APACHE": "954f335b8baf5e1a5748b3a1bf6eeb2ec0b28ae19813f02063d64be005765a76",
+        "LICENSE-MIT": "ae9791f02f2bbe0ce17b434753af97be6e5284b6f8e9f22db3c1f0f11b2e015a"
+      }
+    },
+    {
+      "name": "http 0.2.11",
+      "upstream": "https://github.com/hyperium/http",
+      "declared": "MIT OR Apache-2.0",
+      "notices": {
+        "LICENSE-APACHE": "881c9fe2d29b216aac4499364653fda35310c7212321b54dc4f8af51fa1d5d36",
+        "LICENSE-MIT": "f47894ff9c86dc7e364e3c161a13b4b7414da6192b91d0eccf0161f944f753e5"
+      }
+    },
+    {
+      "name": "http-body 0.4.6",
+      "upstream": "https://github.com/hyperium/http-body",
+      "declared": "MIT",
+      "notices": {
+        "LICENSE": "3b279af1d87504293392d798c9532ec4e50a403a0b70724e5941a4668aeedfaf"
+      }
+    },
+    {
+      "name": "httparse 1.8.0",
+      "upstream": "https://github.com/seanmonstar/httparse",
+      "declared": "MIT/Apache-2.0",
+      "notices": {
+        "LICENSE-APACHE": "954f335b8baf5e1a5748b3a1bf6eeb2ec0b28ae19813f02063d64be005765a76",
+        "LICENSE-MIT": "acc71617022f8a042c0ccb568aee5320281265721ea362a9ecc062255b04e671"
+      }
+    },
+    {
+      "name": "httpdate 1.0.3",
+      "upstream": "https://github.com/pyfisch/httpdate",
+      "declared": "MIT OR Apache-2.0",
+      "notices": {
+        "LICENSE-APACHE": "793b7448f5beb1535d9197bd3d2fd2f167c22322e3457465eec50159d96d7858",
+        "LICENSE-MIT": "8ee77b53f70150c23a51858d303c3c53d250780a6e2b72d38f869826043e9bae"
+      }
+    },
+    {
+      "name": "hyper 0.14.28",
+      "upstream": "https://github.com/hyperium/hyper",
+      "declared": "MIT",
+      "notices": {
+        "LICENSE": "7e0fb74a3e54c63f6c7955349da19695f126db20e78d15b183617dbbabcc941d"
+      }
+    },
+    {
+      "name": "hyper-tls 0.5.0",
+      "upstream": "https://github.com/hyperium/hyper-tls",
+      "declared": "MIT/Apache-2.0",
+      "notices": {
+        "LICENSE-APACHE": "954f335b8baf5e1a5748b3a1bf6eeb2ec0b28ae19813f02063d64be005765a76",
+        "LICENSE-MIT": "ef31af832fed9fa9d86febbc8143a7e916482321e5de3675ef3620cbffa596d8"
+      }
+    },
+    {
+      "name": "idna 0.5.0",
+      "upstream": "https://github.com/servo/rust-url/",
+      "declared": "MIT OR Apache-2.0",
+      "notices": {
+        "LICENSE-APACHE": "954f335b8baf5e1a5748b3a1bf6eeb2ec0b28ae19813f02063d64be005765a76",
+        "LICENSE-MIT": "270843d8187195a62f779cd69500f5a249b1aa06733eed10c8b39ab8cda2a253"
+      }
+    },
+    {
+      "name": "indexmap 2.2.2",
+      "upstream": "https://github.com/indexmap-rs/indexmap",
+      "declared": "Apache-2.0 OR MIT",
+      "notices": {
+        "LICENSE-APACHE": "954f335b8baf5e1a5748b3a1bf6eeb2ec0b28ae19813f02063d64be005765a76",
+        "LICENSE-MIT": "4f2ac128e429d9646bf481baaa120eb561234f980503d337c710c06d0af6bbf9"
+      }
+    },
+    {
+      "name": "ipnet 2.9.0",
+      "upstream": "https://github.com/krisprice/ipnet",
+      "declared": "MIT OR Apache-2.0",
+      "notices": {
+        "LICENSE-APACHE": "9d8e882729a53481b83a5fba9da762bec38a289be159690c607a5375778331ee",
+        "LICENSE-MIT": "c935506fff2ef821003680006758f03bd869f1ae051b11c5879a0c24b0c07ecf"
+      }
+    },
+    {
+      "name": "itoa 1.0.10",
+      "upstream": "https://github.com/dtolnay/itoa",
+      "declared": "MIT OR Apache-2.0",
+      "notices": {
+        "LICENSE-APACHE": "85ad950cce8752f716dbf49be95b2639172cb49f291336d57f1fdc9989e38179",
+        "LICENSE-MIT": "30fefc3a7d6a0041541858293bcbea2dde4caa4c0a5802f996a7f7e8c0085652"
+      }
+    },
+    {
+      "name": "log 0.4.20",
+      "upstream": "https://github.com/rust-lang/log",
+      "declared": "MIT OR Apache-2.0",
+      "notices": {
+        "LICENSE-APACHE": "954f335b8baf5e1a5748b3a1bf6eeb2ec0b28ae19813f02063d64be005765a76",
+        "LICENSE-MIT": "14435fbcd271e2783f721b57b7bf4f6502c1379249a4300e0e5bb774686c2d90"
+      }
+    },
+    {
+      "name": "mime 0.3.17",
+      "upstream": "https://github.com/hyperium/mime",
+      "declared": "MIT OR Apache-2.0",
+      "notices": {
+        "LICENSE-APACHE": "954f335b8baf5e1a5748b3a1bf6eeb2ec0b28ae19813f02063d64be005765a76",
+        "LICENSE-MIT": "a302dc760d97dc623f8549327a3db1793dd22efc5cce07ec583c278c50b4c3b7"
+      }
+    },
+    {
+      "name": "mio 0.8.10",
+      "upstream": "https://github.com/tokio-rs/mio",
+      "declared": "MIT",
+      "notices": {
+        "LICENSE": "c804065b0956d00a65ce119456ec48ee456f5446b904b07ee85225ba5a88ce41"
+      }
+    },
+    {
+      "name": "native-tls 0.2.11",
+      "upstream": "https://github.com/sfackler/rust-native-tls",
+      "declared": "MIT/Apache-2.0",
+      "notices": {
+        "LICENSE-APACHE": "6dc0e068dcf3a5bc8e054205b85b7720e1d49265bbc64bf515d2cf79197df69a",
+        "LICENSE-MIT": "d826e1bb47ee79e25ec8ed74470f20e519c92e1836b0686dc1f13d017b696198"
+      }
+    },
+    {
+      "name": "num_cpus 1.16.0",
+      "upstream": "https://github.com/seanmonstar/num_cpus",
+      "declared": "MIT OR Apache-2.0",
+      "notices": {
+        "LICENSE-APACHE": "954f335b8baf5e1a5748b3a1bf6eeb2ec0b28ae19813f02063d64be005765a76",
+        "LICENSE-MIT": "564ce0e245f8032a53002325678723c3719a0a81acc243ae6cfe40c8692b7731"
+      }
+    },
+    {
+      "name": "once_cell 1.19.0",
+      "upstream": "https://github.com/matklad/once_cell",
+      "declared": "MIT OR Apache-2.0",
+      "notices": {
+        "LICENSE-APACHE": "954f335b8baf5e1a5748b3a1bf6eeb2ec0b28ae19813f02063d64be005765a76",
+        "LICENSE-MIT": "30fefc3a7d6a0041541858293bcbea2dde4caa4c0a5802f996a7f7e8c0085652"
+      }
+    },
+    {
+      "name": "percent-encoding 2.3.1",
+      "upstream": "https://github.com/servo/rust-url/",
+      "declared": "MIT OR Apache-2.0",
+      "notices": {
+        "LICENSE-APACHE": "954f335b8baf5e1a5748b3a1bf6eeb2ec0b28ae19813f02063d64be005765a76",
+        "LICENSE-MIT": "270843d8187195a62f779cd69500f5a249b1aa06733eed10c8b39ab8cda2a253"
+      }
+    },
+    {
+      "name": "pin-project-lite 0.2.13",
+      "upstream": "https://github.com/taiki-e/pin-project-lite",
+      "declared": "Apache-2.0 OR MIT",
+      "notices": {
+        "LICENSE-APACHE": "4bf96504d6e83ce5c6fc7167f1795d9ceaa68e70ab86bc5d08ab93184262bbbe",
+        "LICENSE-MIT": "30fefc3a7d6a0041541858293bcbea2dde4caa4c0a5802f996a7f7e8c0085652"
+      }
+    },
+    {
+      "name": "pin-utils 0.1.0",
+      "upstream": "https://github.com/rust-lang-nursery/pin-utils",
+      "declared": "MIT OR Apache-2.0",
+      "notices": {
+        "LICENSE-APACHE": "8348c9fe2fb74122288d01b62b79a292b71cc6b561cdceb8f2d46cc196a31e49",
+        "LICENSE-MIT": "e768d9875925100c3f72e0bb125813323829393f0e2ae5ac6b69ca5861aa2e16"
+      }
+    },
+    {
+      "name": "proc-macro2 1.0.78",
+      "upstream": "https://github.com/dtolnay/proc-macro2",
+      "declared": "MIT OR Apache-2.0",
+      "notices": {
+        "LICENSE-APACHE": "85ad950cce8752f716dbf49be95b2639172cb49f291336d57f1fdc9989e38179",
+        "LICENSE-MIT": "30fefc3a7d6a0041541858293bcbea2dde4caa4c0a5802f996a7f7e8c0085652"
+      }
+    },
+    {
+      "name": "quote 1.0.35",
+      "upstream": "https://github.com/dtolnay/quote",
+      "declared": "MIT OR Apache-2.0",
+      "notices": {
+        "LICENSE-APACHE": "85ad950cce8752f716dbf49be95b2639172cb49f291336d57f1fdc9989e38179",
+        "LICENSE-MIT": "30fefc3a7d6a0041541858293bcbea2dde4caa4c0a5802f996a7f7e8c0085652"
+      }
+    },
+    {
+      "name": "reqwest 0.11.24",
+      "upstream": "https://github.com/seanmonstar/reqwest",
+      "declared": "MIT OR Apache-2.0",
+      "notices": {
+        "LICENSE-APACHE": "5c3866f31ed28362d86aa475660b5bc4d8f064188261fbbfa421fab5da09198c",
+        "LICENSE-MIT": "09709ddd6d592a711b9fb748ccb39874cf3ec3d8e86ece418d472c09c3b34f6d"
+      }
+    },
+    {
+      "name": "rustls-pemfile 1.0.4",
+      "upstream": "https://github.com/rustls/pemfile",
+      "declared": "Apache-2.0 OR ISC OR MIT",
+      "notices": {
+        "LICENSE": "7c5c1249c53b754766a68f8fc06051ac89c135e6a12ea12fad35f746f0f60f14",
+        "LICENSE-APACHE": "954f335b8baf5e1a5748b3a1bf6eeb2ec0b28ae19813f02063d64be005765a76",
+        "LICENSE-ISC": "af6da3f3f6b4929e02f81fd890835fd6d70ffddae12a8d735c0d7f294ac5ffd7",
+        "LICENSE-MIT": "a3320aa8d192a02cc2c9f31ebcceb861d71b737acdff1397d0d8a49361e86e73"
+      }
+    },
+    {
+      "name": "ryu 1.0.16",
+      "upstream": "https://github.com/dtolnay/ryu",
+      "declared": "Apache-2.0 OR BSL-1.0",
+      "notices": {
+        "LICENSE-APACHE": "85ad950cce8752f716dbf49be95b2639172cb49f291336d57f1fdc9989e38179",
+        "LICENSE-BOOST": "8d8291caf1cee26d23acf3eb67c9f9a2d58f1c681b16a4fbe8cbfb9e3c0b5a9b"
+      }
+    },
+    {
+      "name": "schannel 0.1.23",
+      "upstream": "https://github.com/steffengy/schannel-rs",
+      "declared": "MIT",
+      "notices": {
+        "LICENSE.md": "1ecbb241444ad7feca24a4a99f13ffa757eef72e5f9eae08ba8d6ffb268c14fc"
+      }
+    },
+    {
+      "name": "serde 1.0.196",
+      "upstream": "https://github.com/serde-rs/serde",
+      "declared": "MIT OR Apache-2.0",
+      "notices": {
+        "LICENSE-APACHE": "85ad950cce8752f716dbf49be95b2639172cb49f291336d57f1fdc9989e38179",
+        "LICENSE-MIT": "30fefc3a7d6a0041541858293bcbea2dde4caa4c0a5802f996a7f7e8c0085652"
+      }
+    },
+    {
+      "name": "serde_derive 1.0.196",
+      "upstream": "https://github.com/serde-rs/serde",
+      "declared": "MIT OR Apache-2.0",
+      "notices": {
+        "LICENSE-APACHE": "85ad950cce8752f716dbf49be95b2639172cb49f291336d57f1fdc9989e38179",
+        "LICENSE-MIT": "30fefc3a7d6a0041541858293bcbea2dde4caa4c0a5802f996a7f7e8c0085652"
+      }
+    },
+    {
+      "name": "serde_json 1.0.113",
+      "upstream": "https://github.com/serde-rs/json",
+      "declared": "MIT OR Apache-2.0",
+      "notices": {
+        "LICENSE-APACHE": "85ad950cce8752f716dbf49be95b2639172cb49f291336d57f1fdc9989e38179",
+        "LICENSE-MIT": "30fefc3a7d6a0041541858293bcbea2dde4caa4c0a5802f996a7f7e8c0085652"
+      }
+    },
+    {
+      "name": "serde_urlencoded 0.7.1",
+      "upstream": "https://github.com/nox/serde_urlencoded",
+      "declared": "MIT/Apache-2.0",
+      "notices": {
+        "LICENSE-APACHE": "85ad950cce8752f716dbf49be95b2639172cb49f291336d57f1fdc9989e38179",
+        "LICENSE-MIT": "b5dae953242620882b4803d63538e87d69fd3ea38efed9754bfa9253bd03da41"
+      }
+    },
+    {
+      "name": "slab 0.4.9",
+      "upstream": "https://github.com/tokio-rs/slab",
+      "declared": "MIT",
+      "notices": {
+        "LICENSE": "12c7116c4425c559c9d7aed5cafbc1d4039286f17619ee2e6dd25f59728e679e"
+      }
+    },
+    {
+      "name": "socket2 0.5.5",
+      "upstream": "https://github.com/rust-lang/socket2",
+      "declared": "MIT OR Apache-2.0",
+      "notices": {
+        "LICENSE-APACHE": "954f335b8baf5e1a5748b3a1bf6eeb2ec0b28ae19813f02063d64be005765a76",
+        "LICENSE-MIT": "84e1bbfebd74e4196cfa0ea5cf58e677aa24b47c6661adbb19fb07920d089d1d"
+      }
+    },
+    {
+      "name": "syn 2.0.48",
+      "upstream": "https://github.com/dtolnay/syn",
+      "declared": "MIT OR Apache-2.0",
+      "notices": {
+        "LICENSE-APACHE": "85ad950cce8752f716dbf49be95b2639172cb49f291336d57f1fdc9989e38179",
+        "LICENSE-MIT": "30fefc3a7d6a0041541858293bcbea2dde4caa4c0a5802f996a7f7e8c0085652"
+      }
+    },
+    {
+      "name": "sync_wrapper 0.1.2",
+      "upstream": "https://github.com/Actyx/sync_wrapper",
+      "declared": "Apache-2.0",
+      "notices": {
+        "LICENSE": "4bf96504d6e83ce5c6fc7167f1795d9ceaa68e70ab86bc5d08ab93184262bbbe"
+      }
+    },
+    {
+      "name": "tinyvec 1.6.0",
+      "upstream": "https://github.com/Lokathor/tinyvec",
+      "declared": "Zlib OR Apache-2.0 OR MIT",
+      "notices": {
+        "LICENSE-APACHE.md": "283ea6cc2997a1a70da0049e09adf9317bb60ca1b51279b65196b83a69e1996b",
+        "LICENSE-MIT.md": "bccaa8b6c09f94e81f06696e179dbe058464bbdfbc823b6d49cada1d71e84ac3",
+        "LICENSE-ZLIB.md": "943f36fd309fb5ea67a82f577433f4ed3bc877e5b00f9b874e2f8b7f72bf0bdc"
+      }
+    },
+    {
+      "name": "tinyvec_macros 0.1.1",
+      "upstream": "https://github.com/Soveu/tinyvec_macros",
+      "declared": "MIT OR Apache-2.0 OR Zlib",
+      "notices": {
+        "LICENSE-APACHE.md": "fe1c9e29858fe97afdc7c88c8c59c232d30a3309e284e1765e28f240537c72c6",
+        "LICENSE-MIT.md": "d9ec1d89801f4ea76d05dbde2c3a09697c1b10001feeded1a2ae721321ff5aa6",
+        "LICENSE-ZLIB.md": "26d1e12fda78c82891263c8f1251bc22e629ef732c6ca4346fbfddc3594a0dd9"
+      }
+    },
+    {
+      "name": "tokio 1.36.0",
+      "upstream": "https://github.com/tokio-rs/tokio",
+      "declared": "MIT",
+      "notices": {
+        "LICENSE": "da057e0335f89225dc80f5ed3c0181c3624b62ce04f2d4fe90a1f601801f99d4"
+      }
+    },
+    {
+      "name": "tokio-macros 2.2.0",
+      "upstream": "https://github.com/tokio-rs/tokio",
+      "declared": "MIT",
+      "notices": {
+        "LICENSE": "012362360b6f118e5b1cb394afab83a7d4c37d9aeaa1a9cbd9dec80f8d06bcd4"
+      }
+    },
+    {
+      "name": "tokio-native-tls 0.3.1",
+      "upstream": "https://github.com/tokio-rs/tls",
+      "declared": "MIT",
+      "notices": {
+        "LICENSE": "c1e08ee9a7288bf649d6a78f6079006333df4212f5fcda85be1a0a451f71852d"
+      }
+    },
+    {
+      "name": "tokio-util 0.7.10",
+      "upstream": "https://github.com/tokio-rs/tokio",
+      "declared": "MIT",
+      "notices": {
+        "LICENSE": "da057e0335f89225dc80f5ed3c0181c3624b62ce04f2d4fe90a1f601801f99d4"
+      }
+    },
+    {
+      "name": "tower-service 0.3.2",
+      "upstream": "https://github.com/tower-rs/tower",
+      "declared": "MIT",
+      "notices": {
+        "LICENSE": "da6b30502badfa054473f2f0df66b8014e0636c1ccfe9725fc25efcde2b626ad"
+      }
+    },
+    {
+      "name": "tracing 0.1.40",
+      "upstream": "https://github.com/tokio-rs/tracing",
+      "declared": "MIT",
+      "notices": {
+        "LICENSE": "c1e08ee9a7288bf649d6a78f6079006333df4212f5fcda85be1a0a451f71852d"
+      }
+    },
+    {
+      "name": "tracing-core 0.1.32",
+      "upstream": "https://github.com/tokio-rs/tracing",
+      "declared": "MIT",
+      "notices": {
+        "LICENSE": "c1e08ee9a7288bf649d6a78f6079006333df4212f5fcda85be1a0a451f71852d"
+      }
+    },
+    {
+      "name": "try-lock 0.2.5",
+      "upstream": "https://github.com/seanmonstar/try-lock",
+      "declared": "MIT",
+      "notices": {
+        "LICENSE": "381f992f70f7089ddd7c450295f7a3c5e7ee776ded8771991281a6b146c5e5b9"
+      }
+    },
+    {
+      "name": "unicode-bidi 0.3.15",
+      "upstream": "https://github.com/servo/unicode-bidi",
+      "declared": "MIT OR Apache-2.0",
+      "notices": {
+        "LICENSE-APACHE": "954f335b8baf5e1a5748b3a1bf6eeb2ec0b28ae19813f02063d64be005765a76",
+        "LICENSE-MIT": "033a9383ff21d1e4811d98dd2e0081b0ba0d9c9a31d6c7ba9e63e3488479bf29"
+      }
+    },
+    {
+      "name": "unicode-ident 1.0.12",
+      "upstream": "https://github.com/dtolnay/unicode-ident",
+      "declared": "(MIT OR Apache-2.0) AND Unicode-DFS-2016",
+      "notices": {
+        "LICENSE-APACHE": "85ad950cce8752f716dbf49be95b2639172cb49f291336d57f1fdc9989e38179",
+        "LICENSE-MIT": "30fefc3a7d6a0041541858293bcbea2dde4caa4c0a5802f996a7f7e8c0085652",
+        "LICENSE-UNICODE": "3fb017459cc69d26728ed955a787345bdd3c37ef0624d6d99d3e94aa04c90765"
+      }
+    },
+    {
+      "name": "unicode-normalization 0.1.22",
+      "upstream": "https://github.com/unicode-rs/unicode-normalization",
+      "declared": "MIT/Apache-2.0",
+      "notices": {
+        "LICENSE-APACHE": "954f335b8baf5e1a5748b3a1bf6eeb2ec0b28ae19813f02063d64be005765a76",
+        "LICENSE-MIT": "033a9383ff21d1e4811d98dd2e0081b0ba0d9c9a31d6c7ba9e63e3488479bf29"
+      }
+    },
+    {
+      "name": "url 2.5.0",
+      "upstream": "https://github.com/servo/rust-url",
+      "declared": "MIT OR Apache-2.0",
+      "notices": {
+        "LICENSE-APACHE": "954f335b8baf5e1a5748b3a1bf6eeb2ec0b28ae19813f02063d64be005765a76",
+        "LICENSE-MIT": "270843d8187195a62f779cd69500f5a249b1aa06733eed10c8b39ab8cda2a253"
+      }
+    },
+    {
+      "name": "want 0.3.1",
+      "upstream": "https://github.com/seanmonstar/want",
+      "declared": "MIT",
+      "notices": {
+        "LICENSE": "f7dfffe03f9faba8e83911d59bbf459371a0fe8d18f6c84f71d5386030fba26c"
+      }
+    },
+    {
+      "name": "windows-sys 0.48.0",
+      "upstream": "https://github.com/microsoft/windows-rs",
+      "declared": "MIT OR Apache-2.0",
+      "notices": {
+        "license-apache-2.0": "783829b43aacb86cb8e6cedcd777210c13f2081aae94419cc7a30e112977d488",
+        "license-mit": "ff82c90f84945c60601e96b43246009b9bc589f3ebe1cd8a0fd39a3520d8c310"
+      }
+    },
+    {
+      "name": "windows-sys 0.52.0",
+      "upstream": "https://github.com/microsoft/windows-rs",
+      "declared": "MIT OR Apache-2.0",
+      "notices": {
+        "license-apache-2.0": "783829b43aacb86cb8e6cedcd777210c13f2081aae94419cc7a30e112977d488",
+        "license-mit": "ff82c90f84945c60601e96b43246009b9bc589f3ebe1cd8a0fd39a3520d8c310"
+      }
+    },
+    {
+      "name": "windows-targets 0.48.5",
+      "upstream": "https://github.com/microsoft/windows-rs",
+      "declared": "MIT OR Apache-2.0",
+      "notices": {
+        "license-apache-2.0": "783829b43aacb86cb8e6cedcd777210c13f2081aae94419cc7a30e112977d488",
+        "license-mit": "ff82c90f84945c60601e96b43246009b9bc589f3ebe1cd8a0fd39a3520d8c310"
+      }
+    },
+    {
+      "name": "windows-targets 0.52.0",
+      "upstream": "https://github.com/microsoft/windows-rs",
+      "declared": "MIT OR Apache-2.0",
+      "notices": {
+        "license-apache-2.0": "783829b43aacb86cb8e6cedcd777210c13f2081aae94419cc7a30e112977d488",
+        "license-mit": "ff82c90f84945c60601e96b43246009b9bc589f3ebe1cd8a0fd39a3520d8c310"
+      }
+    },
+    {
+      "name": "windows_x86_64_msvc 0.48.5",
+      "upstream": "https://github.com/microsoft/windows-rs",
+      "declared": "MIT OR Apache-2.0",
+      "notices": {
+        "license-apache-2.0": "783829b43aacb86cb8e6cedcd777210c13f2081aae94419cc7a30e112977d488",
+        "license-mit": "ff82c90f84945c60601e96b43246009b9bc589f3ebe1cd8a0fd39a3520d8c310"
+      }
+    },
+    {
+      "name": "windows_x86_64_msvc 0.52.0",
+      "upstream": "https://github.com/microsoft/windows-rs",
+      "declared": "MIT OR Apache-2.0",
+      "notices": {
+        "license-apache-2.0": "783829b43aacb86cb8e6cedcd777210c13f2081aae94419cc7a30e112977d488",
+        "license-mit": "ff82c90f84945c60601e96b43246009b9bc589f3ebe1cd8a0fd39a3520d8c310"
+      }
+    },
+    {
+      "name": "winreg 0.50.0",
+      "upstream": "https://github.com/gentoo90/winreg-rs",
+      "declared": "MIT",
+      "notices": {
+        "LICENSE": "d9ba37d9bbdf711b0de66cd3b200142b10b7038e573fb869d535a27ce41165ec"
+      }
+    }
+  ],
+  "desktopPackages": [
+    {
+      "name": "microsoft.netcore.app.runtime.win-x64/8.0.21",
+      "upstream": "https://www.nuget.org/packages/microsoft.netcore.app.runtime.win-x64/8.0.21",
+      "notices": {
+        "LICENSE.TXT": "ae48df11a335dc1a615f4f938b69cba73bcf4485c4f97af49b38efb0f216353b",
+        "THIRD-PARTY-NOTICES.TXT": "8f7a32a3161a234d4f4781ba690bc5e84023819cda871fc5c53acb3bfd56f2f2"
+      }
+    },
+    {
+      "name": "microsoft.windowsdesktop.app.runtime.win-x64/8.0.21",
+      "upstream": "https://www.nuget.org/packages/microsoft.windowsdesktop.app.runtime.win-x64/8.0.21",
+      "notices": {
+        "LICENSE": "ae48df11a335dc1a615f4f938b69cba73bcf4485c4f97af49b38efb0f216353b"
+      }
+    },
+    {
+      "name": "microsoft.web.webview2/1.0.3650.58",
+      "upstream": "https://www.nuget.org/packages/microsoft.web.webview2/1.0.3650.58",
+      "notices": {
+        "LICENSE.txt": "0af8f1b807512aae39c2ac1aa4d0cae65cabecb6fd554b8439a5162a0d6eca55",
+        "NOTICE.txt": "ee9973a1c8ac4f0a7946197ebc458ed5fe3218f8b16707994599ca33be770de7"
+      }
+    }
+  ],
+  "assets": [
+    {
+      "source": "ui/index.html",
+      "kind": "Canvas terrain, portraits, trees, weather, sprites and routes"
+    },
+    {
+      "source": "ui/voyage.js",
+      "kind": "Canvas story banners, Web Audio sound effects, music and wave synthesis"
+    },
+    {
+      "source": "ui/story.js",
+      "kind": "Bilingual story and survey text"
+    },
+    {
+      "source": "ui/locale.js",
+      "kind": "UI translations"
+    },
+    {
+      "source": "ui/voyage.css + ui/index.html",
+      "kind": "OS font references only",
+      "families": [
+        "Microsoft Yahei UI",
+        "STSong",
+        "Georgia",
+        "monospace",
+        "sans-serif",
+        "serif"
+      ]
+    }
+  ],
+  "bundledModels": [],
+  "manualRightsReview": "pending"
+}

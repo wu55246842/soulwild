@@ -1,0 +1,110 @@
+{
+  "snapshot": "c333eba7cb311783477f416d27138967a28516701cd78466e39898611f83354d",
+  "files": 174,
+  "engine": "9be413dae29881d664d5a9d3ae4f69446bef65bc56957c6aa8cddb726cbca69a",
+  "commands": [
+    [
+      "cargo",
+      "fmt",
+      "--check"
+    ],
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "--release",
+      "--locked",
+      "--quiet",
+      "-j",
+      "1"
+    ],
+    [
+      "node",
+      "tests/ui.cjs"
+    ],
+    [
+      "node",
+      "tests/trace-ui.cjs"
+    ],
+    [
+      "python",
+      "-B",
+      "tests/check_long_run.py"
+    ],
+    [
+      "python",
+      "-B",
+      "tests/check_watch.py"
+    ],
+    [
+      "python",
+      "-B",
+      "tests/check_guild.py"
+    ],
+    [
+      "python",
+      "knowledge_base/build.py",
+      "--check"
+    ],
+    [
+      "node",
+      "tests/audio.cjs",
+      "--sampler"
+    ],
+    [
+      "python",
+      "-B",
+      "tests/check_pledges.py"
+    ],
+    [
+      "node",
+      "tests/scenes.cjs",
+      "--sheet"
+    ],
+    [
+      "python",
+      "-B",
+      "tests/check_delivery.py"
+    ],
+    [
+      "python",
+      "-B",
+      "tests/policy/campaign.py",
+      "--check"
+    ],
+    [
+      "python",
+      "-B",
+      "tests/policy/campaign.py"
+    ],
+    [
+      "dotnet",
+      "restore",
+      "desktop/Soulwild.csproj",
+      "--source",
+      "empty-feed",
+      "--locked-mode",
+      "--nologo"
+    ],
+    [
+      "dotnet",
+      "publish",
+      "desktop/Soulwild.csproj",
+      "-c",
+      "Release",
+      "--no-restore",
+      "--nologo",
+      "-o",
+      "target/desktop"
+    ]
+  ],
+  "preexistingTarget": false,
+  "privateSaveRequired": false,
+  "offlineCargoCache": true,
+  "cleanHardware": false,
+  "launcherCompiled": true,
+  "launcherTested": false,
+  "mediaReproduced": true,
+  "offlineNugetCache": true,
+  "campaignReproduced": true
+}

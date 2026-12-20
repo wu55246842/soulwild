@@ -1,0 +1,108 @@
+{
+  "archive": "c048e71e6be4d794aeea5aca60a2615049465b2e903378af8ad338c75ebf2bbd",
+  "engine": "d7910decb297c7bc069a31c41b9e63b0c3ea41a8fe01754c0d66fae5b6a88995",
+  "mode": "mock-dom-real-engine",
+  "fixtureSurplus": true,
+  "scripts": {
+    "port_ui.py": "5b2bfa1e05d8d5d87ecdb30e9d30e068c21fc6e9b6026b4b42d004564d9bfb10",
+    "port_ui.cjs": "ae639c079bf1578e1b88fb204f2e7f6a1d0b1760c5471b4604bafb0c0fd1c864",
+    "port_receipt.cjs": "02efb6772856fe8d9c47a64c53342c2bab04a94dc5b92c38644f835942d02d46",
+    "dom.cjs": "d331eb9c76da006d9ab92df29c394e9dca8b162b597f2a1cd2e2bb0f79488cd8",
+    "upgrade.py": "98eaee151976484b7fe6b2faf0990810f9594bd28aabd39ce39069fa8c398363"
+  },
+  "runs": [
+    {
+      "lang": "zh",
+      "host": "\u5c0f\u6ee1",
+      "accepted": 5,
+      "cancelled": 5,
+      "receipts": 5,
+      "hometown": 3,
+      "assigned": 8,
+      "assignmentCancellations": 8,
+      "saveFailure": true,
+      "refused": 6,
+      "reload": true,
+      "first": {
+        "amount": [
+          0,
+          2,
+          2,
+          21,
+          24,
+          40
+        ],
+        "pilot": true,
+        "port": 4,
+        "stocked": 0,
+        "tick": 3960,
+        "treated": 0,
+        "trust": 1
+      },
+      "review": true,
+      "cleanSeason": true
+    },
+    {
+      "lang": "en",
+      "host": "\u5c0f\u6ee1",
+      "accepted": 5,
+      "cancelled": 5,
+      "receipts": 5,
+      "hometown": 3,
+      "assigned": 8,
+      "assignmentCancellations": 8,
+      "saveFailure": true,
+      "refused": 6,
+      "reload": true,
+      "first": {
+        "amount": [
+          0,
+          2,
+          2,
+          21,
+          24,
+          40
+        ],
+        "pilot": true,
+        "port": 4,
+        "stocked": 0,
+        "tick": 3960,
+        "treated": 0,
+        "trust": 1
+      },
+      "review": true,
+      "cleanSeason": true
+    },
+    {
+      "lang": "en",
+      "host": "Man",
+      "accepted": 5,
+      "cancelled": 5,
+      "receipts": 5,
+      "hometown": 3,
+      "assigned": 8,
+      "assignmentCancellations": 8,
+      "saveFailure": true,
+      "refused": 6,
+      "reload": true,
+      "first": {
+        "amount": [
+          0,
+          2,
+          2,
+          21,
+          24,
+          40
+        ],
+        "pilot": true,
+        "port": 4,
+        "stocked": 0,
+        "tick": 3960,
+        "treated": 0,
+        "trust": 1
+      },
+      "review": true,
+      "cleanSeason": true
+    }
+  ]
+}

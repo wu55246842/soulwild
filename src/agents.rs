@@ -1,0 +1,91 @@
+//! Per-traveler observation boundary for both local and remote policies.
+use crate::{
+    brain,
+    sim::{Game, Mind},
+};
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TurnKey {
+    generation: u64,
+    instance: Option<String>,
+    traveler: u32,
+    revision: u64,
+    completed: Option<u64>,
+    pledge_version: Option<u32>,
+    stage: Option<(u32, bool, Option<usize>)>,
+    expires: u64,
+}
+impl TurnKey {
+    pub fn issue(g: &Game, i: usize, generation: u64) -> Self {
+        Self {
+            generation,
+            instance: g.voyage.as_ref().map(|v| v.id.clone()),
+            traveler: g.agents[i].id,
+            revision: g.agents[i].revision,
+            completed: g.voyage.as_ref().map(|_| g.agents[i].decisions),
+            pledge_version: g.voyage.as_ref().and_then(|v| v.promise_version()),
+            stage: g
+                .voyage
+                .as_ref()
+                .map(|v| (v.revision, v.waiting, v.watch().map(|r| r.moves.len()))),
+            expires: g.tick + 100,
+        }
+    }
+    pub fn accepts(&self, g: &Game, i: usize, generation: u64) -> bool {
+        i < g.agents.len()
+            && g.speed != 0
+            && g.tick <= self.expires
+            && generation == self.generation
+            && self.traveler == g.agents[i].id
+            && self.revision == g.agents[i].revision
+            && self.completed.map_or(true, |d| d == g.agents[i].decisions)
+            && self.pledge_version == g.voyage.as_ref().and_then(|v| v.promise_version())
+            && self.instance.as_deref() == g.voyage.as_ref().map(|v| v.id.as_str())
+            && self.stage
+                == g.voyage
+                    .as_ref()
+                    .map(|v| (v.revision, v.waiting, v.watch().map(|r| r.moves.len())))
+            && !g.voyage.as_ref().is_some_and(|v| v.busy(i))
+    }
+}
+pub struct View {
+    pub key: TurnKey,
+    pub observation: String,
+}
+impl View {
+    pub fn build(g: &Game, i: usize, generation: u64, regional: bool) -> Self {
+        let a = &g.agents[i];
+        let mut observation = if regional {
+            brain::island_report(g, i)
+        } else {
+            brain::observation(a)
+        };
+        if let Some(v) = &g.voyage {
+            for k in 0..5 {
+                if v.risk(k, g.tick) {
+                    observation.push_str(&format!(
+                        " 岛{}预警：{}。",
+                        k + 1,
+                        [
+                            "全岛海路绕行",
+                            "寒潮缺药",
+                            "矿道塌方缺铜",
+                            "侵蚀缺木",
+                            "暗礁绕行"
+                        ][k]
+                    ));
+                }
+            }
+            if !regional {
+                observation.push_str(&v.recall(i));
+            }
+            observation.push_str(&format!(
+                "\n允许目标 {:?}。",
+                Mind::allowed_goals(&a.persona)
+            ));
+        }
+        Self {
+            key: TurnKey::issue(g, i, generation),
+            observation,
+        }
+    }
+}

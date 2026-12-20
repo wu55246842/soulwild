@@ -1,0 +1,18 @@
+{
+  "Soulwild-0.8.5-preview.zip": {
+    "sha256": "2887dde1d5b5c57497765b99d6da4a14e9bc1fde29dfe26cd75734a049d86a39",
+    "files": 6
+  },
+  "Soulwild-0.8.5-preview-field-kit.zip": {
+    "sha256": "65e74a969675b82a46de21bf600352d2a290802a8d80eccaec83d4b2f4cc2e1f",
+    "files": 7
+  },
+  "Soulwild-0.8.5-preview-crossing.zip": {
+    "sha256": "83795aea7391b55e5084b7a4e9de10fb2bbe5ddefba287a0d05545b5c347e741",
+    "files": 8
+  },
+  "Soulwild-0.8.5-preview-source.zip": {
+    "sha256": "ae5a60a42714b32e09690a13c9c4c6956e03e8ae82eb56e3bff06fa84b659131",
+    "files": 212
+  }
+}

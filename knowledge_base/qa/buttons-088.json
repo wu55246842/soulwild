@@ -1,0 +1,41 @@
+{
+  "archive": "dcbda821b7c0f8ff37991516f74e39c87c683e8e19ff1426203c96e0c733cfc7",
+  "engine": "e26c95ff938fdae98498fca3350de6b9b6d4b0eeb367dc5b00ecc5541832c1e5",
+  "mode": "mock-dom-real-engine",
+  "fixtureSurplus": true,
+  "scripts": {
+    "fair_ui.py": "49bd3e3fc92c886c6adb3396b734cf7f61fb487eb74123ab4bf39ab0406a24ef",
+    "fair_ui.cjs": "9d5657261d81ff2b6568bee0be60b27371633d4714ebc10b450a24d911d1ee0b",
+    "dom.cjs": "d331eb9c76da006d9ab92df29c394e9dca8b162b597f2a1cd2e2bb0f79488cd8",
+    "upgrade.py": "98eaee151976484b7fe6b2faf0990810f9594bd28aabd39ce39069fa8c398363"
+  },
+  "runs": [
+    {
+      "lang": "zh",
+      "host": "\u5c0f\u6ee1",
+      "accepted": 5,
+      "cancelled": 5,
+      "receipts": 5,
+      "hometown": 3,
+      "reload": true
+    },
+    {
+      "lang": "en",
+      "host": "\u5c0f\u6ee1",
+      "accepted": 5,
+      "cancelled": 5,
+      "receipts": 5,
+      "hometown": 3,
+      "reload": true
+    },
+    {
+      "lang": "en",
+      "host": "Man",
+      "accepted": 5,
+      "cancelled": 5,
+      "receipts": 5,
+      "hometown": 3,
+      "reload": true
+    }
+  ]
+}

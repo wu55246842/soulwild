@@ -1,0 +1,25 @@
+Windows x64 　0.8.9 　离线试玩版 / Offline playtest
+
+升级前先退出游戏，完整复制 %LOCALAPPDATA%\Soulwild\saves，保留旧版原程序。本版保存旅程会升级到格式 15。回退程序前先还原旧存档副本。0.8.6 的安装管理器不能安装此包。请解压到新目录，双击 Soulwild.exe。
+Exit the game and copy the entire %LOCALAPPDATA%\Soulwild\saves directory before upgrading. Keep your old game. Campaigns saved here use format 15. Restore your old copy before rolling back. The 0.8.6 manager does not install this build. Extract to a new folder and open Soulwild.exe.
+
+港务站。完整旅程通关后，公仓自动收入存到 480 金、120 粮、60 药，每人存到 480 金。超过目标的新收入用于港务，保留原有积蓄、采购、手动委托酬金和押金。每日 07 时按需轮换。暂停后在结局或集市选择「查看收支与调度」来指定受助港。当天港务满 24 金，下一天前往该港的旅人、委托和粮船免去风暴额外等待。互助会另行自愿加入，保留额不同。
+Harbor services. After a full voyage, passive income fills shared reserves to 480 gold, 120 food and 60 herbs and each wallet to 480 gold. Only new surplus goes to services. Existing savings, purchases, delivery pay and refunds are kept. At 07:00 one port is served according to need. Pause and use View accounts & assign port at Market or the epilogue to change the destination. With 24 gold in one settlement, a pilot removes storm delays for travelers and shipments bound for that port for one day. Guild membership remains optional and has separate reserves.
+
+五港灯会。完整旅程通关后，在结局或集市暂停比较。选一个港口和愿意助人的空闲旅人。长桌宴补港粮与主持人体力，义诊夜开放诊所、接诊并恢复主持人生命。每港一次，五港点亮后下季有礼物。公账需保留 90 金、24 粮、12 药。物资不足可先继续自由生活，或到集市补货。灯会不会扣个人钱包。旧版累计照护人数无法追溯重算。
+Lantern circuit. After a full voyage, pause at the epilogue or Market. Pick a port and a free traveler willing to help. A feast stocks local food and restores host energy. Clinic night opens a clinic, treats patients and restores host HP. Once per port. Light all five for a gift next season. Keep 90 gold, 24 food and 12 herbs in shared reserves. Restock through free play or Market. Personal wallets are untouched. Care totals from earlier builds cannot be reconstructed.
+
+潮邮。在完整旅程的主动模式中，第 1、11、18 幕选择一名旅人送信。比较预计到达步数、期限和回礼。途中收到旗语时决定是否改港或消耗一份公仓铜矿点灯。选择主线会跳过尚未派出的信。分别在第 10、19、19 幕决定后查收。
+Tide Post. In a full Guided voyage, send a courier at events 1, 11 and 18. Check the arrival estimate, deadline and return cargo. At the signal, you can redirect or spend one shared ore on a light. A story choice skips an unsent letter. Look for replies after your decisions at events 10, 19 and 19.
+
+保存中断后，请先复制整个 saves 目录。若出现「找回中断进度」，核对步数后再恢复。直接读取旧进度会把未提交文件另存为 preserved 副本，菜单将不再显示找回按钮。若电脑意外重启，请停止测试，先排查设备稳定性。
+After an interrupted save, copy the entire saves directory first. Check the step count before choosing Recover interrupted save. Loading normally archives the pending file as a preserved copy and removes the recovery option. Stop testing if the computer restarts unexpectedly and investigate device stability first.
+
+绿太阳巡诊。在完整旅程的主动模式中，第 2、10、19 幕可以为当地队伍安排两个班次。点击「试排两班」先比较，不扣物资。每位旅人只能协调一港，确认首班时三港同时登记新病人。主线选择会结束排班，错过一班也能继续。旁观默认跳过。
+Green Sun rounds. In a full Guided voyage, open Plan two shifts at events 2, 10 and 19. Compare plans for free. Choose a different helper and port each time. Confirming the first shift adds new patients at all three ports. A story choice ends the rota, even with unused shifts. Auto skips this activity.
+
+照护免费，送药消耗一份公仓药草，搭棚需要两份木材并开放诊所。提前搭棚可能影响修船备料。让同一人回访能计入盟约援助。搭棚后最先完成同人回访的港口，下季保留诊所，信任 +4。
+Care is free. Herbs cost one shared herb. Building a clinic costs two timber, which may leave less for the skiff. A returning helper counts toward the alliance. The first field clinic with a returning helper remains open next season with +4 trust.
+
+如果启动时提示目录恢复中断，请先将 %LOCALAPPDATA%\Soulwild 整个目录备份到别处，使用进行该次恢复的旧管理器「继续恢复」。请保留 restore.pending。此提示与游戏中单个槽位的找回按钮相互独立。
+If startup reports an interrupted folder restore, first copy all of %LOCALAPPDATA%\Soulwild somewhere safe. Use Resume recovery in the manager that started the restore. Keep restore.pending. The in-game option to recover an individual interrupted save is separate.

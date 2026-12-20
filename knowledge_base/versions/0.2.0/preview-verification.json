@@ -1,0 +1,44 @@
+{
+  "version": "0.2.0-preview",
+  "archive": "107f46fa692a99d9fd1fa6590fb7d2be04f18d34ef42cac6b7d6ee8835b9ddaa",
+  "engine": "6161321dc001227ee15f85e289c41804d984f23ab167df9c4056f2628390f31c",
+  "filesVerified": 6,
+  "httpEvents": 24,
+  "surveys": 6,
+  "campaignCases": 72,
+  "lateByDifficulty": [
+    3,
+    20,
+    53
+  ],
+  "branchesVerified": 4,
+  "cloudCalls": 0,
+  "migrationAndRollback": [
+    1,
+    2,
+    1,
+    2
+  ],
+  "mockDomRoutes": [
+    "zh",
+    "en"
+  ],
+  "lettersDelivered": 6,
+  "restoredTick": 108,
+  "dependencyNoticeGroups": 73,
+  "endurance": [
+    {
+      "status": "in-progress",
+      "seconds": 481,
+      "samples": 5,
+      "sameProcess": true,
+      "moving": true,
+      "maxGapSeconds": 300,
+      "maxPrivateBytes": 5152768,
+      "medianPrivateBytes": 5079040,
+      "lastTick": 4063,
+      "events": 24
+    }
+  ],
+  "commercialReleaseApproved": false
+}

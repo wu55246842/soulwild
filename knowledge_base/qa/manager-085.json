@@ -1,0 +1,77 @@
+{
+  "timeUTC": "2026-12-20T12:22:29.775242+00:00",
+  "version": "0.8.5-preview-r2",
+  "sha256": "0b2af8ba76cad860e58e269511148fe7be5e95a1d538176c19e83bcee2ec5cd5",
+  "bytes": 68873728,
+  "archives": {
+    "0.8.5-preview-r2": "247f15660fa8bd5b0c5201f26af48e81849378546887b6106bda48352fbc75ab",
+    "0.8.4-preview": "79fb8be59f55455e71290be7295de72105cac49ad0a8a2e0b2359588e7e61e6b"
+  },
+  "scripts": {
+    "build.py": "625f105f8d7372e11ab9d2a62d25dd7abbc597bb45c2c50f304088226389daa2",
+    "Manager.cs": "608a3c21c09a7ad3bd062aff8a0a23d1451a65fa77be4cfa1863133f4e37bf3b",
+    "package.py": "e1ec30b0c022fabf62917460599175c29df8cd0ca0bcd299e4d4f1ea87aa6dba",
+    "recovery.py": "5069235c370f92a93ab2b732144b8a3c2b64b872f4c3c41e55ee3167676d50c6",
+    "test_manager.py": "1e04a20a0aaa2b0291017aec88a3bfcb55214dde1c484210416240f1c9d7662b"
+  },
+  "events": {
+    "emptyBackup": "refused",
+    "oldInstall": "ok",
+    "runningGame": "refused",
+    "interruptBeforeCommit": "refused",
+    "upgrade": "ok",
+    "verify": "ok",
+    "launcherBusy": "refused",
+    "downgrade": "refused",
+    "missingDetected": "refused",
+    "repair": "ok",
+    "modifiedDetected": "refused",
+    "replaceCorrupt": "ok",
+    "unexpectedFileUpdate": "refused",
+    "unexpectedFileRemoval": "refused",
+    "manualBackup": "ok",
+    "corruptBackup": "refused",
+    "pathRejected": "refused",
+    "unknownSaveFile": "refused",
+    "rollbackSaves": "ok",
+    "removeForRollback": "ok",
+    "oldReinstall": "ok",
+    "newReinstall": "ok",
+    "returnSaves": "ok",
+    "remove": "ok",
+    "fresh": "ok",
+    "finalCleanup": "ok"
+  },
+  "slots": 3,
+  "schemas": [
+    10,
+    11
+  ],
+  "starts": 5,
+  "desktopEngine": true,
+  "uiTested": false,
+  "realProfile": false,
+  "modelCalls": 0,
+  "releaseApproved": false,
+  "original": {
+    "world.json": "ad95d722a4b664a003eefc2ce74314535e0c826242b2df881024ca52a3bb8193",
+    "world.slot1.bak1": "1bae7b2b8d3b474534d66355d1b70db56c864e4f7f0ea16066cd734ad1686489",
+    "world.slot1.json": "1c5129a8d10e076ef1c035badff6d340a4d2388a10949f6c9da580b474ff0302",
+    "world.slot2.bak1": "7b36ed0e26c1349083dec76736f5a2f3e6591e1777be3eddda8cf61ae6dfffdf",
+    "world.slot2.json": "bf16d1cc00c3340417515f7da325005b8661031de4ad4400190b671d9874bfb3",
+    "world.slot3.bak1": "edc48234c60686303851f28ae76aeb42a764dd3672f48d0a8687d74c158a3ace",
+    "world.slot3.json": "82a22b6e21cac0ba8605a7551717d961755ed07540adaf666eec84eef90fc16b"
+  },
+  "updated": {
+    "world.json": "ad95d722a4b664a003eefc2ce74314535e0c826242b2df881024ca52a3bb8193",
+    "world.slot1.bak1": "d2c500fff855c50612e3b604b5d8d83b7c5025adfffd850a668a38b41d956a03",
+    "world.slot1.bak2": "1c5129a8d10e076ef1c035badff6d340a4d2388a10949f6c9da580b474ff0302",
+    "world.slot1.json": "b3b44e8c32908cc1347dddcf9528f5041f71a4c5d1edd3a17bf53c617d3e013d",
+    "world.slot2.bak1": "324b020783ad6134da726020ad59fdc84cddc6d286c13d37d5ceeaadcf7a605e",
+    "world.slot2.bak2": "bf16d1cc00c3340417515f7da325005b8661031de4ad4400190b671d9874bfb3",
+    "world.slot2.json": "61fef911ef0b101d65f239f47dd9f120940836e5bfbccf2bf194c5d63cb23ea7",
+    "world.slot3.bak1": "81c7fbc3ebaa09a5141ccf9130c289298f54ab51f4af3f9dc6359aeb9ecdb789",
+    "world.slot3.bak2": "82a22b6e21cac0ba8605a7551717d961755ed07540adaf666eec84eef90fc16b",
+    "world.slot3.json": "b975d002f504a30d5d1e4843f89a45cb47f8326bc1c7e4afdd81d3cdec0b69d5"
+  }
+}

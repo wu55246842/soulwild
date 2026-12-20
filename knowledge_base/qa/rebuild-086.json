@@ -1,0 +1,76 @@
+{
+  "script": "5c2c9bb5f2c4f0ba2d031a4ab04351d78218f8c64d5f68f42ad1c8439f7156c3",
+  "snapshot": "eaf8eb463aaf0cd36cf9d162ac12f1926fd63dba782ed6ad94d53d11624523ee",
+  "sourceFiles": 44,
+  "actual": {
+    "Engine.exe": "995091f273e4053e3a06bc5d8cec1a316e120e41e0f91f07f8f09a5b5105ac2c",
+    "Soulwild.exe": "fb274fa44ffd199ce4f5c19463e225475bb883f5d27e9218a99ec2bfd8c5f7f6"
+  },
+  "identical": {
+    "Engine.exe": false,
+    "Soulwild.exe": true
+  },
+  "versions": [
+    "0.8.6-preview",
+    "0.8.6.0"
+  ],
+  "tests": [
+    {
+      "threads": 1,
+      "exit": 0,
+      "passed": true
+    },
+    {
+      "threads": 4,
+      "exit": 0,
+      "passed": true
+    },
+    {
+      "threads": "default",
+      "exit": 0,
+      "passed": true
+    },
+    {
+      "threads": "default",
+      "exit": 0,
+      "passed": true
+    },
+    {
+      "threads": "default",
+      "exit": 0,
+      "passed": true
+    }
+  ],
+  "comparison": {
+    "offsets": [
+      248,
+      5405908
+    ],
+    "original": 1797770286,
+    "rebuilt": 1797771170,
+    "equalOutsideTimestampBytes": true
+  },
+  "previousRun": "0xc0000374 during parallel cargo test",
+  "desktopEngine": true,
+  "startedLauncher": false,
+  "windowsCleanMachine": false,
+  "runs": [
+    {
+      "lang": "zh",
+      "tick": 2958,
+      "ending": 0,
+      "events": 24,
+      "apiCalls": 0
+    },
+    {
+      "lang": "en",
+      "tick": 2974,
+      "ending": 2,
+      "events": 24,
+      "apiCalls": 0
+    }
+  ],
+  "matchedVisits": 12,
+  "offlineCaches": true,
+  "approved": false
+}

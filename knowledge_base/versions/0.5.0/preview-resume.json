@@ -1,0 +1,15 @@
+{
+  "engine": "2c9f9cc44800aff27625796358732d7ca6d9bafa6b0030ee2a6ac86fdf1698c3",
+  "oldEngine": "6161321dc001227ee15f85e289c41804d984f23ab167df9c4056f2628390f31c",
+  "legacyFull": [
+    24,
+    6,
+    null
+  ],
+  "signal": 1129,
+  "carryTick": 1191,
+  "matchedUninterrupted": true,
+  "pausedAt": 1299,
+  "repaid": true,
+  "calls": 0
+}

@@ -1,0 +1,105 @@
+{
+  "bundle": "2887dde1d5b5c57497765b99d6da4a14e9bc1fde29dfe26cd75734a049d86a39",
+  "engine": "37a371de11d441526fbe7285fd43410dd45081762b2396c52321841e7ad73414",
+  "script": "598484356116557ddfa27b1a370c735c3efd12df1c724bbc070653310ea57854",
+  "runs": [
+    {
+      "lang": "zh",
+      "faults": [
+        "Edit",
+        "Ban"
+      ],
+      "refused": 9,
+      "plan": {
+        "blocked": [
+          "\u72e9\u730e"
+        ],
+        "departure": 1,
+        "first": {
+          "distance": 43,
+          "island": 2,
+          "kind": "herb",
+          "name": "\u6708\u5149\u8349",
+          "sea": 1,
+          "site": 2494
+        },
+        "mind": {
+          "aim": "\u52a9\u4eba",
+          "model": false,
+          "nature": "\u52c7\u6562"
+        },
+        "reason": "\u5bfb\u627e\u6751\u6c11\u9700\u8981\u7684\u836f\u8349 \u00b7 \u677e\u9488\u6e7e\u4e00\u5e26",
+        "stages": [
+          {
+            "aim": "\u72e9\u730e",
+            "focus": null,
+            "state": "blocked"
+          },
+          {
+            "aim": null,
+            "focus": null,
+            "state": "unknown"
+          },
+          {
+            "aim": "\u52a9\u4eba",
+            "focus": "\u677e\u9488\u6e7e",
+            "state": "active"
+          }
+        ],
+        "tick": 0
+      },
+      "revision": 2,
+      "actual": 2494,
+      "calls": 0
+    },
+    {
+      "lang": "en",
+      "faults": [
+        "Edit",
+        "Ban"
+      ],
+      "refused": 9,
+      "plan": {
+        "blocked": [
+          "\u72e9\u730e"
+        ],
+        "departure": 1,
+        "first": {
+          "distance": 43,
+          "island": 2,
+          "kind": "herb",
+          "name": "\u6708\u5149\u8349",
+          "sea": 1,
+          "site": 2494
+        },
+        "mind": {
+          "aim": "\u52a9\u4eba",
+          "model": false,
+          "nature": "\u52c7\u6562"
+        },
+        "reason": "\u5bfb\u627e\u6751\u6c11\u9700\u8981\u7684\u836f\u8349 \u00b7 \u677e\u9488\u6e7e\u4e00\u5e26",
+        "stages": [
+          {
+            "aim": "\u72e9\u730e",
+            "focus": null,
+            "state": "blocked"
+          },
+          {
+            "aim": null,
+            "focus": null,
+            "state": "unknown"
+          },
+          {
+            "aim": "\u52a9\u4eba",
+            "focus": "\u677e\u9488\u6e7e",
+            "state": "active"
+          }
+        ],
+        "tick": 0
+      },
+      "revision": 2,
+      "actual": 2494,
+      "calls": 0
+    }
+  ]
+}

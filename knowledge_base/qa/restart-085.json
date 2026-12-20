@@ -1,0 +1,183 @@
+{
+  "msiExit": {
+    "oldInstall": 0,
+    "upgrade": 0,
+    "downgradeRejected": 1603,
+    "repair": 1641,
+    "cleanup-0.8.5-preview-r2": 0
+  },
+  "systemRestart": true,
+  "approved": false,
+  "offline": true,
+  "previousTick": 12732,
+  "loads": [
+    {
+      "fixture": "Original",
+      "slot": 1,
+      "generation": 0,
+      "tick": 0,
+      "schema": 10,
+      "sha256": "9bfb2f3985d94a14aeb16dbf73a040e562362f7830b16da0013428ce07665ad3",
+      "event": 1
+    },
+    {
+      "fixture": "Original",
+      "slot": 1,
+      "generation": 1,
+      "tick": 0,
+      "schema": 10,
+      "sha256": "6ce15fc27e924a72769de43a329c98696a53a5f8f6448f9743a08dec2193701b",
+      "event": 1
+    },
+    {
+      "fixture": "Original",
+      "slot": 2,
+      "generation": 0,
+      "tick": 0,
+      "schema": 10,
+      "sha256": "2f31c768d990ddfc176261434184ba09473ac2b977c5b3c014623b6d0b122608",
+      "event": 1
+    },
+    {
+      "fixture": "Original",
+      "slot": 2,
+      "generation": 1,
+      "tick": 0,
+      "schema": 10,
+      "sha256": "2099dae3446f1c65300e98b872119527a778a821a3508eb1610a64ec5d2f2e59",
+      "event": 1
+    },
+    {
+      "fixture": "Original",
+      "slot": 3,
+      "generation": 0,
+      "tick": 0,
+      "schema": 10,
+      "sha256": "27436b1f37fdca252055339b5645e7b7f0eb886e80d11709597f72795933d114",
+      "event": 1
+    },
+    {
+      "fixture": "Original",
+      "slot": 3,
+      "generation": 1,
+      "tick": 0,
+      "schema": 10,
+      "sha256": "5a47371b71823dd95319940aa5a3d5c176b7c686b42b741875c53aadfb90b846",
+      "event": 1
+    },
+    {
+      "fixture": "Profile",
+      "slot": 1,
+      "generation": 0,
+      "tick": 0,
+      "schema": 11,
+      "sha256": "53eec2ef39fcc65c095fedfa1043941d47d445277f4df7ba9754897fedae44ba",
+      "event": 1
+    },
+    {
+      "fixture": "Profile",
+      "slot": 1,
+      "generation": 1,
+      "tick": 0,
+      "schema": 11,
+      "sha256": "9f2cbd616600a6d611c770c388b71f4d742c61082350044cff5d64dc197d4118",
+      "event": 1
+    },
+    {
+      "fixture": "Profile",
+      "slot": 1,
+      "generation": 2,
+      "tick": 0,
+      "schema": 10,
+      "sha256": "9bfb2f3985d94a14aeb16dbf73a040e562362f7830b16da0013428ce07665ad3",
+      "event": 1
+    },
+    {
+      "fixture": "Profile",
+      "slot": 2,
+      "generation": 0,
+      "tick": 0,
+      "schema": 11,
+      "sha256": "9c7dfe6f4aeb5851f80184a6881ce7cf8e91945078b0fa940d792fc589bc12bc",
+      "event": 1
+    },
+    {
+      "fixture": "Profile",
+      "slot": 2,
+      "generation": 1,
+      "tick": 0,
+      "schema": 11,
+      "sha256": "70bfec19ef9a036c0e10fd0d4978c1532c95bd783e3faac1a2c368b753f8a53a",
+      "event": 1
+    },
+    {
+      "fixture": "Profile",
+      "slot": 2,
+      "generation": 2,
+      "tick": 0,
+      "schema": 10,
+      "sha256": "2f31c768d990ddfc176261434184ba09473ac2b977c5b3c014623b6d0b122608",
+      "event": 1
+    },
+    {
+      "fixture": "Profile",
+      "slot": 3,
+      "generation": 0,
+      "tick": 0,
+      "schema": 11,
+      "sha256": "3f9dd5964aa25b91275098189047eb8e5565f23630aff888f48734fb05e16e97",
+      "event": 1
+    },
+    {
+      "fixture": "Profile",
+      "slot": 3,
+      "generation": 1,
+      "tick": 0,
+      "schema": 11,
+      "sha256": "f02c264d1b73e130ce185050364bfb232b46e3c08c829bc1c6b0d239e1dc7975",
+      "event": 1
+    },
+    {
+      "fixture": "Profile",
+      "slot": 3,
+      "generation": 2,
+      "tick": 0,
+      "schema": 10,
+      "sha256": "27436b1f37fdca252055339b5645e7b7f0eb886e80d11709597f72795933d114",
+      "event": 1
+    },
+    {
+      "fixture": "Endurance",
+      "slot": 1,
+      "generation": 0,
+      "tick": 13392,
+      "schema": 11,
+      "sha256": "ca9c30d28e2681e890e0edbe4acc4a04441bbcb23c6b5fc9f7cc0f5d33841c80",
+      "event": 25
+    },
+    {
+      "fixture": "Endurance",
+      "slot": 1,
+      "generation": 1,
+      "tick": 13380,
+      "schema": 11,
+      "sha256": "c13e84521cce722d2dc23bdb18ea9811f829c793e38030c87e6653c0dde3fea3",
+      "event": 25
+    },
+    {
+      "fixture": "Endurance",
+      "slot": 1,
+      "generation": 2,
+      "tick": 13368,
+      "schema": 11,
+      "sha256": "a61d68f0c2e0154c87f9464865d64b8784494733a686adee13444913e8858cf1",
+      "event": 25
+    }
+  ],
+  "originalFilesUnchanged": true,
+  "script": "5069235c370f92a93ab2b732144b8a3c2b64b872f4c3c41e55ee3167676d50c6",
+  "engines": {
+    "0.8.5-preview-r2": "37a371de11d441526fbe7285fd43410dd45081762b2396c52321841e7ad73414",
+    "0.8.4-preview": "503a984d1b82be7fce10b4e0744e24f6bb719330eb9f34c866374ad0f0deafd0"
+  }
+}

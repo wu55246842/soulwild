@@ -1,0 +1,15 @@
+running 6 tests
+test surplus::tests::accounting_reload_and_reject_corruption ... ok
+test surplus::tests::delivery_and_recall_keep_all_fees ... ok
+test surplus::tests::deposits_incoming_cargo_and_prior_balance ... ok
+test surplus::tests::gross_earnings_match_uncapped_twin ... twin {"from":3680,"gross":[489,121,61,498,501,517],"received":[480,120,60,480,480,480],"routed":[9,1,1,18,21,37],"to":3960}
+ok
+test surplus::tests::low_stock_recovery_no_new_tax_and_pilot_in_a_storm ... ok
+test surplus::tests::production_four_seeds ... audit {"balances":[[480,120,60,480,480,480],[480,120,60,480,480,480],[480,120,60,480,480,480],[480,120,60,480,480,480]],"build":8870,"days":120,"difficulty":1,"foodEmpty":[0,0,0,0,0],"jobs":[783,1982,1018],"pending":[20,0,0,21,15,27],"seed":741,"settled":[2444,1506,610,3731,3021,6198],"start":[5,120,60,480,480,480],"visits":[9,26,35,34,30]}
+audit {"balances":[[480,120,60,480,480,527],[480,120,60,480,480,527],[480,120,60,480,480,527],[480,120,60,480,480,527]],"build":8940,"days":120,"difficulty":2,"foodEmpty":[0,0,0,0,0],"jobs":[732,2022,994],"pending":[18,0,0,21,18,20],"seed":49283,"settled":[2559,1506,610,3421,3086,5811],"start":[20,120,60,480,480,527],"visits":[11,29,31,34,29]}
+audit {"balances":[[480,120,60,480,480,559],[480,120,60,480,480,559],[480,120,60,480,480,559],[480,120,60,480,480,559]],"build":8660,"days":120,"difficulty":0,"foodEmpty":[0,0,0,0,0],"jobs":[773,2162,1035],"pending":[1,0,0,0,3,0],"seed":0,"settled":[2582,1509,610,3671,3342,6287],"start":[12,120,60,480,480,559],"visits":[19,33,26,28,28]}
+audit {"balances":[[480,120,60,480,480,558],[480,120,60,480,480,558],[480,120,60,480,480,558],[480,120,60,480,480,558]],"build":8629,"days":120,"difficulty":2,"foodEmpty":[0,0,0,0,0],"jobs":[784,2141,1075],"pending":[14,0,0,21,24,0],"seed":4294967295,"settled":[2654,1495,605,3554,3257,6157],"start":[7,120,60,480,480,558],"visits":[20,27,28,34,23]}
+ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 94 filtered out; finished in 1.08s
+

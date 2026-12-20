@@ -1,0 +1,452 @@
+{
+  "version": "0.8.5-preview",
+  "archive": "2887dde1d5b5c57497765b99d6da4a14e9bc1fde29dfe26cd75734a049d86a39",
+  "engine": "37a371de11d441526fbe7285fd43410dd45081762b2396c52321841e7ad73414",
+  "decisions": {
+    "updateSlots": [
+      1,
+      2,
+      3
+    ],
+    "orders": 28,
+    "goods": 7,
+    "projects": 8,
+    "rejected": 190,
+    "constructionOutput": [
+      4,
+      4,
+      1,
+      3
+    ],
+    "coldRestores": 3,
+    "writeFaults": 9,
+    "staleWishes": 18,
+    "firstSite": 2494,
+    "sailings": 4,
+    "dispatch": {
+      "campaigns": 648,
+      "dispatches": 3888,
+      "tactics": [
+        {
+          "event": 17,
+          "steps": 21,
+          "delta": [
+            7,
+            2
+          ],
+          "tick": 1930,
+          "resumed": 4
+        },
+        {
+          "event": 23,
+          "steps": 21,
+          "delta": [
+            7,
+            2
+          ],
+          "tick": 2690,
+          "resumed": 4
+        }
+      ],
+      "tacticRefused": 56,
+      "tacticWriteFaults": 6,
+      "boards": {
+        "17": {
+          "flawless": 36,
+          "moves": 738,
+          "fewest": 20,
+          "most": 21,
+          "losses": 36,
+          "drifts": 0,
+          "blocked": 3060
+        },
+        "23": {
+          "flawless": 36,
+          "moves": 756,
+          "fewest": 18,
+          "most": 24,
+          "losses": 36,
+          "drifts": 21,
+          "blocked": 3177
+        }
+      },
+      "late": [
+        96,
+        37,
+        30,
+        37,
+        31,
+        37,
+        29,
+        37,
+        30
+      ],
+      "restorations": 12,
+      "rejected": 13,
+      "manualStepsSaved": 10
+    },
+    "seasons": {
+      "projects": 1440,
+      "orders": 10182,
+      "spent": 33163,
+      "elapsed": 3680329,
+      "cost": 7560,
+      "letters": {
+        "extended": 29,
+        "kept": 193,
+        "open": 210
+      },
+      "seasons": 72,
+      "reloads": 432,
+      "maxFoodOutage": 0,
+      "maxBuildWait": 5723,
+      "guild": {
+        "seasons": 60,
+        "peak": [
+          204,
+          48,
+          26
+        ],
+        "worstOutage": 0,
+        "minActions": 705
+      },
+      "control": {
+        "seasons": 12,
+        "peak": [
+          3284,
+          1648,
+          933
+        ],
+        "worstOutage": 0,
+        "minActions": 715
+      }
+    }
+  },
+  "componentNotices": 133,
+  "manualRightsReview": "pending",
+  "delivery": {
+    "artFrames": 27,
+    "motifs": 9,
+    "simulatedWriteFailures": 36,
+    "backupRestored": true,
+    "oldRetry": [
+      3,
+      3,
+      3
+    ],
+    "newRetry": [
+      3,
+      3,
+      2
+    ],
+    "desktopReads": 300,
+    "desktopLoads": 30,
+    "desktopRestartMatched": true,
+    "stateP95Ms": [
+      16.103,
+      16.314,
+      16.941
+    ]
+  },
+  "campaignAudit": {
+    "cases": 120,
+    "steps": 425218,
+    "receipts": 2880,
+    "options": 51,
+    "transactions": 14667,
+    "counts": {
+      "award": 741,
+      "dues": 10399,
+      "choice": 691,
+      "send": 375,
+      "order": 370,
+      "letter": 108,
+      "daily": 869,
+      "medicine": 304,
+      "surveyRelief": 45,
+      "watch": 61,
+      "settle": 45,
+      "thanks": 108,
+      "hire": 96,
+      "survey": 239,
+      "ration": 95,
+      "letterRelief": 24,
+      "project": 12,
+      "credit": 75,
+      "recall": 5,
+      "evidence": 5
+    }
+  },
+  "pledges": {
+    "counts": {
+      "kept": 255,
+      "skipped": 120,
+      "extended": 33,
+      "hired": 24
+    },
+    "byLetter": [
+      {
+        "kept": 48,
+        "extended": 24
+      },
+      {
+        "kept": 36,
+        "skipped": 24,
+        "hired": 12
+      },
+      {
+        "kept": 72
+      },
+      {
+        "kept": 63,
+        "extended": 9
+      },
+      {
+        "skipped": 24,
+        "kept": 36,
+        "hired": 12
+      },
+      {
+        "skipped": 72
+      }
+    ],
+    "teams": {
+      "cases": 1296,
+      "canceledThenResent": 6,
+      "byLetter": [
+        {
+          "skipped": 645,
+          "extended": 318,
+          "hired": 216,
+          "kept": 117
+        },
+        {
+          "kept": 648,
+          "skipped": 432,
+          "hired": 216
+        },
+        {
+          "skipped": 599,
+          "kept": 432,
+          "hired": 216,
+          "extended": 49
+        },
+        {
+          "skipped": 432,
+          "kept": 596,
+          "extended": 52,
+          "hired": 216
+        },
+        {
+          "skipped": 414,
+          "kept": 652,
+          "hired": 216,
+          "extended": 14
+        },
+        {
+          "extended": 10,
+          "skipped": 399,
+          "kept": 671,
+          "hired": 216
+        }
+      ],
+      "totals": {
+        "skipped": 2921,
+        "extended": 443,
+        "hired": 1296,
+        "kept": 3116
+      },
+      "durationSteps": [
+        3312,
+        4055
+      ]
+    },
+    "clinicComparison": {
+      "baselineMisses": 15,
+      "purchaseMisses": 13,
+      "waitMisses": 0,
+      "waitSkipped": 15,
+      "matched": 1296
+    },
+    "authorityUpgrade": [
+      8,
+      11
+    ],
+    "migration": [
+      7,
+      11
+    ],
+    "delivered": 150,
+    "repaired": 3730
+  },
+  "referenceMixes": 15,
+  "referencePeak": 0.2917929959126665,
+  "filesVerified": 6,
+  "httpEvents": 24,
+  "mainOptions": 51,
+  "surveys": 6,
+  "rescues": 3,
+  "automaticRescues": 216,
+  "offlineHintPairs": 48,
+  "economySteps": 240000,
+  "missingMealDebits": 0,
+  "worstShortageRecovery": 38,
+  "lateRescuesByDifficulty": [
+    0,
+    4,
+    15
+  ],
+  "rescueRestoredAt": 1213,
+  "rescueMatchesControl": true,
+  "campaignCases": 72,
+  "lateByDifficulty": [
+    0,
+    37,
+    59
+  ],
+  "branchesVerified": 4,
+  "cloudCalls": 0,
+  "migrationAndRollback": [
+    1,
+    2,
+    1,
+    2
+  ],
+  "mockDomRoutes": [
+    "zh",
+    "en"
+  ],
+  "lettersDelivered": 6,
+  "restoredTick": 108,
+  "dependencyNoticeGroups": 73,
+  "syntheticCampaigns": 36,
+  "syntheticTotals": {
+    "rules": {
+      "proposals": 0,
+      "redirected": 0,
+      "resolved": 0,
+      "arrivals": 0,
+      "jobs": 3206,
+      "steps": 42380,
+      "lateSurvey": 31,
+      "lateRescue": 1
+    },
+    "all": {
+      "proposals": 578,
+      "redirected": 163,
+      "resolved": 524,
+      "arrivals": 332,
+      "jobs": 2770,
+      "steps": 41748,
+      "lateSurvey": 17,
+      "lateRescue": 1
+    },
+    "healer": {
+      "proposals": 183,
+      "redirected": 55,
+      "resolved": 159,
+      "arrivals": 159,
+      "jobs": 2863,
+      "steps": 42563,
+      "lateSurvey": 27,
+      "lateRescue": 3
+    }
+  },
+  "personaTraces": 6,
+  "automaticPersonalQuests": 216,
+  "recentUpgrade": [
+    3,
+    11
+  ],
+  "sponsorTransferred": 18,
+  "legacyExperience": [
+    0,
+    0,
+    2
+  ],
+  "manualStages": [
+    9,
+    9
+  ],
+  "guildComparison": {
+    "controls": 3888000,
+    "withEffects": 3888000,
+    "runs": 18,
+    "days": 9000,
+    "maxIdle": 298,
+    "maxLowEnergyNoFood": 59,
+    "peakIndividual": 376
+  },
+  "guildUpgrade": [
+    6,
+    11
+  ],
+  "guildRecoveredAt": 3992,
+  "letterRetries": 3,
+  "shiftChanges": 0,
+  "watch": {
+    "automated": 360,
+    "guided": 35,
+    "leaders": [
+      108,
+      172,
+      80
+    ],
+    "allGoals": 129,
+    "protected": 320,
+    "families": 341,
+    "upgrade": [
+      5,
+      11
+    ],
+    "resumed": 215
+  },
+  "supplyUpgrade": [
+    4,
+    11
+  ],
+  "shipmentRestoredAt": 36,
+  "accelerated": {
+    "steps": 4950000,
+    "sharedGold": [
+      168,
+      158,
+      161
+    ],
+    "peakSampledGold": 342,
+    "guildSettlements": 13719,
+    "checkpoints": 198,
+    "largestSave": 56222,
+    "shipped": 90536,
+    "received": 90525,
+    "afloat": 11,
+    "portDaysWithoutFood": 0,
+    "capacitySteps": 270000,
+    "slowestPortRestart": 780,
+    "missedProductionAfterWarmup": 0
+  },
+  "endurance": [
+    {
+      "status": "in-progress",
+      "seconds": 481,
+      "samples": 5,
+      "sameProcess": true,
+      "moving": true,
+      "maxGapSeconds": 300,
+      "maxPrivateBytes": 5439488,
+      "medianPrivateBytes": 4403200,
+      "guildDays": 2,
+      "guildGold": 515,
+      "boards": 5,
+      "lastTick": 4154,
+      "events": 24,
+      "shipped": 11,
+      "accepted": 4,
+      "kept": 4,
+      "reloads": 0,
+      "coldRestart": false,
+      "zeroCalls": true
+    }
+  ],
+  "commercialReleaseApproved": false
+}
