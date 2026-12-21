@@ -142,6 +142,8 @@ pub struct Fleet {
 }
 #[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct Voyage {
+    #[serde(default,skip_serializing_if="Vec::is_empty")]
+    pub dives:Vec<crate::grotto::Dive>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub recovery: Option<crate::recovery::Project>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -219,6 +221,7 @@ pub struct Voyage {
 impl Voyage {
     pub fn new(id: String, auto: bool, difficulty: u8) -> Self {
         Self {
+            dives:vec![],
             minutes: None,
             storm_log: None,
             recovery: None,
@@ -281,7 +284,7 @@ impl Voyage {
         }
     }
     pub fn valid(&self, g: &Game) -> bool {
-        self.history.len() <= 24
+        self.history.len() <= 24 && self.dives_valid(g)
             && self.word.as_ref().map_or(true, |w| w.valid(self, g))
             && self.recovery.as_ref().map_or(true, |r| r.valid(self, g))
             && self.storm_log.as_ref().map_or(true, |s| s.valid(self, g))
@@ -537,6 +540,7 @@ impl Voyage {
         facts
     }
     pub fn blocked(&self) -> bool {
+        if self.diving(){return true;}
         if let Some(m) = self.mail_run() {
             return !self.auto && m.signal();
         }

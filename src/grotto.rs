@@ -5,8 +5,29 @@ use crate::{
     voyage::Voyage,
     world::{distance, hash},
 };
+use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct Dive {
+    pub site: usize,
+    pub team: [usize; 2],
+    pub event: u8,
+    pub tick: u64,
+    pub moves: Vec<u8>,
+    pub outcome: Option<End>,
+}
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum End {
+    Left,
+}
+#[derive(Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum Action {
+    Enter { site: usize, team: [usize; 2] },
+    Leave,
+}
 fn island(seed: u32, site: usize) -> usize {
     let h = hash(seed ^ 0x975aba);
     (h as usize % 5 + site * (1 + ((h >> 12) % 4) as usize)) % 5
@@ -15,6 +36,81 @@ fn chapter(site: usize) -> u8 {
     1 + 8 * site as u8
 }
 impl Voyage {
+    pub fn diving(&self) -> bool {
+        self.dives.last().is_some_and(|d| d.outcome.is_none())
+    }
+    pub fn dives_valid(&self, g: &Game) -> bool {
+        if self.dives.is_empty() {
+            return true;
+        }
+        g.schema >= 16
+            && self.harbors.is_some()
+            && self.callings.is_some()
+            && self.dives.len() <= 9
+            && self.dives.iter().enumerate().all(|(n, d)| {
+                let [i, j] = d.team;
+                d.site < 3
+                    && i < 3
+                    && j < 3
+                    && i != j
+                    && d.tick <= g.tick
+                    && d.event <= self.event
+                    && d.event >= chapter(d.site)
+                    && (n == 0
+                        || (self.dives[n - 1].tick <= d.tick && self.dives[n - 1].event <= d.event))
+                    && self.dives[..n].iter().filter(|r| r.site == d.site).count() < 3
+                    && (d.outcome.is_some()
+                        || (n + 1 == self.dives.len()
+                            && g.speed == 0
+                            && d.event == self.event
+                            && d.tick == g.tick))
+                    && d.moves.is_empty()
+            })
+    }
+    fn can_dive(&self, g: &Game, site: usize) -> bool {
+        site < 3
+            && self.event >= chapter(site)
+            && self.harbors.is_some()
+            && self.callings.is_some()
+            && !self.diving()
+            && g.schema >= 16
+            && g.speed == 0
+            && self.ledger.food >= 1
+            && self.dives.iter().filter(|r| r.site == site).count() < 3
+            && !self.challenging()
+            && self.watch().is_none()
+            && self.distress().is_none()
+            && self.field().is_none()
+            && self.mail_run().is_none()
+    }
+    pub fn dive_order(&mut self, g: &Game, act: Action) -> bool {
+        if g.speed != 0 {
+            return false;
+        }
+        match act {
+            Action::Enter { site, team: [i, j] } => {
+                if i >= 3 || !self.can_dive(g, site) || self.partner(g, i) != Some(j) {
+                    return false;
+                }
+                self.ledger.food -= 1;
+                self.dives.push(Dive {
+                    site,
+                    team: [i, j],
+                    event: self.event,
+                    tick: g.tick,
+                    moves: vec![],
+                    outcome: None,
+                });
+            }
+            Action::Leave => {
+                if !self.diving() {
+                    return false;
+                }
+                self.dives.last_mut().unwrap().outcome = Some(End::Left);
+            }
+        }
+        true
+    }
     fn decline(&self, g: &Game, i: usize) -> Option<&'static str> {
         let a = &g.agents[i];
         if self.busy(i) || a.feelings.remaining > 0 {
@@ -62,16 +158,49 @@ impl Voyage {
             let pos = g.map.landmark(k as u8 + 1, "ruin").pos;
             let home = g.map.landmark(k as u8 + 1, "village").pos;
             json!({"id":i,"island":k,"pos":pos,"distance":distance(pos,home),
-                "chapter":chapter(i),"open":self.event>=chapter(i)})
+                "chapter":chapter(i),"open":self.event>=chapter(i),"ready":self.can_dive(g,i),
+                "tries":self.dives.iter().filter(|r|r.site==i).count()})
         });
         let crew =
             [0, 1, 2].map(|i| json!({"invite":self.partner(g,i),"decline":self.decline(g,i)}));
-        Some(json!({"sites":sites,"crew":crew}))
+        Some(json!({"sites":sites,"crew":crew,"active":self.diving(),"runs":self.dives}))
     }
 }
 #[cfg(test)]
 mod tests {
     use super::*;
+    fn game() -> (Game, Voyage) {
+        let mut g = Game::new(741);
+        g.schema = crate::storage::LATEST;
+        g.speed = 0;
+        let mut v = Voyage::new("cave".into(), false, 1);
+        v.callings = Some([0, 1, 2].map(crate::calling::Calling::new));
+        v.harbors = Some(Default::default());
+        (g, v)
+    }
+    #[test]
+    fn rations_locks_and_withdrawal() {
+        let (g, mut v) = game();
+        let team = [0, v.partner(&g, 0).unwrap()];
+        let food = v.ledger.food;
+        assert!(!v.dive_order(&g, Action::Enter { site: 1, team }));
+        assert!(!v.dive_order(
+            &g,
+            Action::Enter {
+                site: 0,
+                team: [0, 0]
+            }
+        ));
+        for _ in 0..3 {
+            assert!(v.dive_order(&g, Action::Enter { site: 0, team }));
+            assert!(v.blocked() && v.dives_valid(&g));
+            assert!(!v.dive_order(&g, Action::Enter { site: 0, team }));
+            assert!(v.dive_order(&g, Action::Leave));
+            assert!(!v.dive_order(&g, Action::Leave));
+        }
+        assert!(!v.dive_order(&g, Action::Enter { site: 0, team }));
+        assert_eq!(v.ledger.food, food - 3);
+    }
     #[test]
     fn traveler_can_decline_and_change_partner() {
         let mut g = Game::new(741);

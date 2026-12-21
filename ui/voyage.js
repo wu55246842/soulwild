@@ -4990,9 +4990,29 @@ function promiseDetail(card, v, t, id, person) {
 function caveName(i){
   return [L("盐晶回廊","Saltglass Gallery"),L("鲸骨沉井","Whalebone Well"),L("鸣潮王座","Throne of the Tides")][i];
 }
+function caveAction(v,label,order,cls="caveAct"){
+  const generation=game.generation;
+  const b=btn(label,async()=>{
+    if(b.disabled)return;
+    b.disabled=true;
+    if(!await command({action:"Dive",instance:v.id,generation,order}))await poll();
+    if(game.voyage?.id===v.id)await showDeck(7);
+  },cls);
+  return b;
+}
 function cavePage(v,c){
   page.append(node("h3",L("潮窟远征","Tide caves")),
     node("small",L("每章解锁一处遗迹。错过的洞窟可以回访。","One ruin opens per chapter. Earlier caves remain available.")));
+  if(c.active){
+    const d=c.runs.at(-1);
+    const camp=div("caveSite",node("b",caveName(d.site)+" · "+d.team.map(travelerName).join(" + ")),
+      node("small",L("回合制探险，世界暂停。退出不会退回口粮。","Turn-based expedition. World paused. Leaving spends the ration.")));
+    camp.append(caveAction(v,L("撤回营地","Withdraw"),{kind:"leave"},"caveLeave"));
+    page.append(camp);
+    return;
+  }
+  if(game.speed)page.append(btn(L("暂停并组队","Pause to form party"),async()=>{await command({action:"Speed",value:0});draw();},"cavePause"));
+  page.append(node("small",L("每处可尝试 3 次，每次从公账支出 1 份口粮。进行中的任务结束后再出发。","Three attempts per ruin. Spend 1 shared ration per entry. Finish any active mission first.")));
   const plans=div("cavePlans",node("b",L("谁愿意同行","Who will join?")));
   const refusals={busy:L("有约在身或正在休息","On duty or resting"),ban:L("不参加探险","Exploration ruled out"),
     weak:L("需要 30 生命、12 体力","Needs 30 HP and 12 energy"),wary:L("心神不宁，先休息","Too wary to leave")};
@@ -5013,6 +5033,13 @@ function cavePage(v,c){
       closeDeck();closePort();setFollow(false);
       cx=X(site.pos);cy=Y(site.pos);scale=Math.max(24,scale);
     },"caveLocate"));
+    if(site.open){
+      card.append(node("small",L("剩余次数 ","Attempts left ")+(3-site.tries)+" · "+L("公账口粮 ","Rations ")+v.ledger.food));
+      if(site.ready)c.crew.forEach(({invite:j},i)=>{
+        if(j!=null)card.append(caveAction(v,travelerName(i)+" + "+travelerName(j)+L(" · 出发 −1 粮"," · Enter −1 food"),
+          {kind:"enter",site:site.id,team:[i,j]},"caveEnter"));
+      });
+    }
     page.append(card);
   }
 }
@@ -5520,10 +5547,11 @@ function journalUpdate() {
     noticed = "";
     return;
   }
+  if(game.grotto?.active&&!journal.open)showDeck(7);
   const current =
     JSON.stringify([
       game.rounds ? [game.generation,game.rounds] : null,
-      tab===7 && game.grotto,
+      tab===7 && [game.grotto,game.generation,game.speed,v.ledger.food],
       game.council,
       game.crossingTalk, v.word,
       v.storm_log, e===7 && [v.ports[1].stock[2],v.ports[0].stock[1]],

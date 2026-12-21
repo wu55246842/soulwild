@@ -360,6 +360,7 @@ impl Departure {
 #[derive(Deserialize)]
 #[serde(tag = "action")]
 enum Command {
+    Dive {instance:String,generation:u64,order:crate::grotto::Action},
     Charter {
         instance: String,
         generation: u64,
@@ -695,7 +696,12 @@ async fn handle(
                 return Ok(bad());
             }
             let tick = s.game.tick;
-            match serde_json::from_slice(&data) {
+            let request=serde_json::from_slice::<Command>(&data);
+            if s.game.voyage.as_ref().is_some_and(|v|v.diving()) && !matches!(&request,
+                Ok(Command::Dive{..}|Command::Quit|Command::Load{..}|Command::Disconnect|Command::Speed{value:0})){
+                return Ok(bad());
+            }
+            match request {
                 Ok(Command::Ban {
                     index,
                     kind,
@@ -791,6 +797,7 @@ async fn handle(
                 }
                 Ok(
                     action @ (Command::Decide { .. }
+                    | Command::Dive { .. }
                     | Command::Charter { .. }
                     | Command::Recovery { .. }
                     | Command::GiveWord { .. }
@@ -828,6 +835,7 @@ async fn handle(
                     let visit = matches!(
                         action,
                         Command::Visit { .. }
+                            | Command::Dive { .. }
                             | Command::Charter { .. }
                             | Command::Recovery { .. }
                             | Command::GiveWord { .. }
@@ -837,6 +845,7 @@ async fn handle(
                             | Command::Pharmacy { .. }
                     );
                     let accepted = match action {
+                        Command::Dive{instance,generation,order} if instance==v.id && generation==s.generation=>v.dive_order(&g,order),
                         Command::Charter {instance,generation,offer}
                             if instance==v.id && generation==s.generation => v.hire_launch(&g,offer),
                         Command::Recovery {instance,generation,revision,plan}
