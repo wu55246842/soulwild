@@ -429,7 +429,10 @@ fn low_stock_recovery_no_new_tax_and_pilot_in_a_storm() {
     let mut v = g.voyage.take().unwrap();
     let mut plain = crate::harbors::Harbors::default();
     let mut active = plain.clone();
-    let time = (g.tick / 360 + 1) * 360 + 30;
+    // Isolate pilot service from a beacon recently lit by a traveler.
+    let dark = g.tick.max(g.map.landmark(1, "tower").ready);
+    let time = (dark / 360 + 1) * 360 + 30;
+    assert!(g.map.landmark(1, "tower").ready <= time);
     v.ports[0].stock[0] = 30;
     v.ports[4].stock[0] = 0;
     for p in &mut v.ports[1..4] {

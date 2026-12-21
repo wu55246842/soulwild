@@ -1,0 +1,521 @@
+{
+  "engine": "4903dbc14bb4faae1d7a1010bdb8241407e69b88ce5fec0389a01535f6918cfb",
+  "params": {
+    "seed": 741,
+    "difficulty": 0,
+    "roles": [
+      1,
+      1,
+      2
+    ],
+    "auto": true,
+    "expeditions": true,
+    "delegate_letters": true
+  },
+  "runs": [
+    {
+      "slot": 1,
+      "people": [
+        {
+          "name": "Ava",
+          "soul": "kind healer, never hunt",
+          "prompt": "help villagers"
+        },
+        {
+          "name": "Finn",
+          "soul": "kind healer, never hunt",
+          "prompt": "help villagers"
+        },
+        {
+          "name": "Nora",
+          "soul": "cautious engineer",
+          "prompt": "build beacons"
+        }
+      ],
+      "council": {
+        "available": [
+          true,
+          true,
+          true
+        ],
+        "pick": 1,
+        "queue": 0,
+        "split": false,
+        "voices": [
+          {
+            "choice": 1,
+            "name": "Ava",
+            "nature": 3,
+            "reasons": [
+              {
+                "id": 3,
+                "kind": "nature",
+                "path": 1,
+                "tick": 0,
+                "weight": 3
+              },
+              {
+                "id": 6,
+                "kind": "survey",
+                "path": 2,
+                "tick": 2901,
+                "weight": 4
+              },
+              {
+                "id": 22,
+                "kind": "rescued",
+                "path": 1,
+                "tick": 3263,
+                "weight": 2
+              },
+              {
+                "id": 2,
+                "kind": "kept",
+                "path": 1,
+                "tick": 2832,
+                "weight": 1
+              }
+            ],
+            "scores": [
+              0,
+              6,
+              4
+            ],
+            "willing": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "choice": 1,
+            "name": "Finn",
+            "nature": 3,
+            "reasons": [
+              {
+                "id": 3,
+                "kind": "nature",
+                "path": 1,
+                "tick": 0,
+                "weight": 3
+              },
+              {
+                "id": 5,
+                "kind": "survey",
+                "path": 2,
+                "tick": 2584,
+                "weight": 4
+              },
+              {
+                "id": 15,
+                "kind": "helped",
+                "path": 1,
+                "tick": 2210,
+                "weight": 2
+              },
+              {
+                "id": 1,
+                "kind": "kept",
+                "path": 1,
+                "tick": 2992,
+                "weight": 1
+              }
+            ],
+            "scores": [
+              0,
+              6,
+              4
+            ],
+            "willing": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "choice": 2,
+            "name": "Nora",
+            "nature": 0,
+            "reasons": [
+              {
+                "id": 0,
+                "kind": "nature",
+                "path": 0,
+                "tick": 0,
+                "weight": 3
+              },
+              {
+                "id": 2,
+                "kind": "survey",
+                "path": 2,
+                "tick": 530,
+                "weight": 4
+              },
+              {
+                "id": 22,
+                "kind": "helped",
+                "path": 1,
+                "tick": 3263,
+                "weight": 2
+              },
+              {
+                "id": 4,
+                "kind": "kept",
+                "path": 1,
+                "tick": 2552,
+                "weight": 1
+              }
+            ],
+            "scores": [
+              3,
+              3,
+              4
+            ],
+            "willing": [
+              true,
+              true,
+              true
+            ]
+          }
+        ]
+      },
+      "events": 24,
+      "ending": 1,
+      "apiCalls": 0
+    },
+    {
+      "slot": 2,
+      "people": [
+        {
+          "name": "Ava",
+          "soul": "kind healer, never hunt",
+          "prompt": "help villagers"
+        },
+        {
+          "name": "Finn",
+          "soul": "curious explorer",
+          "prompt": "explore"
+        },
+        {
+          "name": "Nora",
+          "soul": "curious explorer",
+          "prompt": "explore"
+        }
+      ],
+      "council": {
+        "available": [
+          true,
+          true,
+          true
+        ],
+        "pick": 2,
+        "queue": 0,
+        "split": false,
+        "voices": [
+          {
+            "choice": 1,
+            "name": "Ava",
+            "nature": 3,
+            "reasons": [
+              {
+                "id": 3,
+                "kind": "nature",
+                "path": 1,
+                "tick": 0,
+                "weight": 3
+              },
+              {
+                "id": 3,
+                "kind": "survey",
+                "path": 2,
+                "tick": 1293,
+                "weight": 4
+              },
+              {
+                "id": 22,
+                "kind": "rescued",
+                "path": 1,
+                "tick": 3296,
+                "weight": 2
+              },
+              {
+                "id": 2,
+                "kind": "kept",
+                "path": 1,
+                "tick": 2817,
+                "weight": 1
+              }
+            ],
+            "scores": [
+              0,
+              6,
+              4
+            ],
+            "willing": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "choice": 2,
+            "name": "Finn",
+            "nature": 2,
+            "reasons": [
+              {
+                "id": 2,
+                "kind": "nature",
+                "path": 2,
+                "tick": 0,
+                "weight": 3
+              },
+              {
+                "id": 6,
+                "kind": "survey",
+                "path": 2,
+                "tick": 2937,
+                "weight": 4
+              },
+              {
+                "id": 8,
+                "kind": "helped",
+                "path": 1,
+                "tick": 1168,
+                "weight": 2
+              },
+              {
+                "id": 3,
+                "kind": "kept",
+                "path": 1,
+                "tick": 2687,
+                "weight": 1
+              }
+            ],
+            "scores": [
+              0,
+              3,
+              7
+            ],
+            "willing": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "choice": 2,
+            "name": "Nora",
+            "nature": 2,
+            "reasons": [
+              {
+                "id": 2,
+                "kind": "nature",
+                "path": 2,
+                "tick": 0,
+                "weight": 3
+              },
+              {
+                "id": 5,
+                "kind": "survey",
+                "path": 2,
+                "tick": 2635,
+                "weight": 4
+              },
+              {
+                "id": 22,
+                "kind": "helped",
+                "path": 1,
+                "tick": 3296,
+                "weight": 2
+              },
+              {
+                "id": 4,
+                "kind": "kept",
+                "path": 1,
+                "tick": 2534,
+                "weight": 1
+              }
+            ],
+            "scores": [
+              0,
+              3,
+              7
+            ],
+            "willing": [
+              true,
+              true,
+              true
+            ]
+          }
+        ]
+      },
+      "events": 24,
+      "ending": 2,
+      "apiCalls": 0
+    },
+    {
+      "slot": 3,
+      "people": [
+        {
+          "name": "Ava",
+          "soul": "kind healer, never hunt",
+          "prompt": "help villagers"
+        },
+        {
+          "name": "Finn",
+          "soul": "cautious engineer",
+          "prompt": "build beacons"
+        },
+        {
+          "name": "Nora",
+          "soul": "cautious engineer",
+          "prompt": "build beacons"
+        }
+      ],
+      "council": {
+        "available": [
+          true,
+          true,
+          true
+        ],
+        "pick": 1,
+        "queue": 0,
+        "split": true,
+        "voices": [
+          {
+            "choice": 1,
+            "name": "Ava",
+            "nature": 3,
+            "reasons": [
+              {
+                "id": 3,
+                "kind": "nature",
+                "path": 1,
+                "tick": 0,
+                "weight": 3
+              },
+              {
+                "id": 6,
+                "kind": "survey",
+                "path": 2,
+                "tick": 2817,
+                "weight": 4
+              },
+              {
+                "id": 22,
+                "kind": "rescued",
+                "path": 1,
+                "tick": 3282,
+                "weight": 2
+              },
+              {
+                "id": 2,
+                "kind": "kept",
+                "path": 1,
+                "tick": 2782,
+                "weight": 1
+              }
+            ],
+            "scores": [
+              0,
+              6,
+              4
+            ],
+            "willing": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "choice": 2,
+            "name": "Finn",
+            "nature": 0,
+            "reasons": [
+              {
+                "id": 0,
+                "kind": "nature",
+                "path": 0,
+                "tick": 0,
+                "weight": 3
+              },
+              {
+                "id": 5,
+                "kind": "survey",
+                "path": 2,
+                "tick": 2542,
+                "weight": 4
+              },
+              {
+                "id": 15,
+                "kind": "helped",
+                "path": 1,
+                "tick": 2158,
+                "weight": 2
+              },
+              {
+                "id": 3,
+                "kind": "kept",
+                "path": 1,
+                "tick": 2652,
+                "weight": 1
+              }
+            ],
+            "scores": [
+              3,
+              3,
+              4
+            ],
+            "willing": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "choice": 0,
+            "name": "Nora",
+            "nature": 0,
+            "reasons": [
+              {
+                "id": 0,
+                "kind": "nature",
+                "path": 0,
+                "tick": 0,
+                "weight": 3
+              },
+              {
+                "id": 22,
+                "kind": "helped",
+                "path": 1,
+                "tick": 3282,
+                "weight": 2
+              },
+              {
+                "id": 4,
+                "kind": "kept",
+                "path": 1,
+                "tick": 2502,
+                "weight": 1
+              }
+            ],
+            "scores": [
+              3,
+              3,
+              0
+            ],
+            "willing": [
+              true,
+              true,
+              true
+            ]
+          }
+        ]
+      },
+      "events": 24,
+      "ending": 1,
+      "apiCalls": 0
+    }
+  ],
+  "reloaded": true
+}

@@ -105,6 +105,7 @@ pub fn decode(bytes: &[u8]) -> io::Result<Game> {
     g.agents.sort_by_key(|a| a.id);
     for (i, a) in g.agents.iter().enumerate() {
         if a.id != i as u32 + 1
+            || !a.feelings.valid(g.tick)
             || !a.persona.valid()
             || a.pos >= N
             || a.path.len() > N

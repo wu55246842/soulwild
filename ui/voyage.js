@@ -5330,6 +5330,64 @@ function gearFor(i) {
   const gear = game?.voyage?.people?.[i];
   return [gear?.armor??0,gear?.rope??0,gear?.lamp??0];
 }
+let restPending=false;
+function showFeelings(g,i) {
+  const a=g.agents[i], f=a.feelings, m=g.wellbeing?.[i], box=$("feelings");
+  box.hidden=!f||!m;
+  if(box.hidden)return;
+  const taking=m.block==="resting", paused=f.remaining>0 && !taking;
+  const title=taking ? L("短休中","Resting") : paused ? L("短休暂缓","Rest on hold")
+    : m.wary ? L("心神紧绷","On edge") : m.strain>=35 ? L("有些不安","Uneasy") :
+      f.safety>=70 ? L("安心","Reassured") : L("平静","Calm");
+  $("feelTitle").textContent=L("心绪 · ","Mood · ")+title+"　"+m.strain+" / "+m.threshold;
+  box.classList.toggle("tense",m.wary);
+  $("pressureLabel").textContent=L("压力 ","Stress ")+f.pressure;
+  $("safetyLabel").textContent=L("安全感 ","Safety ")+f.safety;
+  $("pressureMeter").value=f.pressure;
+  $("safetyMeter").value=f.safety;
+  const messages={
+    duty:L("正在执行任务，短休暂不可用。","On assignment. Rest is unavailable."),
+    sea:L("到陆地后才能短休。","Rest is available on land."),
+    fresh:L("目前精力充足。","No break needed yet."),
+    resting:L("剩余 ","Remaining ")+f.remaining+L(" 步。"," steps."),
+    cooldown:L("还要等 ","Available in ")+m.cooldown+L(" 步。"," steps.")
+  };
+  $("feelDetail").textContent=L("紧张程度 / 个人阈值。体力低于 40 会增加紧张感。","Strain / personal threshold. Energy below 40 adds strain.")+" "+
+    (m.wary ? L("下次规划可能暂缓狩猎或探险，先回村。","May stop at a village before the next hunt or expedition.") :
+    L("不会因压力改变下个目标。","Stress won't change the next goal."))+
+    (f.detour==null?"":L(" 上次避险 #"," Last diversion #")+f.detour);
+  const names={
+    injury:L("受伤","Injury"),storm:L("风浪中航行","Storm crossing"),exhaustion:L("体力耗尽","Exhaustion"),
+    meal:L("吃干粮","Meal"),camp:L("扎营","Camp"),port:L("村庄休整","Village stop"),
+    help:L("同伴及时接应","Timely rescue"),promise:L("领队守约","Promise kept"),
+    breach:L("领队失约","Promise broken"),break:L("短休结束","Rest completed")
+  };
+  const sign=n=>n>0?"+"+n:String(n);
+  $("feelHistory").replaceChildren(...f.recent.map(r=>div("feelEntry",
+    node("span","#"+r.tick+"　"+names[r.cause]),
+    node("small",L("压力 ","Stress ")+sign(r.pressure)+L(" · 安全感 "," · Safety ")+sign(r.safety)))));
+  $("feelHint").textContent=L("每 30 步压力减 1，安全感向 55 靠近 1。","Every 30 steps stress drops by 1 and safety moves 1 toward 55.");
+  $("restInfo").textContent=(messages[m.block]||"")+
+    (paused? L(" 剩余 "," Remaining ")+f.remaining+L(" 步。"," steps."):"")+
+    (!g.speed && f.remaining?L(" 游戏暂停，恢复时间后继续。"," Resume play to continue."):"");
+  $("restCost").textContent=L("在陆地停留 18 步。结束时体力 +32、压力 −38、安全感 +16，数值限制在 0 到 100。冷却 180 步。任务优先。",
+    "Stay on land for 18 steps. Gain 32 energy and 16 safety, lose 38 stress. Values stay within 0–100. Cooldown 180 steps. Assignments take priority.");
+  const rest=$("restNow");
+  rest.textContent=taking ? L("短休中 · ","Resting · ")+f.remaining : L("短休 18 步","Rest for 18 steps");
+  rest.disabled=!!m.block||restPending;
+  const rev=a.revision,epoch=g.generation;
+  rest.onclick=async()=>{
+    if(rest.disabled||restPending||selected!==i||game.generation!==epoch||game.agents[i].revision!==rev)return;
+    restPending=true;
+    rest.disabled=true;
+    try {
+      if(!await command({action:"Rest",generation:epoch,index:i,revision:rev})) await poll();
+    } finally {
+      restPending=false;
+      if(game)showFeelings(game,selected);
+    }
+  };
+}
 function activityTitle(kind) {
   const texts={
     idle:["整备","Ready"],walk:["赶路","Walking"],boat:["航行","Sailing"],
@@ -5345,6 +5403,7 @@ function activityPose(i) {
   const a=game.agents[i], r=game.activities?.[i]?.[0], rescue=activeRescue();
   if (rescue?.scout===i && rescue.stage!=="Approach") return "hurt";
   if (game.onDuty?.[i]) return "duty";
+  if (game.wellbeing?.[i]?.block==="resting") return "camp";
   if (r && game.tick>=r.tick) {
     const age=game.tick-r.tick;
     if (r.kind==="meal" && age<2) return "meal";
@@ -5487,7 +5546,7 @@ function drawDresser() {
 function updateActivities() {
   useLooks();
   const a=game.agents[selected], pose=activityPose(selected);
-  $("doing").textContent=activityTitle(pose);
+  $("doing").textContent=game.wellbeing?.[selected]?.block==="resting" ? L("短休中","Resting") : activityTitle(pose);
   const equipment=gearFor(selected);
   const gear=equipment.flatMap((n,j)=>n?[(en?["Armor","Rope","Lamp"]:["护甲","救援索","探灯"])[j]+" ×"+n]:[]);
   $("loadout").textContent=gear.join(" · ") || L("未携带特殊装备","No special gear");

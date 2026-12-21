@@ -9,7 +9,12 @@ use serde_json::json;
 #[test]
 fn campaign_balance_matrix() {
     let mut rows = vec![];
-    for seed in [0, 741, 49283, u32::MAX] {
+    let seeds = if std::env::var_os("SOULWILD_EXTRA_CREWS").is_some() {
+        [1, 2, 3, 4]
+    } else {
+        [0, 741, 49283, u32::MAX]
+    };
+    for seed in seeds {
         for difficulty in 0..=2 {
             for (role, (soul, prompt)) in [
                 ("curious explorer", "explore"),
@@ -51,9 +56,15 @@ fn campaign_balance_matrix() {
                 let mut assets = 0;
                 let mut at = 0;
                 let mut no_sales = 0;
+                let mut diversions = [0u32; 3];
+                let mut tense = [0u32; 3];
                 for tick in 1..=10000 {
                     let n = g.agents[0].decisions;
                     g.step();
+                    for (i, member) in g.agents.iter().enumerate() {
+                        diversions[i] += u32::from(member.feelings.detour == Some(g.tick));
+                        tense[i] += u32::from(member.wary());
+                    }
                     let a = &g.agents[0];
                     if a.decisions != n {
                         if a.reason.contains("未售出") {
@@ -117,7 +128,7 @@ fn campaign_balance_matrix() {
                         .all(|r| r.closed.is_some() && r.automatic && r.advisor.is_some()));
                 }
                 rows.push(json!({"seed":seed,"difficulty":difficulty,"role":role,"endingStep":at,"ending":v.ending,"actions":a.decisions,"noSales":no_sales,
-                  "council":council,"alerts":v.alerts,"pledges":v.pledges,"letters":v.letters,"history":v.history,
+                  "diversions":diversions,"tense":tense,"council":council,"alerts":v.alerts,"pledges":v.pledges,"letters":v.letters,"history":v.history,
                   "callings":v.callings.as_ref().map(|cs|cs.iter().map(|c|json!([c.role,c.evidence.iter().flatten().count(),c.story.len()])).collect::<Vec<_>>()),
                   "rescues":v.rescues.as_ref().map(|rs|rs.iter().map(|r|json!([r.helper,r.treatment,r.late,r.repaid,r.finished.unwrap()-r.started])).collect::<Vec<_>>()),
                   "surveys":v.journal.as_ref().map(|b|b.missions.iter().map(|m|json!([m.agent,m.detour,m.answer,m.arrived.unwrap()<=m.deadline,m.arrived.unwrap()-m.opened])).collect::<Vec<_>>()),

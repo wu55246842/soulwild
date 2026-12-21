@@ -137,7 +137,11 @@ fn locked_endings_and_personal_bans_are_respected() {
 fn split_last_expedition() {
     // Same world, same leader, same unlocked endings. All changes after
     // the fork must follow from one actual dispatch decision.
-    let mut g = game(u32::MAX, 2);
+    // With the new personal rest stops, the previous MAX-seed checkpoint
+    // misses the tide on both paths. Keep the same strict split on seed 0.
+    let seed = 0;
+    let difficulty = 2;
+    let mut g = game(seed, difficulty);
     advance(&mut g, |v| {
         v.field().is_some_and(|m| m.id == 5 && m.agent.is_none())
     });
@@ -179,8 +183,7 @@ fn split_last_expedition() {
         assert_eq!(evidence(&a.voices[i]), evidence(&b.voices[i]));
     }
     if std::env::var_os("SOULWILD_COUNCIL_REPORT").is_some() {
-        let result =
-            serde_json::json!({"seed":u32::MAX,"difficulty":2,"fork":g.tick,"direct":x,"detour":y});
+        let result = serde_json::json!({"seed":seed,"difficulty":difficulty,"fork":g.tick,"direct":x,"detour":y});
         std::fs::write(
             "council-pair.json",
             serde_json::to_vec_pretty(&result).unwrap(),

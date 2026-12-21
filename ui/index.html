@@ -585,6 +585,19 @@
         </div>
         <div class="block">
           <div id="bars"></div>
+          <details id="feelings" hidden>
+            <summary id="feelTitle"></summary>
+            <div class="feelScales">
+              <label><span id="pressureLabel"></span><meter id="pressureMeter" min="0" max="100"></meter></label>
+              <label><span id="safetyLabel"></span><meter id="safetyMeter" min="0" max="100"></meter></label>
+            </div>
+            <small id="feelDetail"></small>
+            <div id="feelHistory"></div>
+            <small id="feelHint"></small>
+            <button id="restNow"></button>
+            <small id="restInfo"></small>
+            <small id="restCost"></small>
+          </details>
           <div id="bag"></div>
         </div>
         <div class="block">
@@ -1814,6 +1827,7 @@
             return e;
           }),
         );
+        showFeelings(g,selected);
         $("bag").replaceChildren(
           ...Object.entries(names).map(([k, v]) => {
             let e = node("div", v);

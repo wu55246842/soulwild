@@ -1,0 +1,10 @@
+旅人心绪与短休 · 0.10.0-preview.3
+退出游戏，备份 %LOCALAPPDATA%\Soulwild\saves 整个目录。解压到新目录，运行 Soulwild.exe，需要 WebView2。请使用空存档槽。
+选中旅人，展开生命和体力下方的「心绪」。受伤和失约会使人紧张，守约和救援能让人安心。接近个人阈值时，留意旅人是否先回村再探险。
+在陆地上点「短休 18 步」，暂停时请恢复游戏。世界和任务时限照常推进，出海或执行任务会推迟休息。休完体力 +32、压力 −38、安全感 +16，冷却 180 步。短休不治疗伤势。
+
+Traveler mood and rest · 0.10.0-preview.3
+Exit and back up %LOCALAPPDATA%\Soulwild\saves. Extract to a new folder and run Soulwild.exe with WebView2 installed. Use a free save slot.
+Select a traveler and expand Mood below health and energy. Injuries and broken promises raise strain. Kept promises and timely aid reassure the traveler. Watch for a village stop before the next expedition.
+Choose Rest for 18 steps on land and resume if paused. Deadlines keep running. Sailing and assignments postpone rest. A completed break gives 32 energy and 16 safety and removes 38 stress. Cooldown lasts 180 steps. Rest does not heal wounds.
+

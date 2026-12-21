@@ -6,7 +6,8 @@ from shore_090 import root,sha,test
 
 if not __debug__:
     raise SystemExit('enable assertions')
-crossing=sys.argv[1:]==['--crossing']
+feelings=sys.argv[1:]==['--feelings']
+crossing=feelings or sys.argv[1:]==['--crossing']
 council=crossing or sys.argv[1:]==['--council']
 seasonal=council or sys.argv[1:]==['--climate']
 departing=seasonal or sys.argv[1:]==['--departure']
@@ -16,6 +17,7 @@ version='0.9.0-preview.3' if departing else '0.9.0-preview.2' if actors else '0.
 if seasonal:version='0.9.0-preview.4'
 if council:version='0.10.0-preview.1'
 if crossing:version='0.10.0-preview.2'
+if feelings:version='0.10.0-preview.3'
 bundle=root/'dist'/('Soulwild-'+version+'.zip')
 os.chdir(root)
 expected='6b1109fa57df024c101f54d31dfe4816146ac7bf7b83581e50c57e388663a713' if actors else '1760fa679016122470d92213fcc6f874c0e64a1b78aeaac9439aa3a6f805422b'
@@ -23,6 +25,7 @@ if departing:expected='640a5cd99771e3180f74eebf5bbb65a2c801990a028cf228f78caf176
 if seasonal:expected='23cf6739a117a8c6927a84be5eb3c13a0e1fbf1dbd828fdde95dddcd63c932a9'
 if council:expected='eb0fc416bea958061b8d6715f6fe739da67f46f2962a01c85d878023cc58bbd4'
 if crossing:expected='3c293d2aaad9af69845f3cda3880b4231cfe361ff768453ce034e440c6784eeb'
+if feelings:expected='260b892e67d641a777045766a5b0077b9d8f4e5bdef2f5ec62c436cb6a5a9de8'
 if sha(bundle.read_bytes())!=expected:
     raise SystemExit('wrong archive')
 subprocess.run([sys.executable,'-B','desktop/shore_package.py','--verify',*sys.argv[1:]],check=True)
@@ -41,6 +44,7 @@ with tempfile.TemporaryDirectory(prefix='sw-090-') as d, ZipFile(bundle) as z:
     assert report['embedded']
     report.update(bundle=sha(bundle.read_bytes()),approval=False,webview=False,desktopEngine=False,tests={})
     extra=['actors.cjs','actors_live.py'] if actors else []
+    if feelings:extra.append('internal/feelings.rs')
     if crossing:
         env['SOULWILD_CROSSING_TEST']='1'
         extra.append('internal/crossing.rs')
@@ -85,5 +89,8 @@ with tempfile.TemporaryDirectory(prefix='sw-090-') as d, ZipFile(bundle) as z:
         dst=root/'target/crossing/review.json'
         dst.parent.mkdir(parents=True,exist_ok=True)
         assert [x['dock']['kept'] for x in journey['runs']]==[True,False]
+    if feelings:
+        dst=root/'target/feelings/review.json'
+        dst.parent.mkdir(parents=True,exist_ok=True)
     dst.write_text(json.dumps(report,indent=2,ensure_ascii=False)+'\n',encoding='utf8')
     print('PASS',[(x['lang'],x['events'],x['ending']) for x in journey['runs']])

@@ -234,6 +234,8 @@ pub struct Activity {
 #[derive(Serialize, Deserialize, Clone)]
 pub struct Agent {
     #[serde(default)]
+    pub feelings: crate::feelings::Feelings,
+    #[serde(default)]
     pub id: u32,
     pub persona: Persona,
     pub mind: Mind,
@@ -304,10 +306,18 @@ impl Agent {
         }
         let mut candidate = self.clone();
         candidate.change(p, game.tick);
+        let rest = candidate.feelings.remaining;
+        for elapsed in 1..=u64::from(rest) {
+            candidate.progress_break(game.tick + elapsed);
+            candidate.feelings.settle(game.tick + elapsed);
+        }
         let delay = candidate.tired;
         candidate.tired = 0;
-        let mut departure = game.tick + 1 + u64::from(delay);
+        let mut departure = game.tick + 1 + u64::from(delay) + u64::from(rest);
         if !candidate.prepare(departure) {
+            for t in departure..=departure + u64::from(candidate.tired) {
+                candidate.feelings.settle(t);
+            }
             departure += 1 + u64::from(candidate.tired);
         }
         candidate.plan(&game.map, departure, game.voyage.as_ref());
@@ -352,6 +362,7 @@ impl Agent {
     }
     pub fn new(p: Persona, pos: usize) -> Self {
         Self {
+            feelings: Default::default(),
             id: 0,
             mind: Mind::fallback(&p),
             persona: p,
@@ -512,10 +523,22 @@ impl Agent {
     }
     fn plan(&mut self, map: &Map, tick: u64, voyage: Option<&crate::voyage::Voyage>) {
         self.mind.align(&self.persona, self.decisions);
-        let (kind, why) = self.wants(map, tick);
+        let (mut kind, mut why) = self.wants(map, tick);
+        let shelter = self.wary()
+            && matches!(kind, "wolf" | "ruin")
+            && (self.hp < 95 || self.energy < 65 || self.feelings.pressure >= 60);
+        if shelter {
+            why = if kind == "wolf" {
+                "压力过高，暂缓狩猎，先回村休整"
+            } else {
+                "压力过高，暂缓探险，先回村休整"
+            };
+            kind = "village";
+            self.feelings.detour = Some(tick);
+        }
         let curious = self.mind.nature == "好奇";
         let focus = self.focus(map);
-        let local = self.hp < 43 || (self.energy < 19 && self.bag.food == 0);
+        let local = shelter || self.hp < 43 || (self.energy < 19 && self.bag.food == 0);
         let preferred = self.priority.filter(|_| {
             !local
                 && focus.is_none()
@@ -576,7 +599,7 @@ impl Agent {
                             0
                         }
                         + distance(self.pos, s.pos)
-                        + if self.visited.contains(i) {
+                        + if !shelter && self.visited.contains(i) {
                             if curious {
                                 60
                             } else {
@@ -744,11 +767,13 @@ impl Agent {
             let before = self.balances();
             self.bag.food -= 1;
             self.energy += 52;
+            self.feelings.update(crate::feelings::Cause::Meal, tick);
             self.record_activity(tick, "meal", None, before);
             self.note(tick, "吃掉一份干粮，体力 +52");
         } else if self.energy <= 0 {
             let before = self.balances();
             self.energy = 57;
+            self.feelings.update(crate::feelings::Cause::Camp, tick);
             self.tired = 10;
             self.record_activity(tick, "camp", None, before);
             self.note(tick, "就地扎营休息，恢复体力");
@@ -875,7 +900,11 @@ impl Game {
                 continue;
             }
             let a = &mut self.agents[i];
+            if self.map.tiles[a.pos] >= 2 && a.progress_break(self.tick) {
+                continue;
+            }
             let (count, hp) = (a.decisions, a.hp);
+            let energy = a.energy;
             let from = a.pos;
             let arrival = a.step(&mut self.map, self.tick, storm, voyage.as_ref());
             if let Some(v) = &mut voyage {
@@ -895,6 +924,9 @@ impl Game {
                     }
                 }
             }
+            if a.pos != from && self.map.tiles[a.pos] < 2 && storm {
+                a.feelings.update(crate::feelings::Cause::Storm, self.tick);
+            }
             if let Some((bag, before)) = arrival {
                 if let Some(v) = &mut voyage {
                     v.after_action(i, a, &self.map, self.tick, (count, bag, hp));
@@ -907,13 +939,26 @@ impl Game {
                         &site.kind
                     };
                     a.record_activity(self.tick, kind, Some(id), before);
+                    if kind == "village" {
+                        a.feelings.update(crate::feelings::Cause::Port, self.tick);
+                    }
                 }
+            }
+            if hp > a.hp {
+                a.feelings.update(crate::feelings::Cause::Injury, self.tick);
+            }
+            if energy > 0 && a.energy == 0 {
+                a.feelings
+                    .update(crate::feelings::Cause::Exhaustion, self.tick);
             }
         }
         if let Some(mut v) = voyage {
             v.courier(self, storm);
             v.advance(self);
             self.voyage = Some(v);
+        }
+        for a in &mut self.agents {
+            a.feelings.settle(self.tick);
         }
     }
 }

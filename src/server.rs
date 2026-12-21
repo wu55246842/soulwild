@@ -213,17 +213,20 @@ async fn plan_loop(state: Shared, port: Option<u16>) {
                 .agents
                 .iter()
                 .enumerate()
-                .filter(|(i, a)| a.next_thought <= tick && !s.locked(*i))
+                .filter(|(i, a)| {
+                    a.next_thought <= tick && !s.locked(*i) && a.feelings.remaining == 0
+                })
                 .min_by_key(|(_, a)| a.next_thought)
                 .map(|(i, _)| i)
         } else {
             None
         };
         let Some(i) = candidate else { continue };
-        if online && s.locked(i) {
+        let resting = s.game.agents[i].feelings.remaining > 0;
+        if online && (s.locked(i) || resting) {
             s.cloud.due[i] = Instant::now() + Duration::from_secs(4);
         }
-        if s.locked(i) || s.game.speed == 0 {
+        if s.locked(i) || resting || s.game.speed == 0 {
             continue;
         }
         let view = crate::agents::View::build(&s.game, i, s.generation, online && s.cloud.router);
@@ -511,6 +514,11 @@ enum Command {
         generation: u64,
         token: String,
     },
+    Rest {
+        index: usize,
+        generation: u64,
+        revision: u64,
+    },
     GiveWord {
         instance: String,
         generation: u64,
@@ -616,6 +624,7 @@ async fn handle(
                 "recommended":g.voyage.as_ref().filter(|v|v.waiting&&!v.challenging()).map(|v|v.recommendation(g)),
                 "council":g.voyage.as_ref().and_then(|v|v.council(g)),
                 "crossingTalk":g.voyage.as_ref().and_then(|v|v.crossing_info(g)),
+                "wellbeing":g.feelings_info(),
                 "field":g.voyage.as_ref().and_then(|v|v.field_info(g)),
                 "rescue":g.voyage.as_ref().and_then(|v|v.rescue_info(g)),
                 "offers":g.voyage.as_ref().map(|v|v.offers(g)),
@@ -1073,6 +1082,23 @@ async fn handle(
                             .is_some_and(|v| v.blocked() && value > 0) =>
                 {
                     s.game.speed = value
+                }
+                Ok(Command::Rest {
+                    index,
+                    generation,
+                    revision,
+                }) if generation == s.generation => {
+                    let mut game = s.game.clone();
+                    if !game.request_break(index, revision) {
+                        return Ok(bad());
+                    }
+                    if storage::save(&s.file, &game, true).is_err() {
+                        s.saving = false;
+                        return Ok(json_reply(json!({"saved":false})));
+                    }
+                    s.game = game;
+                    s.saving = true;
+                    return Ok(json_reply(json!({"saved":true})));
                 }
                 Ok(Command::PreviewWish {
                     index,

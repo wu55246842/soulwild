@@ -14,6 +14,10 @@ let en = pref("lang", "zh") === "en",
   reduced = pref("motion", "on") === "off";
 const L = (zh, english) => (en ? english : zh);
 const glossary = {
+  "开始短休，暂缓日常行程":"Taking a break before resuming the route",
+  "短休结束，继续原行程":"Rest complete. Returning to the route",
+  "压力过高，暂缓狩猎，先回村休整":"Too tense to hunt. Resting at a village first",
+  "压力过高，暂缓探险，先回村休整":"Too tense to explore. Resting at a village first",
   传送密信: "Carrying sealed mail",
   密信转投: "Redirecting sealed mail",
   等待岸边信号: "Waiting for the shore signal",

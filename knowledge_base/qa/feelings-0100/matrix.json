@@ -1,0 +1,6741 @@
+{
+  "testBinary": "cefb16b6e5145b68ffaf7754a1febb26422fb455ec5949ad75bb7d65dc3d87d9",
+  "stepsPerRun": 10000,
+  "baseline": {
+    "byEnding": {
+      "2": 41,
+      "1": 15,
+      "0": 16
+    },
+    "roles": [
+      [
+        7,
+        0,
+        5
+      ],
+      [
+        1,
+        11,
+        0
+      ],
+      [
+        3,
+        0,
+        9
+      ],
+      [
+        2,
+        4,
+        6
+      ],
+      [
+        2,
+        0,
+        10
+      ],
+      [
+        1,
+        0,
+        11
+      ]
+    ],
+    "medianStep": 3544.0,
+    "maxGap": 351,
+    "minHp": 23,
+    "maxNoSales": 5
+  },
+  "original": {
+    "byEnding": {
+      "2": 37,
+      "1": 15,
+      "0": 20
+    },
+    "roles": [
+      [
+        5,
+        0,
+        7
+      ],
+      [
+        0,
+        12,
+        0
+      ],
+      [
+        4,
+        0,
+        8
+      ],
+      [
+        3,
+        3,
+        6
+      ],
+      [
+        3,
+        0,
+        9
+      ],
+      [
+        5,
+        0,
+        7
+      ]
+    ],
+    "medianStep": 3537.0,
+    "maxGap": 361,
+    "minHp": 41,
+    "maxNoSales": 5,
+    "onTime": 338,
+    "diverged": 72,
+    "diversions": 2509,
+    "split": 30,
+    "tense": 171085
+  },
+  "additional": {
+    "byEnding": {
+      "2": 28,
+      "1": 17,
+      "0": 27
+    },
+    "roles": [
+      [
+        8,
+        0,
+        4
+      ],
+      [
+        1,
+        11,
+        0
+      ],
+      [
+        7,
+        0,
+        5
+      ],
+      [
+        3,
+        6,
+        3
+      ],
+      [
+        4,
+        0,
+        8
+      ],
+      [
+        4,
+        0,
+        8
+      ]
+    ],
+    "medianStep": 3471.0,
+    "maxGap": 264,
+    "minHp": 40,
+    "maxNoSales": 4,
+    "onTime": 351,
+    "diverged": 72,
+    "diversions": 2498,
+    "split": 27,
+    "tense": 178055
+  },
+  "all": {
+    "byEnding": {
+      "2": 65,
+      "1": 32,
+      "0": 47
+    },
+    "roles": [
+      [
+        13,
+        0,
+        11
+      ],
+      [
+        1,
+        23,
+        0
+      ],
+      [
+        11,
+        0,
+        13
+      ],
+      [
+        6,
+        9,
+        9
+      ],
+      [
+        7,
+        0,
+        17
+      ],
+      [
+        9,
+        0,
+        15
+      ]
+    ],
+    "medianStep": 3488.5,
+    "maxGap": 361,
+    "minHp": 40,
+    "maxNoSales": 5,
+    "onTime": 689,
+    "diverged": 144,
+    "diversions": 5007,
+    "split": 57,
+    "tense": 349140
+  },
+  "changed": 24,
+  "rows": [
+    {
+      "seed": 0,
+      "role": 0,
+      "difficulty": 0,
+      "endingStep": 3558,
+      "ending": 2,
+      "actions": 200,
+      "minHp": 82,
+      "hunts": 0,
+      "maxActionGap": 209,
+      "noSales": 1,
+      "averageStock": 476,
+      "diversions": [
+        62,
+        0,
+        7
+      ],
+      "tense": [
+        1522,
+        0,
+        1167
+      ],
+      "split": false,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        2
+      ],
+      "guideScores": [
+        0,
+        3,
+        7
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 0,
+      "role": 1,
+      "difficulty": 0,
+      "endingStep": 3491,
+      "ending": 1,
+      "actions": 438,
+      "minHp": 86,
+      "hunts": 0,
+      "maxActionGap": 119,
+      "noSales": 0,
+      "averageStock": 566,
+      "diversions": [
+        0,
+        0,
+        17
+      ],
+      "tense": [
+        0,
+        0,
+        1915
+      ],
+      "split": false,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        1,
+        1,
+        2
+      ],
+      "guideScores": [
+        0,
+        6,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 0,
+      "role": 2,
+      "difficulty": 0,
+      "endingStep": 3398,
+      "ending": 2,
+      "actions": 285,
+      "minHp": 76,
+      "hunts": 0,
+      "maxActionGap": 160,
+      "noSales": 0,
+      "averageStock": 514,
+      "diversions": [
+        29,
+        0,
+        20
+      ],
+      "tense": [
+        1674,
+        0,
+        1091
+      ],
+      "split": false,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        2
+      ],
+      "guideScores": [
+        3,
+        2,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued"
+      ]
+    },
+    {
+      "seed": 0,
+      "role": 3,
+      "difficulty": 0,
+      "endingStep": 3479,
+      "ending": 2,
+      "actions": 442,
+      "minHp": 100,
+      "hunts": 0,
+      "maxActionGap": 106,
+      "noSales": 5,
+      "averageStock": 646,
+      "diversions": [
+        0,
+        0,
+        16
+      ],
+      "tense": [
+        0,
+        0,
+        1796
+      ],
+      "split": false,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        2
+      ],
+      "guideScores": [
+        0,
+        3,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey"
+      ]
+    },
+    {
+      "seed": 0,
+      "role": 4,
+      "difficulty": 0,
+      "endingStep": 3525,
+      "ending": 2,
+      "actions": 397,
+      "minHp": 70,
+      "hunts": 169,
+      "maxActionGap": 139,
+      "noSales": 0,
+      "averageStock": 525,
+      "diversions": [
+        26,
+        0,
+        22
+      ],
+      "tense": [
+        1468,
+        0,
+        2059
+      ],
+      "split": false,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        2
+      ],
+      "guideScores": [
+        0,
+        3,
+        7
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 0,
+      "role": 5,
+      "difficulty": 0,
+      "endingStep": 3480,
+      "ending": 2,
+      "actions": 429,
+      "minHp": 86,
+      "hunts": 0,
+      "maxActionGap": 218,
+      "noSales": 0,
+      "averageStock": 598,
+      "diversions": [
+        0,
+        0,
+        23
+      ],
+      "tense": [
+        0,
+        0,
+        1430
+      ],
+      "split": false,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        2
+      ],
+      "guideScores": [
+        3,
+        3,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 0,
+      "role": 0,
+      "difficulty": 1,
+      "endingStep": 3638,
+      "ending": 2,
+      "actions": 205,
+      "minHp": 76,
+      "hunts": 0,
+      "maxActionGap": 221,
+      "noSales": 0,
+      "averageStock": 461,
+      "diversions": [
+        68,
+        0,
+        5
+      ],
+      "tense": [
+        1410,
+        0,
+        999
+      ],
+      "split": true,
+      "onTime": 3,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        0
+      ],
+      "guideScores": [
+        0,
+        3,
+        3
+      ],
+      "grounds": [
+        "nature",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 0,
+      "role": 1,
+      "difficulty": 1,
+      "endingStep": 3486,
+      "ending": 1,
+      "actions": 436,
+      "minHp": 80,
+      "hunts": 0,
+      "maxActionGap": 204,
+      "noSales": 0,
+      "averageStock": 563,
+      "diversions": [
+        0,
+        0,
+        18
+      ],
+      "tense": [
+        0,
+        0,
+        1395
+      ],
+      "split": false,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        1,
+        1,
+        2
+      ],
+      "guideScores": [
+        0,
+        6,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 0,
+      "role": 2,
+      "difficulty": 1,
+      "endingStep": 3398,
+      "ending": 2,
+      "actions": 275,
+      "minHp": 72,
+      "hunts": 0,
+      "maxActionGap": 193,
+      "noSales": 0,
+      "averageStock": 510,
+      "diversions": [
+        25,
+        0,
+        16
+      ],
+      "tense": [
+        1419,
+        0,
+        1310
+      ],
+      "split": false,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        2
+      ],
+      "guideScores": [
+        3,
+        2,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued"
+      ]
+    },
+    {
+      "seed": 0,
+      "role": 3,
+      "difficulty": 1,
+      "endingStep": 3479,
+      "ending": 2,
+      "actions": 441,
+      "minHp": 100,
+      "hunts": 0,
+      "maxActionGap": 108,
+      "noSales": 3,
+      "averageStock": 650,
+      "diversions": [
+        0,
+        0,
+        11
+      ],
+      "tense": [
+        0,
+        0,
+        1606
+      ],
+      "split": false,
+      "onTime": 5,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        2
+      ],
+      "guideScores": [
+        0,
+        3,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey"
+      ]
+    },
+    {
+      "seed": 0,
+      "role": 4,
+      "difficulty": 1,
+      "endingStep": 3525,
+      "ending": 2,
+      "actions": 397,
+      "minHp": 61,
+      "hunts": 169,
+      "maxActionGap": 139,
+      "noSales": 0,
+      "averageStock": 525,
+      "diversions": [
+        26,
+        0,
+        20
+      ],
+      "tense": [
+        1468,
+        0,
+        2059
+      ],
+      "split": false,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        2
+      ],
+      "guideScores": [
+        0,
+        3,
+        7
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 0,
+      "role": 5,
+      "difficulty": 1,
+      "endingStep": 3441,
+      "ending": 2,
+      "actions": 419,
+      "minHp": 80,
+      "hunts": 0,
+      "maxActionGap": 156,
+      "noSales": 0,
+      "averageStock": 595,
+      "diversions": [
+        0,
+        0,
+        20
+      ],
+      "tense": [
+        0,
+        0,
+        2137
+      ],
+      "split": true,
+      "onTime": 5,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        0
+      ],
+      "guideScores": [
+        3,
+        3,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 0,
+      "role": 0,
+      "difficulty": 2,
+      "endingStep": 3681,
+      "ending": 2,
+      "actions": 189,
+      "minHp": 67,
+      "hunts": 0,
+      "maxActionGap": 264,
+      "noSales": 0,
+      "averageStock": 461,
+      "diversions": [
+        61,
+        0,
+        5
+      ],
+      "tense": [
+        1493,
+        0,
+        1055
+      ],
+      "split": true,
+      "onTime": 3,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        0
+      ],
+      "guideScores": [
+        3,
+        1,
+        3
+      ],
+      "grounds": [
+        "nature",
+        "late",
+        "kept"
+      ]
+    },
+    {
+      "seed": 0,
+      "role": 1,
+      "difficulty": 2,
+      "endingStep": 3486,
+      "ending": 1,
+      "actions": 432,
+      "minHp": 74,
+      "hunts": 0,
+      "maxActionGap": 204,
+      "noSales": 0,
+      "averageStock": 565,
+      "diversions": [
+        0,
+        0,
+        15
+      ],
+      "tense": [
+        0,
+        0,
+        1715
+      ],
+      "split": false,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        1,
+        1,
+        2
+      ],
+      "guideScores": [
+        0,
+        6,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 0,
+      "role": 2,
+      "difficulty": 2,
+      "endingStep": 3405,
+      "ending": 2,
+      "actions": 268,
+      "minHp": 66,
+      "hunts": 0,
+      "maxActionGap": 212,
+      "noSales": 0,
+      "averageStock": 505,
+      "diversions": [
+        15,
+        0,
+        10
+      ],
+      "tense": [
+        1188,
+        0,
+        908
+      ],
+      "split": false,
+      "onTime": 4,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        2
+      ],
+      "guideScores": [
+        3,
+        2,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued"
+      ]
+    },
+    {
+      "seed": 0,
+      "role": 3,
+      "difficulty": 2,
+      "endingStep": 3547,
+      "ending": 1,
+      "actions": 453,
+      "minHp": 100,
+      "hunts": 0,
+      "maxActionGap": 134,
+      "noSales": 3,
+      "averageStock": 626,
+      "diversions": [
+        0,
+        0,
+        9
+      ],
+      "tense": [
+        0,
+        0,
+        384
+      ],
+      "split": false,
+      "onTime": 5,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        1,
+        1,
+        2
+      ],
+      "guideScores": [
+        0,
+        5,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "helped"
+      ]
+    },
+    {
+      "seed": 0,
+      "role": 4,
+      "difficulty": 2,
+      "endingStep": 3546,
+      "ending": 0,
+      "actions": 390,
+      "minHp": 42,
+      "hunts": 166,
+      "maxActionGap": 131,
+      "noSales": 0,
+      "averageStock": 523,
+      "diversions": [
+        26,
+        0,
+        15
+      ],
+      "tense": [
+        1616,
+        0,
+        1477
+      ],
+      "split": true,
+      "onTime": 4,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        0,
+        1,
+        2
+      ],
+      "guideScores": [
+        4,
+        3,
+        3
+      ],
+      "grounds": [
+        "nature",
+        "delayed",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 0,
+      "role": 5,
+      "difficulty": 2,
+      "endingStep": 3441,
+      "ending": 2,
+      "actions": 429,
+      "minHp": 74,
+      "hunts": 0,
+      "maxActionGap": 156,
+      "noSales": 0,
+      "averageStock": 597,
+      "diversions": [
+        0,
+        0,
+        15
+      ],
+      "tense": [
+        0,
+        0,
+        1774
+      ],
+      "split": true,
+      "onTime": 5,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        0
+      ],
+      "guideScores": [
+        3,
+        3,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 741,
+      "role": 0,
+      "difficulty": 0,
+      "endingStep": 3555,
+      "ending": 2,
+      "actions": 199,
+      "minHp": 80,
+      "hunts": 0,
+      "maxActionGap": 155,
+      "noSales": 1,
+      "averageStock": 459,
+      "diversions": [
+        71,
+        0,
+        9
+      ],
+      "tense": [
+        1351,
+        0,
+        1515
+      ],
+      "split": false,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        2
+      ],
+      "guideScores": [
+        0,
+        3,
+        7
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 741,
+      "role": 1,
+      "difficulty": 0,
+      "endingStep": 3455,
+      "ending": 1,
+      "actions": 407,
+      "minHp": 86,
+      "hunts": 0,
+      "maxActionGap": 147,
+      "noSales": 0,
+      "averageStock": 553,
+      "diversions": [
+        0,
+        0,
+        15
+      ],
+      "tense": [
+        0,
+        0,
+        2134
+      ],
+      "split": false,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        1,
+        1,
+        2
+      ],
+      "guideScores": [
+        0,
+        6,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 741,
+      "role": 2,
+      "difficulty": 0,
+      "endingStep": 3450,
+      "ending": 2,
+      "actions": 265,
+      "minHp": 74,
+      "hunts": 0,
+      "maxActionGap": 177,
+      "noSales": 0,
+      "averageStock": 497,
+      "diversions": [
+        22,
+        0,
+        25
+      ],
+      "tense": [
+        1210,
+        0,
+        1547
+      ],
+      "split": true,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        0
+      ],
+      "guideScores": [
+        3,
+        2,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued"
+      ]
+    },
+    {
+      "seed": 741,
+      "role": 3,
+      "difficulty": 0,
+      "endingStep": 3581,
+      "ending": 1,
+      "actions": 448,
+      "minHp": 86,
+      "hunts": 0,
+      "maxActionGap": 183,
+      "noSales": 0,
+      "averageStock": 641,
+      "diversions": [
+        0,
+        0,
+        17
+      ],
+      "tense": [
+        0,
+        0,
+        3524
+      ],
+      "split": false,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        1,
+        1,
+        2
+      ],
+      "guideScores": [
+        0,
+        5,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued"
+      ]
+    },
+    {
+      "seed": 741,
+      "role": 4,
+      "difficulty": 0,
+      "endingStep": 3646,
+      "ending": 2,
+      "actions": 380,
+      "minHp": 68,
+      "hunts": 161,
+      "maxActionGap": 151,
+      "noSales": 1,
+      "averageStock": 499,
+      "diversions": [
+        29,
+        0,
+        21
+      ],
+      "tense": [
+        1947,
+        0,
+        2021
+      ],
+      "split": false,
+      "onTime": 5,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        2
+      ],
+      "guideScores": [
+        0,
+        3,
+        7
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 741,
+      "role": 5,
+      "difficulty": 0,
+      "endingStep": 3472,
+      "ending": 2,
+      "actions": 456,
+      "minHp": 86,
+      "hunts": 0,
+      "maxActionGap": 197,
+      "noSales": 0,
+      "averageStock": 574,
+      "diversions": [
+        0,
+        0,
+        21
+      ],
+      "tense": [
+        0,
+        0,
+        1226
+      ],
+      "split": true,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        0
+      ],
+      "guideScores": [
+        3,
+        3,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 741,
+      "role": 0,
+      "difficulty": 1,
+      "endingStep": 3555,
+      "ending": 0,
+      "actions": 198,
+      "minHp": 72,
+      "hunts": 0,
+      "maxActionGap": 163,
+      "noSales": 0,
+      "averageStock": 458,
+      "diversions": [
+        71,
+        0,
+        9
+      ],
+      "tense": [
+        1330,
+        0,
+        1314
+      ],
+      "split": true,
+      "onTime": 1,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        0,
+        1,
+        2
+      ],
+      "guideScores": [
+        4,
+        3,
+        3
+      ],
+      "grounds": [
+        "nature",
+        "delayed",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 741,
+      "role": 1,
+      "difficulty": 1,
+      "endingStep": 3430,
+      "ending": 1,
+      "actions": 420,
+      "minHp": 80,
+      "hunts": 0,
+      "maxActionGap": 153,
+      "noSales": 0,
+      "averageStock": 563,
+      "diversions": [
+        0,
+        0,
+        16
+      ],
+      "tense": [
+        0,
+        0,
+        1639
+      ],
+      "split": false,
+      "onTime": 5,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        1,
+        1,
+        0
+      ],
+      "guideScores": [
+        0,
+        6,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 741,
+      "role": 2,
+      "difficulty": 1,
+      "endingStep": 3450,
+      "ending": 2,
+      "actions": 271,
+      "minHp": 64,
+      "hunts": 0,
+      "maxActionGap": 155,
+      "noSales": 1,
+      "averageStock": 495,
+      "diversions": [
+        24,
+        0,
+        21
+      ],
+      "tense": [
+        1409,
+        0,
+        1110
+      ],
+      "split": true,
+      "onTime": 4,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        0
+      ],
+      "guideScores": [
+        3,
+        2,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued"
+      ]
+    },
+    {
+      "seed": 741,
+      "role": 3,
+      "difficulty": 1,
+      "endingStep": 3577,
+      "ending": 2,
+      "actions": 461,
+      "minHp": 100,
+      "hunts": 0,
+      "maxActionGap": 124,
+      "noSales": 0,
+      "averageStock": 650,
+      "diversions": [
+        0,
+        0,
+        11
+      ],
+      "tense": [
+        0,
+        0,
+        1665
+      ],
+      "split": true,
+      "onTime": 4,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        0
+      ],
+      "guideScores": [
+        0,
+        3,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey"
+      ]
+    },
+    {
+      "seed": 741,
+      "role": 4,
+      "difficulty": 1,
+      "endingStep": 3724,
+      "ending": 2,
+      "actions": 389,
+      "minHp": 49,
+      "hunts": 158,
+      "maxActionGap": 163,
+      "noSales": 0,
+      "averageStock": 492,
+      "diversions": [
+        35,
+        0,
+        8
+      ],
+      "tense": [
+        1854,
+        0,
+        2154
+      ],
+      "split": false,
+      "onTime": 3,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        2
+      ],
+      "guideScores": [
+        0,
+        3,
+        7
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 741,
+      "role": 5,
+      "difficulty": 1,
+      "endingStep": 3427,
+      "ending": 2,
+      "actions": 449,
+      "minHp": 80,
+      "hunts": 0,
+      "maxActionGap": 89,
+      "noSales": 0,
+      "averageStock": 576,
+      "diversions": [
+        0,
+        0,
+        16
+      ],
+      "tense": [
+        0,
+        0,
+        2091
+      ],
+      "split": false,
+      "onTime": 5,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        2
+      ],
+      "guideScores": [
+        3,
+        3,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 741,
+      "role": 0,
+      "difficulty": 2,
+      "endingStep": 3555,
+      "ending": 0,
+      "actions": 199,
+      "minHp": 63,
+      "hunts": 0,
+      "maxActionGap": 155,
+      "noSales": 0,
+      "averageStock": 458,
+      "diversions": [
+        69,
+        0,
+        5
+      ],
+      "tense": [
+        1385,
+        0,
+        1266
+      ],
+      "split": true,
+      "onTime": 1,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        0,
+        1,
+        2
+      ],
+      "guideScores": [
+        4,
+        3,
+        3
+      ],
+      "grounds": [
+        "nature",
+        "delayed",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 741,
+      "role": 1,
+      "difficulty": 2,
+      "endingStep": 3430,
+      "ending": 1,
+      "actions": 420,
+      "minHp": 74,
+      "hunts": 0,
+      "maxActionGap": 153,
+      "noSales": 0,
+      "averageStock": 559,
+      "diversions": [
+        0,
+        0,
+        9
+      ],
+      "tense": [
+        0,
+        0,
+        1421
+      ],
+      "split": false,
+      "onTime": 4,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        1,
+        1,
+        0
+      ],
+      "guideScores": [
+        0,
+        6,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 741,
+      "role": 2,
+      "difficulty": 2,
+      "endingStep": 3450,
+      "ending": 2,
+      "actions": 272,
+      "minHp": 52,
+      "hunts": 0,
+      "maxActionGap": 171,
+      "noSales": 0,
+      "averageStock": 498,
+      "diversions": [
+        18,
+        0,
+        13
+      ],
+      "tense": [
+        1282,
+        0,
+        1003
+      ],
+      "split": true,
+      "onTime": 3,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        0
+      ],
+      "guideScores": [
+        3,
+        2,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued"
+      ]
+    },
+    {
+      "seed": 741,
+      "role": 3,
+      "difficulty": 2,
+      "endingStep": 3595,
+      "ending": 2,
+      "actions": 451,
+      "minHp": 100,
+      "hunts": 0,
+      "maxActionGap": 110,
+      "noSales": 1,
+      "averageStock": 668,
+      "diversions": [
+        0,
+        0,
+        14
+      ],
+      "tense": [
+        0,
+        0,
+        2721
+      ],
+      "split": true,
+      "onTime": 2,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        0
+      ],
+      "guideScores": [
+        0,
+        3,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey"
+      ]
+    },
+    {
+      "seed": 741,
+      "role": 4,
+      "difficulty": 2,
+      "endingStep": 3651,
+      "ending": 2,
+      "actions": 366,
+      "minHp": 47,
+      "hunts": 153,
+      "maxActionGap": 187,
+      "noSales": 0,
+      "averageStock": 502,
+      "diversions": [
+        26,
+        0,
+        15
+      ],
+      "tense": [
+        1680,
+        0,
+        2137
+      ],
+      "split": false,
+      "onTime": 3,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        2
+      ],
+      "guideScores": [
+        3,
+        1,
+        7
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "late",
+        "kept"
+      ]
+    },
+    {
+      "seed": 741,
+      "role": 5,
+      "difficulty": 2,
+      "endingStep": 3719,
+      "ending": 0,
+      "actions": 444,
+      "minHp": 74,
+      "hunts": 0,
+      "maxActionGap": 287,
+      "noSales": 0,
+      "averageStock": 571,
+      "diversions": [
+        0,
+        0,
+        17
+      ],
+      "tense": [
+        0,
+        0,
+        1662
+      ],
+      "split": false,
+      "onTime": 2,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        0,
+        0,
+        0
+      ],
+      "guideScores": [
+        10,
+        1,
+        0
+      ],
+      "grounds": [
+        "nature",
+        "delayed",
+        "late",
+        "kept"
+      ]
+    },
+    {
+      "seed": 49283,
+      "role": 0,
+      "difficulty": 0,
+      "endingStep": 3592,
+      "ending": 2,
+      "actions": 192,
+      "minHp": 76,
+      "hunts": 0,
+      "maxActionGap": 296,
+      "noSales": 0,
+      "averageStock": 454,
+      "diversions": [
+        63,
+        0,
+        4
+      ],
+      "tense": [
+        1132,
+        0,
+        1554
+      ],
+      "split": false,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        2
+      ],
+      "guideScores": [
+        0,
+        3,
+        7
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 49283,
+      "role": 1,
+      "difficulty": 0,
+      "endingStep": 3504,
+      "ending": 1,
+      "actions": 426,
+      "minHp": 86,
+      "hunts": 0,
+      "maxActionGap": 151,
+      "noSales": 0,
+      "averageStock": 568,
+      "diversions": [
+        0,
+        0,
+        20
+      ],
+      "tense": [
+        0,
+        0,
+        1841
+      ],
+      "split": false,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        1,
+        1,
+        2
+      ],
+      "guideScores": [
+        0,
+        6,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 49283,
+      "role": 2,
+      "difficulty": 0,
+      "endingStep": 3452,
+      "ending": 0,
+      "actions": 276,
+      "minHp": 70,
+      "hunts": 0,
+      "maxActionGap": 190,
+      "noSales": 0,
+      "averageStock": 495,
+      "diversions": [
+        30,
+        0,
+        28
+      ],
+      "tense": [
+        1727,
+        0,
+        1403
+      ],
+      "split": true,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        0,
+        1,
+        2
+      ],
+      "guideScores": [
+        3,
+        2,
+        0
+      ],
+      "grounds": [
+        "nature",
+        "rescued"
+      ]
+    },
+    {
+      "seed": 49283,
+      "role": 3,
+      "difficulty": 0,
+      "endingStep": 3605,
+      "ending": 1,
+      "actions": 430,
+      "minHp": 86,
+      "hunts": 0,
+      "maxActionGap": 177,
+      "noSales": 0,
+      "averageStock": 658,
+      "diversions": [
+        0,
+        0,
+        17
+      ],
+      "tense": [
+        0,
+        0,
+        1923
+      ],
+      "split": false,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        1,
+        1,
+        2
+      ],
+      "guideScores": [
+        0,
+        5,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued"
+      ]
+    },
+    {
+      "seed": 49283,
+      "role": 4,
+      "difficulty": 0,
+      "endingStep": 3632,
+      "ending": 2,
+      "actions": 381,
+      "minHp": 66,
+      "hunts": 161,
+      "maxActionGap": 203,
+      "noSales": 2,
+      "averageStock": 507,
+      "diversions": [
+        28,
+        0,
+        16
+      ],
+      "tense": [
+        1784,
+        0,
+        1866
+      ],
+      "split": false,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        2
+      ],
+      "guideScores": [
+        0,
+        3,
+        7
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 49283,
+      "role": 5,
+      "difficulty": 0,
+      "endingStep": 3537,
+      "ending": 0,
+      "actions": 444,
+      "minHp": 86,
+      "hunts": 0,
+      "maxActionGap": 185,
+      "noSales": 0,
+      "averageStock": 583,
+      "diversions": [
+        0,
+        0,
+        19
+      ],
+      "tense": [
+        0,
+        0,
+        1554
+      ],
+      "split": true,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        0,
+        1,
+        2
+      ],
+      "guideScores": [
+        3,
+        3,
+        0
+      ],
+      "grounds": [
+        "nature",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 49283,
+      "role": 0,
+      "difficulty": 1,
+      "endingStep": 3657,
+      "ending": 0,
+      "actions": 196,
+      "minHp": 64,
+      "hunts": 0,
+      "maxActionGap": 361,
+      "noSales": 0,
+      "averageStock": 462,
+      "diversions": [
+        65,
+        0,
+        3
+      ],
+      "tense": [
+        1154,
+        0,
+        799
+      ],
+      "split": true,
+      "onTime": 4,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        0,
+        1,
+        2
+      ],
+      "guideScores": [
+        7,
+        1,
+        3
+      ],
+      "grounds": [
+        "nature",
+        "delayed",
+        "late",
+        "kept"
+      ]
+    },
+    {
+      "seed": 49283,
+      "role": 1,
+      "difficulty": 1,
+      "endingStep": 3558,
+      "ending": 1,
+      "actions": 413,
+      "minHp": 80,
+      "hunts": 0,
+      "maxActionGap": 220,
+      "noSales": 0,
+      "averageStock": 565,
+      "diversions": [
+        0,
+        0,
+        19
+      ],
+      "tense": [
+        0,
+        0,
+        1866
+      ],
+      "split": false,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        1,
+        1,
+        2
+      ],
+      "guideScores": [
+        0,
+        6,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 49283,
+      "role": 2,
+      "difficulty": 1,
+      "endingStep": 3452,
+      "ending": 0,
+      "actions": 266,
+      "minHp": 64,
+      "hunts": 0,
+      "maxActionGap": 190,
+      "noSales": 0,
+      "averageStock": 497,
+      "diversions": [
+        25,
+        0,
+        27
+      ],
+      "tense": [
+        1268,
+        0,
+        1619
+      ],
+      "split": true,
+      "onTime": 5,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        0,
+        1,
+        2
+      ],
+      "guideScores": [
+        3,
+        2,
+        0
+      ],
+      "grounds": [
+        "nature",
+        "rescued"
+      ]
+    },
+    {
+      "seed": 49283,
+      "role": 3,
+      "difficulty": 1,
+      "endingStep": 3648,
+      "ending": 2,
+      "actions": 417,
+      "minHp": 80,
+      "hunts": 0,
+      "maxActionGap": 220,
+      "noSales": 0,
+      "averageStock": 628,
+      "diversions": [
+        0,
+        0,
+        18
+      ],
+      "tense": [
+        0,
+        0,
+        2728
+      ],
+      "split": true,
+      "onTime": 5,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        0
+      ],
+      "guideScores": [
+        3,
+        3,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "late"
+      ]
+    },
+    {
+      "seed": 49283,
+      "role": 4,
+      "difficulty": 1,
+      "endingStep": 3715,
+      "ending": 2,
+      "actions": 396,
+      "minHp": 41,
+      "hunts": 164,
+      "maxActionGap": 278,
+      "noSales": 1,
+      "averageStock": 510,
+      "diversions": [
+        29,
+        0,
+        21
+      ],
+      "tense": [
+        2175,
+        0,
+        1489
+      ],
+      "split": false,
+      "onTime": 4,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        2
+      ],
+      "guideScores": [
+        3,
+        1,
+        7
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "late",
+        "kept"
+      ]
+    },
+    {
+      "seed": 49283,
+      "role": 5,
+      "difficulty": 1,
+      "endingStep": 3537,
+      "ending": 0,
+      "actions": 444,
+      "minHp": 80,
+      "hunts": 0,
+      "maxActionGap": 185,
+      "noSales": 0,
+      "averageStock": 583,
+      "diversions": [
+        0,
+        0,
+        16
+      ],
+      "tense": [
+        0,
+        0,
+        1554
+      ],
+      "split": true,
+      "onTime": 5,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        0,
+        1,
+        2
+      ],
+      "guideScores": [
+        3,
+        3,
+        0
+      ],
+      "grounds": [
+        "nature",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 49283,
+      "role": 0,
+      "difficulty": 2,
+      "endingStep": 3657,
+      "ending": 0,
+      "actions": 191,
+      "minHp": 52,
+      "hunts": 0,
+      "maxActionGap": 361,
+      "noSales": 0,
+      "averageStock": 456,
+      "diversions": [
+        63,
+        0,
+        4
+      ],
+      "tense": [
+        1183,
+        0,
+        1130
+      ],
+      "split": true,
+      "onTime": 3,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        0,
+        1,
+        2
+      ],
+      "guideScores": [
+        7,
+        1,
+        3
+      ],
+      "grounds": [
+        "nature",
+        "delayed",
+        "late",
+        "kept"
+      ]
+    },
+    {
+      "seed": 49283,
+      "role": 1,
+      "difficulty": 2,
+      "endingStep": 3558,
+      "ending": 1,
+      "actions": 402,
+      "minHp": 74,
+      "hunts": 0,
+      "maxActionGap": 220,
+      "noSales": 0,
+      "averageStock": 563,
+      "diversions": [
+        0,
+        0,
+        13
+      ],
+      "tense": [
+        0,
+        0,
+        1041
+      ],
+      "split": false,
+      "onTime": 5,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        1,
+        1,
+        2
+      ],
+      "guideScores": [
+        0,
+        6,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 49283,
+      "role": 2,
+      "difficulty": 2,
+      "endingStep": 3452,
+      "ending": 0,
+      "actions": 266,
+      "minHp": 66,
+      "hunts": 0,
+      "maxActionGap": 190,
+      "noSales": 0,
+      "averageStock": 497,
+      "diversions": [
+        18,
+        0,
+        24
+      ],
+      "tense": [
+        1068,
+        0,
+        2065
+      ],
+      "split": true,
+      "onTime": 4,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        0,
+        1,
+        2
+      ],
+      "guideScores": [
+        3,
+        2,
+        0
+      ],
+      "grounds": [
+        "nature",
+        "rescued"
+      ]
+    },
+    {
+      "seed": 49283,
+      "role": 3,
+      "difficulty": 2,
+      "endingStep": 3764,
+      "ending": 0,
+      "actions": 437,
+      "minHp": 100,
+      "hunts": 0,
+      "maxActionGap": 134,
+      "noSales": 0,
+      "averageStock": 652,
+      "diversions": [
+        0,
+        0,
+        10
+      ],
+      "tense": [
+        0,
+        0,
+        1472
+      ],
+      "split": false,
+      "onTime": 2,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        0,
+        0
+      ],
+      "guideScores": [
+        0,
+        3,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey"
+      ]
+    },
+    {
+      "seed": 49283,
+      "role": 4,
+      "difficulty": 2,
+      "endingStep": 3645,
+      "ending": 2,
+      "actions": 388,
+      "minHp": 42,
+      "hunts": 163,
+      "maxActionGap": 182,
+      "noSales": 2,
+      "averageStock": 509,
+      "diversions": [
+        29,
+        0,
+        13
+      ],
+      "tense": [
+        1814,
+        0,
+        1216
+      ],
+      "split": true,
+      "onTime": 3,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        0
+      ],
+      "guideScores": [
+        0,
+        3,
+        7
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 49283,
+      "role": 5,
+      "difficulty": 2,
+      "endingStep": 3537,
+      "ending": 0,
+      "actions": 438,
+      "minHp": 74,
+      "hunts": 0,
+      "maxActionGap": 185,
+      "noSales": 0,
+      "averageStock": 587,
+      "diversions": [
+        0,
+        0,
+        12
+      ],
+      "tense": [
+        0,
+        0,
+        1733
+      ],
+      "split": true,
+      "onTime": 4,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        0,
+        1,
+        2
+      ],
+      "guideScores": [
+        3,
+        3,
+        0
+      ],
+      "grounds": [
+        "nature",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 4294967295,
+      "role": 0,
+      "difficulty": 0,
+      "endingStep": 3476,
+      "ending": 2,
+      "actions": 198,
+      "minHp": 76,
+      "hunts": 0,
+      "maxActionGap": 177,
+      "noSales": 0,
+      "averageStock": 475,
+      "diversions": [
+        60,
+        0,
+        9
+      ],
+      "tense": [
+        1224,
+        0,
+        1972
+      ],
+      "split": false,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        2
+      ],
+      "guideScores": [
+        0,
+        3,
+        7
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 4294967295,
+      "role": 1,
+      "difficulty": 0,
+      "endingStep": 3518,
+      "ending": 1,
+      "actions": 461,
+      "minHp": 86,
+      "hunts": 0,
+      "maxActionGap": 191,
+      "noSales": 0,
+      "averageStock": 573,
+      "diversions": [
+        0,
+        0,
+        25
+      ],
+      "tense": [
+        0,
+        0,
+        2051
+      ],
+      "split": false,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        1,
+        1,
+        2
+      ],
+      "guideScores": [
+        0,
+        6,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 4294967295,
+      "role": 2,
+      "difficulty": 0,
+      "endingStep": 3440,
+      "ending": 2,
+      "actions": 292,
+      "minHp": 73,
+      "hunts": 0,
+      "maxActionGap": 188,
+      "noSales": 0,
+      "averageStock": 521,
+      "diversions": [
+        23,
+        0,
+        26
+      ],
+      "tense": [
+        1057,
+        0,
+        1956
+      ],
+      "split": true,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        0
+      ],
+      "guideScores": [
+        3,
+        2,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued"
+      ]
+    },
+    {
+      "seed": 4294967295,
+      "role": 3,
+      "difficulty": 0,
+      "endingStep": 3573,
+      "ending": 2,
+      "actions": 438,
+      "minHp": 100,
+      "hunts": 0,
+      "maxActionGap": 169,
+      "noSales": 0,
+      "averageStock": 685,
+      "diversions": [
+        0,
+        0,
+        18
+      ],
+      "tense": [
+        0,
+        0,
+        1744
+      ],
+      "split": false,
+      "onTime": 5,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        2
+      ],
+      "guideScores": [
+        0,
+        3,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey"
+      ]
+    },
+    {
+      "seed": 4294967295,
+      "role": 4,
+      "difficulty": 0,
+      "endingStep": 3569,
+      "ending": 2,
+      "actions": 400,
+      "minHp": 66,
+      "hunts": 171,
+      "maxActionGap": 197,
+      "noSales": 3,
+      "averageStock": 530,
+      "diversions": [
+        27,
+        0,
+        21
+      ],
+      "tense": [
+        1946,
+        0,
+        2427
+      ],
+      "split": false,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        2
+      ],
+      "guideScores": [
+        0,
+        3,
+        7
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 4294967295,
+      "role": 5,
+      "difficulty": 0,
+      "endingStep": 3533,
+      "ending": 2,
+      "actions": 436,
+      "minHp": 86,
+      "hunts": 0,
+      "maxActionGap": 223,
+      "noSales": 0,
+      "averageStock": 600,
+      "diversions": [
+        0,
+        0,
+        28
+      ],
+      "tense": [
+        0,
+        0,
+        1271
+      ],
+      "split": true,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        0
+      ],
+      "guideScores": [
+        3,
+        3,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 4294967295,
+      "role": 0,
+      "difficulty": 1,
+      "endingStep": 3476,
+      "ending": 2,
+      "actions": 200,
+      "minHp": 72,
+      "hunts": 0,
+      "maxActionGap": 177,
+      "noSales": 1,
+      "averageStock": 474,
+      "diversions": [
+        55,
+        0,
+        7
+      ],
+      "tense": [
+        1078,
+        0,
+        1608
+      ],
+      "split": true,
+      "onTime": 3,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        0
+      ],
+      "guideScores": [
+        0,
+        3,
+        7
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 4294967295,
+      "role": 1,
+      "difficulty": 1,
+      "endingStep": 3416,
+      "ending": 1,
+      "actions": 448,
+      "minHp": 80,
+      "hunts": 0,
+      "maxActionGap": 159,
+      "noSales": 0,
+      "averageStock": 570,
+      "diversions": [
+        0,
+        0,
+        17
+      ],
+      "tense": [
+        0,
+        0,
+        1973
+      ],
+      "split": false,
+      "onTime": 5,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        1,
+        1,
+        2
+      ],
+      "guideScores": [
+        0,
+        6,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 4294967295,
+      "role": 2,
+      "difficulty": 1,
+      "endingStep": 3440,
+      "ending": 2,
+      "actions": 283,
+      "minHp": 61,
+      "hunts": 0,
+      "maxActionGap": 220,
+      "noSales": 0,
+      "averageStock": 521,
+      "diversions": [
+        20,
+        0,
+        24
+      ],
+      "tense": [
+        1080,
+        0,
+        1963
+      ],
+      "split": true,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        0
+      ],
+      "guideScores": [
+        3,
+        2,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued"
+      ]
+    },
+    {
+      "seed": 4294967295,
+      "role": 3,
+      "difficulty": 1,
+      "endingStep": 3637,
+      "ending": 0,
+      "actions": 431,
+      "minHp": 100,
+      "hunts": 0,
+      "maxActionGap": 169,
+      "noSales": 1,
+      "averageStock": 662,
+      "diversions": [
+        0,
+        0,
+        15
+      ],
+      "tense": [
+        0,
+        0,
+        1985
+      ],
+      "split": true,
+      "onTime": 3,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        0,
+        1,
+        2
+      ],
+      "guideScores": [
+        4,
+        3,
+        0
+      ],
+      "grounds": [
+        "nature",
+        "delayed"
+      ]
+    },
+    {
+      "seed": 4294967295,
+      "role": 4,
+      "difficulty": 1,
+      "endingStep": 3586,
+      "ending": 0,
+      "actions": 410,
+      "minHp": 61,
+      "hunts": 173,
+      "maxActionGap": 186,
+      "noSales": 1,
+      "averageStock": 530,
+      "diversions": [
+        30,
+        0,
+        20
+      ],
+      "tense": [
+        1836,
+        0,
+        1927
+      ],
+      "split": true,
+      "onTime": 4,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        0,
+        1,
+        2
+      ],
+      "guideScores": [
+        4,
+        3,
+        3
+      ],
+      "grounds": [
+        "nature",
+        "delayed",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 4294967295,
+      "role": 5,
+      "difficulty": 1,
+      "endingStep": 3533,
+      "ending": 2,
+      "actions": 436,
+      "minHp": 80,
+      "hunts": 0,
+      "maxActionGap": 223,
+      "noSales": 0,
+      "averageStock": 600,
+      "diversions": [
+        0,
+        0,
+        26
+      ],
+      "tense": [
+        0,
+        0,
+        1273
+      ],
+      "split": true,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        0
+      ],
+      "guideScores": [
+        3,
+        3,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 4294967295,
+      "role": 0,
+      "difficulty": 2,
+      "endingStep": 3646,
+      "ending": 0,
+      "actions": 192,
+      "minHp": 63,
+      "hunts": 0,
+      "maxActionGap": 299,
+      "noSales": 0,
+      "averageStock": 477,
+      "diversions": [
+        64,
+        0,
+        7
+      ],
+      "tense": [
+        1197,
+        0,
+        1256
+      ],
+      "split": false,
+      "onTime": 2,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        0,
+        0,
+        0
+      ],
+      "guideScores": [
+        7,
+        1,
+        3
+      ],
+      "grounds": [
+        "nature",
+        "delayed",
+        "late",
+        "kept"
+      ]
+    },
+    {
+      "seed": 4294967295,
+      "role": 1,
+      "difficulty": 2,
+      "endingStep": 3416,
+      "ending": 1,
+      "actions": 449,
+      "minHp": 74,
+      "hunts": 0,
+      "maxActionGap": 159,
+      "noSales": 0,
+      "averageStock": 575,
+      "diversions": [
+        0,
+        0,
+        17
+      ],
+      "tense": [
+        0,
+        0,
+        1305
+      ],
+      "split": false,
+      "onTime": 4,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        1,
+        1,
+        0
+      ],
+      "guideScores": [
+        0,
+        6,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 4294967295,
+      "role": 2,
+      "difficulty": 2,
+      "endingStep": 3473,
+      "ending": 0,
+      "actions": 286,
+      "minHp": 46,
+      "hunts": 0,
+      "maxActionGap": 221,
+      "noSales": 2,
+      "averageStock": 526,
+      "diversions": [
+        17,
+        0,
+        17
+      ],
+      "tense": [
+        853,
+        0,
+        1508
+      ],
+      "split": false,
+      "onTime": 5,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        0,
+        1,
+        0
+      ],
+      "guideScores": [
+        6,
+        0,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "late"
+      ]
+    },
+    {
+      "seed": 4294967295,
+      "role": 3,
+      "difficulty": 2,
+      "endingStep": 3812,
+      "ending": 0,
+      "actions": 442,
+      "minHp": 100,
+      "hunts": 0,
+      "maxActionGap": 168,
+      "noSales": 1,
+      "averageStock": 655,
+      "diversions": [
+        0,
+        0,
+        12
+      ],
+      "tense": [
+        0,
+        0,
+        2154
+      ],
+      "split": false,
+      "onTime": 4,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        0,
+        1,
+        0
+      ],
+      "guideScores": [
+        4,
+        3,
+        0
+      ],
+      "grounds": [
+        "nature",
+        "delayed"
+      ]
+    },
+    {
+      "seed": 4294967295,
+      "role": 4,
+      "difficulty": 2,
+      "endingStep": 3643,
+      "ending": 0,
+      "actions": 418,
+      "minHp": 52,
+      "hunts": 176,
+      "maxActionGap": 172,
+      "noSales": 2,
+      "averageStock": 529,
+      "diversions": [
+        30,
+        0,
+        14
+      ],
+      "tense": [
+        1914,
+        0,
+        1480
+      ],
+      "split": false,
+      "onTime": 4,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        0,
+        1,
+        0
+      ],
+      "guideScores": [
+        4,
+        3,
+        3
+      ],
+      "grounds": [
+        "nature",
+        "delayed",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 4294967295,
+      "role": 5,
+      "difficulty": 2,
+      "endingStep": 3566,
+      "ending": 0,
+      "actions": 441,
+      "minHp": 74,
+      "hunts": 0,
+      "maxActionGap": 256,
+      "noSales": 0,
+      "averageStock": 599,
+      "diversions": [
+        0,
+        0,
+        17
+      ],
+      "tense": [
+        0,
+        0,
+        1756
+      ],
+      "split": false,
+      "onTime": 5,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        0,
+        0,
+        0
+      ],
+      "guideScores": [
+        6,
+        1,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "late",
+        "kept"
+      ]
+    },
+    {
+      "seed": 1,
+      "role": 0,
+      "difficulty": 0,
+      "endingStep": 3567,
+      "ending": 2,
+      "actions": 196,
+      "minHp": 82,
+      "hunts": 0,
+      "maxActionGap": 251,
+      "noSales": 0,
+      "averageStock": 477,
+      "diversions": [
+        64,
+        0,
+        5
+      ],
+      "tense": [
+        1493,
+        0,
+        1270
+      ],
+      "split": false,
+      "onTime": 5,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        2
+      ],
+      "guideScores": [
+        0,
+        3,
+        7
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 1,
+      "role": 1,
+      "difficulty": 0,
+      "endingStep": 3476,
+      "ending": 1,
+      "actions": 427,
+      "minHp": 86,
+      "hunts": 0,
+      "maxActionGap": 193,
+      "noSales": 0,
+      "averageStock": 571,
+      "diversions": [
+        0,
+        0,
+        22
+      ],
+      "tense": [
+        0,
+        0,
+        1970
+      ],
+      "split": false,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        1,
+        1,
+        2
+      ],
+      "guideScores": [
+        0,
+        6,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 1,
+      "role": 2,
+      "difficulty": 0,
+      "endingStep": 3401,
+      "ending": 2,
+      "actions": 278,
+      "minHp": 76,
+      "hunts": 0,
+      "maxActionGap": 211,
+      "noSales": 1,
+      "averageStock": 508,
+      "diversions": [
+        24,
+        0,
+        28
+      ],
+      "tense": [
+        1698,
+        0,
+        2329
+      ],
+      "split": false,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        2
+      ],
+      "guideScores": [
+        3,
+        2,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued"
+      ]
+    },
+    {
+      "seed": 1,
+      "role": 3,
+      "difficulty": 0,
+      "endingStep": 3581,
+      "ending": 1,
+      "actions": 450,
+      "minHp": 86,
+      "hunts": 0,
+      "maxActionGap": 163,
+      "noSales": 1,
+      "averageStock": 659,
+      "diversions": [
+        0,
+        0,
+        15
+      ],
+      "tense": [
+        0,
+        0,
+        1672
+      ],
+      "split": false,
+      "onTime": 5,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        1,
+        1,
+        2
+      ],
+      "guideScores": [
+        0,
+        5,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued"
+      ]
+    },
+    {
+      "seed": 1,
+      "role": 4,
+      "difficulty": 0,
+      "endingStep": 3379,
+      "ending": 2,
+      "actions": 406,
+      "minHp": 70,
+      "hunts": 172,
+      "maxActionGap": 100,
+      "noSales": 4,
+      "averageStock": 505,
+      "diversions": [
+        30,
+        0,
+        14
+      ],
+      "tense": [
+        2007,
+        0,
+        1659
+      ],
+      "split": false,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        2
+      ],
+      "guideScores": [
+        0,
+        3,
+        7
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 1,
+      "role": 5,
+      "difficulty": 0,
+      "endingStep": 3431,
+      "ending": 2,
+      "actions": 424,
+      "minHp": 86,
+      "hunts": 0,
+      "maxActionGap": 150,
+      "noSales": 0,
+      "averageStock": 590,
+      "diversions": [
+        0,
+        0,
+        23
+      ],
+      "tense": [
+        0,
+        0,
+        1081
+      ],
+      "split": false,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        2
+      ],
+      "guideScores": [
+        3,
+        3,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 1,
+      "role": 0,
+      "difficulty": 1,
+      "endingStep": 3567,
+      "ending": 0,
+      "actions": 194,
+      "minHp": 76,
+      "hunts": 0,
+      "maxActionGap": 251,
+      "noSales": 2,
+      "averageStock": 476,
+      "diversions": [
+        60,
+        0,
+        7
+      ],
+      "tense": [
+        1514,
+        0,
+        1256
+      ],
+      "split": true,
+      "onTime": 3,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        0,
+        1,
+        2
+      ],
+      "guideScores": [
+        4,
+        3,
+        3
+      ],
+      "grounds": [
+        "nature",
+        "delayed",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 1,
+      "role": 1,
+      "difficulty": 1,
+      "endingStep": 3460,
+      "ending": 1,
+      "actions": 393,
+      "minHp": 80,
+      "hunts": 0,
+      "maxActionGap": 184,
+      "noSales": 0,
+      "averageStock": 567,
+      "diversions": [
+        0,
+        0,
+        22
+      ],
+      "tense": [
+        0,
+        0,
+        1688
+      ],
+      "split": false,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        1,
+        1,
+        2
+      ],
+      "guideScores": [
+        0,
+        6,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 1,
+      "role": 2,
+      "difficulty": 1,
+      "endingStep": 3594,
+      "ending": 2,
+      "actions": 272,
+      "minHp": 68,
+      "hunts": 0,
+      "maxActionGap": 196,
+      "noSales": 0,
+      "averageStock": 506,
+      "diversions": [
+        23,
+        0,
+        24
+      ],
+      "tense": [
+        1077,
+        0,
+        2645
+      ],
+      "split": true,
+      "onTime": 4,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        0
+      ],
+      "guideScores": [
+        3,
+        2,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued"
+      ]
+    },
+    {
+      "seed": 1,
+      "role": 3,
+      "difficulty": 1,
+      "endingStep": 3666,
+      "ending": 0,
+      "actions": 443,
+      "minHp": 100,
+      "hunts": 0,
+      "maxActionGap": 163,
+      "noSales": 1,
+      "averageStock": 662,
+      "diversions": [
+        0,
+        0,
+        14
+      ],
+      "tense": [
+        0,
+        0,
+        1172
+      ],
+      "split": true,
+      "onTime": 4,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        0,
+        1,
+        2
+      ],
+      "guideScores": [
+        4,
+        3,
+        0
+      ],
+      "grounds": [
+        "nature",
+        "delayed"
+      ]
+    },
+    {
+      "seed": 1,
+      "role": 4,
+      "difficulty": 1,
+      "endingStep": 3379,
+      "ending": 2,
+      "actions": 392,
+      "minHp": 61,
+      "hunts": 167,
+      "maxActionGap": 100,
+      "noSales": 1,
+      "averageStock": 503,
+      "diversions": [
+        28,
+        0,
+        15
+      ],
+      "tense": [
+        2000,
+        0,
+        1707
+      ],
+      "split": false,
+      "onTime": 5,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        2
+      ],
+      "guideScores": [
+        0,
+        3,
+        7
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 1,
+      "role": 5,
+      "difficulty": 1,
+      "endingStep": 3471,
+      "ending": 2,
+      "actions": 432,
+      "minHp": 80,
+      "hunts": 0,
+      "maxActionGap": 163,
+      "noSales": 0,
+      "averageStock": 591,
+      "diversions": [
+        0,
+        0,
+        24
+      ],
+      "tense": [
+        0,
+        0,
+        2152
+      ],
+      "split": false,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        2
+      ],
+      "guideScores": [
+        3,
+        3,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 1,
+      "role": 0,
+      "difficulty": 2,
+      "endingStep": 3431,
+      "ending": 0,
+      "actions": 200,
+      "minHp": 63,
+      "hunts": 0,
+      "maxActionGap": 177,
+      "noSales": 0,
+      "averageStock": 462,
+      "diversions": [
+        63,
+        0,
+        7
+      ],
+      "tense": [
+        1807,
+        0,
+        493
+      ],
+      "split": true,
+      "onTime": 4,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        0,
+        1,
+        2
+      ],
+      "guideScores": [
+        4,
+        3,
+        3
+      ],
+      "grounds": [
+        "nature",
+        "delayed",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 1,
+      "role": 1,
+      "difficulty": 2,
+      "endingStep": 3460,
+      "ending": 1,
+      "actions": 391,
+      "minHp": 74,
+      "hunts": 0,
+      "maxActionGap": 184,
+      "noSales": 0,
+      "averageStock": 569,
+      "diversions": [
+        0,
+        0,
+        13
+      ],
+      "tense": [
+        0,
+        0,
+        1375
+      ],
+      "split": false,
+      "onTime": 4,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        1,
+        1,
+        0
+      ],
+      "guideScores": [
+        0,
+        6,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 1,
+      "role": 2,
+      "difficulty": 2,
+      "endingStep": 3594,
+      "ending": 2,
+      "actions": 286,
+      "minHp": 66,
+      "hunts": 0,
+      "maxActionGap": 196,
+      "noSales": 1,
+      "averageStock": 506,
+      "diversions": [
+        22,
+        0,
+        17
+      ],
+      "tense": [
+        1677,
+        0,
+        2078
+      ],
+      "split": true,
+      "onTime": 4,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        0
+      ],
+      "guideScores": [
+        3,
+        2,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued"
+      ]
+    },
+    {
+      "seed": 1,
+      "role": 3,
+      "difficulty": 2,
+      "endingStep": 3652,
+      "ending": 0,
+      "actions": 444,
+      "minHp": 100,
+      "hunts": 0,
+      "maxActionGap": 145,
+      "noSales": 1,
+      "averageStock": 655,
+      "diversions": [
+        0,
+        0,
+        7
+      ],
+      "tense": [
+        0,
+        0,
+        1564
+      ],
+      "split": true,
+      "onTime": 4,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        0,
+        1,
+        2
+      ],
+      "guideScores": [
+        4,
+        3,
+        0
+      ],
+      "grounds": [
+        "nature",
+        "delayed"
+      ]
+    },
+    {
+      "seed": 1,
+      "role": 4,
+      "difficulty": 2,
+      "endingStep": 3558,
+      "ending": 2,
+      "actions": 395,
+      "minHp": 42,
+      "hunts": 169,
+      "maxActionGap": 202,
+      "noSales": 1,
+      "averageStock": 502,
+      "diversions": [
+        26,
+        0,
+        15
+      ],
+      "tense": [
+        2105,
+        0,
+        2246
+      ],
+      "split": false,
+      "onTime": 5,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        2
+      ],
+      "guideScores": [
+        0,
+        3,
+        7
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 1,
+      "role": 5,
+      "difficulty": 2,
+      "endingStep": 3471,
+      "ending": 2,
+      "actions": 427,
+      "minHp": 74,
+      "hunts": 0,
+      "maxActionGap": 163,
+      "noSales": 0,
+      "averageStock": 591,
+      "diversions": [
+        0,
+        0,
+        16
+      ],
+      "tense": [
+        0,
+        0,
+        1781
+      ],
+      "split": false,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        2
+      ],
+      "guideScores": [
+        3,
+        3,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 2,
+      "role": 0,
+      "difficulty": 0,
+      "endingStep": 3484,
+      "ending": 2,
+      "actions": 188,
+      "minHp": 76,
+      "hunts": 0,
+      "maxActionGap": 177,
+      "noSales": 0,
+      "averageStock": 475,
+      "diversions": [
+        57,
+        0,
+        11
+      ],
+      "tense": [
+        1556,
+        0,
+        1925
+      ],
+      "split": false,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        2
+      ],
+      "guideScores": [
+        0,
+        3,
+        7
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 2,
+      "role": 1,
+      "difficulty": 0,
+      "endingStep": 3430,
+      "ending": 1,
+      "actions": 424,
+      "minHp": 86,
+      "hunts": 0,
+      "maxActionGap": 125,
+      "noSales": 0,
+      "averageStock": 575,
+      "diversions": [
+        0,
+        0,
+        27
+      ],
+      "tense": [
+        0,
+        0,
+        1764
+      ],
+      "split": false,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        1,
+        1,
+        2
+      ],
+      "guideScores": [
+        0,
+        6,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 2,
+      "role": 2,
+      "difficulty": 0,
+      "endingStep": 3410,
+      "ending": 0,
+      "actions": 280,
+      "minHp": 74,
+      "hunts": 0,
+      "maxActionGap": 206,
+      "noSales": 1,
+      "averageStock": 511,
+      "diversions": [
+        24,
+        0,
+        25
+      ],
+      "tense": [
+        1387,
+        0,
+        1707
+      ],
+      "split": true,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        0,
+        1,
+        2
+      ],
+      "guideScores": [
+        3,
+        2,
+        0
+      ],
+      "grounds": [
+        "nature",
+        "rescued"
+      ]
+    },
+    {
+      "seed": 2,
+      "role": 3,
+      "difficulty": 0,
+      "endingStep": 3584,
+      "ending": 2,
+      "actions": 470,
+      "minHp": 100,
+      "hunts": 0,
+      "maxActionGap": 74,
+      "noSales": 0,
+      "averageStock": 676,
+      "diversions": [
+        0,
+        0,
+        14
+      ],
+      "tense": [
+        0,
+        0,
+        1698
+      ],
+      "split": false,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        2
+      ],
+      "guideScores": [
+        0,
+        3,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey"
+      ]
+    },
+    {
+      "seed": 2,
+      "role": 4,
+      "difficulty": 0,
+      "endingStep": 3420,
+      "ending": 2,
+      "actions": 406,
+      "minHp": 60,
+      "hunts": 173,
+      "maxActionGap": 145,
+      "noSales": 2,
+      "averageStock": 520,
+      "diversions": [
+        29,
+        0,
+        27
+      ],
+      "tense": [
+        2161,
+        0,
+        1387
+      ],
+      "split": false,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        2
+      ],
+      "guideScores": [
+        0,
+        3,
+        7
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 2,
+      "role": 5,
+      "difficulty": 0,
+      "endingStep": 3446,
+      "ending": 0,
+      "actions": 417,
+      "minHp": 86,
+      "hunts": 0,
+      "maxActionGap": 181,
+      "noSales": 0,
+      "averageStock": 583,
+      "diversions": [
+        0,
+        0,
+        24
+      ],
+      "tense": [
+        0,
+        0,
+        1180
+      ],
+      "split": true,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        0,
+        1,
+        2
+      ],
+      "guideScores": [
+        3,
+        3,
+        0
+      ],
+      "grounds": [
+        "nature",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 2,
+      "role": 0,
+      "difficulty": 1,
+      "endingStep": 3484,
+      "ending": 0,
+      "actions": 192,
+      "minHp": 72,
+      "hunts": 0,
+      "maxActionGap": 177,
+      "noSales": 0,
+      "averageStock": 475,
+      "diversions": [
+        58,
+        0,
+        10
+      ],
+      "tense": [
+        1413,
+        0,
+        1223
+      ],
+      "split": true,
+      "onTime": 4,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        0,
+        1,
+        2
+      ],
+      "guideScores": [
+        4,
+        3,
+        3
+      ],
+      "grounds": [
+        "nature",
+        "delayed",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 2,
+      "role": 1,
+      "difficulty": 1,
+      "endingStep": 3591,
+      "ending": 1,
+      "actions": 423,
+      "minHp": 80,
+      "hunts": 0,
+      "maxActionGap": 221,
+      "noSales": 0,
+      "averageStock": 573,
+      "diversions": [
+        0,
+        0,
+        22
+      ],
+      "tense": [
+        0,
+        0,
+        2714
+      ],
+      "split": false,
+      "onTime": 5,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        1,
+        1,
+        2
+      ],
+      "guideScores": [
+        0,
+        6,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 2,
+      "role": 2,
+      "difficulty": 1,
+      "endingStep": 3410,
+      "ending": 0,
+      "actions": 279,
+      "minHp": 64,
+      "hunts": 0,
+      "maxActionGap": 206,
+      "noSales": 1,
+      "averageStock": 512,
+      "diversions": [
+        23,
+        0,
+        25
+      ],
+      "tense": [
+        1444,
+        0,
+        1591
+      ],
+      "split": true,
+      "onTime": 4,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        0,
+        1,
+        2
+      ],
+      "guideScores": [
+        3,
+        2,
+        0
+      ],
+      "grounds": [
+        "nature",
+        "rescued"
+      ]
+    },
+    {
+      "seed": 2,
+      "role": 3,
+      "difficulty": 1,
+      "endingStep": 3742,
+      "ending": 2,
+      "actions": 446,
+      "minHp": 100,
+      "hunts": 0,
+      "maxActionGap": 113,
+      "noSales": 2,
+      "averageStock": 654,
+      "diversions": [
+        0,
+        0,
+        11
+      ],
+      "tense": [
+        0,
+        0,
+        1846
+      ],
+      "split": true,
+      "onTime": 4,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        0
+      ],
+      "guideScores": [
+        0,
+        3,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey"
+      ]
+    },
+    {
+      "seed": 2,
+      "role": 4,
+      "difficulty": 1,
+      "endingStep": 3420,
+      "ending": 2,
+      "actions": 406,
+      "minHp": 51,
+      "hunts": 173,
+      "maxActionGap": 145,
+      "noSales": 2,
+      "averageStock": 520,
+      "diversions": [
+        29,
+        0,
+        27
+      ],
+      "tense": [
+        2161,
+        0,
+        1387
+      ],
+      "split": false,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        2
+      ],
+      "guideScores": [
+        0,
+        3,
+        7
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 2,
+      "role": 5,
+      "difficulty": 1,
+      "endingStep": 3427,
+      "ending": 0,
+      "actions": 417,
+      "minHp": 80,
+      "hunts": 0,
+      "maxActionGap": 146,
+      "noSales": 0,
+      "averageStock": 584,
+      "diversions": [
+        0,
+        0,
+        22
+      ],
+      "tense": [
+        0,
+        0,
+        1423
+      ],
+      "split": true,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        0,
+        1,
+        2
+      ],
+      "guideScores": [
+        3,
+        3,
+        0
+      ],
+      "grounds": [
+        "nature",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 2,
+      "role": 0,
+      "difficulty": 2,
+      "endingStep": 3484,
+      "ending": 0,
+      "actions": 185,
+      "minHp": 66,
+      "hunts": 0,
+      "maxActionGap": 177,
+      "noSales": 0,
+      "averageStock": 477,
+      "diversions": [
+        55,
+        0,
+        8
+      ],
+      "tense": [
+        1429,
+        0,
+        1286
+      ],
+      "split": true,
+      "onTime": 2,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        0,
+        1,
+        2
+      ],
+      "guideScores": [
+        4,
+        3,
+        3
+      ],
+      "grounds": [
+        "nature",
+        "delayed",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 2,
+      "role": 1,
+      "difficulty": 2,
+      "endingStep": 3634,
+      "ending": 1,
+      "actions": 429,
+      "minHp": 74,
+      "hunts": 0,
+      "maxActionGap": 264,
+      "noSales": 0,
+      "averageStock": 572,
+      "diversions": [
+        0,
+        0,
+        13
+      ],
+      "tense": [
+        0,
+        0,
+        1983
+      ],
+      "split": false,
+      "onTime": 4,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        1,
+        1,
+        2
+      ],
+      "guideScores": [
+        3,
+        4,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "late",
+        "kept"
+      ]
+    },
+    {
+      "seed": 2,
+      "role": 2,
+      "difficulty": 2,
+      "endingStep": 3443,
+      "ending": 0,
+      "actions": 286,
+      "minHp": 52,
+      "hunts": 0,
+      "maxActionGap": 239,
+      "noSales": 0,
+      "averageStock": 515,
+      "diversions": [
+        20,
+        0,
+        15
+      ],
+      "tense": [
+        1482,
+        0,
+        1522
+      ],
+      "split": true,
+      "onTime": 4,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        0,
+        1,
+        2
+      ],
+      "guideScores": [
+        6,
+        0,
+        0
+      ],
+      "grounds": [
+        "nature",
+        "late"
+      ]
+    },
+    {
+      "seed": 2,
+      "role": 3,
+      "difficulty": 2,
+      "endingStep": 3572,
+      "ending": 0,
+      "actions": 432,
+      "minHp": 100,
+      "hunts": 0,
+      "maxActionGap": 148,
+      "noSales": 1,
+      "averageStock": 668,
+      "diversions": [
+        0,
+        0,
+        9
+      ],
+      "tense": [
+        0,
+        0,
+        1702
+      ],
+      "split": true,
+      "onTime": 2,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        0,
+        1,
+        2
+      ],
+      "guideScores": [
+        4,
+        3,
+        0
+      ],
+      "grounds": [
+        "nature",
+        "delayed"
+      ]
+    },
+    {
+      "seed": 2,
+      "role": 4,
+      "difficulty": 2,
+      "endingStep": 3545,
+      "ending": 0,
+      "actions": 405,
+      "minHp": 40,
+      "hunts": 174,
+      "maxActionGap": 189,
+      "noSales": 2,
+      "averageStock": 512,
+      "diversions": [
+        28,
+        0,
+        15
+      ],
+      "tense": [
+        1833,
+        0,
+        1987
+      ],
+      "split": true,
+      "onTime": 3,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        0,
+        1,
+        2
+      ],
+      "guideScores": [
+        4,
+        3,
+        3
+      ],
+      "grounds": [
+        "nature",
+        "delayed",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 2,
+      "role": 5,
+      "difficulty": 2,
+      "endingStep": 3427,
+      "ending": 0,
+      "actions": 414,
+      "minHp": 74,
+      "hunts": 0,
+      "maxActionGap": 146,
+      "noSales": 0,
+      "averageStock": 580,
+      "diversions": [
+        0,
+        0,
+        15
+      ],
+      "tense": [
+        0,
+        0,
+        1260
+      ],
+      "split": true,
+      "onTime": 5,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        0,
+        1,
+        2
+      ],
+      "guideScores": [
+        3,
+        3,
+        0
+      ],
+      "grounds": [
+        "nature",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 3,
+      "role": 0,
+      "difficulty": 0,
+      "endingStep": 3622,
+      "ending": 2,
+      "actions": 192,
+      "minHp": 76,
+      "hunts": 0,
+      "maxActionGap": 235,
+      "noSales": 0,
+      "averageStock": 467,
+      "diversions": [
+        62,
+        0,
+        5
+      ],
+      "tense": [
+        1227,
+        0,
+        1022
+      ],
+      "split": false,
+      "onTime": 5,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        2
+      ],
+      "guideScores": [
+        0,
+        3,
+        7
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 3,
+      "role": 1,
+      "difficulty": 0,
+      "endingStep": 3428,
+      "ending": 1,
+      "actions": 429,
+      "minHp": 86,
+      "hunts": 0,
+      "maxActionGap": 122,
+      "noSales": 0,
+      "averageStock": 572,
+      "diversions": [
+        0,
+        0,
+        22
+      ],
+      "tense": [
+        0,
+        0,
+        2017
+      ],
+      "split": false,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        1,
+        1,
+        2
+      ],
+      "guideScores": [
+        0,
+        6,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 3,
+      "role": 2,
+      "difficulty": 0,
+      "endingStep": 3332,
+      "ending": 2,
+      "actions": 277,
+      "minHp": 76,
+      "hunts": 0,
+      "maxActionGap": 165,
+      "noSales": 0,
+      "averageStock": 525,
+      "diversions": [
+        23,
+        0,
+        25
+      ],
+      "tense": [
+        1927,
+        0,
+        1187
+      ],
+      "split": true,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        0
+      ],
+      "guideScores": [
+        3,
+        2,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued"
+      ]
+    },
+    {
+      "seed": 3,
+      "role": 3,
+      "difficulty": 0,
+      "endingStep": 3438,
+      "ending": 1,
+      "actions": 430,
+      "minHp": 86,
+      "hunts": 0,
+      "maxActionGap": 119,
+      "noSales": 0,
+      "averageStock": 661,
+      "diversions": [
+        0,
+        0,
+        19
+      ],
+      "tense": [
+        0,
+        0,
+        2222
+      ],
+      "split": false,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        1,
+        1,
+        2
+      ],
+      "guideScores": [
+        0,
+        5,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued"
+      ]
+    },
+    {
+      "seed": 3,
+      "role": 4,
+      "difficulty": 0,
+      "endingStep": 3356,
+      "ending": 2,
+      "actions": 379,
+      "minHp": 68,
+      "hunts": 161,
+      "maxActionGap": 156,
+      "noSales": 1,
+      "averageStock": 517,
+      "diversions": [
+        26,
+        0,
+        24
+      ],
+      "tense": [
+        1552,
+        0,
+        2119
+      ],
+      "split": false,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        2
+      ],
+      "guideScores": [
+        0,
+        3,
+        7
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 3,
+      "role": 5,
+      "difficulty": 0,
+      "endingStep": 3401,
+      "ending": 2,
+      "actions": 440,
+      "minHp": 86,
+      "hunts": 0,
+      "maxActionGap": 140,
+      "noSales": 0,
+      "averageStock": 572,
+      "diversions": [
+        0,
+        0,
+        19
+      ],
+      "tense": [
+        0,
+        0,
+        1952
+      ],
+      "split": false,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        2
+      ],
+      "guideScores": [
+        3,
+        3,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 3,
+      "role": 0,
+      "difficulty": 1,
+      "endingStep": 3770,
+      "ending": 0,
+      "actions": 199,
+      "minHp": 72,
+      "hunts": 0,
+      "maxActionGap": 240,
+      "noSales": 0,
+      "averageStock": 468,
+      "diversions": [
+        61,
+        0,
+        4
+      ],
+      "tense": [
+        1100,
+        0,
+        737
+      ],
+      "split": false,
+      "onTime": 3,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        0,
+        1,
+        0
+      ],
+      "guideScores": [
+        4,
+        3,
+        3
+      ],
+      "grounds": [
+        "nature",
+        "delayed",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 3,
+      "role": 1,
+      "difficulty": 1,
+      "endingStep": 3479,
+      "ending": 1,
+      "actions": 437,
+      "minHp": 80,
+      "hunts": 0,
+      "maxActionGap": 145,
+      "noSales": 0,
+      "averageStock": 564,
+      "diversions": [
+        0,
+        0,
+        13
+      ],
+      "tense": [
+        0,
+        0,
+        1576
+      ],
+      "split": false,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        1,
+        1,
+        2
+      ],
+      "guideScores": [
+        0,
+        6,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 3,
+      "role": 2,
+      "difficulty": 1,
+      "endingStep": 3332,
+      "ending": 2,
+      "actions": 266,
+      "minHp": 68,
+      "hunts": 0,
+      "maxActionGap": 147,
+      "noSales": 1,
+      "averageStock": 527,
+      "diversions": [
+        20,
+        0,
+        20
+      ],
+      "tense": [
+        1279,
+        0,
+        878
+      ],
+      "split": true,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        0
+      ],
+      "guideScores": [
+        3,
+        2,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued"
+      ]
+    },
+    {
+      "seed": 3,
+      "role": 3,
+      "difficulty": 1,
+      "endingStep": 3438,
+      "ending": 1,
+      "actions": 430,
+      "minHp": 80,
+      "hunts": 0,
+      "maxActionGap": 119,
+      "noSales": 0,
+      "averageStock": 657,
+      "diversions": [
+        0,
+        0,
+        19
+      ],
+      "tense": [
+        0,
+        0,
+        1561
+      ],
+      "split": false,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        1,
+        1,
+        2
+      ],
+      "guideScores": [
+        0,
+        5,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued"
+      ]
+    },
+    {
+      "seed": 3,
+      "role": 4,
+      "difficulty": 1,
+      "endingStep": 3356,
+      "ending": 0,
+      "actions": 384,
+      "minHp": 61,
+      "hunts": 162,
+      "maxActionGap": 156,
+      "noSales": 2,
+      "averageStock": 518,
+      "diversions": [
+        27,
+        0,
+        21
+      ],
+      "tense": [
+        1513,
+        0,
+        1699
+      ],
+      "split": true,
+      "onTime": 5,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        0,
+        1,
+        2
+      ],
+      "guideScores": [
+        4,
+        3,
+        3
+      ],
+      "grounds": [
+        "nature",
+        "delayed",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 3,
+      "role": 5,
+      "difficulty": 1,
+      "endingStep": 3551,
+      "ending": 2,
+      "actions": 435,
+      "minHp": 80,
+      "hunts": 0,
+      "maxActionGap": 177,
+      "noSales": 0,
+      "averageStock": 570,
+      "diversions": [
+        0,
+        0,
+        23
+      ],
+      "tense": [
+        0,
+        0,
+        2072
+      ],
+      "split": false,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        2
+      ],
+      "guideScores": [
+        3,
+        3,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 3,
+      "role": 0,
+      "difficulty": 2,
+      "endingStep": 3770,
+      "ending": 0,
+      "actions": 199,
+      "minHp": 66,
+      "hunts": 0,
+      "maxActionGap": 240,
+      "noSales": 0,
+      "averageStock": 469,
+      "diversions": [
+        58,
+        0,
+        6
+      ],
+      "tense": [
+        1149,
+        0,
+        647
+      ],
+      "split": false,
+      "onTime": 1,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        0,
+        1,
+        0
+      ],
+      "guideScores": [
+        4,
+        3,
+        3
+      ],
+      "grounds": [
+        "nature",
+        "delayed",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 3,
+      "role": 1,
+      "difficulty": 2,
+      "endingStep": 3512,
+      "ending": 0,
+      "actions": 436,
+      "minHp": 74,
+      "hunts": 0,
+      "maxActionGap": 178,
+      "noSales": 0,
+      "averageStock": 567,
+      "diversions": [
+        0,
+        0,
+        13
+      ],
+      "tense": [
+        0,
+        0,
+        1265
+      ],
+      "split": false,
+      "onTime": 3,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        1,
+        0,
+        0
+      ],
+      "guideScores": [
+        3,
+        4,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "late",
+        "kept"
+      ]
+    },
+    {
+      "seed": 3,
+      "role": 2,
+      "difficulty": 2,
+      "endingStep": 3332,
+      "ending": 0,
+      "actions": 283,
+      "minHp": 63,
+      "hunts": 0,
+      "maxActionGap": 146,
+      "noSales": 0,
+      "averageStock": 528,
+      "diversions": [
+        18,
+        0,
+        18
+      ],
+      "tense": [
+        1325,
+        0,
+        1200
+      ],
+      "split": false,
+      "onTime": 4,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        0,
+        1,
+        0
+      ],
+      "guideScores": [
+        7,
+        2,
+        0
+      ],
+      "grounds": [
+        "nature",
+        "delayed",
+        "rescued"
+      ]
+    },
+    {
+      "seed": 3,
+      "role": 3,
+      "difficulty": 2,
+      "endingStep": 3430,
+      "ending": 2,
+      "actions": 433,
+      "minHp": 100,
+      "hunts": 0,
+      "maxActionGap": 97,
+      "noSales": 1,
+      "averageStock": 636,
+      "diversions": [
+        0,
+        0,
+        15
+      ],
+      "tense": [
+        0,
+        0,
+        1540
+      ],
+      "split": true,
+      "onTime": 4,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        0
+      ],
+      "guideScores": [
+        0,
+        3,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey"
+      ]
+    },
+    {
+      "seed": 3,
+      "role": 4,
+      "difficulty": 2,
+      "endingStep": 3411,
+      "ending": 0,
+      "actions": 389,
+      "minHp": 47,
+      "hunts": 165,
+      "maxActionGap": 171,
+      "noSales": 1,
+      "averageStock": 509,
+      "diversions": [
+        29,
+        0,
+        14
+      ],
+      "tense": [
+        1937,
+        0,
+        1672
+      ],
+      "split": true,
+      "onTime": 3,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        0,
+        1,
+        2
+      ],
+      "guideScores": [
+        4,
+        3,
+        3
+      ],
+      "grounds": [
+        "nature",
+        "delayed",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 3,
+      "role": 5,
+      "difficulty": 2,
+      "endingStep": 3528,
+      "ending": 2,
+      "actions": 438,
+      "minHp": 74,
+      "hunts": 0,
+      "maxActionGap": 154,
+      "noSales": 0,
+      "averageStock": 569,
+      "diversions": [
+        0,
+        0,
+        16
+      ],
+      "tense": [
+        0,
+        0,
+        1501
+      ],
+      "split": false,
+      "onTime": 5,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        2
+      ],
+      "guideScores": [
+        3,
+        3,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 4,
+      "role": 0,
+      "difficulty": 0,
+      "endingStep": 3492,
+      "ending": 2,
+      "actions": 202,
+      "minHp": 82,
+      "hunts": 0,
+      "maxActionGap": 177,
+      "noSales": 0,
+      "averageStock": 468,
+      "diversions": [
+        60,
+        0,
+        8
+      ],
+      "tense": [
+        1485,
+        0,
+        1772
+      ],
+      "split": false,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        2
+      ],
+      "guideScores": [
+        0,
+        3,
+        7
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 4,
+      "role": 1,
+      "difficulty": 0,
+      "endingStep": 3481,
+      "ending": 1,
+      "actions": 438,
+      "minHp": 86,
+      "hunts": 0,
+      "maxActionGap": 172,
+      "noSales": 0,
+      "averageStock": 563,
+      "diversions": [
+        0,
+        0,
+        18
+      ],
+      "tense": [
+        0,
+        0,
+        1466
+      ],
+      "split": false,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        1,
+        1,
+        2
+      ],
+      "guideScores": [
+        0,
+        6,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 4,
+      "role": 2,
+      "difficulty": 0,
+      "endingStep": 3509,
+      "ending": 0,
+      "actions": 278,
+      "minHp": 76,
+      "hunts": 0,
+      "maxActionGap": 188,
+      "noSales": 0,
+      "averageStock": 496,
+      "diversions": [
+        25,
+        0,
+        28
+      ],
+      "tense": [
+        1568,
+        0,
+        2295
+      ],
+      "split": true,
+      "onTime": 5,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        0,
+        1,
+        2
+      ],
+      "guideScores": [
+        7,
+        2,
+        0
+      ],
+      "grounds": [
+        "nature",
+        "delayed",
+        "rescued"
+      ]
+    },
+    {
+      "seed": 4,
+      "role": 3,
+      "difficulty": 0,
+      "endingStep": 3392,
+      "ending": 1,
+      "actions": 442,
+      "minHp": 100,
+      "hunts": 0,
+      "maxActionGap": 130,
+      "noSales": 3,
+      "averageStock": 637,
+      "diversions": [
+        0,
+        0,
+        16
+      ],
+      "tense": [
+        0,
+        0,
+        2319
+      ],
+      "split": false,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        1,
+        1,
+        2
+      ],
+      "guideScores": [
+        0,
+        5,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "helped"
+      ]
+    },
+    {
+      "seed": 4,
+      "role": 4,
+      "difficulty": 0,
+      "endingStep": 3508,
+      "ending": 2,
+      "actions": 391,
+      "minHp": 68,
+      "hunts": 168,
+      "maxActionGap": 153,
+      "noSales": 1,
+      "averageStock": 497,
+      "diversions": [
+        27,
+        0,
+        18
+      ],
+      "tense": [
+        1635,
+        0,
+        2282
+      ],
+      "split": false,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        2
+      ],
+      "guideScores": [
+        0,
+        3,
+        3
+      ],
+      "grounds": [
+        "nature",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 4,
+      "role": 5,
+      "difficulty": 0,
+      "endingStep": 3410,
+      "ending": 2,
+      "actions": 428,
+      "minHp": 86,
+      "hunts": 0,
+      "maxActionGap": 129,
+      "noSales": 0,
+      "averageStock": 584,
+      "diversions": [
+        0,
+        0,
+        20
+      ],
+      "tense": [
+        0,
+        0,
+        2402
+      ],
+      "split": false,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        2
+      ],
+      "guideScores": [
+        3,
+        3,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 4,
+      "role": 0,
+      "difficulty": 1,
+      "endingStep": 3492,
+      "ending": 0,
+      "actions": 202,
+      "minHp": 76,
+      "hunts": 0,
+      "maxActionGap": 177,
+      "noSales": 0,
+      "averageStock": 468,
+      "diversions": [
+        60,
+        0,
+        8
+      ],
+      "tense": [
+        1485,
+        0,
+        1772
+      ],
+      "split": false,
+      "onTime": 2,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        0,
+        1,
+        0
+      ],
+      "guideScores": [
+        4,
+        3,
+        3
+      ],
+      "grounds": [
+        "nature",
+        "delayed",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 4,
+      "role": 1,
+      "difficulty": 1,
+      "endingStep": 3443,
+      "ending": 1,
+      "actions": 408,
+      "minHp": 80,
+      "hunts": 0,
+      "maxActionGap": 189,
+      "noSales": 0,
+      "averageStock": 562,
+      "diversions": [
+        0,
+        0,
+        15
+      ],
+      "tense": [
+        0,
+        0,
+        2007
+      ],
+      "split": false,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        1,
+        1,
+        2
+      ],
+      "guideScores": [
+        0,
+        6,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 4,
+      "role": 2,
+      "difficulty": 1,
+      "endingStep": 3509,
+      "ending": 0,
+      "actions": 278,
+      "minHp": 68,
+      "hunts": 0,
+      "maxActionGap": 188,
+      "noSales": 0,
+      "averageStock": 496,
+      "diversions": [
+        23,
+        0,
+        28
+      ],
+      "tense": [
+        1568,
+        0,
+        2295
+      ],
+      "split": true,
+      "onTime": 5,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        0,
+        1,
+        2
+      ],
+      "guideScores": [
+        7,
+        2,
+        0
+      ],
+      "grounds": [
+        "nature",
+        "delayed",
+        "rescued"
+      ]
+    },
+    {
+      "seed": 4,
+      "role": 3,
+      "difficulty": 1,
+      "endingStep": 3392,
+      "ending": 1,
+      "actions": 442,
+      "minHp": 100,
+      "hunts": 0,
+      "maxActionGap": 130,
+      "noSales": 3,
+      "averageStock": 637,
+      "diversions": [
+        0,
+        0,
+        13
+      ],
+      "tense": [
+        0,
+        0,
+        2319
+      ],
+      "split": false,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        1,
+        1,
+        2
+      ],
+      "guideScores": [
+        0,
+        5,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "helped"
+      ]
+    },
+    {
+      "seed": 4,
+      "role": 4,
+      "difficulty": 1,
+      "endingStep": 3686,
+      "ending": 2,
+      "actions": 387,
+      "minHp": 56,
+      "hunts": 166,
+      "maxActionGap": 157,
+      "noSales": 0,
+      "averageStock": 492,
+      "diversions": [
+        26,
+        0,
+        15
+      ],
+      "tense": [
+        1609,
+        0,
+        1649
+      ],
+      "split": true,
+      "onTime": 4,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        0
+      ],
+      "guideScores": [
+        0,
+        3,
+        7
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 4,
+      "role": 5,
+      "difficulty": 1,
+      "endingStep": 3426,
+      "ending": 2,
+      "actions": 424,
+      "minHp": 80,
+      "hunts": 0,
+      "maxActionGap": 144,
+      "noSales": 1,
+      "averageStock": 591,
+      "diversions": [
+        0,
+        0,
+        20
+      ],
+      "tense": [
+        0,
+        0,
+        1186
+      ],
+      "split": false,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        2,
+        1,
+        2
+      ],
+      "guideScores": [
+        3,
+        3,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 4,
+      "role": 0,
+      "difficulty": 2,
+      "endingStep": 3492,
+      "ending": 0,
+      "actions": 204,
+      "minHp": 67,
+      "hunts": 0,
+      "maxActionGap": 177,
+      "noSales": 0,
+      "averageStock": 473,
+      "diversions": [
+        62,
+        0,
+        4
+      ],
+      "tense": [
+        1427,
+        0,
+        1411
+      ],
+      "split": false,
+      "onTime": 2,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        0,
+        1,
+        0
+      ],
+      "guideScores": [
+        4,
+        3,
+        3
+      ],
+      "grounds": [
+        "nature",
+        "delayed",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 4,
+      "role": 1,
+      "difficulty": 2,
+      "endingStep": 3443,
+      "ending": 1,
+      "actions": 418,
+      "minHp": 74,
+      "hunts": 0,
+      "maxActionGap": 189,
+      "noSales": 0,
+      "averageStock": 564,
+      "diversions": [
+        0,
+        0,
+        12
+      ],
+      "tense": [
+        0,
+        0,
+        2521
+      ],
+      "split": false,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        1,
+        1,
+        2
+      ],
+      "guideScores": [
+        0,
+        6,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "rescued",
+        "kept"
+      ]
+    },
+    {
+      "seed": 4,
+      "role": 2,
+      "difficulty": 2,
+      "endingStep": 3486,
+      "ending": 0,
+      "actions": 272,
+      "minHp": 52,
+      "hunts": 0,
+      "maxActionGap": 236,
+      "noSales": 0,
+      "averageStock": 498,
+      "diversions": [
+        18,
+        0,
+        21
+      ],
+      "tense": [
+        1438,
+        0,
+        1571
+      ],
+      "split": true,
+      "onTime": 5,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        0,
+        1,
+        2
+      ],
+      "guideScores": [
+        7,
+        2,
+        0
+      ],
+      "grounds": [
+        "nature",
+        "delayed",
+        "rescued"
+      ]
+    },
+    {
+      "seed": 4,
+      "role": 3,
+      "difficulty": 2,
+      "endingStep": 3444,
+      "ending": 1,
+      "actions": 440,
+      "minHp": 100,
+      "hunts": 0,
+      "maxActionGap": 108,
+      "noSales": 3,
+      "averageStock": 650,
+      "diversions": [
+        0,
+        0,
+        11
+      ],
+      "tense": [
+        0,
+        0,
+        1636
+      ],
+      "split": false,
+      "onTime": 3,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        1,
+        1,
+        2
+      ],
+      "guideScores": [
+        0,
+        5,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "helped"
+      ]
+    },
+    {
+      "seed": 4,
+      "role": 4,
+      "difficulty": 2,
+      "endingStep": 3787,
+      "ending": 0,
+      "actions": 380,
+      "minHp": 52,
+      "hunts": 162,
+      "maxActionGap": 261,
+      "noSales": 0,
+      "averageStock": 494,
+      "diversions": [
+        26,
+        0,
+        8
+      ],
+      "tense": [
+        1876,
+        0,
+        2071
+      ],
+      "split": false,
+      "onTime": 4,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        0,
+        0,
+        2
+      ],
+      "guideScores": [
+        7,
+        1,
+        3
+      ],
+      "grounds": [
+        "nature",
+        "delayed",
+        "late",
+        "kept"
+      ]
+    },
+    {
+      "seed": 4,
+      "role": 5,
+      "difficulty": 2,
+      "endingStep": 3459,
+      "ending": 0,
+      "actions": 426,
+      "minHp": 74,
+      "hunts": 0,
+      "maxActionGap": 177,
+      "noSales": 0,
+      "averageStock": 588,
+      "diversions": [
+        0,
+        0,
+        17
+      ],
+      "tense": [
+        0,
+        0,
+        1147
+      ],
+      "split": true,
+      "onTime": 6,
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "votes": [
+        0,
+        1,
+        2
+      ],
+      "guideScores": [
+        6,
+        1,
+        4
+      ],
+      "grounds": [
+        "nature",
+        "survey",
+        "late",
+        "kept"
+      ]
+    }
+  ]
+}

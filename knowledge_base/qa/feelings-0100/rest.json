@@ -1,0 +1,149 @@
+{
+  "engine": "4903dbc14bb4faae1d7a1010bdb8241407e69b88ce5fec0389a01535f6918cfb",
+  "previous": "f56d6d554befebe8784e58e7a4f3204ecea291269e5601dbc3bb7be432ab51d8",
+  "testBinary": "cefb16b6e5145b68ffaf7754a1febb26422fb455ec5949ad75bb7d65dc3d87d9",
+  "oldSlotMigrated": true,
+  "staleRejected": true,
+  "reloaded": true,
+  "pausedRemaining": 18,
+  "mode": "mock-dom-real-engine",
+  "checkpoint": "59e119012408817802e84bf9ffb6274e50d458fd51dbd08ecadc93d74e997b9d",
+  "direct": {
+    "tick": 71,
+    "rested": null,
+    "detour": 71,
+    "reason": "压力过高，暂缓探险，先回村休整",
+    "cooldown": 0,
+    "strain": 75
+  },
+  "rested": {
+    "tick": 90,
+    "rested": 88,
+    "detour": null,
+    "reason": "探查古代遗迹",
+    "cooldown": 178,
+    "strain": 20
+  },
+  "fork": {
+    "rested": {
+      "energy": 57,
+      "hp": 84,
+      "next": "ruin",
+      "person": {
+        "name": "阿岚",
+        "prompt": "探索各岛的遗迹，带回古老的宝物。",
+        "soul": "好奇的远行者，愿意渡海寻找旧文明的线索。"
+      },
+      "reason": "探查古代遗迹",
+      "state": {
+        "detour": null,
+        "last_storm": null,
+        "pressure": 16,
+        "recent": [
+          {
+            "cause": "break",
+            "pressure": -38,
+            "safety": 16,
+            "tick": 88
+          },
+          {
+            "cause": "injury",
+            "pressure": 28,
+            "safety": -15,
+            "tick": 66
+          },
+          {
+            "cause": "injury",
+            "pressure": 28,
+            "safety": -15,
+            "tick": 11
+          }
+        ],
+        "remaining": 0,
+        "rested": 88,
+        "safety": 43
+      },
+      "strain": 22,
+      "threshold": 65,
+      "tick": 89
+    },
+    "seed": 741,
+    "start": {
+      "energy": 26,
+      "hp": 84,
+      "next": null,
+      "person": {
+        "name": "阿岚",
+        "prompt": "探索各岛的遗迹，带回古老的宝物。",
+        "soul": "好奇的远行者，愿意渡海寻找旧文明的线索。"
+      },
+      "reason": "发现一件遗物，擦伤 -8",
+      "state": {
+        "detour": null,
+        "last_storm": null,
+        "pressure": 54,
+        "recent": [
+          {
+            "cause": "injury",
+            "pressure": 28,
+            "safety": -15,
+            "tick": 66
+          },
+          {
+            "cause": "injury",
+            "pressure": 28,
+            "safety": -15,
+            "tick": 11
+          }
+        ],
+        "remaining": 0,
+        "rested": null,
+        "safety": 27
+      },
+      "strain": 75,
+      "threshold": 65,
+      "tick": 70
+    },
+    "straight": {
+      "energy": 25,
+      "hp": 84,
+      "next": "village",
+      "person": {
+        "name": "阿岚",
+        "prompt": "探索各岛的遗迹，带回古老的宝物。",
+        "soul": "好奇的远行者，愿意渡海寻找旧文明的线索。"
+      },
+      "reason": "压力过高，暂缓探险，先回村休整",
+      "state": {
+        "detour": 71,
+        "last_storm": null,
+        "pressure": 54,
+        "recent": [
+          {
+            "cause": "injury",
+            "pressure": 28,
+            "safety": -15,
+            "tick": 66
+          },
+          {
+            "cause": "injury",
+            "pressure": 28,
+            "safety": -15,
+            "tick": 11
+          }
+        ],
+        "remaining": 0,
+        "rested": null,
+        "safety": 27
+      },
+      "strain": 75,
+      "threshold": 65,
+      "tick": 71
+    }
+  },
+  "tests": {
+    "feelings.cjs": "7c7c1b47e4782e5d351208f0d0fb01c110269a06501da752e2f4041e2401aeac",
+    "feelings_live.py": "ecc5aaa34a752815d5f41bde54730f05c158fe01aa4a7069d129a2d147835582",
+    "feelings_matrix.py": "62fcb4645579294a93250bd28bf4b6008b8c0de703559eee5d30e37a87c4721c"
+  }
+}

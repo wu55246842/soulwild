@@ -6,7 +6,7 @@
 
 ## Windows x64 桌面试玩
 
-**0.10.0-preview.2**　退出游戏并备份 %LOCALAPPDATA%\Soulwild\saves。将本地 dist/Soulwild-0.10.0-preview.2.zip 解压到独立目录，双击 Soulwild.exe。空槽选择完整旅程主动模式。在第 6 幕听两位送货人的建议，第 7 幕试排航次，第 8 幕查看风暴结果。详见[码头之约](knowledge_base/43-crossing.md)、[航次对照](knowledge_base/qa/crossing-0100/pier.html)和[现场表](knowledge_base/field-0100-2/playtest.html)。
+**0.10.0-preview.3**　退出游戏并备份 %LOCALAPPDATA%\Soulwild\saves。将本地 dist/Soulwild-0.10.0-preview.3.zip 解压到独立目录，双击 Soulwild.exe，需要 WebView2。使用空槽，选中旅人，展开体力下方的「心绪」，在陆地尝试短休。详见[玩法与验证](knowledge_base/44-feelings.md)、[同一旅人的两条路线](knowledge_base/qa/feelings-0100/mood.html)和[现场表](knowledge_base/field-0100-3/playtest.html)。
 
 ### 历史版本 0.8.9
 

@@ -20,6 +20,7 @@ mod contracts;
 mod council;
 mod crossing;
 mod fair;
+mod feelings;
 mod field;
 mod guild;
 #[cfg(test)]

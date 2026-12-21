@@ -373,7 +373,10 @@ impl Voyage {
                     continue;
                 }
                 let term = self.terms(g, r, i);
-                let allowed = matches!(term, "ration" | "volunteer" | "favor" | "amends" | "grateful");
+                let allowed = matches!(
+                    term,
+                    "ration" | "volunteer" | "favor" | "amends" | "grateful"
+                );
                 let eta = self.rescue_eta(g, i, site);
                 let score = match term {
                     "favor" => 85,
@@ -480,6 +483,9 @@ impl Voyage {
         }
         let a = &mut g.agents[i];
         a.hp = a.hp.max(hp);
+        if !r.late && r.helper.is_some() {
+            a.feelings.update(crate::feelings::Cause::Help, g.tick);
+        }
         r.hp_after = Some(a.hp);
         for j in [Some(i), r.helper].into_iter().flatten() {
             let a = &mut g.agents[j];
@@ -565,6 +571,9 @@ impl Voyage {
                     (24 + 6 * i32::from(self.difficulty) - i32::from(shield) * 10).min(a.hp - 1);
                 r.injury = dmg;
                 a.hp -= dmg;
+                if dmg > 0 {
+                    a.feelings.update(crate::feelings::Cause::Injury, t);
+                }
                 a.reason = "发出求援信号".into();
                 a.note(t, a.reason.clone());
                 r.stage = Stage::Signal;

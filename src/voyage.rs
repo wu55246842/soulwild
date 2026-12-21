@@ -144,7 +144,7 @@ pub struct Fleet {
 pub struct Voyage {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub word: Option<crate::crossing::Word>,
-    #[serde(default,skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub minutes: Option<crate::council::Snapshot>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub surplus: Option<crate::surplus::Surplus>,
@@ -1038,6 +1038,12 @@ impl Voyage {
                 let trust = &mut self.people[w.courier].trust[0];
                 let change = if f.delivered[w.courier - 1] { 6 } else { -6 };
                 *trust = (*trust + change).clamp(-1000, 1000);
+                let cause = if change > 0 {
+                    crate::feelings::Cause::Promise
+                } else {
+                    crate::feelings::Cause::Breach
+                };
+                g.agents[w.courier].feelings.update(cause, g.tick);
             }
             self.ports[0].route = f.delivered[1];
             self.ports[1].clinic = f.delivered[0]

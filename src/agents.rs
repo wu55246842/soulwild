@@ -8,6 +8,7 @@ pub struct TurnKey {
     generation: u64,
     instance: Option<String>,
     traveler: u32,
+    wary: bool,
     revision: u64,
     completed: Option<u64>,
     pledge_version: Option<u32>,
@@ -20,6 +21,7 @@ impl TurnKey {
             generation,
             instance: g.voyage.as_ref().map(|v| v.id.clone()),
             traveler: g.agents[i].id,
+            wary: g.agents[i].wary(),
             revision: g.agents[i].revision,
             completed: g.voyage.as_ref().map(|_| g.agents[i].decisions),
             pledge_version: g.voyage.as_ref().and_then(|v| v.promise_version()),
@@ -36,6 +38,8 @@ impl TurnKey {
             && g.tick <= self.expires
             && generation == self.generation
             && self.traveler == g.agents[i].id
+            && self.wary == g.agents[i].wary()
+            && g.agents[i].feelings.remaining == 0
             && self.revision == g.agents[i].revision
             && self.completed.map_or(true, |d| d == g.agents[i].decisions)
             && self.pledge_version == g.voyage.as_ref().and_then(|v| v.promise_version())
@@ -59,6 +63,12 @@ impl View {
         } else {
             brain::observation(a)
         };
+        observation.push_str(&format!(
+            "\n压力{}，安全感{}，紧张达到个人阈值{}。",
+            a.feelings.pressure,
+            a.feelings.safety,
+            a.wary()
+        ));
         if let Some(v) = &g.voyage {
             for k in 0..5 {
                 if v.risk(k, g.tick) {

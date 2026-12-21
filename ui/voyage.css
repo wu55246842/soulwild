@@ -203,6 +203,19 @@
 #paper .councilReason span {flex:1 1 240px}
 #paper .councilReason b {color:#f5d68e}
 body.contrast #paper .council :is(summary,small,b,strong) {color:white}
+#feelings {margin:0 0 14px;padding:10px 12px;background:#123332;border:1px solid #3b6155;border-radius:9px;overflow-wrap:anywhere}
+#feelings summary {cursor:pointer;font-weight:650;color:#a9ecd7}
+#feelings.tense {border-color:#b18359}
+#feelings.tense summary {color:#ffcb93}
+#feelings small {display:block;line-height:1.55;color:#c2dacf;margin:5px 0}
+.feelScales {display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:12px 0}
+.feelScales meter {--col:#79d7bc;min-width:0}
+#pressureMeter {--col:#f6a373}
+.feelEntry {padding:5px 0;border-top:1px solid #35504b}
+#feelings .feelEntry small {margin:0}
+#restNow {width:100%;margin-top:6px;background:#265a51;color:#fff2bf}
+#restNow:disabled {background:#213c38;color:#c0d4cf}
+body.contrast #feelings :is(small,summary) {color:white}
 #paper .insight {
   border-left: 3px solid #efc777;
   background: #213d35;

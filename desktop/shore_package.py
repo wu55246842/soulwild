@@ -10,7 +10,8 @@ os.chdir(root)
 os.environ.pop('OPENROUTER_API_KEY',None)
 os.environ.update(CARGO_BUILD_JOBS='1',RUST_MIN_STACK='33554432',DOTNET_PROCESSOR_COUNT='1',
                   TOKIO_WORKER_THREADS='1',RUST_TEST_THREADS='1',DOTNET_CLI_TELEMETRY_OPTOUT='1')
-crossing='--crossing' in sys.argv[1:]
+feelings='--feelings' in sys.argv[1:]
+crossing=feelings or '--crossing' in sys.argv[1:]
 council=crossing or '--council' in sys.argv[1:]
 climate=council or '--climate' in sys.argv[1:]
 departure=climate or '--departure' in sys.argv[1:]
@@ -19,6 +20,7 @@ version='0.9.0-preview.3' if departure else '0.9.0-preview.2' if actors else '0.
 if climate:version='0.9.0-preview.4'
 if council:version='0.10.0-preview.1'
 if crossing:version='0.10.0-preview.2'
+if feelings:version='0.10.0-preview.3'
 title='Soulwild-'+version
 dest=root/'dist'/(title+'.zip')
 old=root/'dist/Soulwild-0.8.9-preview.zip'
@@ -52,6 +54,7 @@ def build():
     changed={'src/main.rs','src/sim.rs','src/server.rs','src/voyage.rs'} if actors else set()
     if climate:changed.update({'src/mail.rs','src/field.rs','src/rescue.rs'})
     if council:changed.add('tests/internal/balance.rs')
+    if feelings:changed.update({'src/agents.rs','src/storage.rs','tests/internal/surplus.rs','tests/internal/council.rs'})
     assert all(sha((root/k).read_bytes())==v for k,v in inv['sourceFiles'].items() if not k.startswith('ui/') and k not in changed)
     env=dict(os.environ,RUSTFLAGS=f'--remap-path-prefix={root}=game --remap-path-prefix={Path.home()}=user -C strip=symbols')
     subprocess.run(['cargo','build','--release','--target-dir','target/package','--locked','--offline','-j','1'],env=env,check=True)
@@ -66,6 +69,7 @@ def build():
         play.insert(6,(root/'knowledge_base'/guide).read_text(encoding='utf8'))
         if council:play.insert(6,(root/'knowledge_base/PLAY-0100.txt').read_text(encoding='utf8'))
         if crossing:play.insert(6,(root/'knowledge_base/PLAY-0100-2.txt').read_text(encoding='utf8'))
+        if feelings:play.insert(6,(root/'knowledge_base/PLAY-0100-3.txt').read_text(encoding='utf8'))
         files={'Soulwild.exe':launcher.read_bytes(),'Engine.exe':engine.read_bytes(),
                'PLAY.txt':('\n'.join(play)+'\n').encode(),'ThirdParty.txt':notice,'LICENSE.txt':(root/'LICENSE').read_bytes()}
         assert before==source()
@@ -79,7 +83,7 @@ def build():
         check(dest)
 
 if __name__=='__main__':
-    if actors:sys.argv.remove('--crossing' if crossing else '--council' if council else '--climate' if climate else '--departure' if departure else '--actors')
+    if actors:sys.argv.remove('--feelings' if feelings else '--crossing' if crossing else '--council' if council else '--climate' if climate else '--departure' if departure else '--actors')
     if sys.argv[1:]==['--verify']:check(dest)
     elif not sys.argv[1:]:build()
     else:raise SystemExit('Use --verify or no arguments')
