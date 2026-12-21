@@ -23,6 +23,8 @@ pub struct Dive {
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub enum End {
+    Lost,
+    Won,
     Left,
 }
 #[derive(Deserialize)]
@@ -86,7 +88,10 @@ impl Voyage {
                             && g.speed == 0
                             && d.event == self.event
                             && d.tick == g.tick))
-                    && self.replay(g, d).is_some()
+                    && self.replay(g, d).is_some_and(|b| match d.outcome {
+                        Some(End::Left) => b.end().is_none(),
+                        other => b.end() == other,
+                    })
             })
     }
     fn can_dive(&self, g: &Game, site: usize) -> bool {
@@ -135,7 +140,9 @@ impl Voyage {
                 if b.turn != turn || !b.advance(choice) {
                     return false;
                 }
-                self.dives.last_mut().unwrap().moves.push(choice);
+                let run = self.dives.last_mut().unwrap();
+                run.moves.push(choice);
+                run.outcome = b.end();
             }
             Action::Leave => {
                 if !self.diving() {

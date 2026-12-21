@@ -5000,6 +5000,9 @@ function caveAction(v,label,order,cls="caveAct"){
   },cls);
   return b;
 }
+function guardian(i){
+  return [L("石盐哨兵","Halite Sentinel"),L("潜钟机甲","Diving Bell"),L("逆潮巨像","Undertow Colossus")][i];
+}
 function caveTurn(v,c,camp){
   const b=c.board;
   camp.append(node("b",L("队伍耐力 ","Party stamina ")+b.life+"/10 · "+L("潮珠 ","Tide pearls ")+b.pearls));
@@ -5008,10 +5011,18 @@ function caveTurn(v,c,camp){
     camp.append(node("b",(b.depth+1)+" / 3  "+room),node("small",L("潮力 ","Surge ")+b.tide+
       L(" · 高路恢复 1 点耐力。低路冒险取珠。"," · Rest on the ridge for 1 stamina or brave the tide for pearls.")));
   }
+  if(b.depth===3){
+    camp.append(node("b",guardian(b.site)+" · "+b.foe+"/"+b.max_foe),
+      node("small",L("下次冲击 ","Next impact ")+b.threat+L(" · 蓄力 "," · Charge ")+b.charge+"/2"+
+      L(" · 剩余回合 "," · Turns left ")+b.turns_left),
+      node("small",L("直击 2。格挡减伤 4，反击 1 并蓄力。满 2 层可破甲，造成 6 点伤害并减伤 1。压制守卫后免受反击。",
+       "Strike for 2. Brace blocks 4, counters for 1 and charges up. Spend 2 charges to hit for 6 and block 1. A finishing blow prevents retaliation.")));
+  }
   const actions=div("caveActions");
   for(const m of c.moves){
-    const label=[L("高路","Ridge"),L("潜入潮池","Dive")][m.id];
-    actions.append(caveAction(v,label+L(" · 耐力 "," · Stamina ")+m.life+L(" · 潮珠 "," · Pearls ")+m.pearls,
+    const label=[L("高路","Ridge"),L("潜入潮池","Dive"),L("直击","Strike"),L("格挡","Brace"),L("破甲","Shatter")][m.id];
+    const effect=b.depth<3?L(" · 潮珠 "," · Pearls ")+m.pearls:L(" · 守卫 "," · Guardian ")+m.foe;
+    actions.append(caveAction(v,label+L(" · 耐力 "," · Stamina ")+m.life+effect+(m.end==="lost"?L(" · 败退"," · Defeat"):""),
       {kind:"move",choice:m.id,turn:b.turn},"caveMove"));
   }
   camp.append(actions);
@@ -5027,6 +5038,11 @@ function cavePage(v,c){
     camp.append(caveAction(v,L("撤回营地","Withdraw"),{kind:"leave"},"caveLeave"));
     page.append(camp);
     return;
+  }
+  if(c.runs.length){
+    const last=c.runs.at(-1);
+    page.append(node("b",caveName(last.site)+" · "+
+      (last.outcome==="won"?L("守卫已压制","Guardian subdued"):last.outcome==="lost"?L("败退，可另行组队","Defeated. Regroup at camp."):L("主动撤回","Withdrew"))));
   }
   if(game.speed)page.append(btn(L("暂停并组队","Pause to form party"),async()=>{await command({action:"Speed",value:0});draw();},"cavePause"));
   page.append(node("small",L("每处可尝试 3 次，每次从公账支出 1 份口粮。进行中的任务结束后再出发。","Three attempts per ruin. Spend 1 shared ration per entry. Finish any active mission first.")));
