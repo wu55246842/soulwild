@@ -32,6 +32,29 @@ impl Dawn {
 const CAP: u32 = 6;
 const TARGET: u32 = 12;
 
+// Per-patient accounting for the current queue. Assign seats to rounds first,
+// then the ferry, so overlapping forecasts never count a patient twice.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub(crate) enum Wait {
+    Stocked,
+    NoDonor,
+    Busy,
+    Sailed,
+    Deferred,
+    Manual,
+    Threshold,
+    OtherPort,
+    Dispatch,
+}
+#[derive(Debug, Serialize)]
+pub(crate) struct Queue {
+    pub rounds: u32,
+    pub ferry: u32,
+    pub uncovered: u32,
+    pub reason: Option<Wait>,
+}
+
 // Incoming cargo is a forecast only. Never credit the destination until landing.
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct Inbound {
@@ -271,6 +294,43 @@ impl Voyage {
                 (std::cmp::Reverse(n), s, q.to)
             })
     }
+    pub(crate) fn queues(&self, t: u64) -> [Queue; 5] {
+        let service = self.harbors.as_ref().and_then(|h| h.pharmacy.as_ref());
+        let priority = self.urgent_herbs(t).map(|q| q.to);
+        std::array::from_fn(|k| {
+            let (stock, waiting) = self.after_rounds(k);
+            let uncovered = self
+                .ferry_inbound(k)
+                .map_or(waiting, |f| f.forecast(stock, waiting).1);
+            let reason = (uncovered > 0).then(|| {
+                if stock >= TARGET {
+                    Wait::Stocked
+                } else if self.offer_herbs(k).is_none() {
+                    Wait::NoDonor
+                } else if service.is_some_and(|s| s.boat.is_some()) {
+                    Wait::Busy
+                } else if service.is_some_and(|s| !s.available(t)) {
+                    Wait::Sailed
+                } else if self.declined(k, t) {
+                    Wait::Deferred
+                } else if !service.is_some_and(|s| s.automatic) {
+                    Wait::Manual
+                } else if stock >= 4 && self.ports[k].patients < 2 {
+                    Wait::Threshold
+                } else if priority != Some(k) {
+                    Wait::OtherPort
+                } else {
+                    Wait::Dispatch
+                }
+            });
+            Queue {
+                rounds: self.ports[k].patients - waiting,
+                ferry: waiting - uncovered,
+                uncovered,
+                reason,
+            }
+        })
+    }
     pub fn herb_info(&self, t: u64) -> Option<Value> {
         let h = self.harbors.as_ref()?;
         let default = Service::default();
@@ -284,7 +344,8 @@ impl Voyage {
         });
         Some(
             json!({"available":s.available(t),"automatic":s.automatic,"revision":s.revision,
-          "offers":offers,"urgent":self.urgent_herbs(t),"day":t/360,"coordination":coordination}),
+          "offers":offers,"urgent":self.urgent_herbs(t),"day":t/360,"coordination":coordination,
+          "queues":self.queues(t)}),
         )
     }
     fn send_herbs(&mut self, g: &Game, s: &mut Service, offer: Offer, automatic: bool) {

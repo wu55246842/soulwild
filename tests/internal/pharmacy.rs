@@ -19,6 +19,37 @@ fn state(v: &Voyage) -> &Service {
     v.harbors.as_ref().unwrap().pharmacy.as_ref().unwrap()
 }
 #[test]
+fn explain_each_ferry_constraint_and_split_coverage() {
+    let (mut g, mut v) = init();
+    g.tick = 30;
+    assert_eq!(v.queues(30)[4].reason, Some(Wait::Manual));
+    v.ports[4].stock[2] = 12;
+    assert_eq!(v.queues(30)[4].reason, Some(Wait::Stocked));
+    v.ports[4].stock[2] = 4;
+    v.ports[1].stock[2] = 8;
+    assert_eq!(v.queues(30)[4].reason, Some(Wait::NoDonor));
+    v.ports[1].stock[2] = 18;
+    v.ports[4].patients = 1;
+    assert!(v.herb_order(&g, 0, 0, Order::Automatic { enabled: true }));
+    assert_eq!(v.queues(30)[4].reason, Some(Wait::Threshold));
+    v.ports[4].patients = 4;
+    v.ports[3].patients = 2;
+    assert_eq!(v.queues(30)[3].reason, Some(Wait::OtherPort));
+    assert_eq!(v.queues(30)[4].reason, Some(Wait::Dispatch));
+    v.herb_step(&g);
+    let q = v.queues(30);
+    assert_eq!(
+        (q[4].ferry, q[4].uncovered, q[4].reason),
+        (3, 1, Some(Wait::Busy))
+    );
+    assert_eq!(q[3].reason, Some(Wait::Busy));
+    while state(&v).boat.is_some() && g.tick < 360 {
+        g.tick += 1;
+        v.herb_step(&g);
+    }
+    assert_eq!(v.queues(g.tick)[3].reason, Some(Wait::Sailed));
+}
+#[test]
 fn report_tracks_the_actual_load_and_rejects_quote_drift() {
     let (mut g, mut v) = init();
     g.tick = 12;
@@ -87,6 +118,7 @@ fn deferred_relief_respects_priority_and_expires_without_a_service() {
     v.observe_herbs(1, &g.agents[1], 4, g.tick, 0);
     let mut idle = v.clone();
     assert!(v.herb_order(&g, 0, 0, Order::Decline { agent: 1, tick: 30 }));
+    assert_eq!(v.queues(30)[4].reason, Some(Wait::Deferred));
     assert!(v.herb_order(&g, 0, 1, Order::Automatic { enabled: true }));
     v.herb_step(&g);
     assert_eq!(state(&v).shipped, 0);

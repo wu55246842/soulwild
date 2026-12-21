@@ -10,7 +10,7 @@ const js = ["story", "locale", "voyage"].reduce(
   html.split("<script>")[1].split("</script>")[0],
 );
 async function play(lang, mode) {
-  if(["approve","decline","relay","storm","shore","recovery","review","transit","reinforce"].includes(mode)){
+  if(["approve","decline","relay","storm","shore","recovery","review","transit","reinforce","launch","queues"].includes(mode)){
     const response=await fetch(origin+"/",{signal:AbortSignal.timeout(5000)});
     assert.ok(response.ok);
     const script=(await response.text()).split("<script>")[1].split("</script>")[0];
@@ -136,7 +136,10 @@ async function play(lang, mode) {
     return;
   }
   const relief=mode==="approve"||mode==="decline";
-  if(relief||mode==="relay"){
+  if(mode==="launch"){
+    assert.equal(els.clinicLink.hidden,false);
+    await els.clinicLink.click();
+  }else if(relief||mode==="relay"){
     assert.equal(els.appealLink.hidden,false);
     await els.appealLink.click();
   }else{
@@ -147,10 +150,29 @@ async function play(lang, mode) {
   const board=()=>flat(els.paper).find(e=>e.className==="pharmacy");
   const content=()=>flat(board()).map(e=>e.textContent).join(" ");
   assert.match(content(),lang==="zh"?/五港药船/:/Herb ferry/);
-  if(!relief&&mode!=="relay")assert.match(content(),/早班|Dawn/);
+  if(!relief&&mode!=="relay"&&mode!=="queues")assert.match(content(),/早班|Dawn/);
   assert.doesNotMatch(content(),/undefined|NaN/);
   if(lang==="en")assert.doesNotMatch(content(),/\p{Script=Han}/u);
-  if(mode==="transit"){
+  if(mode==="queues"){
+    const notes=flat(board()).filter(e=>e.className==="queueNote");
+    assert.equal(notes.length,5);
+    for(const note of notes)assert.match(note.textContent,lang==="zh"?/仍需照护 1 · 本港药量/:/Uncovered 1 · Stock meets/);
+    assert.deepEqual(commands,[]);
+  }else if(mode==="launch"){
+    const hire=flat(board()).find(e=>e.className==="hireLaunch");
+    const quote=run("game.pharmacy.charter");
+    assert.ok(hire&&!hire.disabled);
+    assert.ok(content().includes("#"+quote.original+" → #"+quote.eta));
+    ctx.confirm=()=>false;
+    await hire.click();
+    assert.deepEqual(commands,[]);
+    ctx.confirm=()=>true;
+    await Promise.all([hire.click(),hire.click()]);
+    assert.deepEqual(commands,["Charter"]);
+    assert.ok(content().includes((lang==="zh"?"接诊快艇 ":"Clinic launch ")+quote.fee+(lang==="zh"?" 金":" gold")));
+    assert.ok(!flat(board()).find(e=>e.className==="hireLaunch"));
+    assert.doesNotMatch(content(),/undefined|NaN/);
+  }else if(mode==="transit"){
     const section=flat(board()).find(e=>e.className==="clinicTransit");
     assert.ok(section);
     const text=flat(section).map(e=>e.textContent).join(" ");

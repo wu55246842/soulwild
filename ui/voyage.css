@@ -802,6 +802,9 @@ body.contrast #paper :is(.dockVoice,.wordReceipt,.dockChoice) :is(small,b,strong
 }
 .recoveryPanel .actions:empty {display:none}
 .clinicTransit {display:grid;gap:5px;padding:10px 12px;margin:8px 0;border-left:3px solid #6fa69b;background:rgba(90,146,136,.09);overflow-wrap:anywhere}
+.clinicTransit button {justify-self:start;max-width:100%;white-space:normal}
+#paper .pharmacy .stockline .queueNote {color:var(--ink);font-weight:600}
+#clinicLink {max-width:100%;white-space:normal;overflow-wrap:anywhere}
 .recoveryPanel .insight {margin:0}
 .berth { border-top: 3px solid #81dabe; padding: 6px; overflow-wrap: anywhere; }
 .berth > b { color: #a1eed0; }

@@ -2504,6 +2504,7 @@ function recoveryPanel(v,offers){
     }
     for(const d of job.days){
       let line="#"+d.tick+" · ";
+      if(d.charter)line+=charterReceipt(d.charter)+" · ";
       if(d.ferry)line+=L("已计入药船 ","Ferry accounted for · ")+d.ferry.qty+L(" 株 · "," herbs · ");
       if(pier)line+=L("商埠现金 ","Pier funds ")+d.cash+" → "+(d.cash+d.amount);
       else if(!d.amount)line+=d.stock<=8?L("保留药草储备，未出诊。","Reserve protected. No trip."):
@@ -3446,6 +3447,63 @@ function reliefCards(card,v,p,submit) {
     card.append(row);
   }
 }
+function charterReceipt(c){
+  return L("接诊快艇 ","Clinic launch ")+c.fee+L(" 金 · 提前 "," gold · ")+(c.original-c.eta)+L(" 步"," steps saved");
+}
+function launchControls(box,v,p){
+  const used=v.recovery.days.at(-1).charter;
+  if(used){box.append(node("b",charterReceipt(used)));return;}
+  if(game.speed){
+    const pause=btn(L("暂停查看快艇费用","Pause for launch quote"),async()=>{
+      await command({action:"Speed",value:0});
+      draw();
+    },"pauseLaunch");
+    box.append(pause);
+    return;
+  }
+  const offer=p.charter;
+  if(!offer){
+    box.append(node("small",L("剩余路段无法再提速。","No remaining sea leg can be shortened.")));
+    return;
+  }
+  const gold=v.ledger.gold, enough=gold>=offer.fee;
+  const price=offer.fee+L(" 金"," gold");
+  const balance=enough?L("公账 ","Shared gold ")+gold+" → "+(gold-offer.fee):L("公账还差 ","Short by ")+(offer.fee-gold)+L(" 金"," gold");
+  const generation=game.generation;
+  const hire=btn(L("雇快艇 · ","Hire launch · ")+price,async()=>{
+    if(hire.disabled)return;
+    if(!confirm(L("从公账支付 ","Pay ")+price+L("，让巡诊队提前抵达"," from shared funds for earlier arrival at ")+harborName(offer.port)+"?"))return;
+    hire.disabled=true;
+    if(!await command({action:"Charter",instance:v.id,generation,offer}))await poll();
+    draw();
+  },"hireLaunch");
+  hire.disabled=!enough;
+  box.append(node("small",L("快艇只加速剩余海路，不占药船班次。每提前 4 步收 1 金，不足 4 步按 4 步计，上限 6 金。",
+    "Sea legs only. No ferry slot used. Each 4 steps saved costs 1 gold, rounded up, capped at 6.")+
+    L(" 抵达 #"," Arrival #")+offer.original+" → #"+offer.eta+" · "+balance),hire);
+}
+function queueNote(q,p){
+  const parts=[];
+  if(q.rounds)parts.push(L("巡诊预计照护 ","Rounds can treat ")+q.rounds);
+  if(q.ferry)parts.push(L("药船预计照护 ","Ferry can treat ")+q.ferry);
+  if(q.uncovered){
+    const reasons={
+      stocked:L("本港药量已达调拨上限，等本地接诊","Stock meets the ferry target. Awaiting local care."),
+      no_donor:L("暂无符合条件的供药港","No port can spare herbs."),
+      busy:L("药船仍在航行","The ferry is at sea."),
+      sailed:L("今日已出航，下个船期 #","Today's sailing is used. Next slot #")+(p.day+1)*360,
+      deferred:L("已暂缓，可手动派船","Deferred. Manual dispatch is available."),
+      manual:L("可手动派船或开启自动派船","Dispatch manually or enable auto dispatch."),
+      threshold:L("未达到自动派船条件，可手动派船","Below the auto threshold. Manual dispatch is available."),
+      other_port:L("自动派船优先支援其他港口","Another port has priority."),
+      dispatch:L("自动派船下次检查 #","Next auto check #")+(Math.floor(game.tick/30)+1)*30
+    };
+    parts.push(L("仍需照护 ","Uncovered ")+q.uncovered+" · "+reasons[q.reason]);
+  }
+  const note=node("small",parts.join(" · "));
+  note.className="queueNote";
+  return note;
+}
 function pharmacyBoard(v) {
   const p=game.pharmacy;
   if(!p||!v.harbors)return;
@@ -3473,6 +3531,7 @@ function pharmacyBoard(v) {
         L(" · 预计入库 "," · Est. stored ")+(inbound.qty-treated)+L(" · 剩余候诊 "," · Still waiting ")+inbound.queue),
       node("small",L("自动派船按剩余需求排序。手动增援仍按实际抵达顺序结算。","Auto dispatch ranks remaining needs. Actual treatment follows arrival order.")));
     if(p.available&&p.urgent)hint.append(node("b",L("药船优先 · ","Ferry priority · ")+harborName(p.urgent.to)));
+    launchControls(hint,v,p);
     card.append(hint);
   }
   reliefCards(card,v,p,submit);
@@ -3491,6 +3550,7 @@ function pharmacyBoard(v) {
     const row=div("stockline",node("b",harborName(i)),node("span",
       L("药草 ","Herbs ")+place.stock[2]+L(" · 基价 "," · Base price ")+game.prices[i][2]+
       L(" · 候诊 "," · Waiting ")+place.patients+(place.clinic?L(" · 诊所"," · Clinic"):"")));
+    if(place.patients&&p.queues?.[i])row.append(queueNote(p.queues[i],p));
     const day=v.harbors.herbs_at_dawn;
     if(day)row.append(node("small",L("早班 #","Dawn #")+day.tick+"　"+day.opening[i]+
       L(" + 产出 "," + produced ")+day.produced[i]+L(" − 耗用及损失 "," − used or lost ")+day.used[i]+" = "+day.closing[i]));
@@ -5485,7 +5545,7 @@ function journalUpdate() {
       v.harbors?.relay?.inbox,
       v.harbors?.reports?.map(r=>r?.deferred && game.tick<r.tick+360),
       v.harbors?.herbs_at_dawn,
-      game.pharmacy && [game.generation,v.harbors?.pharmacy?.boat?.path.length,
+      game.pharmacy && [game.generation,game.speed===0,v.ledger.gold,Math.floor(game.tick/30),v.harbors?.pharmacy?.boat?.path.length,
         v.harbors?.pharmacy?.boat?.wait,v.ports.map((p,i)=>[p.stock[2],p.patients,p.clinic,game.prices[i][2]])],
       v.guild?.revision,
       v.guild?.days,
@@ -5672,6 +5732,16 @@ function gearFor(i) {
 }
 let restPending=false;
 function showFeelings(g,i) {
+  const clinic=$("clinicLink"), trip=g.pharmacy?.coordination;
+  clinic.hidden=!trip;
+  if(trip){
+    clinic.textContent=(g.speed?L("暂停查看巡诊","Pause for clinic"):L("查看巡诊","View clinic"))+" · "+harborName(trip.port)+" #"+trip.eta;
+    clinic.onclick=async()=>{
+      if(game.speed&&!await command({action:"Speed",value:0}))return;
+      await showDeck(1);
+      page.querySelector?.(".clinicTransit")?.scrollIntoView?.({block:"nearest"});
+    };
+  }
   const link=$("appealLink"), pending=g.voyage?.harbors?.reports?.filter(r=>r?.response.state==="pending").length||0;
   const heard=g.voyage?.harbors?.relay?.inbox?.filter(Boolean).length||0;
   link.hidden=!pending&&!heard;

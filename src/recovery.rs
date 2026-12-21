@@ -63,6 +63,8 @@ pub struct Opening {
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Day {
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub charter: Option<Charter>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ferry: Option<Inbound>,
     pub tick: u64,
     pub cash: u32,
@@ -74,6 +76,46 @@ pub struct Day {
     pub to: usize,
     pub eta: u64,
     pub arrival: Option<u32>,
+}
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Charter {
+    pub start: u64,
+    pub port: usize,
+    pub tick: u64,
+    pub fee: u32,
+    pub original: u64,
+    pub eta: u64,
+}
+impl Day {
+    fn quote(&self, g: &Game, t: u64) -> Option<Charter> {
+        if self.amount == 0 || self.from == self.to || t < self.tick || t >= self.eta {
+            return None;
+        }
+        let mut at = self.tick;
+        let mut saved = 0;
+        for cost in stages(g, self.from, self.to) {
+            // A sea crossing already started cannot be shortened retroactively.
+            if at >= t && cost == 2 {
+                saved += 1;
+            }
+            at += cost;
+        }
+        (saved > 0).then(|| Charter {
+            start: self.tick,
+            port: self.to,
+            tick: t,
+            fee: ((saved + 3) / 4).min(6) as u32,
+            original: at,
+            eta: at - saved,
+        })
+    }
+    fn valid_eta(&self, g: &Game) -> bool {
+        if let Some(c) = &self.charter {
+            c.tick <= g.tick && self.eta == c.eta && self.quote(g, c.tick).as_ref() == Some(c)
+        } else {
+            self.eta == self.tick + travel(g, self.from, self.to)
+        }
+    }
 }
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Project {
@@ -163,10 +205,10 @@ impl Project {
                     && d.from == 1
                     && d.to < 5
                     && (if p.work == Work::Pier {
-                        d.to == 1 && d.eta == d.tick && d.arrival.is_none()
+                        d.to == 1 && d.eta == d.tick && d.arrival.is_none() && d.charter.is_none()
                     } else {
                         (d.amount > 0 || d.to == 1)
-                            && d.eta == d.tick + travel(g, d.from, d.to)
+                            && d.valid_eta(g)
                             && d.eta < d.tick + 360
                             && d.arrival.is_some() == (d.eta <= g.tick)
                             && d.arrival.map_or(true, |n| n < 1000)
@@ -175,6 +217,28 @@ impl Project {
     }
 }
 impl Voyage {
+    pub fn charter_offer(&self, g: &Game) -> Option<Charter> {
+        let job = self.recovery.as_ref()?;
+        let d = job.days.last()?;
+        if g.speed != 0
+            || job.plan.work != Work::Rounds
+            || d.charter.is_some()
+            || d.arrival.is_some()
+        {
+            return None;
+        }
+        d.quote(g, g.tick)
+    }
+    pub fn hire_launch(&mut self, g: &Game, offer: Charter) -> bool {
+        if self.charter_offer(g).as_ref() != Some(&offer) || self.ledger.gold < offer.fee {
+            return false;
+        }
+        let d = self.recovery.as_mut().unwrap().days.last_mut().unwrap();
+        self.ledger.gold -= offer.fee;
+        d.eta = offer.eta;
+        d.charter = Some(offer);
+        true
+    }
     pub fn rounds_inbound(&self, k: usize) -> Option<Inbound> {
         let job = self.recovery.as_ref()?;
         let d = job.days.last()?;
@@ -327,6 +391,7 @@ impl Voyage {
         let amount = Project::benefit(job.plan.work, cash, q, stock, s);
         let job = self.recovery.as_mut().unwrap();
         let mut d = Day {
+            charter: None,
             ferry,
             tick: t,
             cash,
@@ -355,7 +420,9 @@ impl Voyage {
             (
                 r.plan.tick,
                 r.opening.is_some(),
-                r.days.len() * 2 + usize::from(r.days.last().is_some_and(|d| d.arrival.is_some())),
+                r.days.len() * 4
+                    + usize::from(r.days.last().is_some_and(|d| d.arrival.is_some()))
+                    + 2 * usize::from(r.days.last().is_some_and(|d| d.charter.is_some())),
             )
         })
     }
@@ -385,7 +452,16 @@ impl Voyage {
                     .iter()
                     .filter_map(|d| d.arrival.map(|n| d.amount.saturating_sub(n)))
                     .sum();
-                format!("巡诊额外救治{sum}人，入库{stored}株")
+                let fees: u32 = r
+                    .days
+                    .iter()
+                    .filter_map(|d| d.charter.as_ref().map(|c| c.fee))
+                    .sum();
+                let mut note = format!("巡诊额外救治{sum}人，入库{stored}株");
+                if fees > 0 {
+                    note.push_str(&format!("，快艇共花费{fees}金"));
+                }
+                note
             };
             text.push_str(&format!("已完工，{result}。"));
         }
@@ -397,12 +473,15 @@ fn travel(g: &Game, from: usize, to: usize) -> u64 {
     if from == to {
         return 0;
     }
+    stages(g, from, to).sum()
+}
+fn stages(g: &Game, from: usize, to: usize) -> impl Iterator<Item = u64> + '_ {
     let village = |k: usize| g.map.landmark(k as u8 + 1, "village").pos;
     g.map
         .path(village(from), village(to))
         .into_iter()
+        .rev()
         .map(|p| if g.map.tiles[p] < 2 { 2 } else { 1 })
-        .sum()
 }
 fn settle(port: &mut crate::voyage::Port, d: &mut Day) {
     d.arrival = Some(port.patients);

@@ -360,6 +360,11 @@ impl Departure {
 #[derive(Deserialize)]
 #[serde(tag = "action")]
 enum Command {
+    Charter {
+        instance: String,
+        generation: u64,
+        offer: crate::recovery::Charter,
+    },
     Recovery {
         instance:String,
         generation:u64,
@@ -662,6 +667,7 @@ async fn handle(
                 .as_ref()
                 .and_then(|v| {
                     let mut info=v.herb_info(g.tick)?;
+                    info["charter"]=json!(v.charter_offer(g));
                     info["reviewable"]=json!([0,1,2].map(|i| v.report(i).and_then(|r|v.review_report(g,i,r.tick))));
                     Some(info)
                 })
@@ -784,6 +790,7 @@ async fn handle(
                 }
                 Ok(
                     action @ (Command::Decide { .. }
+                    | Command::Charter { .. }
                     | Command::Recovery { .. }
                     | Command::GiveWord { .. }
                     | Command::Milestone { .. }
@@ -820,6 +827,7 @@ async fn handle(
                     let visit = matches!(
                         action,
                         Command::Visit { .. }
+                            | Command::Charter { .. }
                             | Command::Recovery { .. }
                             | Command::GiveWord { .. }
                             | Command::Post { .. }
@@ -828,6 +836,8 @@ async fn handle(
                             | Command::Pharmacy { .. }
                     );
                     let accepted = match action {
+                        Command::Charter {instance,generation,offer}
+                            if instance==v.id && generation==s.generation => v.hire_launch(&g,offer),
                         Command::Recovery {instance,generation,revision,plan}
                             if instance==v.id && generation==s.generation && revision==v.revision=>{
                             v.start_recovery(&g,plan)

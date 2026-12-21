@@ -23,6 +23,8 @@ def main(route):
             else:raise AssertionError("stale or invalid plan accepted")
         with engine(exe,d,env) as call:
             call("Begin",slot=1,seed=741,difficulty=1,roles=[0,1,2],auto=True,expeditions=True,delegate_letters=True)
+            call("Speed",value=0)
+            inspect("zh" if route else "en","queues","none")
             call("Speed",value=8)
             s=await_state(call,lambda v:v["event"]==6)
             world=s["voyage"]["id"]
@@ -122,6 +124,36 @@ def main(route):
             day=next(d for d in settled["voyage"]["recovery"]["days"] if d["eta"]==hint["eta"])
             assert day["arrival"] is not None
             print("PASS concurrent clinic and manual ferry, save, reload, arrival",flush=True)
+        path.write_bytes(en_route)
+        with engine(exe,d,env) as call:
+            call("Load",slot=1,backup=0)
+            prior=call()
+            offer=prior["pharmacy"]["charter"]
+            assert offer and prior["tick"]<offer["eta"]<offer["original"]==hint["eta"]
+            key=dict(instance=world,generation=prior["generation"])
+            def deny(quote):
+                try:call("Charter",**key,offer=quote)
+                except HTTPError as exc:
+                    assert exc.code==400
+                    exc.close()
+                else:raise AssertionError("Invalid launch accepted")
+            deny(dict(offer,fee=0))
+            deny(dict(offer,tick=offer["tick"]-1))
+            inspect("zh" if route else "en","launch","rounds")
+            deny(offer)
+            paid=call()["voyage"]
+            assert paid["ledger"]==dict(prior["voyage"]["ledger"],gold=prior["voyage"]["ledger"]["gold"]-offer["fee"])
+            assert paid["ports"]==prior["voyage"]["ports"]
+            assert paid["harbors"]==prior["voyage"]["harbors"]
+            assert paid["recovery"]["days"][-1]["charter"]==offer
+        with engine(exe,d,env) as call:
+            call("Load",slot=1,backup=0)
+            assert call()["voyage"]==paid and not call()["pharmacy"]["charter"]
+            call("Speed",value=3)
+            settled=wait(call,lambda x:x["tick"]>=offer["original"])
+            receipt=next(d for d in settled["voyage"]["recovery"]["days"] if d["tick"]==offer["start"])
+            assert receipt["eta"]==offer["eta"] and receipt["arrival"] is not None
+            print("PASS launch, saved steps",offer["original"]-offer["eta"],flush=True)
         print("PASS recovery branches, replay protection, reload, zero cloud calls")
 
 if __name__=="__main__":
