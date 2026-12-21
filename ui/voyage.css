@@ -931,3 +931,12 @@ body[data-font="1"] #almanac,body[data-font="2"] #almanac { font-size:var(--read
   .cropGrid { grid-template-columns:minmax(0,1fr); }
 }
 @media(max-width:1050px) { #save { display:none; } nav { margin-left:auto; } }
+.pharmacy .relay {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0;
+  padding: 10px 12px;
+  border-left: 3px solid #6fa69b;
+  background: rgba(90, 146, 136, .09);
+  overflow-wrap: anywhere;
+}

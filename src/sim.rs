@@ -610,6 +610,7 @@ impl Agent {
                         }
                 })
         };
+        let mut from_note = false;
         let follow_up = if kind == "village"
             && !local
             && self.hp >= 70
@@ -621,7 +622,13 @@ impl Agent {
             && !Mind::restrictions(&self.persona)[8]
         {
             voyage
-                .and_then(|v| v.relief_target(self.id.checked_sub(1)? as usize, tick))
+                .and_then(|v| {
+                    let i = self.id.checked_sub(1)? as usize;
+                    v.relief_target(i, tick).or_else(|| {
+                        from_note = true;
+                        v.message_target(i, tick)
+                    })
+                })
                 .and_then(|k| {
                     map.sites.iter().enumerate().find(|(_, s)| {
                         s.kind == "village" && s.island as usize == k + 1 && s.ready <= tick
@@ -631,7 +638,11 @@ impl Agent {
             None
         };
         if follow_up.is_some() {
-            why = "回访缺药村庄";
+            why = if from_note {
+                "按同伴药讯送药"
+            } else {
+                "回访缺药村庄"
+            };
         }
         let (id, s) = follow_up
             .or_else(|| find(kind))
@@ -980,6 +991,7 @@ impl Game {
         if let Some(mut v) = voyage {
             v.courier(self, storm);
             v.advance(self);
+            v.exchange_notes(self);
             self.voyage = Some(v);
         }
         for a in &mut self.agents {

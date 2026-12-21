@@ -38,6 +38,7 @@ mod pledge_tests;
 mod pledges;
 mod pharmacy;
 mod relief;
+mod relay;
 mod rescue;
 mod rounds;
 #[cfg(test)]

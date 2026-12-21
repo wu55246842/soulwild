@@ -422,6 +422,7 @@ impl Voyage {
         );
         facts.push_str(&self.word_recall(i));
         facts.push_str(&self.report_recall(i));
+        facts.push_str(&self.message_recall(i));
         if let Some(f) = &self.fleet {
             if f.yielded
                 && person.facts.contains(&7)
@@ -1279,6 +1280,9 @@ impl Voyage {
         }
         let shared_before = self.ledger.gold;
         let s = map.sites.iter().find(|s| s.pos == a.pos).unwrap();
+        if s.kind == "village" {
+            self.check_message(i, usize::from(s.island - 1), t);
+        }
         let p = &mut self.ports[(s.island - 1) as usize];
         let gear = &mut self.people[i];
         self.jobs += 1;

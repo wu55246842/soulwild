@@ -5,7 +5,7 @@ use crate::{
 };
 use serde::{Deserialize, Serialize};
 
-const LIFETIME: u64 = 360;
+pub(super) const LIFETIME: u64 = 360;
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
 #[serde(tag = "state", rename_all = "snake_case")]
 pub enum Response {
@@ -23,9 +23,9 @@ use Response::*;
 pub struct Report {
     pub port: usize,
     pub tick: u64,
-    stock: u32,
-    queue: u32,
-    limit: u32,
+    pub(super) stock: u32,
+    pub(super) queue: u32,
+    pub(super) limit: u32,
     #[serde(default)]
     pub deferred: bool,
     pub response: Response,
@@ -35,7 +35,7 @@ pub fn empty(r: &Reports) -> bool {
     r.iter().all(Option::is_none)
 }
 
-fn needs(stock: u32, queue: u32, limit: u32) -> bool {
+pub(super) fn needs(stock: u32, queue: u32, limit: u32) -> bool {
     stock < limit || (stock < 12 && queue >= 2)
 }
 impl Report {

@@ -13,6 +13,7 @@ pub struct TurnKey {
     completed: Option<u64>,
     pledge_version: Option<u32>,
     report: Option<(u64, crate::relief::Response)>,
+    message: Option<crate::relay::Message>,
     stage: Option<(u32, bool, Option<usize>)>,
     expires: u64,
 }
@@ -27,6 +28,7 @@ impl TurnKey {
             completed: g.voyage.as_ref().map(|_| g.agents[i].decisions),
             pledge_version: g.voyage.as_ref().and_then(|v| v.promise_version()),
             report: g.voyage.as_ref().and_then(|v| v.report_stamp(i)),
+            message: g.voyage.as_ref().and_then(|v| v.message(i)),
             stage: g
                 .voyage
                 .as_ref()
@@ -46,6 +48,7 @@ impl TurnKey {
             && self.completed.map_or(true, |d| d == g.agents[i].decisions)
             && self.pledge_version == g.voyage.as_ref().and_then(|v| v.promise_version())
             && self.report == g.voyage.as_ref().and_then(|v| v.report_stamp(i))
+            && self.message == g.voyage.as_ref().and_then(|v| v.message(i))
             && self.instance.as_deref() == g.voyage.as_ref().map(|v| v.id.as_str())
             && self.stage
                 == g.voyage

@@ -172,6 +172,7 @@ impl Voyage {
         let mut d = self.contracts.current.take().unwrap();
         let k = d.island;
         d.delivered = Some(g.tick);
+        self.check_message(d.agent,k,g.tick);
         d.reward = if g.tick > d.due {
             d.reward / 2
         } else {

@@ -10,7 +10,7 @@ const js = ["story", "locale", "voyage"].reduce(
   html.split("<script>")[1].split("</script>")[0],
 );
 async function play(lang, mode) {
-  if(mode==="approve"||mode==="decline"){
+  if(mode==="approve"||mode==="decline"||mode==="relay"){
     const response=await fetch(origin+"/",{signal:AbortSignal.timeout(5000)});
     assert.ok(response.ok);
     const script=(await response.text()).split("<script>")[1].split("</script>")[0];
@@ -49,7 +49,7 @@ async function play(lang, mode) {
   await run("poll()");
   assert.deepEqual(errors, []);
   const relief=mode==="approve"||mode==="decline";
-  if(relief){
+  if(relief||mode==="relay"){
     assert.equal(els.appealLink.hidden,false);
     await els.appealLink.click();
   }else{
@@ -60,10 +60,24 @@ async function play(lang, mode) {
   const board=()=>flat(els.paper).find(e=>e.className==="pharmacy");
   const content=()=>flat(board()).map(e=>e.textContent).join(" ");
   assert.match(content(),lang==="zh"?/五港药船/:/Herb ferry/);
-  if(!relief)assert.match(content(),/早班|Dawn/);
+  if(!relief&&mode!=="relay")assert.match(content(),/早班|Dawn/);
   assert.doesNotMatch(content(),/undefined|NaN/);
   if(lang==="en")assert.doesNotMatch(content(),/\p{Script=Han}/u);
-  if(relief){
+  if(mode==="relay"){
+    const section=flat(board()).find(e=>e.className==="relay");
+    assert.ok(section);
+    const text=flat(section).map(e=>e.textContent).join(" ");
+    assert.match(text,lang==="zh"?/港口传闻/:/Harbor messages/);
+    assert.match(text,lang==="zh"?/当时信任/:/Trust at the time/);
+    assert.match(text,lang==="zh"?/消息延迟/:/Delay/);
+    const inbox=run("game.voyage.harbors.relay.inbox");
+    for(const m of inbox.filter(Boolean)){
+      assert.ok(text.includes("#"+m.read));
+      assert.ok(text.includes("#"+m.note.tick));
+      if(m.check)assert.match(text,new RegExp((lang==="zh"?"信任":"Trust")+" \\+"+m.check.delta));
+    }
+    assert.deepEqual(commands,[]);
+  }else if(relief){
     assert.match(content(),/亲见|observed/);
     const button=flat(board()).find(e=>e.className===mode+"Relief"&&e.dataset.agent===process.argv[4]);
     assert.ok(button,content());

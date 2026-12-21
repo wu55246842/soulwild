@@ -27,6 +27,8 @@ pub struct Load {
 }
 #[derive(Clone, Debug, Serialize, Deserialize, Default)]
 pub struct Harbors {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub relay: Option<crate::relay::Relay>,
     #[serde(default, skip_serializing_if = "crate::relief::empty")]
     pub reports: crate::relief::Reports,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -43,6 +45,7 @@ pub struct Harbors {
 impl Harbors {
     pub fn valid(&self, v: &Voyage, g: &Game) -> bool {
         if self.pharmacy.as_ref().is_some_and(|s| !s.valid(g))
+            || self.relay.as_ref().is_some_and(|r| !r.valid(g))
             || !crate::relief::valid(
                 &self.reports,
                 g,
