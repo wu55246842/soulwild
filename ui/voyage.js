@@ -5057,8 +5057,8 @@ function caveArt(b,party){
     box(x,y,15,6,ink);box(x,y,15,2,i<b.depth?sand:glow);
     if(i===b.depth)sprite(ctx,["..o..",".owo.","owwwo",".owo.","..o.."],{w:white,o:sand},x+3,y-15,2);
   }
-  hero(ctx,39,30,party[0],2,0,1);
-  hero(ctx,77,30,party[1],2,0,1);
+  hero(ctx,39,59,party[0],2,0,1);
+  hero(ctx,77,59,party[1],2,0,1);
   if(b.depth<3){
     for(let i=0;i<3;i++){
       const x=223+22*i,h=14+pattern(i*9)%18;
@@ -5091,6 +5091,9 @@ function caveTurn(v,c,camp){
       L(" · 高路恢复 1 点耐力。低路冒险取珠。"," · Rest on the ridge for 1 stamina or brave the tide for pearls.")));
   }
   if(b.depth===3){
+    if(b.level===2&&b.site===2)camp.append(node("small",L("王座将在第 8 回合结束时淹没。巨像半血后每次冲击增强 1 点。",
+      "The throne floods after turn 8. Below half strength, the Colossus adds 1 to each impact.")));
+    if(b.exposed)camp.append(node("b",L("破绽！直击造成 4 点伤害。此时格挡不会反击或蓄力。","Opening! Strike for 4. Bracing now gives no counter or charge.")));
     camp.append(node("b",guardian(b.site)+" · "+b.foe+"/"+b.max_foe),
       node("small",L("下次冲击 ","Next impact ")+b.threat+L(" · 蓄力 "," · Charge ")+b.charge+"/2"+
       L(" · 剩余回合 "," · Turns left ")+b.turns_left),
@@ -5103,10 +5106,12 @@ function caveTurn(v,c,camp){
   });
   const actions=div("caveActions");
   for(const m of c.moves){
-    const label=m.id>=5?travelerName(c.runs.at(-1).team[m.id-5])+" · "+diveSkill(b.roles[m.id-5])[0]:[L("高路","Ridge"),L("潜入潮池","Dive"),L("直击","Strike"),L("格挡","Brace"),L("破甲","Shatter")][m.id];
+    const label=b.exposed&&m.id===2?L("破绽直击","Exploit opening"):m.id>=5?travelerName(c.runs.at(-1).team[m.id-5])+" · "+diveSkill(b.roles[m.id-5])[0]:[L("高路","Ridge"),L("潜入潮池","Dive"),L("直击","Strike"),L("格挡","Brace"),L("破甲","Shatter")][m.id];
     const effect=b.depth<3?L(" · 潮珠 "," · Pearls ")+m.pearls:L(" · 守卫 "," · Guardian ")+m.foe;
-    actions.append(caveAction(v,label+L(" · 耐力 "," · Stamina ")+m.life+effect+(m.end==="lost"?L(" · 败退"," · Defeat"):""),
-      {kind:"move",choice:m.id,turn:b.turn},"caveMove"));
+    const action=caveAction(v,label+L(" · 耐力 "," · Stamina ")+m.life+effect+(m.end==="lost"?L(" · 败退"," · Defeat"):""),
+      {kind:"move",choice:m.id,turn:b.turn},"caveMove");
+    action.dataset.move=String(m.id);
+    actions.append(action);
   }
   camp.append(actions);
 }

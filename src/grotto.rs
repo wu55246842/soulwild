@@ -114,6 +114,7 @@ impl Voyage {
             return true;
         }
         g.schema >= 16
+            && self.difficulty <= 2
             && self.harbors.is_some()
             && self.callings.is_some()
             && self.dives.len() <= 9
@@ -355,10 +356,18 @@ impl Voyage {
         });
         let crew =
             [0, 1, 2].map(|i| json!({"invite":self.partner(g,i),"decline":self.decline(g,i)}));
-        let claims:Vec<_>=self.dives.iter().enumerate().filter(|(_,r)|r.outcome==Some(End::Won)&&r.prize.is_none()).filter_map(|(i,r)|{
-            let b=self.replay(g,r)?;
-            Some(json!({"run":i,"options":[Split::Sell,Split::Supply,Split::Gift].map(|s|b.prize(g.map.seed,s))}))
-        }).collect();
+        let claims: Vec<_> = self
+            .dives
+            .iter()
+            .enumerate()
+            .filter(|(_, r)| r.outcome == Some(End::Won) && r.prize.is_none())
+            .filter_map(|(i, r)| {
+                let b = self.replay(g, r)?;
+                let options =
+                    [Split::Sell, Split::Supply, Split::Gift].map(|s| b.prize(g.map.seed, s));
+                Some(json!({"run":i,"options":options}))
+            })
+            .collect();
         let board = self.dives.last().and_then(|d| self.replay(g, d));
         let moves = board.as_ref().map(Board::options);
         Some(
@@ -434,6 +443,45 @@ mod tests {
         }
         assert!(!v.dive_order(&g, Action::Enter { site: 0, team }));
         assert_eq!(v.ledger.food, food - 3);
+    }
+    #[test]
+    fn reloading_replays_without_awarding_again() {
+        let (mut g, mut v) = game();
+        let team = [0, v.partner(&g, 0).unwrap()];
+        assert!(v.dive_order(&g, Action::Enter { site: 0, team }));
+        for (turn, choice) in [1, 0, 0, 3, 3, 4, 2].into_iter().enumerate() {
+            assert!(v.dive_order(&g, Action::Move { choice, turn }));
+            assert!(!v.dive_order(&g, Action::Move { choice, turn }));
+            g.voyage = Some(v);
+            let raw = serde_json::to_vec(&g).unwrap();
+            g = crate::storage::decode(&raw).unwrap();
+            v = g.voyage.take().unwrap();
+        }
+        assert!(v.dive_order(
+            &g,
+            Action::Claim {
+                run: 0,
+                split: Split::Sell
+            }
+        ));
+        g.voyage = Some(v);
+        let save = serde_json::to_value(&g).unwrap();
+        assert!(crate::storage::decode(&serde_json::to_vec(&save).unwrap()).is_ok());
+        for (path, value) in [
+            ("/moves/0", json!(6)),
+            ("/prize/gold", json!(900)),
+            ("/outcome", json!("left")),
+            ("/site", json!(10)),
+            ("/team/1", json!(0)),
+            ("/moves", json!(vec![0; 40])),
+        ] {
+            let mut forged = save.clone();
+            *forged["voyage"]["dives"][0].pointer_mut(path).unwrap() = value;
+            assert!(
+                crate::storage::decode(&serde_json::to_vec(&forged).unwrap()).is_err(),
+                "{path}"
+            );
+        }
     }
     #[test]
     fn traveler_can_decline_and_change_partner() {

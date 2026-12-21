@@ -10,7 +10,7 @@ const js = ["story", "locale", "voyage"].reduce(
   html.split("<script>")[1].split("</script>")[0],
 );
 async function play(lang, mode) {
-  if(["approve","decline","relay","storm","shore","recovery","review","transit","reinforce","launch","queues"].includes(mode)){
+  if(["approve","decline","relay","storm","shore","recovery","review","transit","reinforce","launch","queues","cave"].includes(mode)){
     const response=await fetch(origin+"/",{signal:AbortSignal.timeout(5000)});
     assert.ok(response.ok);
     const script=(await response.text()).split("<script>")[1].split("</script>")[0];
@@ -48,6 +48,10 @@ async function play(lang, mode) {
   run(js);
   await run("poll()");
   assert.deepEqual(errors, []);
+  if(mode==="cave"){
+    await require("./cave.cjs")({lang,branch:process.argv[4],els,run,commands,errors,ctx});
+    return;
+  }
   if(mode==="recovery"||mode==="review"){
     await els.book.click();
     if(mode==="review")await els.tabs.children[2].click();

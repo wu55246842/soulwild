@@ -6,6 +6,7 @@ pub(super) struct Board {
     pub max_foe: u8,
     pub charge: u8,
     pub threat: u8,
+    pub exposed: bool,
     pub limit: usize,
     pub turns_left: usize,
     pub turn: usize,
@@ -22,12 +23,18 @@ pub(super) struct Board {
 impl Board {
     pub fn new(seed: u32, site: usize, level: u8, roles: [usize; 2]) -> Self {
         let max_foe = 7 + site as u8 * 3 + level * 2;
-        let limit = 12 - level as usize;
+        // The last chamber floods two turns earlier on the hardest voyage.
+        let limit = if site == 2 && level == 2 {
+            8
+        } else {
+            12 - level as usize
+        };
         let mut b = Self {
             foe: max_foe,
             max_foe,
             charge: 0,
             threat: 0,
+            exposed: false,
             limit,
             turns_left: limit,
             turn: 0,
@@ -52,6 +59,7 @@ impl Board {
             + u8::from(
                 self.site == 2 && self.foe <= self.max_foe / 2 && cycles[self.site][idx] > 0,
             );
+        self.exposed = self.level > 0 && self.site > 0 && self.threat == 0 && self.depth == 3;
         self.tide = 1 + ((self.phase.rotate_left(self.turn as u32 * 5) % 3) as u8);
     }
     pub fn end(&self) -> Option<End> {
@@ -94,6 +102,8 @@ impl Board {
                 self.used[slot] = true;
                 effect
             }
+            2 if self.exposed => (4, 0),
+            3 if self.exposed => (0, 0),
             2 => (2, 0),
             3 => {
                 self.charge = (self.charge + 1).min(2);
@@ -151,6 +161,7 @@ fn both_travelers_can_use_their_own_skill_once() {
         }
         b.life = 6;
         b.threat = 3;
+        b.exposed = false;
         assert!(b.advance(5));
         assert_eq!(
             (b.max_foe - b.foe, b.life, b.charge, b.pearls),
@@ -178,6 +189,7 @@ fn cannot_strike_before_arena_or_spend_unearned_charge() {
     }
     assert!(!b.advance(4));
     for m in [3, 3, 4] {
+        b.exposed = false;
         assert!(b.advance(m));
     }
     assert_eq!(b.foe, b.max_foe - 8);
@@ -186,6 +198,76 @@ fn cannot_strike_before_arena_or_spend_unearned_charge() {
     }
     assert_eq!(b.end(), Some(End::Lost));
     assert!(!b.advance(4));
+}
+#[test]
+fn four_maps_six_roles_and_all_guardians() {
+    let mut total = 0;
+    let mut rush = [0; 3];
+    let mut defensive = [0; 3];
+    let mut adaptive = [0; 3];
+    fn solve(
+        b: Board,
+        seen: &mut std::collections::HashSet<(usize, u8, u8, u8, [bool; 2])>,
+    ) -> bool {
+        if let Some(end) = b.end() {
+            return end == End::Won;
+        }
+        if !seen.insert((b.turn, b.life, b.foe, b.charge, b.used)) {
+            return false;
+        }
+        for m in [4, if b.exposed { 2 } else { 3 }, 5, 6, 2] {
+            let mut next = b.clone();
+            if next.advance(m) && solve(next, seen) {
+                return true;
+            }
+        }
+        false
+    }
+    for seed in [741, 0, 19, 49283] {
+        for level in 0..3 {
+            for site in 0..3 {
+                for a in 0..6 {
+                    for b in a..6 {
+                        let mut board = Board::new(seed, site, level, [a, b]);
+                        let mut quick = board.clone();
+                        for _ in 0..3 {
+                            board.advance(0);
+                            quick.advance(1);
+                        }
+                        assert!(
+                            solve(board.clone(), &mut Default::default()),
+                            "unsolvable seed={seed} level={level} site={site} roles={a},{b}"
+                        );
+                        let mut smart = board.clone();
+                        while smart.end().is_none() {
+                            let choice = if smart.exposed {
+                                2
+                            } else if smart.charge == 2 {
+                                4
+                            } else {
+                                3
+                            };
+                            assert!(smart.advance(choice));
+                        }
+                        adaptive[level as usize] += usize::from(smart.end() == Some(End::Won));
+                        while quick.end().is_none() {
+                            assert!(quick.advance(2));
+                        }
+                        while board.end().is_none() {
+                            assert!(board.advance(if board.charge == 2 { 4 } else { 3 }));
+                        }
+                        total += 1;
+                        rush[level as usize] += usize::from(quick.end() == Some(End::Won));
+                        defensive[level as usize] += usize::from(board.end() == Some(End::Won));
+                    }
+                }
+            }
+        }
+    }
+    println!("cave matrix {total} pairs rush {rush:?} guard {defensive:?} adaptive {adaptive:?}");
+    assert_eq!(total, 756);
+    assert!(rush[0] > rush[2] && defensive[2] > rush[2]);
+    assert!(adaptive[2] > defensive[2]);
 }
 #[test]
 fn three_forks_trade_safety_for_pearls() {
