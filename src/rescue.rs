@@ -295,7 +295,7 @@ impl Voyage {
     }
     fn rescue_delay(&self, g: &Game, site: usize, t: u64) -> u32 {
         let k = usize::from(g.map.sites[site].island) - 1;
-        let rain = crate::world::hash(g.map.seed ^ (t / 90) as u32) % 5 == 0;
+        let rain = crate::climate::storm(g.map.seed, t);
         Self::sea_delay(&g.map, k, t, rain, self.passage(k, t))
     }
     fn rescue_eta(&self, g: &Game, i: usize, site: usize) -> u64 {

@@ -247,6 +247,60 @@ button:disabled {
   width: 100%;
   font-size: 13px;
 }
+#portraitBar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 6px;
+  background: #173739;
+  border: 1px solid #437166;
+  border-radius: 10px;
+}
+#portrait { width:96px; height:80px; image-rendering:pixelated; }
+#portraitBar strong { color:#ffe6a1; font-size:var(--reading,14px); }
+#portraitBar small, #receipts small, #dresser small {
+  display:block; margin-top:4px; font-size:var(--reading,14px); line-height:1.5;
+}
+#portraitBar div, #receipts button { overflow-wrap:anywhere; }
+#recent, #wardrobe, #receipts button, #dresser button {
+  width:100%; margin-top:8px; font-size:var(--reading,14px);
+}
+#receipts button { text-align:left; white-space:normal; line-height:1.55; }
+#receipts span { color:#a1ebd6; }
+#dresser label { display:flex; align-items:center; justify-content:space-between; margin-top:8px; }
+#dresser select { width:55%; padding:6px; background:#163735; color:#ffebba; border:1px solid #48746b; }
+#trail {
+  width: 100%;
+  margin-top: 10px;
+  font-size: var(--reading,14px);
+}
+#trail[aria-pressed="true"] { color: #99fadd; border-color: #80c5ac; }
+#trailInfo {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  color: #d9f6de;
+  font-size: var(--reading,14px);
+  margin-top: 6px;
+}
+#portCard {
+  bottom: 76px;
+  right: 18px;
+  width: min(290px, calc(100% - 36px));
+  font-size: var(--reading,14px);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  border-top: 3px solid #f7c271;
+  background: #0c2729f5;
+}
+#portTitle { color: #ffda95; }
+#portCard button { padding: 5px 9px; }
+#portStock { margin-bottom: 8px; }
+#portCard .row { flex-wrap: wrap; gap: 5px; }
+@media(max-width: 440px) {
+  #zoom { max-width: 52%; flex-wrap: wrap; justify-content: end; }
+  #portCard { bottom: 116px; }
+}
 #mission {
   left: 18px;
   top: 74px;
@@ -753,3 +807,76 @@ body.contrast button:focus-visible {
 .postReceipt{border-left:4px solid #eda664}
 @media(max-width:720px){.postRow strong{flex-basis:100%}.postPaper{padding:9px}.postRow button{flex-basis:42%}}
 @media (max-width:720px){.tacticStage{grid-template-columns:1fr}.tacticGrid{width:min(100%,312px);margin:auto}.tacticControls{position:sticky;bottom:0;background:#142f33;padding:5px}}
+
+/* Before departure */
+#paper .departure { line-height:1.45; color:#fff2d6; }
+#paper .departure small { display:block; color:#bed9ce; line-height:1.5; overflow-wrap:anywhere; }
+#paper .departure [hidden] { display:none; }
+.crewChoices,.crewGrid,.crewPairs,.crewOptions,.crewSeed {
+  display:grid; gap:10px; grid-template-columns:repeat(2,minmax(0,1fr));
+}
+.crewChoices { grid-template-columns:repeat(3,minmax(0,1fr)); margin:15px 0; }
+.crewChoice {
+  display:flex; gap:8px; align-items:center; text-align:left; white-space:normal;
+  background:#163432; padding:6px; border:1px solid #3a6258; overflow-wrap:anywhere;
+}
+.crewChoice b { color:var(--crew); font-size:1.15em; }
+.crewChoice[aria-pressed=true] { background:#28504a; border-color:var(--crew); box-shadow:inset 0 -3px var(--crew); }
+.crewChoice canvas { flex:none; border-radius:5px; }
+.departure canvas { image-rendering:pixelated; }
+.crewGrid { grid-template-columns:minmax(0,1.06fr) minmax(0,1fr); gap:16px; }
+.departure label { margin:0 0 8px; min-width:0; font-size:.95em; color:#cbe6da; }
+#paper .departure :is(select,textarea,input) {
+  display:block; width:100%; margin-top:4px; border:1px solid #4a7569; color:#fff2d6;
+  background:#0d2727; padding:7px 8px; line-height:1.4; font:inherit; box-sizing:border-box;
+}
+.departure :focus-visible { outline:3px solid #ffd48a; outline-offset:2px; }
+.crewDetails>small { margin:0 0 8px; }
+.crewReset { display:flex; gap:6px; flex-wrap:wrap; margin:6px 0 12px; }
+.crewReset button,.crewSeed button { font-size:.93em; }
+.crewRoute { padding:12px; border-radius:9px; background:#122f33; border:1px solid #3d645e; }
+.crewSeed { grid-template-columns:minmax(0,1fr) auto; align-items:end; }
+.crewSeed button { margin-bottom:8px; }
+.crewRoute canvas { display:block; width:100%; border-radius:5px; }
+#paper .crewRoute canvas[hidden] { display:block; visibility:hidden; }
+.crewCompare { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:8px 0; }
+.crewCompare button { font-size:.93em; padding:5px 9px; color:#ffdda1; }
+#paper .crewCompare small:not(:empty) { flex-basis:100%; border-left:2px dotted #ffe4b3; padding-left:8px; color:#f8e5bf; }
+.crewPlan { display:grid; gap:4px; margin:12px 0; }
+.crewPlan b { font-size:1.22em; color:#ffdc93; }
+#paper .crewConflict:not(:empty) { margin:8px 0; color:#ffcd89; }
+.crewOptions { margin-top:12px; border-top:1px solid #3d645e; padding-top:12px; gap:4px 12px; }
+.crewOptions label:nth-child(4) { grid-column:1/-1; }
+.departure .primary { min-width:115px; }
+@media(max-width:690px) {
+  .crewGrid,.crewOptions { grid-template-columns:minmax(0,1fr); }
+  .crewChoice { flex-direction:column; align-items:center; text-align:center; }
+  .crewChoices { gap:5px; }
+}
+@media(max-width:420px) { .crewPairs { grid-template-columns:1fr; } }
+
+#weather { padding:5px 9px; font-weight:bold; color:#ffe2a2; }
+#almanac { width:min(622px,95vw); max-height:90dvh; overflow:auto; background:#102e30; }
+#calendarTitle { color:#ffdc9a; font-size:1.55em; }
+#calendarSummary { color:#a5f0d5; margin:10px 0 16px; font-weight:bold; }
+#calendarBody>strong { display:block; margin:16px 0 6px; }
+.weatherWindows,.cropGrid { display:grid; gap:8px; grid-template-columns:repeat(4,minmax(0,1fr)); margin-bottom:8px; }
+.weatherWindows div,.cropRow { display:grid; gap:3px; background:#1e4544; border-radius:7px; padding:10px; }
+#calendarBody small { color:#c6ded5; line-height:1.55; overflow-wrap:anywhere; }
+.weatherWindows .weatherRisk { background:#513d3c; color:#ffcf94; }
+.cropGrid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.cropRow { border-left:4px solid var(--crop); }
+.cropRow b { color:var(--crop); }
+.cropJobs { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0; }
+.cropJobs button { flex:auto; background:#285449; color:#ffecb8; }
+.cropJobs button:disabled { background:#233633; color:#bec9c5; cursor:default; }
+.cropNow { outline:1px solid var(--crop); background:#274d45; }
+#calendarBody p { color:#ffe0a2; font-size:inherit; margin:14px 0 8px; }
+body.contrast #calendarBody :is(b,small) { color:white }
+body[data-font="1"] #almanac,body[data-font="2"] #almanac { font-size:var(--reading); }
+@media(max-width:580px) {
+  #almanac { padding:14px; }
+  .weatherWindows { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .cropGrid { grid-template-columns:minmax(0,1fr); }
+}
+@media(max-width:1050px) { #save { display:none; } nav { margin-left:auto; } }

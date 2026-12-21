@@ -3,7 +3,7 @@
 use crate::{
     sim::{Game, Mind},
     voyage::Voyage,
-    world::{hash, Map, N},
+    world::{Map, N},
 };
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -189,7 +189,7 @@ impl Voyage {
                         o.eta += 1;
                         if g.map.tiles[p] < 2 {
                             o.sea += 1;
-                            let rain = hash(g.map.seed ^ (o.eta / 90) as u32) % 5 == 0;
+                            let rain = crate::climate::storm(g.map.seed, o.eta);
                             let detour = self.passage(port, o.eta);
                             o.storms += u32::from(rain);
                             o.detours += u32::from(detour);
@@ -396,7 +396,7 @@ impl Voyage {
             }
             a.energy = (a.energy - 1).max(0);
             if !light && g.map.tiles[p] < 2 {
-                let rain = hash(g.map.seed ^ (g.tick / 90) as u32) % 5 == 0;
+                let rain = crate::climate::storm(g.map.seed, g.tick);
                 a.tired = Self::sea_delay(&g.map, k, g.tick, rain, self.passage(k, g.tick));
             }
             if a.energy == 0 {

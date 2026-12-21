@@ -317,8 +317,7 @@ impl Voyage {
                         for p in g.map.path(from, site.pos).into_iter().rev() {
                             t += 1;
                             if !lamp && g.map.tiles[p] < 2 {
-                                let rain =
-                                    crate::world::hash(g.map.seed ^ (t / 90) as u32) % 5 == 0;
+                                let rain = crate::climate::storm(g.map.seed, t);
                                 t += u64::from(
                                     Self::sea_delay(&g.map, k, t, rain, self.passage(k, t))
                                         .saturating_sub(u32::from(self.people[j].xp >= 9)),
@@ -578,7 +577,7 @@ impl Voyage {
                 a.history.remove(0);
             }
             if !m.departure.as_ref().is_some_and(|d| d.lamp) && g.map.tiles[p] < 2 {
-                let rain = crate::world::hash(g.map.seed ^ (g.tick / 90) as u32) % 5 == 0;
+                let rain = crate::climate::storm(g.map.seed, g.tick);
                 a.tired = Self::sea_delay(&g.map, k, g.tick, rain, self.passage(k, g.tick))
                     .saturating_sub(u32::from(self.people[i].xp >= 9))
             }

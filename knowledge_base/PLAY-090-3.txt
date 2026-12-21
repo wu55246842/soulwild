@@ -1,0 +1,25 @@
+启航前 · 0.9.0-preview.3
+从空槽打开「新旅程」。选中任意旅人，调整姓名、出身、性格、心愿与外观。出身决定完整旅程的支线。「套用出身设定」会替换性格和心愿。
+先试种子 741，将第一人的性格写成「勇敢」，心愿填「赚钱」。点击「记下方案」，再把性格改为「谨慎」。地图上的白色虚线标记原计划，旗帜标记新首站。「恢复方案」可还原这一人的设定。改种子或旅程选项会清除对照。
+预览在本机生成，途中可能因库存、危险和任务改道。关闭创建页会丢弃草稿。点击「登船」后才创建存档。原世界如在运行会照常推进，可提前按空格暂停。
+
+Before sailing · 0.9.0-preview.3
+Choose New voyage in an empty slot and select a traveler. Set a name, background, personality, wish and appearance. Background sets the personal quest in a full voyage. Apply background replaces personality and wish.
+Try seed 741. Set the first traveler to Brave and Trade. Pin the plan and change Brave to Cautious. White dashes mark the old route. The flag marks the new first stop. Restore brings back that traveler's settings. Changing the seed or campaign options clears comparisons.
+The preview runs locally. Supplies, danger or assignments can change routes. Closing setup discards the draft. Embark creates the save. Pause with Space beforehand to stop the current world from advancing.
+
+旅人手记
+在旅人侧栏选择「更换外观」。发型、肤色、发色和衣服按本机存档槽和队伍位置保留，在同槽开始新旅程也会沿用。可以恢复默认。装备与工具随旅人状态显示。
+打开「行动回看」，点击记录定位当时的位置。时间会继续，按 F 返回跟随。每人只保留本次游玩最近五条个人收支和状态变化，读档后清空。存档格式仍为 15。请先退出所有版本并备份 %LOCALAPPDATA%\Soulwild\saves，解压到独立目录后在空槽试玩。
+
+Traveler notes
+Choose Appearance in the traveler panel. Hair, skin, hair color and coat are local preferences for each save slot and party position, including new journeys in the same slot. You can reset the look. Gear and tools reflect the traveler's state.
+Open Activity and click a record to locate it. Time continues. F follows the traveler again. Each traveler keeps the last five personal changes in this session. Loading clears these records. Save format 15. Exit all versions and back up %LOCALAPPDATA%\Soulwild\saves first. Extract to a separate directory and use a free slot.
+
+群岛地图试玩
+打开完整旅程，按 M 俯看五岛，点击彩色旅人标志回到近景。按 T 或选「足迹与计划」查看最近的实线路径和前方虚线。点击村庄或地名查看供需，P 打开五港，左右键切港，Esc 关闭。选择「前往集市」可查看该港行情，不会自动购买或暂停。按 F 回到跟随。没有开启完整旅程时，沙盒显示获赠药草数量。
+地图中的土路只作地标参考。点灯、风暴和库存来自世界数据。低动态模式可以在设置中开启。
+
+Islands map playtest
+Start a full campaign. Press M for all islands and click a colored traveler marker to follow. T or Trail & plan shows recent positions as a solid line and the planned path as dashes. Click a village or its name to inspect supplies. P opens Ports. Arrows switch ports and Esc closes the card. Open market goes to local prices without buying or pausing. F returns to follow mode. The sandbox shows herb donations instead of trade.
+Dirt paths are visual landmarks. Beacon lights, storms and stocks reflect the world state. Reduced motion is available in Settings.

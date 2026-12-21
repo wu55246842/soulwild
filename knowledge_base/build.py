@@ -11,7 +11,7 @@ import markdown
 
 ROOT = Path(__file__).resolve().parent
 NAMES = """commercial gameplay agents world economy social storm content experience
-architecture contracts development observation qa release roadmap records agent-frameworks preview rescue planning callings harbors watch guild pledges delivery wishes surveys tactics installation rounds recovery post evidence fair services""".split()
+architecture contracts development observation qa release roadmap records agent-frameworks preview rescue planning callings harbors watch guild pledges delivery wishes surveys tactics installation rounds recovery post evidence fair services next travelers departure climate""".split()
 PAGES = {"README.md": "home"}
 PAGES.update({f"{n:02d}-{name}.md": f"ch{n:02d}" for n, name in enumerate(NAMES, 1)})
 
@@ -59,7 +59,7 @@ mark{background:#ffe08b}#results{max-width:1050px;padding-top:20px}#results a{di
 </style></head><body>
 <aside><div class="brand">灵野 <small>SOULWILD / DESIGN + DEV</small></div>
 <input id="query" type="search" placeholder="搜索全文，例如 顺延、E07、预算" aria-label="搜索知识库">
-<div id="count" aria-live="polite">37 个专题 · 试玩 0.8.9</div>
+<div id="count" aria-live="polite">@@COUNT@@ 个专题 · 0.9 开发中</div>
 <nav aria-label="知识库目录">@@NAV@@</nav>
 <p><button id="print">打印全册 / 另存 PDF</button></p></aside>
 <main><div id="results" hidden></div>@@BODY@@</main>
@@ -72,7 +72,7 @@ const rows=pages.flatMap((p,i)=>[...p.querySelectorAll('h1,h2,h3,p,li,tr,pre')].
 function openPage(){
  const target=document.getElementById(location.hash.slice(1));
  const active=target?.closest('article')||pages[0];
- q.value='';res.hidden=true;count.textContent='37 个专题 · 试玩 0.8.9';
+ q.value='';res.hidden=true;count.textContent='@@COUNT@@ 个专题 · 0.9 开发中';
  pages.forEach(p=>p.hidden=p!==active);links.forEach((a,i)=>a.classList.toggle('active',pages[i]===active));
  document.title=active.querySelector('h1').textContent+' · 灵野知识库';
  if(target&&target!==active&&active.contains(target))target.scrollIntoView();
@@ -115,6 +115,18 @@ def render():
         nav.append(f'<a href="#{slug}">{heads[slug]}</a>')
         for a in soup.select("a[href]"):
             url = a["href"]
+            if url in ("field-090/playtest.html","field-090-2/playtest.html","field-090-3/playtest.html","field-090-4/playtest.html","qa/actors-090/notes.html") or url in {
+                f"qa/climate-090/{name}" for name in
+                ("live-0.png","live-1.png","live-2.png","live-3.png","year.png","snow.png","review.json","calendar.html","matrix.json")
+            } or url in {
+                f"qa/departure-090/{name}" for name in
+                ("route-0.png","route-1.png","route-2.png","compare.png","review.json")
+            } or url in {
+                f"qa/{folder}/{name}" for folder in ("shore-090","actors-090") for name in
+                ("islands.png","start.png","coast.png","trail.png","night.png","storm.png","review.json","actors.png")
+            }:
+                assert (ROOT/url).is_file()
+                continue
             if url in ("routes.html","routes-089.html","routes-088.html","playtest.html","field-086/playtest.html","field-089/playtest.html","field-088/playtest.html","field-087-r2/playtest.html","scene-sheet.png","music-sampler.wav"):
                 assert (ROOT/url).is_file()
                 continue
@@ -136,7 +148,7 @@ def render():
         prev = '<a href="#home">总目录</a>' if i < 2 else f'<a href="#{parts[i-1][0]}">← {heads[parts[i-1][0]]}</a>'
         nxt = f'<a href="#{parts[i+1][0]}">{heads[parts[i+1][0]]} →</a>' if i+1<len(parts) else '<a href="#home">返回总目录</a>'
         pages.append(f'<article id="{slug}"><div class="meta">SOULWILD　/　{i:02d}　·　0.1.0 → 1.0</div>{content}<footer>{prev}{nxt}</footer></article>')
-    return SHELL.replace("@@NAV@@", "".join(nav)).replace("@@BODY@@", "\n".join(pages))
+    return SHELL.replace("@@COUNT@@", str(len(NAMES))).replace("@@NAV@@", "".join(nav)).replace("@@BODY@@", "\n".join(pages))
 
 if __name__ == "__main__":
     parser=argparse.ArgumentParser()

@@ -1,5 +1,8 @@
 mod agents;
 #[cfg(test)]
+#[path = "../tests/internal/activity.rs"]
+mod activity_tests;
+#[cfg(test)]
 #[path = "../tests/internal/balance.rs"]
 mod balance;
 mod bonds;
@@ -11,6 +14,7 @@ mod calling_tests;
 #[cfg(test)]
 mod campaign_tests;
 mod challenge;
+mod climate;
 mod cloud;
 mod contracts;
 mod fair;

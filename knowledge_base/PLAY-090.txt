@@ -1,0 +1,7 @@
+群岛地图试玩 · 0.9.0-preview.1
+打开完整旅程，按 M 俯看五岛，点击彩色旅人标志回到近景。按 T 或选「足迹与计划」查看最近的实线路径和前方虚线。点击村庄或地名查看供需，P 打开五港，左右键切港，Esc 关闭。选择「前往集市」可查看该港行情，不会自动购买或暂停。按 F 回到跟随。没有开启完整旅程时，沙盒显示获赠药草数量。
+地图中的土路只作地标参考。点灯、风暴和库存来自世界数据。低动态模式可以在设置中开启。
+
+Islands map playtest · 0.9.0-preview.1
+Start a full campaign. Press M for all islands and click a colored traveler marker to follow. T or Trail & plan shows recent positions as a solid line and the planned path as dashes. Click a village or its name to inspect supplies. P opens Ports. Arrows switch ports and Esc closes the card. Open market goes to local prices without buying or pausing. F returns to follow mode. The sandbox shows herb donations instead of trade.
+Dirt paths are visual landmarks. Beacon lights, storms and stocks reflect the world state. Reduced motion is available in Settings.

@@ -506,7 +506,7 @@
         </div>
       </div>
       <div class="world">风栖群岛</div>
-      <span id="day"></span><span id="weather"></span><small id="save"></small>
+      <span id="day"></span><button id="weather" aria-haspopup="dialog"></button><small id="save"></small>
       <nav>
         <button data-speed="0" title="暂停">Ⅱ</button
         ><button data-speed="1">1×</button><button data-speed="3">3×</button
@@ -540,8 +540,17 @@
           <canvas id="mini" width="224" height="160" title="点击跳转"></canvas>
         </div>
         <div id="zoom">
+          <button id="ports">五港</button>
           <button id="minus">−</button><button id="plus">＋</button
           ><button id="follow" class="on">◎ 跟随</button>
+        </div>
+        <div id="portCard" class="floating" hidden>
+          <div class="row"><strong id="portTitle"></strong><button id="portClose">×</button></div>
+          <div id="portStatus"></div>
+          <div id="portStock"></div>
+          <div class="row">
+            <button id="portPrev">←</button><button id="portMarket"></button><button id="portNext">→</button>
+          </div>
         </div>
         <div id="tip" hidden class="floating"></div>
       </section>
@@ -553,6 +562,16 @@
             <small id="ai"></small>
           </div>
           <div id="party"></div>
+          <div id="portraitBar">
+            <canvas id="portrait" width="96" height="80"></canvas>
+            <div><strong id="doing"></strong><small id="loadout"></small></div>
+          </div>
+          <button id="wardrobe"></button>
+          <div id="dresser" hidden></div>
+          <button id="recent"></button>
+          <div id="receipts" hidden></div>
+          <button id="trail"></button>
+          <div id="trailInfo" hidden></div>
           <button id="watch">游玩监控与 API</button>
         </div>
         <div class="block">
@@ -577,6 +596,14 @@
         </div>
       </aside>
     </main>
+    <dialog id="almanac" aria-labelledby="calendarTitle">
+      <div class="row">
+        <h2 id="calendarTitle"></h2>
+        <button id="calendarClose"></button>
+      </div>
+      <div id="calendarSummary"></div>
+      <div id="calendarBody"></div>
+    </dialog>
     <dialog id="journal" aria-labelledby="caption">
       <div class="journalHead">
         <div>
@@ -675,12 +702,12 @@
         mini = $("mini").getContext("2d");
       const colors = ["#ffd677", "#f69aab", "#7be4ec"],
         tileColors = [
-          "#28637a",
-          "#3e9ba1",
-          "#efd18b",
-          "#93bd64",
-          "#6da461",
-          "#a29a80",
+          "#205973",
+          "#3b9e9c",
+          "#f0cb86",
+          "#9fbd67",
+          "#709d58",
+          "#93987d",
         ];
       let game,
         map,
@@ -693,6 +720,10 @@
         old = [],
         started = 0,
         terrain,
+        shores = [],
+        groves = [],
+        actorHits = [],
+        portHits = [],
         notice;
       function toast(t) {
         $("status").hidden = false;
@@ -799,7 +830,7 @@
           );
         }
       }
-      function tree(c, x, y, k = 1) {
+      function tree(c, x, y, k = 1, variant = 0, phase = 0) {
         sprite(
           c,
           [
@@ -815,13 +846,16 @@
             "...tt....",
             "...tt....",
           ],
-          { d: "#295943", m: "#387754", l: "#67a45b", t: "#654c36" },
+          canopies[phase][variant],
           x - 4 * k,
           y - 10 * k,
           k,
         );
       }
-      function landscape() {
+      function landscape(sites = [], phase=0) {
+        const ground=landColors[phase];
+        shores = [];
+        groves = [];
         terrain = document.createElement("canvas");
         terrain.width = map.w * 16;
         terrain.height = map.h * 16;
@@ -834,8 +868,25 @@
         map.tiles.forEach((t, p) => {
           const x = X(p) * 16,
             y = Y(p) * 16;
-          rect(c, x, y, 16, 16, tileColors[t]);
-          const near = (dx, dy) => map.tiles[p + dx + dy * map.w] ?? 0;
+          rect(c, x, y, 16, 16, t>=3 ? ground[t-3] : tileColors[t]);
+          const near = (dx, dy) =>
+            X(p) + dx < 0 || X(p) + dx >= map.w ? 0 : map.tiles[p + dx + dy * map.w] ?? 0;
+          if (t === 0) {
+            for (let j=0;j<16;j+=4) {
+              const swell = Math.sin(X(p)*.43+(Y(p)+j/16)*.6)+Math.cos((Y(p)+j/16)*.6-X(p)*.22);
+              rect(c,x,y+j,16,4,swell>.65 ? "#225d76" : swell<-.4 ? "#1e5670" : "#205973");
+            }
+          } else if (t >= 3) {
+            const grass = ground[t];
+            for (let j=0;j<4;j++)
+              rect(c,x+Math.floor(rand()*10),y+Math.floor(rand()*13),5+Math.floor(rand()*4),2,grass);
+            if (t===3 && rand()<.45) {
+              const a=x+3+Math.floor(rand()*9), b=y+3+Math.floor(rand()*10);
+              rect(c,a-2,b,5,1,ground[3]);
+              rect(c,a-1,b-1,1,2,ground[4]);
+              rect(c,a+1,b-2,1,2,ground[6]);
+            }
+          }
           for (let j = 0; j < 8; j++) {
             const a = x + Math.floor(rand() * 13),
               b = y + Math.floor(rand() * 13);
@@ -845,7 +896,7 @@
               b,
               t < 2 ? 4 : 2,
               1,
-              rand() < 0.6 ? "#1e432311" : "#f3ffcc22",
+              rand() < 0.6 ? "#1e43231a" : "#f3ffcc18",
             );
           }
           if (t < 2) {
@@ -855,23 +906,22 @@
               [-1, 0],
               [0, -1],
             ]) {
-              if (near(dx, dy) < 2) continue;
-              rect(
-                c,
-                x + (dx > 0 ? 13 : 0),
-                y + (dy > 0 ? 13 : 0),
-                dx ? 3 : 16,
-                dy ? 3 : 16,
-                "#79caba",
-              );
-              rect(
-                c,
-                x + (dx > 0 ? 15 : 0),
-                y + (dy > 0 ? 15 : 0),
-                dx ? 1 : 16,
-                dy ? 1 : 16,
-                "#d9f8d3",
-              );
+              const n = near(dx, dy);
+              if (n <= t) continue;
+              if (n >= 2) shores.push([p, dx, dy]);
+              for (let j = 0; j < 16; j += 2) {
+                const span = 4 + Math.floor(rand() * 4);
+                const band = (size, color) =>
+                  rect(c, x + (dx === 1 ? 16-size : dx ? 0 : j),
+                    y + (dy === 1 ? 16-size : dy ? 0 : j),
+                    dx ? size : 2, dy ? size : 2, color);
+                band(span + 3, n === 1 ? "#256e82" : "#43acac");
+                band(span, n === 1 ? "#2c8491" : "#73c8b2");
+                if (n >= 2) {
+                  band(3, "#a0dfbe");
+                  band(rand() < .3 ? 1 : 2, "#f5f6cf");
+                }
+              }
             }
           } else if (near(0, 1) < 2) {
             rect(c, x, y + 12, 16, 4, "#ae824f");
@@ -885,7 +935,7 @@
                 y + rand() * 10,
                 2,
                 2,
-                rand() < 0.5 ? "#f5da77" : "#dae5a0",
+                rand() < 0.5 ? ground[6] : ground[7],
               );
           }
         });
@@ -893,26 +943,60 @@
           let x = X(p) * 16,
             y = Y(p) * 16;
           if (t === 4) {
-            tree(c, x + 5, y + 8);
-            if (rand() < 0.75) tree(c, x + 11, y + 15);
+            const a = x+2+Math.floor(rand()*11), b = y+6+Math.floor(rand()*6);
+            const k = rand()<.22 ? 2 : 1;
+            rect(c,a-4*k,b-1,10*k,3,"#224b3944");
+            tree(c,a,b,k,Math.floor(rand()*3),phase);
+            if (rand()<.64) tree(c,x+(a-x>8?3:12),y+13+Math.floor(rand()*4),1,Math.floor(rand()*3),phase);
+            if (rand()<.38) groves.push([a,b,k]);
           }
-          if (t === 5)
+          if (t === 5) {
+            const k = rand()<.40 ? 3 : rand()<.74 ? 2 : 1;
+            const high = k===3;
+            const peakX=x+5+Math.floor(rand()*7), peakY=y+11+Math.floor(rand()*6);
+            rect(c,peakX-4*k,peakY-1,10*k,3,"#49493765");
             sprite(
               c,
               [
-                "....s....",
-                "...ssb...",
-                "..ssbbb..",
-                ".sgggbbb.",
-                ".ggggbbb.",
-                "ggggbbbbb",
+                "....w....",
+                "...wws...",
+                "..swwsb..",
+                "..sgssb..",
+                ".gghgbbb.",
+                ".ghggbdb.",
+                "hggbbdbbb",
+                "gggbbbddd",
               ],
-              { s: "#f3eed0", b: "#666f68", g: "#999f87" },
-              x,
-              y,
-              2,
+              phase===3 ? {w:"#ffffff",s:"#eafaff",b:"#6888a1",g:"#bcd4da",h:"#e2ecff",d:"#4a6782"} :
+              { w: high?"#fffae6":"#d2c39a", s: high?"#c9d4cb":"#a19474", b: "#596974", g: "#919788", h: "#c9bc94", d: "#455966" },
+              peakX-4*k,
+              peakY-8*k,
+              k,
             );
+          }
         });
+        // The first fifteen sites form five village / beacon / ruin groups.
+        // Paint paths only on dry walkable tiles. Never change the movement grid.
+        for (const town of sites.filter(s => s.kind === "village")) {
+          for (const site of sites.filter(s => s.island === town.island && ["tower","ruin"].includes(s.kind))) {
+            let x = X(town.pos), y = Y(town.pos);
+            const dx = Math.sign(X(site.pos) - x), dy = Math.sign(Y(site.pos) - y);
+            for (let n = 0; n < 24 && (x !== X(site.pos) || y !== Y(site.pos)); n++) {
+              const horizontal = x !== X(site.pos) && (n % 2 === 0 || y === Y(site.pos));
+              const u = horizontal ? dx : 0, v = horizontal ? 0 : dy;
+              if (map.tiles[(y+v)*map.w+x+u] < 2) break;
+              for (let step = 0; step < 16; step++) {
+                const a = x*16+8+step*u, b = y*16+8+step*v;
+                rect(c,a-1,b-1,3,3,"#c59d65");
+              }
+              for (let step = 0; step < 16; step+=3) {
+                const a = x*16+8+step*u, b = y*16+8+step*v;
+                rect(c,a-1,b-1,2,2,"#f4d893");
+              }
+              x+=u; y+=v;
+            }
+          }
+        }
       }
       const art = {
         village: [
@@ -980,6 +1064,64 @@
         ctx.fillStyle = color;
         ctx.fillText(str, x, y);
       }
+      function glow(x,y,r,color) {
+        const g = ctx.createRadialGradient(x,y,0,x,y,r);
+        g.addColorStop(0,color);
+        g.addColorStop(1,"#ffd05900");
+        ctx.fillStyle = g;
+        ctx.fillRect(x-r,y-r,r*2,r*2);
+      }
+      function drawVillage(x,y,k,island,night,now) {
+        const roof = ["#cd5635","#238982","#4975a1","#b67534","#a95a73"][island-1] ?? "#cd5635";
+        const rows = [
+          ".............b.......",
+          ".............brrr....",
+          ".............b.......",
+          "...b........bgb......",
+          "...b.......bgggb.....",
+          "..bgb.....bgggrrb....",
+          ".bggrb...bgggrrrrb...",
+          "bgggrrb..bbbbbbbbb...",
+          "bbbbbbb..bwbbwbbwb...",
+          "bwbbwwb..bwllwllwb...",
+          "bwllwwb.bbbbbbbbbbb..",
+          "bbbbbgggggggbwwwwwb..",
+          "bwwbgggrrrrrrbwbwbb..",
+          "bwbbbbbbbbbbbbblblb..",
+          "bwbwwbwbbbwbbwbbbbbb.",
+          "bbbwlwbddbwllwbbwwwb.",
+          "..bbbbbbbbbbbbbbbbbb.",
+        ];
+        sprite(ctx,rows,{b:"#4a3a34",w:"#ffe6b2",r:roof,g:"#f39b4b",d:"#8a5036",l:night?"#fff891":"#487481"},
+          Math.round(x-10*k),Math.round(y-16*k),k);
+        if (!reduced && game.speed) {
+          for (let n=0;n<3;n++) {
+            const t = (now/1000+n)%3;
+            rect(ctx,x-7*k+t*t*k*.36,y-(14+t*2)*k,k+1,k+1,"#fff5dc88");
+          }
+        }
+      }
+      function coast(now,w,h) {
+        if (scale < 12 || reduced) return;
+        const dx = w/2-cx*scale, dy = h/2-cy*scale;
+        for (const [p,u,v] of shores) {
+          const x = X(p)*scale+dx, y = Y(p)*scale+dy;
+          if (x < -scale || x > w+scale || y < -scale || y > h+scale) continue;
+          const phase = now/800+(X(p)+Y(p))*.65;
+          const offset = scale*(.24+.12*Math.sin(phase));
+          if (Math.cos(phase)>-.4)
+            rect(ctx,x+u*offset-v*v*scale*.25,y+v*offset-u*u*scale*.25,
+              u ? 2 : scale*.5,v ? 2 : scale*.5,"#ecffdbaf");
+        }
+        for (const [a,b,size] of groves) {
+          const x = (a/16-.5)*scale+dx, y = (b/16-.5)*scale+dy;
+          if (x<0 || x>w || y<0 || y>h) continue;
+          const sway = Math.sin(now/(game.storm?300:850)+a*.05+b*.03);
+          const k = scale*size/16;
+          for (let i=0;i<3;i++)
+            rect(ctx,x+(sway*(2-i)-i)*k,y+(i-11)*k,(1+i)*k,k,landColors[game.climate?.index??0][7]);
+        }
+      }
       function point(p) {
         return [
           (X(p) - cx) * scale + ctx.canvas.width / 2,
@@ -997,7 +1139,7 @@
           c.width = w;
           c.height = h;
         }
-        const progress = reduced ? 1 : Math.min(1, (now - started) / 370);
+        const progress = reduced ? 1 : Math.max(0, Math.min(1, (now - started) / 370));
         if (reduced) now = 0;
         function pos(i) {
           const a = game.agents[i],
@@ -1009,6 +1151,7 @@
         }
         const a = game.agents[selected];
         if (follow) [cx, cy] = pos(selected);
+        drawPortrait(now);
         ctx.imageSmoothingEnabled = false;
         rect(ctx, 0, 0, w, h, tileColors[0]);
         ctx.drawImage(
@@ -1018,6 +1161,12 @@
           map.w * scale,
           map.h * scale,
         );
+        actorHits = [];
+        portHits = [];
+        const hour = (Math.floor(game.tick / 15) + 7) % 24;
+        const night = hour < 6 || hour >= 19;
+        const dusk = hour === 6 || hour === 18;
+        coast(now, w, h);
         for (let i = 0; i < 130; i++) {
           let p = (i * 2371) % map.tiles.length;
           if (map.tiles[p] > 1) continue;
@@ -1040,18 +1189,16 @@
           if (!major && !ready) continue;
           let k = Math.max(1, Math.round(scale / (major ? 8 : 12))),
             rows = art[s.kind];
-          if (s.kind === "tower" && !ready) {
-            let glow = ctx.createRadialGradient(x, y - 22, 1, x, y - 22, 54);
-            glow.addColorStop(0, "#ffef88ee");
-            glow.addColorStop(1, "#fff09a00");
-            ctx.fillStyle = glow;
-            ctx.fillRect(x - 55, y - 77, 110, 110);
+          const village = s.kind === "village";
+          if (village) {
+            portHits.push({x, y, i:s.island-1, k});
+            if (k >= 2) drawVillage(x, y, k, s.island, night, now);
           }
           ctx.fillStyle = "#15322e55";
           ctx.beginPath();
           ctx.ellipse(x, y + 5, k * 5, 3, 0, 0, 7);
           ctx.fill();
-          sprite(
+          if (!village || k < 2) sprite(
             ctx,
             rows,
             {
@@ -1068,7 +1215,7 @@
             Math.round(y - rows.length * k + 6),
             k,
           );
-          if (major && scale >= 18) labels.push([x, y + 24, tr(s.name)]);
+          if (major && (scale >= 18 || village)) labels.push([x, y + (scale >= 18 ? 27 : 19), tr(s.name)]);
           if (s.kind === "village" && game.voyage?.works) {
             if (watchRisk(game.voyage, s.island - 1)) {
               const end = game.voyage.alerts[s.island - 1].closed + 720;
@@ -1111,23 +1258,40 @@
             rect(ctx, x + 11, y - 21, 4, 10, "#edfbce");
           }
         }
-        const hour = (Math.floor(game.tick / 15) + 7) % 24;
-        if (hour < 6 || hour >= 19) rect(ctx, 0, 0, w, h, "#1b205849");
-        if (game.storm) {
-          rect(ctx, 0, 0, w, h, "#18385e36");
-          for (let j = 0; j < 150; j++)
-            rect(
-              ctx,
-              (j * 677 - ((now * 0.05) % w) + w) % w,
-              (j * 401 + now * 0.29) % h,
-              1,
-              10,
-              "#e1f7fa66",
-            );
+        if (night || dusk) rect(ctx, 0, 0, w, h, night ? "#10184380" : "#ed79442c");
+        if (night || dusk || game.storm) {
+          for (const {x, y, k} of portHits)
+            glow(x, y-4*k, Math.max(14, k*14), "#ffb54b8c");
         }
-        for (let l of labels) label(...l);
+        for (const s of game.sites) {
+          if (s.kind !== "tower" || s.ready <= game.tick) continue;
+          const [x,y] = point(s.pos);
+          if (x < -100 || x > w+100 || y < -100 || y > h+100) continue;
+          const lamp = y+6-8*Math.max(1,Math.round(scale/8));
+          glow(x,lamp,Math.min(95,scale*2.2),"#ffda72da");
+          rect(ctx,x-2,lamp-2,5,5,"#fffbd8");
+        }
+        drawWeather(now,w,h);
+        if (trailOn) drawTrail(a);
+        if (recalled && !follow) {
+          const [x,y] = point(recalled.pos);
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = "#fff5d2";
+          ctx.beginPath();
+          ctx.arc(x,y,22,0,Math.PI*2);
+          ctx.stroke();
+          label(x,y+52,activityTitle(recalled.kind)+" · #"+recalled.tick);
+        }
+        const occupied = [];
+        for (const [x,y,name] of labels) {
+          label(x,y,name);
+          const width = ctx.measureText(name).width+14;
+          occupied.push([x,y,width]);
+          const town = portHits.find(p=>p.x===x && p.y+(scale>=18?27:19)===y);
+          if (town) town.nameBox = [x-width/2, y-14, x+width/2, y+6];
+        }
         ctx.lineWidth = 3;
-        ctx.strokeStyle = "#fff6beee";
+        ctx.strokeStyle = trailOn ? "#ffde78" : "#fff6beee";
         ctx.setLineDash([4, 6]);
         ctx.lineDashOffset = -now / 90;
         ctx.beginPath();
@@ -1196,12 +1360,24 @@
           let b = game.agents[i],
             k = Math.max(2, Math.round(scale / 9)),
             boat = map.tiles[b.pos] < 2;
-          const together =
-            rescue?.helper != null &&
-            game.agents[rescue.scout].pos === game.agents[rescue.helper].pos;
-          if (together && rescueLocked(i))
-            x += (i === rescue.scout ? -1 : 1) * 6 * k;
+          if (scale < 12) {
+            actorHits.push({i,x,y,k:0.85});
+            rect(ctx,x-5,y-5,11,11,"#132c35");
+            rect(ctx,x-3,y-3,7,7,colors[i]);
+            if (i===selected) {
+              ctx.strokeStyle="#ffffcd";
+              ctx.lineWidth=1;
+              ctx.strokeRect(x-6,y-6,13,13);
+            }
+            continue;
+          }
+          const group = game.agents.map((other,j) => other.pos === b.pos ? j : -1).filter(j => j >= 0);
+          x += Math.round((group.indexOf(i) - (group.length-1)/2) * 13 * k);
           const hurt = rescue?.scout === i && rescue.stage !== "Approach";
+          const moving = !reduced && game.speed && progress < 1 && old[i] != null && old[i] !== b.pos;
+          const stride = moving && Math.floor(now / 155) % 2;
+          if (boat && game.speed && !reduced) y += Math.round(Math.sin(now / 440+i)*k*.6);
+          actorHits.push({i,x,y,k});
           const next = b.path.at(-1) ?? b.pos,
             facing =
               X(next) !== X(b.pos)
@@ -1218,27 +1394,50 @@
             ctx.lineWidth = 2;
             ctx.stroke();
           }
-          hero(
-            ctx,
-            x,
-            y + 4,
-            i,
-            k,
-            !boat && b.path.length && game.speed && Math.floor(now / 180) % 2,
-            facing,
-            hurt,
-            !boat && b.dest == null && b.tired > 0 && !hurt,
-          );
-          if (boat)
+          const pose = hurt ? "hurt" : activityPose(i);
+          traveler(ctx,x,y+4,i,k,pose,poseFrame(pose,now),facing,!boat && stride);
+          if (boat) {
+            if (moving) {
+              const ox = Math.sign(X(old[i])-X(b.pos)), oy = Math.sign(Y(old[i])-Y(b.pos));
+              for (let n = 1; n <= 4; n++) {
+                const f = (n*3 + (now/120)%3)*k;
+                rect(ctx,x+ox*f-k,y+oy*f+2*k,2*k,2,"#dbf8dfbb");
+              }
+            }
             sprite(
               ctx,
-              ["bbbbbbbbbbb", ".rrrrrrrrr.", "..bbbbbbb.."],
-              { b: "#663e30", r: "#ce8841" },
-              x - 5 * k,
+              ["w...........w","bwwwwwwwwwwwb",".brrrrrrrrrb.","..bbrrrrrbb..","....bbbbb...."],
+              { b: "#562f28", r: "#ba6135", w: "#ffd885" },
+              x - 6 * k,
               y,
               k,
             );
-          label(x, y - (hurt ? 19 : 12) * k - 7, b.persona.name, colors[i]);
+          }
+          ctx.font = "bold 12px Microsoft YaHei UI, sans-serif";
+          const fullName = b.persona.name;
+          let name = fullName;
+          if (ctx.measureText(name).width > 112) {
+            const letters = Array.from(name);
+            while (letters.length && ctx.measureText(letters.join("")+"…").width>112) letters.pop();
+            name = letters.join("")+"…";
+          }
+          const labelWidth = ctx.measureText(name).width+14;
+          let tx = x, ty = y - (hurt ? 20 : 16) * k - 7;
+          if (tx >= 0 && tx <= w && y >= 0 && y <= h) {
+            tx = Math.max(labelWidth/2,Math.min(w-labelWidth/2,tx));
+            if (ty < 15) ty = y+30;
+          }
+          const collide = (u,v) => occupied.some(([px,py,pw])=>
+            Math.abs(px-u)<(labelWidth+pw)/2+3 && Math.abs(py-v)<23);
+          if (collide(tx,ty)) {
+            const shift = 7*k+labelWidth/2;
+            for (const [u,v] of [[x+shift,y-4*k],[x-shift,y-4*k],[x,y+30],[x,ty-24],[x,ty-48]]) {
+              if (u-labelWidth/2<0 || u+labelWidth/2>w || v<15 || v>h-7 || collide(u,v)) continue;
+              tx=u; ty=v; break;
+            }
+          }
+          occupied.push([tx,ty,labelWidth]);
+          label(tx,ty,name,colors[i]);
         }
         mini.imageSmoothingEnabled = false;
         mini.drawImage(terrain, 0, 0, 224, 160);
@@ -1534,13 +1733,13 @@
         $("connect").disabled = false;
       };
       function show() {
+        useLooks();
         const g = game,
           a = g.agents[selected],
           d = g.sites[a.dest];
         updateMonitor(g);
         $("day").textContent =
           "D" + (1 + Math.floor((g.tick + 105) / 360)) + " · " + clock(g.tick);
-        $("weather").textContent = g.storm ? "☂ 阵雨" : "☀ 晴朗";
         $("save").textContent = g.saved ? "本机自动存档" : "存档失败";
         $("ai").textContent =
           g.thinking === selected
@@ -1579,9 +1778,8 @@
           if (!btn) {
             btn = node("button", "");
             let c = document.createElement("canvas");
-            c.width = c.height = 32;
             c.className = "avatar";
-            hero(c.getContext("2d"), 15, 28, i, 2);
+            c.width = c.height = 40;
             btn.append(c, node("span", ""));
             btn.style.setProperty("--c", colors[i]);
             btn.onclick = () => {
@@ -1591,7 +1789,14 @@
             };
             $("party").append(btn);
           }
+          const icon = btn.children[0], key = JSON.stringify([travelerLook(i),gearFor(i)]);
+          if (icon.lookKey !== key) {
+            icon.lookKey = key;
+            icon.width = 40;
+            traveler(icon.getContext("2d"),19,36,i,2,"idle",0);
+          }
           btn.lastChild.textContent = b.persona.name;
+          btn.title = b.persona.name;
           btn.classList.toggle("on", i === selected);
         });
         $("bars").replaceChildren(
@@ -1624,28 +1829,60 @@
           }),
         );
         journalUpdate();
+        updateCalendar(g);
+        updatePortCard();
+        updateTrail(a);
+        updateActivities();
         localize();
       }
       let seq = 0,
+        refreshing = false,
         stopped = false;
+      function refreshIfReady() {
+        if (!refreshing) return poll();
+      }
+      async function readWorld(url) {
+        const signal = globalThis.AbortSignal?.timeout?.(8000);
+        const response = await fetch(url, signal ? { signal } : undefined);
+        if (response.ok === false) throw Error("World unavailable");
+        return response.json();
+      }
       async function poll() {
         if (stopped) return;
         const id = ++seq;
+        refreshing = true;
         try {
-          const g = await (await fetch("/state")).json();
+          const g = await readWorld("/state");
+          if (id !== seq) return;
           const m =
             !map || map.seed !== g.seed
-              ? await (await fetch("/map")).json()
+              ? await readWorld("/map")
               : map;
           if (id !== seq || m.seed !== g.seed) return;
           if (m !== map) {
             map = m;
-            landscape();
+            landscape(g.sites,g.climate?.index??0);
             game = null;
+          } else if ((game?.climate?.index??0)!==(g.climate?.index??0)) {
+            landscape(g.sites,g.climate?.index??0);
+            $("tip").hidden=true;
           }
-          if (game?.slot !== g.slot || game?.voyage?.id !== g.voyage?.id) {
+          if (!game || game.slot !== g.slot || game.voyage?.id !== g.voyage?.id) {
+            inspected = -1;
+            recalled = null;
+            follow = true;
+            $("follow").classList.toggle("on",true);
+            if (scale < 12) scale = 28;
+          }
+          if (game?.slot !== g.slot || game?.voyage?.id !== g.voyage?.id ||
+              game?.generation !== g.generation || g.tick < game?.tick) {
             game = null;
+            recalled = null;
             old = [];
+            actorHits = [];
+            portHits = [];
+            drag = null;
+            inspected = -1;
           }
           if (game?.tick !== g.tick) {
             old = game?.agents.map((a) => a.pos) || [];
@@ -1654,8 +1891,11 @@
           game = g;
           show();
         } catch (err) {
-          if (!stopped) toast("连接中断，请检查本地游戏服务");
+          if (stopped || id !== seq) return;
+          toast("连接中断，请检查本地游戏服务");
           console.error(err);
+        } finally {
+          if (id === seq) refreshing = false;
         }
       }
       async function command(data) {
@@ -1810,6 +2050,11 @@
       );
       function setFollow(v) {
         follow = v;
+        if (v) {
+          closePort();
+          recalled = null;
+          if (scale < 12) scale = 28;
+        }
         $("follow").classList.toggle("on", v);
       }
       $("follow").onclick = () => setFollow(!follow);
@@ -1820,18 +2065,43 @@
       $("minus").onclick = () => zoom(-4);
       $("map").onwheel = (e) => {
         e.preventDefault();
+        const before = scale;
         zoom(-Math.sign(e.deltaY) * 3);
+        if (map && !follow && before !== scale) {
+          cx = clampMap(cx + (e.offsetX - ctx.canvas.width/2) * (1/before-1/scale), map.w);
+          cy = clampMap(cy + (e.offsetY - ctx.canvas.height/2) * (1/before-1/scale), map.h);
+        }
       };
       $("map").onpointerdown = (e) => {
-        drag = [e.clientX, e.clientY, cx, cy];
+        if (!game || !map || drag || e.button !== 0) return;
+        $("tip").hidden = true;
+        drag = [e.clientX, e.clientY, cx, cy, e.pointerId, false, hitMap(e.offsetX,e.offsetY)];
         e.target.setPointerCapture(e.pointerId);
       };
-      $("map").onlostpointercapture = () => (drag = null);
+      $("map").onpointerup = (e) => {
+        if (!drag || e.pointerId !== drag[4]) return;
+        const hit = drag[6], click = !drag[5] && Math.hypot(e.clientX-drag[0],e.clientY-drag[1]) < 5;
+        drag = null;
+        if (!click || !hit) return;
+        if (hit.traveler) {
+          selected = hit.i;
+          setFollow(true);
+          show();
+        } else inspectPort(hit.i);
+      };
+      $("map").onpointercancel = $("map").onlostpointercapture = (e) => {
+        if (drag?.[4] === e.pointerId) drag = null;
+      };
       $("map").onpointerleave = () => ($("tip").hidden = true);
       $("map").onpointermove = (e) => {
         $("tip").hidden = true;
         if (!game) return;
         if (drag) {
+          if (drag[4] !== e.pointerId) return;
+          if (!drag[5] && Math.hypot(e.clientX-drag[0],e.clientY-drag[1]) < 5) return;
+          drag[5] = true;
+          recalled = null;
+          closePort();
           setFollow(false);
           cx = Math.min(
             map.w - 1,
@@ -1842,11 +2112,22 @@
             Math.max(0, drag[3] + (drag[1] - e.clientY) / scale),
           );
         } else {
+          const hit = hitMap(e.offsetX,e.offsetY);
+          $("map").style.cursor = hit ? "pointer" : "grab";
+          if (hit) {
+            const tip = $("tip");
+            tip.textContent = hit.traveler ? L("跟随 ", "Follow ") + game.agents[hit.i].persona.name
+              : L("查看港口 · ", "Inspect port · ") + harborName(hit.i);
+            tip.style.left = Math.max(0, Math.min(e.offsetX+10,ctx.canvas.width-240))+"px";
+            tip.style.top = Math.max(0,e.offsetY-60)+"px";
+            tip.hidden = false;
+            return;
+          }
           let s = game.sites.find((s) => {
             let [x, y] = point(s.pos);
             return Math.hypot(x - e.offsetX, y - e.offsetY - 7) < 18;
           });
-          if (!s) return;
+          if (!s) { $("tip").hidden=true; return; }
           const tip = $("tip");
           tip.hidden = false;
           tip.style.left =
@@ -1861,15 +2142,17 @@
                   : " · 需要 2 木材和 1 铜矿"
                 : s.ready > game.tick
                   ? " · 恢复中"
-                  : ""),
+                  : harvestLabel(s.kind)),
           );
         }
       };
       $("mini").onclick = (e) => {
         if (map) {
+          recalled = null;
+          closePort();
           setFollow(false);
-          cx = (map.w * e.offsetX) / e.target.clientWidth;
-          cy = (map.h * e.offsetY) / e.target.clientHeight;
+          cx = clampMap((map.w * e.offsetX) / e.target.clientWidth - .5,map.w);
+          cy = clampMap((map.h * e.offsetY) / e.target.clientHeight - .5,map.h);
         }
       };
       /* STORY */
@@ -1877,7 +2160,7 @@
       /* VOYAGE */
       requestAnimationFrame(render);
       poll();
-      const timer = setInterval(poll, 210);
+      const timer = setInterval(refreshIfReady, 210);
     </script>
   </body>
 </html>

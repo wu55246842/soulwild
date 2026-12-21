@@ -1,3 +1,130 @@
+// Seasonal colors are presentation only. Harvest and storm data come from the engine.
+const landColors=[
+  ["#a4c96d","#80ac62","#999f86","#95ba64","#78a35a","#898e67","#ffdb93","#ffebd2"],
+  ["#8bb954","#5c9b59","#8a977a","#78ad52","#509558","#7f906c","#f9dc60","#bbe385"],
+  ["#ddab57","#bb773c","#ae8e69","#d19a48","#a46034","#98775e","#ffdb80","#ef9551"],
+  ["#dae8eb","#a3c0cd","#a5b8ca","#c5dae3","#91acbc","#8b9fb5","#ffffff","#edf8ff"]
+];
+const canopies=[
+  [["#265449","#39815a","#86c55c"],["#284b42","#357957","#78af60"],["#784853","#cc7880","#ffd6cb"]],
+  [["#214935","#307340","#7bb744"],["#184741","#18644c","#4c9554"],["#355b32","#599933","#c1d84c"]],
+  [["#6b362f","#b64327","#f69139"],["#753e20","#cc702b","#ffd35b"],["#423d2b","#776d31","#cba340"]],
+  [["#345164","#6e96a0","#f9ffff"],["#274756","#467484","#c7eef2"],["#536477","#8faec4","#fffeff"]]
+].map(group=>group.map(([d,m,l])=>({d,m,l,t:"#634938"})));
+function drawWeather(now,w,h){
+  const phase=game.climate?.index??0, snow=phase===3;
+  if(game.storm)rect(ctx,0,0,w,h,snow?"#7294b252":"#18385e36");
+  if(!w||!h||(!game.storm && (reduced||phase===1||scale<12)))return;
+  const t=(game.speed && !reduced)?now:0;
+  if(game.storm && !snow){
+    for(let j=0;j<(reduced?28:150);j++)
+      rect(ctx,(j*677-((t*.05)%w)+w)%w,(j*401+t*.29)%h,1,10,"#e1f7fa66");
+    return;
+  }
+  const count=snow?(game.storm?116:27):16;
+  for(let j=0;j<(reduced?14:count);j++){
+    const n=j%5, drift=snow && game.storm ? .042 : .012;
+    const x=(j*677+Math.sin(t*.001+j)*14+t*drift+40)%w;
+    const y=(j*401+t*(.014+n*.003)*(snow&&game.storm?2.4:1))%h;
+    const color=snow?"#ffffffdd":phase===2?"#c45d27db":"#ffc3c4ee";
+    rect(ctx,x,y,n<2?2:3,2,color);
+    if(!snow)rect(ctx,x+2,y-1,2,1,phase===2?"#ffcb66":"#fff0db");
+  }
+}
+const seasonName=i=>(en?["Spring","Summer","Autumn","Winter"]:["春","夏","秋","冬"])[i];
+const skyName=(index,storm)=>storm?(index===3?L("风雪","Snowstorm"):L("风雨","Storm")):L("晴","Clear");
+function harvestLabel(kind){
+  const c=game?.climate, qty=c?.cycle[c.index]?.[({food:"berries",herb:"herbs",fish:"fish"})[kind]];
+  return qty?L(" · 当季 +"," · In season +")+qty:"";
+}
+function cropLine(s){
+  return L("浆果 ","Berries ")+s.berries+L(" · 鱼 "," · Fish ")+s.fish+L(" · 月光草 "," · Herbs ")+s.herbs;
+}
+let calendarStamp="";
+function updateCalendar(g){
+  const c=g.climate, index=c?.index??0;
+  const weather=$("weather");
+  weather.disabled=!c;
+  weather.textContent=(c?seasonName(index)+" · ":"")+skyName(index,g.storm)+" ▾";
+  weather.title=L("四季与航行预报 (C)","Seasons & sailing forecast (C)");
+  weather.ariaLabel=weather.textContent+" · "+weather.title;
+  if(!c || !$("almanac").open)return;
+  $("calendarTitle").textContent=L("群岛物候历","Island almanac");
+  $("calendarClose").textContent=L("返回地图","Map");
+  const left=c.change-g.tick;
+  $("calendarSummary").textContent=L("第 ","Year ")+c.year+L(" 年 · "," · ")+seasonName(index)+
+    L(" · 第 "," · Day ")+c.day+" / "+c.days+L(" 天　","　")+skyName(index,g.storm)+
+    L("　距","　")+seasonName((index+1)%4)+L("季还有 "," in ")+left+L(" 步"," steps");
+  const a=g.agents[selected], allowed=g.harvestAllowed?.[selected], locked=$("edit").disabled || !!g.onDuty?.[selected];
+  const key=JSON.stringify([en,c,g.storm,!!g.voyage,g.generation,selected,a.revision,allowed,locked]);
+  if(key===calendarStamp)return;
+  calendarStamp=key;
+  const body=$("calendarBody"), windows=div("weatherWindows"), crops=div("cropGrid");
+  for(const w of c.outlook){
+    const label=seasonName(w.index)+" · "+clock(w.tick);
+    windows.append(div(w.storm?"weatherRisk":"",node("small",label),node("b",skyName(w.index,w.storm)),node("small","#"+w.tick)));
+  }
+  const hints=en?[
+    "A steady start. Two herbs per patch.",
+    "Shrewd traders look for shoals. Storms slow unprotected crossings.",
+    "Cautious traders favor berries. Stock up before winter.",
+    "Cautious traders seek copper. Fishing still works, with smaller catches."
+  ]:[
+    "春草初生，每处月光草可采两株。",
+    "精明行商会寻找鱼群。风雨会拖慢缺少保护的航行。",
+    "谨慎行商优先采果。趁丰收备好过冬口粮。",
+    "谨慎行商会寻找铜矿。仍可钓鱼，渔获较少。"
+  ];
+  for(const s of c.cycle){
+    const row=div("cropRow"+(s.index===index?" cropNow":""),
+      node("b",seasonName(s.index)+(s.index===index?L(" · 当前"," · Now"):"")),
+      node("span",cropLine(s)),node("small",L("风浪 ","Storms ")+s.storm_percent+"%"+
+        (g.voyage?L(" · 苇风镇日产粮 "," · Reedwind grain/day ")+s.grain:"")));
+    row.style.setProperty("--crop",landColors[s.index][0]);
+    crops.append(row);
+  }
+  const notes=L("每格预报覆盖 6 小时。显示自然天气，剧情风暴优先。","Each forecast covers six hours. Story events can override local weather.");
+  body.replaceChildren(node("strong",L("未来四个时段","Next four weather windows")),windows,
+    node("small",(c.scripted?L("当前由剧情决定天气。","Story weather is active. "):"")+notes),
+    node("strong",L("每次采集所得","Yield per harvest")),crops,
+    node("p",hints[index]),node("small",L("每天 07:00 结算。采集以结算时为准。风浪比例为当季概率。打开本页不会暂停。",
+    "Daily settlement is at 07:00. Yield depends on the season at harvest. Storm rates are seasonal odds. Opening this page does not pause play.")));
+  if(!allowed)return;
+  const jobs=div("cropJobs"), yieldNow=c.cycle[index];
+  const identity=[g.generation,selected,a.revision];
+  const goals=[L("采果","Pick berries"),L("钓鱼","Fish"),L("采药","Gather herbs")];
+  const amounts=[yieldNow.berries,yieldNow.fish,yieldNow.herbs];
+  let tooLong=false;
+  goals.forEach((goal,i)=>{
+    const first=a.persona.prompt.split(/再| then /i)[0].trim();
+    const draft=first===goal?a.persona.prompt:goal+L("再"," then ")+a.persona.prompt;
+    const label=goal+" +"+amounts[i]+(allowed[i]?"":L(" · 已禁止"," · Restricted"));
+    const action=btn(label,()=>{
+      if(!currentDraft() || action.disabled)return;
+      $("almanac").close();
+      $("edit").onclick();
+      $("prompt").value=draft;
+      schedulePreview();
+    });
+    function currentDraft(){
+      return $("almanac").open && !$("edit").disabled && game.harvestAllowed?.[selected]?.[i] &&
+        !game.onDuty?.[selected] && game.generation===identity[0] && selected===identity[1] &&
+        game.agents[selected].revision===identity[2] && game.climate.index===index;
+    }
+    action.disabled=locked||!allowed[i]||draft.length>300;
+    if(allowed[i] && draft.length>300)tooLong=true;
+    jobs.append(action);
+  });
+  body.append(node("strong",a.persona.name+L(" · 拟定采集心愿"," · Draft a gathering wish")),jobs,
+    node("small",locked?L("正在执行任务，暂时不能修改。","On assignment. Editing is unavailable."):
+      tooLong?L("心愿过长，请先缩短原文。","Shorten the original wish to add a task."):
+      L("把采集放到原心愿之前，每三次互动切换一步。保存后才生效。","Add a first stage before the existing wish. Stages rotate every three actions. Save to apply.")));
+}
+$("weather").onclick=()=>{
+  if(!game?.climate)return;
+  $("almanac").showModal();updateCalendar(game);
+};
+$("calendarClose").onclick=()=>$("almanac").close();
 const presets = [
   [
     "远行者",
@@ -55,13 +182,7 @@ let tab = "",
   stamp = "",
   noticed = "",
   slots = [],
-  port = 0,
-  crew = [0, 1, 2],
-  mode = 1,
-  expeditions = true,
-  surveyPriority = 1,
-  delegateLetters = false,
-  spectate = false;
+  port = 0;
 const btn = (label, run, type = "") => {
   const el = node("button", label);
   el.className = type;
@@ -138,6 +259,13 @@ function showWish(plan) {
     box.append(node("small", L("已排除　","Excluded　") + plan.blocked.map(tr).join(" / ")));
   if (plan.departure > plan.tick + 1)
     box.append(node("small", L("休整后出发　","Leaving after rest　") + "#" + plan.departure));
+  const c=game.climate;
+  if(c && harvestLabel(first.kind)){
+    box.append(node("small",seasonName(c.index)+harvestLabel(first.kind)+
+      (plan.departure+first.distance>=c.change ?
+        L(" · 最早也要换季后才能采集。"," · Even the earliest harvest falls after the season changes.") :
+        L(" · 以实际采集时为准。"," · Actual yield depends on the season at harvest."))));
+  }
   box.append(
     node("b", L("预计首站　","First stop　") + harborName(first.island-1) + " · " + tr(first.name)),
     node("span", tr(plan.reason)),
@@ -878,8 +1006,8 @@ function draw() {
       node(
         "p",
         L(
-          "空格暂停，1 / 3 / 8 调整速度。J 日志，H 年表，F 跟随，M 群岛全景。左右方向键切换旅人，+ 和 − 缩放。Esc 返回地图。离线无需密钥。",
-          "Space pauses. 1 / 3 / 8 set speed. J opens the log, H history, F follow, M island overview. Left and right switch travelers. + and − zoom. Esc returns to the map. Offline play needs no key.",
+          "空格暂停，1 / 3 / 8 调整速度。J 日志，H 年表，F 跟随，M 群岛全景。C 查看四季、航行预报和采集心愿。T 显示足迹和计划。点击旅人跟随，点击村庄查库存。P 巡看五港，左右键切换港口，Esc 关闭。平时左右键切换旅人，+ 和 − 缩放。离线无需密钥。",
+          "Space pauses. 1 / 3 / 8 set speed. J opens the log, H history, F follow, M overview, C almanac and gathering wishes, T trail and plan. Click a traveler to follow or a village to see supplies. P inspects ports, arrows switch ports, Esc closes. Otherwise arrows switch travelers. + and − zoom. No key needed offline.",
         ),
       ),
     );
@@ -958,31 +1086,229 @@ function draw() {
     }
   }
 }
+// The chart uses only the proposed world's tiles and planner paths.
+function departureChart(canvas,world,index,reference=null) {
+  const c=canvas.getContext("2d"), k=3;
+  canvas.width=world.w*k;canvas.height=world.h*k;
+  const x=p=>p%world.w*k+1, y=p=>Math.floor(p/world.w)*k+1;
+  const ink=["#1c5167","#338e91","#f1c987","#98bd74","#588966","#929481"];
+  world.tiles.forEach((tile,p)=>{
+    const u=x(p)-1,v=y(p)-1, noise=Math.imul(p^world.seed,0x9e3779b1)>>>27;
+    rect(c,u,v,k,k,ink[tile]);
+    if(tile===4 && noise<11) {
+      rect(c,u,v,3,3,"#315d4c");rect(c,u+1,v-2,1,4,"#92bd68");rect(c,u,v,2,2,"#77a75f");
+    } else if(tile===5 && noise<12) {
+      rect(c,u,v,3,3,"#67766d");rect(c,u,v,1,2,"#c4baa0");rect(c,u+1,v-1,1,2,"#fff0c7");
+    } else if(tile===3 && noise<8)rect(c,u,v,2,1,noise<3?"#b7d581":"#86ac63");
+    else if(tile===1 && world.tiles[p+world.w]===2) rect(c,u,v+2,3,1,"#c5efd5");
+    else if(tile===1 && noise<5)rect(c,u,v,2,1,"#67b7ae");
+    else if(tile===0 && noise===0) rect(c,u,v,3,1,"#327287");
+  });
+  if(reference){
+    reference.path.forEach((p,j)=>{
+      if(j%2)return;
+      rect(c,x(p)-2,y(p)-2,5,5,"#304050");rect(c,x(p)-1,y(p)-1,3,3,"#fff0d5");
+    });
+  }
+  for(const i of [(index+1)%3,(index+2)%3,index]){
+    const {start,path}=world.plans[i].first, end=path.at(-1)??start;
+    const width=i===index?3:1;
+    for(const n of [width+2,width]) {
+      let last=start;
+      for(const p of [start,...path]){
+        rect(c,Math.min(x(last),x(p))-(n>>1),Math.min(y(last),y(p))-(n>>1),
+          Math.abs(x(p)-x(last))+n,Math.abs(y(p)-y(last))+n,n===width?colors[i]:"#19353c");
+        last=p;
+      }
+    }
+    const u=x(end),v=y(end);
+    rect(c,u-4,v-4,9,9,"#142e32");rect(c,u-2,v-2,5,5,colors[i]);
+    if(i===index) {
+      const flagX=u>canvas.width-16?u-13:u+1, flagY=v<19?v+11:v-18;
+      rect(c,u-1,v<19?v+3:v-18,2,15,"#142e32");
+      rect(c,flagX,flagY,12,8,"#142e32");rect(c,flagX+1,flagY+1,10,5,colors[i]);
+      rect(c,x(start)-3,y(start)-3,7,7,"#152f35");rect(c,x(start)-1,y(start)-1,3,3,"#fff7db");
+    }
+  }
+}
+
 function setup(slot) {
-  tab = 6;
+  tab=6;
   draw();
-  banner(2);
-  page.append(
-    node("h3", L("雾里的约定", "Promises in the Mist")),
-    node(
-      "p",
-      L(
-        "选择三人的起始信念。进入地图后可随时改写心愿。主动模式会在每封重要来信时暂停。",
-        "Pick starting beliefs. Edit wishes on the map. Guided play pauses at each important letter.",
-      ),
-    ),
-  );
-  crew.forEach((role, i) =>
-    page.append(
-      field(
-        [L("领队", "Guide"), L("送药人", "Courier"), L("护灯人", "Keeper")][i],
-        presets.map((r, i) => r[en ? 5 : 0] + " · " + callingText(i)[0]),
-        role,
-        (n) => (crew[i] = n),
-      ),
-    ),
-  );
-  page.append(
+  journal.scrollTop=0;
+  let active=0,revision=0,waiting,world=null,busy=false;
+  let mode=1,expeditions=true,surveyPriority=1,delegateLetters=false,spectate=false;
+  const party=[0,1,2], outfits=savedLooks(slot), snapshots=[null,null,null];
+  const people=party.map((role,i)=>({
+    name:[L("阿岚","Lan"),L("小满","Man"),L("岩舟","Yan")][i],
+    soul:presets[role][en?3:1],prompt:presets[role][en?4:2]
+  }));
+  const root=div("departure"), choices=div("crewChoices"), details=div("crewDetails"),
+    chart=node("canvas",""), plan=div("crewPlan"), status=node("small",""), conflict=node("small",""),
+    seed=node("input",""), options=div("crewOptions");
+  chart.width=336;chart.height=240;
+  chart.ariaLabel=L("三人预计路线，白点为起点，旗帜为所选旅人的首站","Projected routes. White marks the start and the flag marks the selected destination.");
+  status.role="status";
+  conflict.className="crewConflict";
+  const compare=div("crewCompare"), pin=btn(L("记下方案","Pin plan"),()=>{
+    if(!world)return;
+    snapshots[active]={person:{...people[active]},role:party[active],look:outfits[active].slice(),plan:world.plans[active]};
+    refresh();
+  });
+  const restore=btn(L("恢复方案","Restore"),()=>{
+    const s=snapshots[active];
+    if(!s)return;
+    people[active]={...s.person};party[active]=s.role;outfits[active]=s.look.slice();
+    edit();schedule();
+  });
+  const clear=btn(L("清除对照","Unpin"),()=>{snapshots[active]=null;refresh();});
+  const compared=node("small","");
+  compare.append(pin,restore,clear,compared);
+  const current=()=>tab===6 && journal.open && page.children[0]===root;
+  const tiles=party.map(i=>{
+    const portrait=node("canvas",""), name=node("b",""), stop=node("small","");
+    portrait.width=56;portrait.height=60;
+    const card=btn("",()=>{active=i;edit();refresh();},"crewChoice");
+    card.style.setProperty("--crew",colors[i]);
+    card.append(portrait,div("",name,stop));
+    choices.append(card);
+    return {card,portrait,name,stop};
+  });
+  function refresh(){
+    tiles.forEach(({name,stop,portrait,card},i)=>{
+      name.textContent=people[i].name.trim()||L("未命名","Unnamed");
+      card.ariaPressed=String(i===active);
+      const first=world?.plans[i].first;
+      stop.textContent=first?tr(first.name)+" · "+first.distance+L(" 格"," tiles"):presets[party[i]][en?5:0];
+      const c=portrait.getContext("2d");
+      rect(c,0,0,56,60,"#173839");rect(c,0,42,56,18,"#305554");
+      rect(c,8,53,39,4,"#163538");
+      traveler(c,27,55,i,3,"idle",1,0,false,outfits[i]);
+    });
+    const saved=snapshots[active];
+    pin.disabled=!world;
+    pin.hidden=!!saved;
+    clear.hidden=restore.hidden=!saved;
+    compare.hidden=!world && !saved;
+    compared.textContent="";
+    chart.hidden=!world;
+    plan.replaceChildren();
+    conflict.textContent="";
+    if(!world)return;
+    departureChart(chart,world,active,saved?.plan.first);
+    const p=world.plans[active],f=p.first;
+    if(saved){
+      const ref=saved.plan.first,delta=f.distance-ref.distance;
+      compared.textContent=L("原方案 · ","Pinned · ")+tr(saved.plan.mind.nature)+" · "+tr(saved.plan.mind.aim)+" · "+
+        tr(ref.name)+" · "+ref.distance+L(" 格。白色虚线为原路线。"," tiles. White dashes mark the original route.")+
+        (delta===0?L("两条路线等长。"," Same distance."):
+        (delta<0?L("现方案少走 "," New route saves "):L("现方案多走 "," New route adds "))+Math.abs(delta)+L(" 格。"," tiles."));
+    }
+    plan.append(node("small",tr(p.mind.nature)+" · "+tr(p.mind.aim)),
+      node("b",tr(world.ports[f.island-1])+" / "+tr(f.name)),node("span",tr(p.reason)),
+      node("small",f.distance+L(" 格 · 水路 "," tiles · ")+f.sea+L(" 格"," by water")));
+    if(p.blocked.length)plan.append(node("small",L("已排除　","Excluded　")+p.blocked.map(tr).join(" / ")));
+    const skipped=p.stages.flatMap((s,j)=>["unknown","blocked"].includes(s.state)?[j+1]:[]);
+    if(skipped.length)plan.append(node("small",L("受限或未识别的步骤　","Blocked or unrecognized steps　")+skipped.join(", ")));
+    const shared=world.plans.findIndex((p,i)=>i!==active && p.first.site===f.site);
+    if(shared>=0 && f.kind!=="village")conflict.textContent=L("和 ","Shares a stop with ")+people[shared].name.trim()+
+      L(" 目标相同，资源先被取走时可能改道。",". The second arrival may have to reroute.");
+  }
+  function edit(){
+    const i=active, person=people[i];
+    function textField(key,title,max,rows){
+      const label=node("label",title), el=node(rows?"textarea":"input","");
+      el.id="crew-"+key;el.value=person[key];el.maxLength=max;
+      if(rows)el.rows=rows;
+      el.oninput=()=>{person[key]=el.value;schedule();};
+      label.append(el);
+      return label;
+    }
+    const preset=field(L("出身","Background"),presets.map(r=>r[en?5:0]),party[i],n=>{
+      const old=party[i];party[i]=n;
+      if(person.soul===presets[old][en?3:1])person.soul=presets[n][en?3:1];
+      if(person.prompt===presets[old][en?4:2])person.prompt=presets[n][en?4:2];
+      edit();schedule();
+      details.children[0].children[1].lastChild.focus();
+    });
+    const customize=div("crewPairs");
+    lookFields().forEach(([label,values],j)=>customize.append(field(label,values,outfits[i][j],n=>{
+      outfits[i][j]=n;refresh();
+    })));
+    const role=callingText(party[i]);
+    details.replaceChildren(div("crewPairs",textField("name",L("姓名","Name"),12),preset),
+      node("small",expeditions?role[0]+" · "+role[1]:L("简短旅程不包含个人支线。","Short campaigns omit personal quests.")),
+      textField("soul",L("性格与底线","Personality & limits"),300,2),
+      textField("prompt",L("心愿","Wish"),300,2),
+      div("crewReset",btn(L("套用出身设定","Apply background"),()=>{
+        person.soul=presets[party[i]][en?3:1];person.prompt=presets[party[i]][en?4:2];edit();schedule();
+      }),btn(L("默认外观","Reset look"),()=>{outfits[i]=lookDefaults[i].slice();edit();refresh();})),
+      customize);
+  }
+  function draft(){
+    return {slot,roles:party.slice(),expeditions,delegate_letters:expeditions&&delegateLetters,
+      survey_priority:expeditions?surveyPriority:0,difficulty:mode,auto:spectate,seed:Number(seed.value),
+      personas:people.map(p=>({name:p.name.trim(),soul:p.soul.trim(),prompt:p.prompt.trim()}))};
+  }
+  function validate(d){
+    if(!String(seed.value).trim() || !Number.isInteger(d.seed) || d.seed<0 || d.seed>4294967295)
+      return L("种子须为 0 到 4294967295 的整数。","Enter an integer seed from 0 to 4294967295.");
+    const i=d.personas.findIndex(p=>!p.name||!p.soul||!p.prompt||[...p.name].length>12||
+      [...p.soul].length>300||[...p.prompt].length>300);
+    return i<0?"":L("请检查第 ","Check traveler ")+(i+1)+L(" 位的姓名、性格与心愿。","'s name, personality and wish.");
+  }
+  async function preview(key,d){
+    if(key!==revision || !current())return;
+    try {
+      const res=await fetch("/command",{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({action:"PreviewCrew",...d})});
+      if(!res.ok)throw Error();
+      const data=await res.json();
+      if(key!==revision || !current())return;
+      if(data.seed!==d.seed || data.plans?.length!==3 || data.tiles?.length!==data.w*data.h)throw Error();
+      world=data;
+      refresh();
+      status.textContent=L("离线预览 · 白点出发，旗帜为所选旅人的首站。途中可能改道。","Offline preview · White marks the start. The flag marks the first stop. Routes may change.");
+    } catch {
+      if(key!==revision || !current())return;
+      world=null;refresh();
+      status.textContent=L("预览暂不可用。仍可登船。","Preview unavailable. You can still embark.");
+    }
+  }
+  function schedule(){
+    clearTimeout(waiting);
+    const key=++revision, d=draft(), err=validate(d);
+    world=null;refresh();
+    embark.disabled=!!err || busy;
+    status.textContent=err||L("正在规划首站…","Planning first stops…");
+    if(!err)waiting=setTimeout(()=>preview(key,d),240);
+  }
+  const embark=btn(L("登船","Embark"),async()=>{
+    const d=draft();
+    if(!current() || busy || validate(d))return;
+    busy=true;embark.disabled=true;revision++;clearTimeout(waiting);
+    root.inert=true;
+    if(!await command({action:"Begin",...d})){
+      busy=false;root.inert=false;embark.disabled=false;
+      status.textContent=L("未能登船，请检查存档槽和连接后重试。","Could not embark. Check the slot and connection, then retry.");
+      return;
+    }
+    outfits.forEach((v,i)=>keep("look."+slot+"."+i,v.join(",")));
+    if(game.slot===slot){looks=outfits.map(v=>v.slice());wardrobeIndex=-1;}
+    if(current()){
+      chime();selected=0;setFollow(true);show();showDeck(0);
+    }
+  },"primary");
+  seed.type="number";seed.min=0;seed.max=4294967295;seed.value=741;
+  seed.id="crew-seed";
+  function changedWorld(){
+    snapshots.fill(null);
+    schedule();
+  }
+  seed.oninput=changedWorld;
+  const seedLabel=node("label",L("群岛种子","Island seed"));
+  seedLabel.append(seed);
+  options.append(
     field(
       L("旅程内容", "Campaign"),
       [
@@ -993,7 +1319,7 @@ function setup(slot) {
         ),
       ],
       +expeditions,
-      (n) => (expeditions = !!n),
+      n=>{expeditions=!!n;edit();showOptions();changedWorld();},
     ),
     field(
       L("难度", "Difficulty"),
@@ -1003,7 +1329,7 @@ function setup(slot) {
         L("逆潮 · 伤害提高", "Undertow · more damage"),
       ],
       mode,
-      (n) => (mode = n),
+      n=>{mode=n;changedWorld();},
     ),
     field(
       L("决定方式", "Decisions"),
@@ -1012,7 +1338,7 @@ function setup(slot) {
         L("旁观 · 旅人自动决定", "Watch · automatic decisions"),
       ],
       +spectate,
-      (n) => (spectate = !!n),
+      n=>{spectate=!!n;showOptions();changedWorld();},
     ),
     field(
       L("完整旅程 · 旁观时的私信", "Full voyage · letters in Watch mode"),
@@ -1024,54 +1350,27 @@ function setup(slot) {
         ),
       ],
       +delegateLetters,
-      (n) => (delegateLetters = !!n),
+      n=>{delegateLetters=!!n;changedWorld();},
     ),
     field(L("完整旅程 · 调查方针","Full voyage · survey priority"),surveyPolicies(),surveyPriority,
-      n=>surveyPriority=n),
+      n=>{surveyPriority=n;changedWorld();}),
   );
-  const seed = node("input", "");
-  seed.type = "number";
-  seed.min = 0;
-  seed.max = 4294967295;
-  seed.value = 741;
-  const seedLabel = node("label", L("群岛种子", "Island seed"));
-  seedLabel.append(seed);
-  page.append(seedLabel);
-  page.append(
-    div(
-      "actions",
-      btn(
-        L("登船", "Embark"),
-        async () => {
-          const personas = crew.map((r, i) => ({
-            name: [L("阿岚", "Lan"), L("小满", "Man"), L("岩舟", "Yan")][i],
-            soul: presets[r][en ? 3 : 1],
-            prompt: presets[r][en ? 4 : 2],
-          }));
-          if (
-            await command({
-              action: "Begin",
-              roles: crew,
-              expeditions,
-              delegate_letters: expeditions && delegateLetters,
-              survey_priority: expeditions ? surveyPriority : 0,
-              slot,
-              auto: spectate,
-              difficulty: mode,
-              seed: +seed.value,
-              personas,
-            })
-          ) {
-            chime();
-            selected = 0;
-            setFollow(true);
-            showDeck(0);
-          }
-        },
-        "primary",
-      ),
-    ),
-  );
+  function showOptions(){
+    options.children[3].hidden=!expeditions || !spectate;
+    options.children[4].hidden=!expeditions;
+    if(!expeditions || !spectate){
+      delegateLetters=false;
+      options.children[3].lastChild.value=0;
+    }
+  }
+  showOptions();
+  const retry=btn(L("重新规划","Recalculate"),schedule);
+  const explanation=node("small",L("选旅人修改设定。试试「谨慎」或「勇敢」搭配「赚钱」。更换出身保留手写内容。","Choose a traveler to edit. Try Cautious or Brave with Trade. Changing background preserves custom text."));
+  root.append(node("h3",L("雾里的约定","Promises in the Mist")),explanation,choices,
+    div("crewGrid",details,div("crewRoute",div("crewSeed",seedLabel,retry),chart,plan,conflict,compare,status)),
+    options,div("actions",embark,node("small",L("确认后才创建存档。外观留在本机。","Only Embark creates a save. Appearance stays on this device."))));
+  page.append(root);
+  edit();schedule();
 }
 function archiveNotice() {
   return L("继续后，中断文件将另存为 preserved 副本，无法再从此菜单直接找回。继续吗？",
@@ -3470,6 +3769,11 @@ function market(v) {
     ),
   );
   const p = v.ports[port];
+  if(game.climate){
+    const s=game.climate.cycle[game.climate.index];
+    page.append(node("small",seasonName(s.index)+" · "+cropLine(s)+
+      (port===0?L(" · 日产粮 "," · Grain/day ")+s.grain:"")));
+  }
   for (const [i, r] of (v.alerts ?? []).entries())
     if (watchRisk(v, i) && (i === 0 || i === port))
       page.append(
@@ -4699,6 +5003,7 @@ function journalUpdate() {
     v.encounters?.at(-1)?.plays.length+"-"+game.tactics?.revision;
   if (tab === 1 && journal.open) {
     const key = JSON.stringify([
+      game.climate?.index,
       game.offers[port],
       shoppingFor?.world === v.id
         ? [game.prices, v.ports.map((p) => [p.route, p.stock])]
@@ -4844,13 +5149,362 @@ function journalUpdate() {
       noticed !== notice
     ) {
       noticed = notice;
+      if ($("almanac").open) $("almanac").close();
       if (!journal.open && !$("editor").open && !$("monitor").open) showDeck(0);
       chime();
     }
   }
   if (dock.lastChild) dock.lastChild.textContent = provision(v);
 }
+// Character art and receipts are presentation-only. The model and save never see these preferences.
+const lookPalettes = [
+  ["#ffc956","#ce5a37","#873d2e"], ["#ff93a1","#b64970","#692d52"],
+  ["#7bdde2","#2688a0","#255272"], ["#b9eb9e","#478562","#224c43"],
+  ["#d2b5ff","#9564c2","#493264"], ["#f3e9ca","#9d8475","#544257"],
+];
+const skinPairs = [["#ffdfae","#de916c"],["#df9967","#a75b3e"],["#a7684c","#704135"],["#ffedcf","#dfad86"]];
+const hairPairs = [["#513633","#955136"],["#222839","#454158"],["#9b5124","#eda63f"],["#827e89","#eee4d4"]];
+const styles = [
+  ["...#####...","..#llllh#..",".#lhhllhh#.",".#hhhllhh#.",".#hhlhhhl#.","..h.hh..h.."],
+  ["....###....","...#hlh#...","...#aaa#...","..#hlhhhl#.",".#lhhlhhh#.",".hh.....hh."],
+  ["..###.###..",".#llh#hlh#.",".#ahhhaal#.",".#hhhhlhh#.",".#hhlhhlh#.",".hh.....hh."],
+  ["...#####...","..#cccac#..",".#ccaaccc#.",".#accccca#.","#bbbbbbbbb#","..h.....h.."],
+];
+const lookDefaults = [[3,0,0,0],[1,1,1,1],[0,3,2,2]];
+const lookSizes = [styles.length,skinPairs.length,hairPairs.length,lookPalettes.length];
+let looks = [], lookSlot = null, recalled = null, receiptStamp = "", wardrobeIndex = -1;
+function savedLooks(slot) {
+  return lookDefaults.map((fallback,i)=>{
+    const values = pref("look."+slot+"."+i,"").split(",").map(Number);
+    return values.length === 4 && values.every((v,j)=>Number.isInteger(v) && v>=0 && v<lookSizes[j])
+      ? values : fallback.slice();
+  });
+}
+function useLooks() {
+  const slot = game.slot ?? 0;
+  if (slot === lookSlot) return;
+  lookSlot = slot;
+  recalled = null;
+  receiptStamp = "";
+  looks = savedLooks(slot);
+  wardrobeIndex=-1;
+}
+function travelerLook(i) {return looks[i] ?? lookDefaults[i];}
+function gearFor(i) {
+  const gear = game?.voyage?.people?.[i];
+  return [gear?.armor??0,gear?.rope??0,gear?.lamp??0];
+}
+function activityTitle(kind) {
+  const texts={
+    idle:["整备","Ready"],walk:["赶路","Walking"],boat:["航行","Sailing"],
+    duty:["执行任务","On assignment"],hurt:["等待救助","Awaiting rescue"],
+    food:["采摘浆果","Picking berries"],wood:["伐木","Chopping wood"],herb:["采集月光草","Gathering herbs"],
+    ore:["开采铜矿","Mining copper"],wolf:["驱赶荒原狼","Driving off wolves"],fish:["钓鱼","Fishing"],
+    meal:["吃干粮","Eating a ration"],camp:["扎营休息","Camping"],village:["回村休整","Village stop"],
+    ruin:["探索遗迹","Exploring ruins"],tower:["点亮航灯","Lighting a beacon"],shortage:["材料不足","Missing materials"],
+  };
+  return (texts[kind]??texts.idle)[+en];
+}
+function activityPose(i) {
+  const a=game.agents[i], r=game.activities?.[i]?.[0], rescue=activeRescue();
+  if (rescue?.scout===i && rescue.stage!=="Approach") return "hurt";
+  if (game.onDuty?.[i]) return "duty";
+  if (r && game.tick>=r.tick) {
+    const age=game.tick-r.tick;
+    if (r.kind==="meal" && age<2) return "meal";
+    if (r.pos===a.pos && ((r.kind==="camp" && a.tired>0 && age<11) ||
+        (r.site!=null && !a.path.length && a.dest==null && age<5))) return r.kind;
+  }
+  if (a.dest!=null) return map.tiles[a.pos]<2 ? "boat" : "walk";
+  return "idle";
+}
+function poseFrame(pose,now) {
+  if (reduced || !game.speed) return 1;
+  const rate = pose==="camp" || pose==="idle" ? 410 : pose==="fish" ? 280 : 165;
+  return Math.floor(now/rate)%4;
+}
+function traveler(c,x,y,i,k,pose,frame,facing=0,stride=false,draft=null) {
+  const [cut,skin,dye,coat]=draft ?? travelerLook(i);
+  const [armor,rope,lamp]=draft ? [0,0,0] : gearFor(i);
+  const [a,b,d]=lookPalettes[coat], [f,s]=skinPairs[skin], [h,l]=hairPairs[dye];
+  const pal={"#":"#172837",a,b,d,f,s,h,l,c:a,w:"#fff5cf",g:"#ffca55",o:"#bc642e",
+    t:"#774128",m:"#c5e4eb",v:"#628da1",p:"#f06973",n:"#87ce73",u:"#427352"};
+  const mirror=facing===-1, back=facing===2;
+  const pixel=(u,v,w,ht,col)=>rect(c,x+(mirror?1-u-w:u)*k,y+v*k,w*k,ht*k,pal[col]);
+  const stamp=(rows,u,v)=>sprite(c,mirror?rows.map(r=>[...r].reverse().join("")):rows,pal,
+    x+(mirror?1-u-rows[0].length:u)*k,y+v*k,k);
+  const down=frame===1 || frame===2;
+  const camp=pose==="camp", gathering=["food","herb","ruin"].includes(pose);
+  const lean=(camp?3:gathering&&down?2:pose==="hurt"?1:0)-(stride?1:0);
+  // Boots, coat, scarf, skin, hair, equipment and active hand tool.
+  pixel(-2,-2,2,2,"#");pixel(stride?2:1,-2,2,2,"#");
+  if (stride) pixel(-3,-1,2,1,"t");
+  stamp([".#####.","#baabb#","#bbabb#","#bbabb#","#ttgtt#","#bbdbb#",".ddddd."],-3,-8+lean);
+  if (armor) stamp([".mmm.","mvvvm",".vmv.",".vvv."],-2,-7+lean);
+  stamp([".#####.","#fffff#","#fffff#","#sfffs#",".#sss#."],-3,-12+lean);
+  if (back) stamp(["hhhhhhh","hlhhhlh",".hhhhh.","..hhh.."],-3,-12+lean);
+  else {
+    const shift=facing?1:0;
+    for (const eye of [-2,1]) {
+      pixel(eye+shift,-10+lean,camp?2:1,camp?1:2,"#");
+      if(!camp) pixel(eye+shift,-10+lean,.5,.5,"w");
+    }
+    pixel(-2+shift,-9+lean,1,1,"p");
+  }
+  stamp(styles[cut],-5,-16+lean);
+  if (cut===1) stamp(["lh","hh",".h"],-4,-10+lean);
+  if (cut===2) {
+    stamp(["hl","hh","lh","aa","hh"],-5,-11+lean);
+    stamp(["hl","hh","lh","aa","hh"],3,-11+lean);
+  }
+  pixel(-3,-8+lean,7,1,"a");
+  stamp([".ttt.","tdddt","tgggt","tdddt",".ttt."],-6,-7+lean);
+  if (rope) stamp([".gg.","gttg","gttg",".gg."],-6,-7+lean);
+  if (lamp) stamp([".t.","twt","tgt",".o."],-5,-4+lean);
+  if (camp) {
+    stamp(["...aaa...","..abbbb..",".abbbdbb.","#ddddddd#"],-4,-3);
+    stamp(["...g...","..ggo..","..wgo..",".ogwoo.","ttttttt"],5,-5);
+    pixel(8,-7-(frame%3),1,1,"g");
+    pixel(5,-13-(frame%2),3,1,"w");pixel(6,-12-(frame%2),1,1,"w");pixel(5,-11-(frame%2),3,1,"w");
+    return;
+  }
+  const hand = (u,v)=>{pixel(3,-7+lean,2,3,"b");pixel(u,v,2,2,"f");};
+  if (["ore","wood","tower","wolf"].includes(pose)) {
+    const swing=[0,1,2,1][frame];
+    for(let j=0;j<6;j++) pixel(4+Math.round(j*(swing+1)/3),-6+Math.round(j*(swing-1)*.85),1,2,"t");
+    const u=4+Math.round(5*(swing+1)/3), v=-6+Math.round(5*(swing-1)*.85);
+    if(pose==="wood") stamp(["..#mm#","ttvmmw","..vmmw","...vm#"],u-2,v-2);
+    if(pose==="ore") stamp(["..wmv..",".mvttv.","v..t..v"],u-3,v-2);
+    if(pose==="tower") stamp([".ggg.","gwowg","gwwgg",".vtv."],u-2,v-3);
+    if(pose==="wolf") stamp(["....w","...wm","..wm.",".wm..","gmg..",".g..."],u-1,v-4);
+    hand(4,-6+swing);
+    if (swing===2) {pixel(8,-6,1,2,"w");pixel(11,-5,2,1,"g");pixel(12,-3,1,1,"w");}
+  } else if (pose==="fish") {
+    const rise=down?2:0;
+    for(let j=0;j<=6;j++) pixel(4+j,-6-j+Math.round(rise*j/6),1,2,"t");
+    pixel(10,-11+rise,.5,10-rise,"w");
+    pixel(9,-2+rise/2,2,1,"p");pixel(9,-1+rise/2,2,1,"w");
+    hand(4,-6);
+  } else if (gathering) {
+    hand(4,down?-3:-6);
+    stamp(pose==="food"?[".n.n.","pp.pp","po.po"]:pose==="herb"?[".p.p.",".pwp.","nunun","..u.."]:[".ggg.","gwmwg",".ogo."],5,down?-4:-9);
+  } else if (pose==="meal") {
+    stamp([".ggg.","ggwgg","ooooo"],down?1:4,down?-9:-7);hand(4,down?-7:-5);
+  } else if (pose==="village") {
+    stamp([".gg.","gwog","gogg",".gg."],4,-10-(frame%3));hand(4,-6);
+  } else if (pose==="hurt" || pose==="shortage") {
+    stamp(pose==="hurt"?[".ppp.","ppwpp","pwwwp","ppwpp",".ppp."]:[".g.",".g.",".g.","...",".g."],4,-15);
+    hand(3,-5);
+  } else if(pose==="duty") {
+    stamp(["wwwww","wpppw","wwpww","wwwww"],3,-7);hand(4,-5);
+  } else hand(3,-5+(stride?1:0));
+}
+let portraitKey="";
+function drawPortrait(now) {
+  const pose=activityPose(selected), frame=poseFrame(pose,now);
+  const key=[selected,pose,frame,...travelerLook(selected),...gearFor(selected)].join("/");
+  if (key===portraitKey) return;
+  portraitKey=key;
+  const c=$("portrait").getContext("2d");
+  rect(c,0,0,96,80,"#173739");
+  rect(c,0,57,96,23,pose==="boat"?"#267783":"#386054");
+  rect(c,0,61,96,19,"#244e48");
+  rect(c,13,68,55,4,"#112f31");
+  traveler(c,36,68,selected,4,pose,frame,0,pose==="walk"&&!reduced&&!!game.speed&&frame%2);
+  if(pose==="boat") {
+    rect(c,9,65,60,4,"#ffc972");rect(c,13,69,52,5,"#8b4f32");rect(c,18,74,42,2,"#72d2cc");
+  }
+}
+function receiptText(r) {
+  const names = en?["Gold","Food","Wood","Ore","Herbs","Relics","Renown","HP","Stamina"]:
+    ["金","口粮","木材","铜矿","药草","遗物","声望","生命","体力"];
+  return r.change.flatMap((n,i)=>n?[names[i]+" "+(n>0?"+":"")+n]:[]).join(" · ") || L("无个人收支","No personal change");
+}
+function lookFields() {
+  return [
+    [L("发型","Hair"),en?["Short","Bun","Braids","Brimmed hat"]:["短发","发髻","双辫","宽檐帽"]],
+    [L("肤色","Skin"),en?["Honey","Amber","Umber","Ivory"]:["蜜色","琥珀","棕褐","象牙"]],
+    [L("发色","Hair color"),en?["Chestnut","Midnight","Copper","Silver"]:["栗棕","墨黑","赤铜","银灰"]],
+    [L("外衣","Coat"),en?["Sun","Rose","Sea","Moss","Lilac","Ivory"]:["暖阳","蔷薇","海蓝","青苔","丁香","月白"]],
+  ];
+}
+function drawDresser() {
+  const i=selected, box=$("dresser");
+  wardrobeIndex=i;
+  box.replaceChildren();
+  const labels=lookFields();
+  function apply(values) {
+    if (i!==selected) return;
+    looks[i]=values;
+    keep("look."+lookSlot+"."+i,values.join(","));
+    portraitKey="";
+    show();
+    drawPortrait(performance.now());
+  }
+  labels.forEach(([label,options],j)=>box.append(field(label,options,travelerLook(i)[j],value=>{
+    if (!Number.isInteger(value) || value<0 || value>=options.length) return;
+    const values=travelerLook(i).slice();values[j]=value;apply(values);
+  })));
+  box.append(btn(L("恢复默认外观","Reset look"),()=>{apply(lookDefaults[i].slice());drawDresser();}),
+    node("small",L("外观按本机槽位和队伍位置保留，新旅程沿用。","Looks stay on this device by save slot and party position, including new journeys.")));
+}
+function updateActivities() {
+  useLooks();
+  const a=game.agents[selected], pose=activityPose(selected);
+  $("doing").textContent=activityTitle(pose);
+  const equipment=gearFor(selected);
+  const gear=equipment.flatMap((n,j)=>n?[(en?["Armor","Rope","Lamp"]:["护甲","救援索","探灯"])[j]+" ×"+n]:[]);
+  $("loadout").textContent=gear.join(" · ") || L("未携带特殊装备","No special gear");
+  $("wardrobe").textContent=L("更换外观","Appearance");
+  if (!$("dresser").hidden && wardrobeIndex!==selected) drawDresser();
+  const rows=game.activities?.[selected]??[];
+  $("recent").textContent=L("行动回看","Activity")+" · "+rows.length+" / 5";
+  if (recalled && (recalled.owner!==selected || !rows.some(r=>r.tick===recalled.tick && r.kind===recalled.kind && r.pos===recalled.pos))) recalled=null;
+  if ($("receipts").hidden) return;
+  const key=JSON.stringify([game.generation,game.slot,selected,rows]);
+  if(key===receiptStamp) return;
+  receiptStamp=key;
+  const box=$("receipts");
+  box.replaceChildren(node("small",rows.length?
+    L("本次游玩的个人变化。点击定位，时间照常推进。","Personal changes this session. Click to locate without pausing."):
+    L("等待首次行动。读档后重新记录。","Waiting for an action. Resets on load.")));
+  for(const r of rows) {
+    const site=game.sites[r.site];
+    const title=activityTitle(r.kind)+" · "+(site?tr(site.name):"X "+X(r.pos)+" Y "+Y(r.pos));
+    const item=btn("",()=>{
+      if(key!==receiptStamp) return;
+      closePort();setFollow(false);
+      recalled={...r,owner:selected};
+      cx=X(r.pos);cy=Y(r.pos);
+      scale=Math.max(26,scale);
+    });
+    item.append(node("strong",title),node("small","#"+r.tick+" · "+clock(r.tick)),node("span",receiptText(r)));
+    box.append(item);
+  }
+  if(rows.length) box.append(btn(L("回到旅人","Follow traveler"),()=>setFollow(true)));
+}
+$("receipts").hidden=$("dresser").hidden=true;
+for(const [button,box] of [["recent","receipts"],["wardrobe","dresser"]]) {
+  $(button).onclick=()=>{
+    if(!game) return;
+    $(box).hidden=!$(box).hidden;
+    if (box==="receipts" && $(box).hidden && recalled) setFollow(true);
+    $(button).ariaExpanded=String(!$(box).hidden);
+    updateActivities();
+  };
+}
+let inspected = -1, trailOn = pref("trail","off")==="on";
+function drawTrail(a) {
+  const history = a.history ?? [];
+  if (history.length < 2) return;
+  ctx.save();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = "#113745";
+  ctx.beginPath();
+  let previous;
+  for (const p of history) {
+    if (previous==null || Math.abs(X(p)-X(previous))+Math.abs(Y(p)-Y(previous))!==1)
+      ctx.moveTo(...point(p));
+    else ctx.lineTo(...point(p));
+    previous=p;
+  }
+  ctx.stroke();
+  ctx.strokeStyle = "#69ffdd";
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  const k = scale<12 ? 1 : 2;
+  for(let i=history.length-1;i>=0;i-=5) {
+    const [x,y] = point(history[i]);
+    rect(ctx,x-k-1,y-k-1,2*k+2,2*k+2,"#164651");
+    rect(ctx,x-k,y-k,k*2,k*2,"#95ffe3");
+  }
+  ctx.restore();
+}
+function updateTrail(a) {
+  $("trail").textContent = trailOn ? L("隐藏足迹","Hide trail") : L("足迹与计划  ·  T","Trail & plan  ·  T");
+  $("trail").ariaPressed=String(trailOn);
+  $("trailInfo").hidden=!trailOn;
+  if (!trailOn) return;
+  const count = a.history?.length ?? 0;
+  const dest = game.sites[a.dest];
+  $("trailInfo").textContent = L("实线 · 最近 ","Solid · Last ")+count+L(" 个位置"," locations")+"\n"+
+    (dest ? L("虚线 · ","Dashes · ")+tr(dest.name)+L("，还剩 ",", ")+a.path.length+L(" 格"," tiles left")
+          : L("当前没有指定目的地","No current destination"));
+}
+$("trail").onclick=()=>{
+  trailOn=!trailOn;
+  keep("trail",trailOn?"on":"off");
+  if(game) updateTrail(game.agents[selected]);
+};
+const clampMap = (v, limit) => Math.max(0, Math.min(limit-1, v));
+function hitMap(x,y) {
+  const name = portHits.find(p=>p.i>=0 && p.i<5 && p.nameBox &&
+    x>=p.nameBox[0] && y>=p.nameBox[1] && x<=p.nameBox[2] && y<=p.nameBox[3]);
+  const near = actorHits.filter(a=>Math.abs(x-a.x)<=6*a.k && y>=a.y-(scale<12?7:16)*a.k && y<=a.y+(scale<12?7:4)*a.k);
+  if (near.length && (!name || scale>=12)) {
+    const distance = a=>Math.hypot(a.x-x,a.y-y-5*a.k);
+    near.sort((a,b)=>distance(a)-distance(b));
+    return {traveler:true, i:near[0].i};
+  }
+  if (name) return name;
+  return portHits.find(p=>p.i>=0 && p.i<5 &&
+    Math.abs(x-p.x)<=Math.max(10,10*p.k) && y>=p.y-16*p.k && y<p.y+6);
+}
+function closePort() {
+  inspected = -1;
+  $("portCard").hidden = true;
+  $("ports").classList.toggle("on",false);
+}
+function updatePortCard() {
+  $("ports").textContent = L("五港","Ports");
+  $("ports").title = L("巡看五港 (P)","Inspect ports (P)");
+  if (inspected<0) return closePort();
+  const town = game.sites.find(s=>s.kind==="village" && s.island===inspected+1);
+  if (!town) return closePort();
+  const p = game.voyage?.ports?.[inspected];
+  $("portCard").hidden=false;
+  $("ports").classList.toggle("on",true);
+  $("portTitle").textContent = tr(town.name)+"  ·  "+(inspected+1)+" / 5";
+  $("portClose").ariaLabel = L("关闭港口","Close port");
+  $("portPrev").ariaLabel = L("上一港","Previous port");
+  $("portNext").ariaLabel = L("下一港","Next port");
+  $("portMarket").textContent = p ? L("前往集市","Open market") : L("返回旅人","Follow traveler");
+  $("portStatus").textContent = p ?
+    [p.route?L("通航","Open"):L("绕行 +3 金","Detour +3 gold"), p.clinic?L("诊所","Clinic"):L("临时救护","First aid"),
+     L("候诊 ","Queue ")+p.patients].join(" · ") :
+    L("村庄获赠药草 ","Herbs received ")+(town.level??0);
+  $("portStock").textContent = p ?
+    L("口粮 ","Food ")+p.stock[0]+L(" · 药草 "," · Herbs ")+p.stock[2]+L(" · 信任 "," · Trust ")+p.trust :
+    L("开启三章航程后可交易","Start a campaign to trade");
+}
+function inspectPort(i) {
+  recalled=null;
+  const town=game?.sites.find(s=>s.kind==="village" && s.island===i+1);
+  if (!map || !town) return;
+  inspected=i;
+  setFollow(false);
+  $("tip").hidden=true;
+  cx=X(town.pos); cy=Y(town.pos);
+  scale=Math.max(scale,24);
+  updatePortCard();
+}
+$("ports").onclick=()=>inspected<0 ? inspectPort(0) : closePort();
+$("portClose").onclick=closePort;
+$("portPrev").onclick=()=>inspectPort((inspected+4)%5);
+$("portNext").onclick=()=>inspectPort((inspected+1)%5);
+$("portMarket").onclick=()=>{
+  if (inspected<0) return;
+  if (!game.voyage) return setFollow(true);
+  port=inspected;
+  shoppingFor=null;
+  closePort();
+  return showDeck(1);
+};
 document.addEventListener?.("keydown", (event) => {
+  if (inspected>=0 && !document.querySelector("dialog[open]") && event.key==="Escape") {
+    closePort();
+    return;
+  }
   if (
     !game ||
     event.repeat ||
@@ -4858,14 +5512,21 @@ document.addEventListener?.("keydown", (event) => {
     event.ctrlKey ||
     event.metaKey ||
     document.querySelector("dialog[open]") ||
-    event.target.closest("button,input,select,textarea")
+    (event.target.closest("button,input,select,textarea") &&
+      !(inspected>=0 && ["ports","portPrev","portNext","portMarket","portClose"].includes(event.target.id)
+        && ["ArrowLeft","ArrowRight","p","P"].includes(event.key)))
   )
     return;
   if (event.key.toLowerCase() === "j") $("book").onclick();
   const key = event.key.toLowerCase();
+  if (key === "c") $("weather").onclick();
+  if (key === "t") $("trail").onclick();
+  if (key === "p") $("ports").onclick();
   if (key === "h" && game.voyage) showDeck(3);
   if (key === "f") setFollow(!follow);
   if (key === "m" && map) {
+    recalled=null;
+    closePort();
     setFollow(false);
     cx = (map.w - 1) / 2;
     cy = (map.h - 1) / 2;
@@ -4876,6 +5537,7 @@ document.addEventListener?.("keydown", (event) => {
   }
   if (["arrowleft", "arrowright"].includes(key)) {
     event.preventDefault();
+    if (inspected>=0) return inspectPort((inspected+(key==="arrowleft"?4:1))%5);
     selected = (selected + (key === "arrowleft" ? 2 : 1)) % 3;
     setFollow(true);
     show();

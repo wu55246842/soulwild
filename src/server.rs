@@ -127,6 +127,7 @@ impl State {
             return false;
         }
         for (i, a) in game.agents.iter_mut().enumerate() {
+            a.activities.clear();
             if game.voyage.as_ref().is_some_and(|v| v.busy(i)) {
                 continue;
             }
@@ -267,6 +268,92 @@ async fn plan_loop(state: Shared, port: Option<u16>) {
         s.save();
     }
 }
+#[cfg(test)]
+#[path = "../tests/internal/departure.rs"]
+mod departure_tests;
+
+#[derive(Deserialize)]
+struct Departure {
+    roles: Option<[usize; 3]>,
+    #[serde(default)]
+    expeditions: bool,
+    #[serde(default)]
+    delegate_letters: bool,
+    #[serde(default)]
+    survey_priority: u8,
+    slot: u8,
+    seed: u32,
+    auto: bool,
+    difficulty: u8,
+    #[serde(default)]
+    personas: Vec<Persona>,
+}
+
+impl Departure {
+    fn valid(&self) -> bool {
+        (1..=3).contains(&self.slot)
+            && self.survey_priority <= 2
+            && self.roles.map_or(true, |list| list.iter().all(|&r| r < 6))
+            && self.difficulty <= 2
+            && (self.personas.is_empty()
+                || self.personas.len() == 3 && self.personas.iter().all(Persona::valid))
+    }
+
+    fn build(self, id: String) -> Game {
+        let Self {
+            roles,
+            expeditions,
+            delegate_letters,
+            survey_priority,
+            slot: _,
+            seed,
+            auto,
+            difficulty,
+            personas,
+        } = self;
+        let mut g = Game::new(seed);
+        for (a, p) in g.agents.iter_mut().zip(personas) {
+            a.mind = Mind::fallback(&p);
+            a.persona = p;
+        }
+        let mut v = Voyage::new(id, auto, difficulty);
+        if expeditions {
+            v.alerts = Some(vec![]);
+            v.guild = Some(Default::default());
+            v.pledges = Some(crate::pledges::Pledges {
+                delegate: delegate_letters,
+                ..Default::default()
+            });
+            v.harbors = Some(Default::default());
+            v.callings = Some(roles.unwrap_or([0, 1, 2]).map(crate::calling::Calling::new));
+            v.journal = Some(crate::field::Journal {
+                strategy: (survey_priority != 0).then_some(crate::field::Strategy {
+                    priority: survey_priority,
+                    ..Default::default()
+                }),
+                ..Default::default()
+            });
+            v.rescues = Some(vec![]);
+        }
+        g.voyage = Some(v);
+        g.schema = storage::LATEST;
+        g.speed = u32::from(auto);
+        g
+    }
+
+    // Build a separate, unpersisted world. The running party is never edited.
+    fn preview(self) -> serde_json::Value {
+        let g = self.build("preview".into());
+        let plans: Vec<_> = g
+            .agents
+            .iter()
+            .map(|a| a.wish_preview(a.persona.clone(), &g))
+            .collect();
+        json!({"plans":plans, "seed":g.map.seed, "w":W, "h":H, "tiles":g.map.tiles,
+            "ports":(1..=5).map(|i| &g.map.landmark(i,"village").name).collect::<Vec<_>>()})
+    }
+}
+
 #[derive(Deserialize)]
 #[serde(tag = "action")]
 enum Command {
@@ -413,21 +500,8 @@ enum Command {
     Inherit {
         instance: String,
     },
-    Begin {
-        roles: Option<[usize; 3]>,
-        #[serde(default)]
-        expeditions: bool,
-        #[serde(default)]
-        delegate_letters: bool,
-        #[serde(default)]
-        survey_priority: u8,
-        slot: u8,
-        seed: u32,
-        auto: bool,
-        difficulty: u8,
-        #[serde(default)]
-        personas: Vec<Persona>,
-    },
+    Begin(Departure),
+    PreviewCrew(Departure),
     Load {
         slot: u8,
         backup: u8,
@@ -544,6 +618,13 @@ async fn handle(
                 "threads":g.voyage.as_ref().map(Voyage::threads),
                 "advice":g.voyage.as_ref().filter(|v|v.pledges.is_some()).map(|v|(0..6).map(|id|v.advice(g,id)).collect::<Vec<_>>()),
                 "recipes":crate::works::Works::catalog(),
+                "climate":crate::climate::almanac(g.map.seed,g.tick,g.voyage.as_ref().and_then(Voyage::weather).is_some()),
+                "harvestAllowed":g.agents.iter().map(|a| {
+                    let allowed=Mind::allowed_goals(&a.persona);
+                    [9,4,5].map(|i| allowed.contains(&AIMS[i]))
+                }).collect::<Vec<_>>(),
+                "activities":g.agents.iter().map(|a| &a.activities).collect::<Vec<_>>(),
+                "onDuty":(0..g.agents.len()).map(|i| s.locked(i)).collect::<Vec<_>>(),
                 "bans":g.agents.iter().map(Agent::bans).collect::<Vec<_>>(),
                 "prices":g.voyage.as_ref().map(|v|v.ports.iter().map(|p|p.prices()).collect::<Vec<_>>())}),
             )
@@ -620,53 +701,13 @@ async fn handle(
                         return Ok(bad());
                     }
                 }
-                Ok(Command::Begin {
-                    roles,
-                    expeditions,
-                    delegate_letters,
-                    survey_priority,
-                    slot,
-                    seed,
-                    auto,
-                    difficulty,
-                    personas,
-                }) if (1..=3).contains(&slot)
-                    && survey_priority <= 2
-                    && roles.map_or(true, |list| list.iter().all(|&r| r < 6))
-                    && difficulty <= 2
-                    && !storage::slot(&s.base, slot).exists()
-                    && (personas.is_empty()
-                        || personas.len() == 3 && personas.iter().all(Persona::valid)) =>
-                {
-                    let mut g = Game::new(seed);
-                    for (a, p) in g.agents.iter_mut().zip(personas) {
-                        a.mind = Mind::fallback(&p);
-                        a.persona = p;
-                    }
-                    let id = format!("{}-{}", slot, storage::stamp());
-                    let mut v = Voyage::new(id, auto, difficulty);
-                    if expeditions {
-                        v.alerts = Some(vec![]);
-                        v.guild = Some(Default::default());
-                        v.pledges = Some(crate::pledges::Pledges {
-                            delegate: delegate_letters,
-                            ..Default::default()
-                        });
-                        v.harbors = Some(Default::default());
-                        v.callings =
-                            Some(roles.unwrap_or([0, 1, 2]).map(crate::calling::Calling::new));
-                        v.journal = Some(crate::field::Journal {
-                            strategy: (survey_priority != 0).then_some(crate::field::Strategy {
-                                priority: survey_priority,
-                                ..Default::default()
-                            }),
-                            ..Default::default()
-                        });
-                        v.rescues = Some(vec![]);
-                    }
-                    g.voyage = Some(v);
-                    g.schema = storage::LATEST;
-                    g.speed = u32::from(auto);
+                Ok(Command::PreviewCrew(d)) if d.valid() => {
+                    drop(s);
+                    return Ok(json_reply(d.preview()));
+                }
+                Ok(Command::Begin(d)) if d.valid() && !storage::slot(&s.base, d.slot).exists() => {
+                    let slot = d.slot;
+                    let g = d.build(format!("{}-{}", slot, storage::stamp()));
                     if !s.enter(slot, g) {
                         return Ok(bad());
                     }

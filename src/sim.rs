@@ -83,6 +83,10 @@ impl Mind {
                 "不伤害",
                 "no hunting",
                 "no fishing",
+                "no berries",
+                "no picking berries",
+                "no herbs",
+                "no gathering herbs",
                 "no logging",
                 "no mining",
                 "never",
@@ -217,6 +221,16 @@ pub struct Entry {
     pub tick: u64,
     pub text: String,
 }
+// A presentation receipt never enters the save, the planner, or a model prompt.
+#[derive(Serialize, Clone, Debug)]
+pub struct Activity {
+    pub tick: u64,
+    pub pos: usize,
+    pub kind: String,
+    pub site: Option<usize>,
+    pub change: [i64; 9],
+}
+
 #[derive(Serialize, Deserialize, Clone)]
 pub struct Agent {
     #[serde(default)]
@@ -243,8 +257,35 @@ pub struct Agent {
     pub queued: Option<usize>,
     #[serde(skip)]
     pub last_action: Option<usize>,
+    #[serde(skip)]
+    pub activities: std::collections::VecDeque<Activity>,
 }
 impl Agent {
+    fn balances(&self) -> [i64; 9] {
+        let b = &self.bag;
+        [
+            b.gold.into(),
+            b.food.into(),
+            b.wood.into(),
+            b.ore.into(),
+            b.herb.into(),
+            b.relic.into(),
+            b.renown.into(),
+            self.hp.into(),
+            self.energy.into(),
+        ]
+    }
+    fn record_activity(&mut self, tick: u64, kind: &str, site: Option<usize>, before: [i64; 9]) {
+        let after = self.balances();
+        self.activities.truncate(4);
+        self.activities.push_front(Activity {
+            tick,
+            pos: self.pos,
+            kind: kind.into(),
+            site,
+            change: std::array::from_fn(|i| after[i] - before[i]),
+        });
+    }
     // Project the next plan on a copy. No model request or simulation advance.
     pub fn wish_preview(&self, p: Persona, game: &Game) -> serde_json::Value {
         use serde_json::json;
@@ -278,6 +319,7 @@ impl Agent {
             .collect();
         json!({"mind":candidate.mind,"stages":segments,"blocked":blocked,"reason":candidate.reason,
             "first":{"site":next.id,"name":next.name,"kind":next.kind,"island":next.island,
+                "start":self.pos,"path":candidate.path.iter().rev().collect::<Vec<_>>(),
                 "distance":candidate.path.len(),"sea":candidate.path.iter().filter(|&&i|game.map.tiles[i]<2).count()},
             "tick":game.tick,"departure":departure})
     }
@@ -333,6 +375,7 @@ impl Agent {
             priority: None,
             queued: None,
             last_action: None,
+            activities: Default::default(),
         }
     }
     pub fn note(&mut self, tick: u64, text: impl Into<String>) {
@@ -421,6 +464,7 @@ impl Agent {
         }
         let free = |kind: &str| map.sites.iter().any(|s| s.kind == kind && s.ready <= tick);
         let aim = self.mind.aim.as_str();
+        let season = crate::climate::at(tick);
         let village = || ("village", "带着物资返回村庄");
         match aim {
             "修灯塔" if free("tower") || b.wood < 2 || b.ore < 1 => {
@@ -434,6 +478,15 @@ impl Agent {
             }
             "赚钱" if b.ore + b.wood + b.herb + b.relic >= 3 || b.food > 5 => village(),
             "赚钱" => match self.mind.nature.as_str() {
+                "谨慎" if season.berries >= 6 && !denied[9] && free("food") => {
+                    ("food", "秋果丰收，采果换钱")
+                }
+                "谨慎" if season.fish < 3 && !denied[7] && free("ore") => {
+                    ("ore", "冬季鱼少，改采铜矿")
+                }
+                "精明" if season.fish >= 4 && !denied[4] && free("fish") => {
+                    ("fish", "夏季鱼群靠岸，捕鱼换钱")
+                }
                 "勇敢" if !denied[3] && free("wolf") => ("wolf", "领取猎狼赏金"),
                 "谨慎" if !denied[4] => ("fish", "在岸边捕鱼换钱"),
                 "仁慈" if !denied[5] && !denied[8] => ("herb", "采药供应村庄"),
@@ -592,23 +645,24 @@ impl Agent {
         let b = &mut self.bag;
         let bonus = if self.mind.nature == "精明" { 2 } else { 0 };
         let mut cooldown = 100;
+        let season = crate::climate::at(tick);
         let result = match s.kind.as_str() {
             "food" => {
-                b.food += 4;
-                "采到 4 份浆果".into()
+                b.food += season.berries;
+                format!("采到 {} 份浆果", season.berries)
             }
             "fish" => {
-                b.food += 3;
+                b.food += season.fish;
                 b.gold += 2;
-                "捕到 3 条鱼，获得 2 金".into()
+                format!("捕到 {} 条鱼，获得 2 金", season.fish)
             }
             "wood" => {
                 b.wood += 2;
                 "收获 2 份木材".into()
             }
             "herb" => {
-                b.herb += 2;
-                "采到 2 株月光草".into()
+                b.herb += season.herbs;
+                format!("采到 {} 株月光草", season.herbs)
             }
             "ore" => {
                 b.ore += 2;
@@ -687,12 +741,16 @@ impl Agent {
             return false;
         }
         if self.energy < if self.mind.nature == "谨慎" { 38 } else { 25 } && self.bag.food > 0 {
+            let before = self.balances();
             self.bag.food -= 1;
             self.energy += 52;
+            self.record_activity(tick, "meal", None, before);
             self.note(tick, "吃掉一份干粮，体力 +52");
         } else if self.energy <= 0 {
+            let before = self.balances();
             self.energy = 57;
             self.tired = 10;
+            self.record_activity(tick, "camp", None, before);
             self.note(tick, "就地扎营休息，恢复体力");
             return false;
         }
@@ -704,7 +762,7 @@ impl Agent {
         tick: u64,
         storm: bool,
         voyage: Option<&crate::voyage::Voyage>,
-    ) -> Option<Bag> {
+    ) -> Option<(Bag, [i64; 9])> {
         if !self.prepare(tick) {
             return None;
         }
@@ -728,9 +786,9 @@ impl Agent {
         } else {
             // Market settlement needs the inventory after the travel meal,
             // immediately before the village consumes or sells any goods.
-            let arriving = voyage.map(|_| self.bag.clone());
+            let arriving = (self.bag.clone(), self.balances());
             self.act(map, tick);
-            arriving
+            Some(arriving)
         }
     }
 }
@@ -794,7 +852,7 @@ impl Game {
         if let Some(active) = self.voyage.as_ref().and_then(|v| v.weather()) {
             return active;
         }
-        hash(self.map.seed ^ (self.tick / 90) as u32) % 5 == 0
+        crate::climate::storm(self.map.seed, self.tick)
     }
     pub fn step(&mut self) {
         if self.voyage.as_ref().is_some_and(|v| v.blocked()) {
@@ -836,8 +894,19 @@ impl Game {
                         );
                     }
                 }
-                if let Some(bag) = arrival {
+            }
+            if let Some((bag, before)) = arrival {
+                if let Some(v) = &mut voyage {
                     v.after_action(i, a, &self.map, self.tick, (count, bag, hp));
+                }
+                if let Some(id) = a.last_action {
+                    let site = &self.map.sites[id];
+                    let kind = if site.kind == "tower" && (before[2] < 2 || before[3] < 1) {
+                        "shortage"
+                    } else {
+                        &site.kind
+                    };
+                    a.record_activity(self.tick, kind, Some(id), before);
                 }
             }
         }

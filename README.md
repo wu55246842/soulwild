@@ -6,6 +6,10 @@
 
 ## Windows x64 桌面试玩
 
+**0.9.0-preview.4**　先退出游戏并备份 %LOCALAPPDATA%\Soulwild\saves。解压本地 dist/Soulwild-0.9.0-preview.4.zip 到新目录，双击 Soulwild.exe。空槽选「新旅程」。按 C 或点天气打开四季物候历，查看风浪和收成，给旅人拟定采集心愿。详见[四季观测](knowledge_base/qa/climate-090/calendar.html)、[开发与测试](knowledge_base/41-climate.md)、[角色创建](knowledge_base/40-departure.md)和[本版现场表](knowledge_base/field-090-4/playtest.html)。
+
+### 历史版本 0.8.9
+
 可直接查看[0.8.9 旅人航迹对照](knowledge_base/routes-089.html)及[现场测试说明](knowledge_base/14-qa.md)。回放由离线引擎实测数据生成。
 
 在本地生成的 dist/Soulwild-0.8.9-preview 文件夹内运行 Soulwild.exe。升级前退出游戏，复制整个 %LOCALAPPDATA%\Soulwild\saves 目录。本版故事存档格式为 15。进入空槽位，选择主动模式的完整旅程。需要 WebView2 运行时，默认离线。桌面包不进源码仓库。详见[港务站、存档升级与试玩核验](knowledge_base/37-services.md)。

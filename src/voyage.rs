@@ -84,9 +84,15 @@ impl Port {
         self.served = self.served.saturating_add(n);
         n
     }
-    fn daily(&mut self, i: usize) {
+    fn daily(&mut self, i: usize, tick: u64) {
         for (k, v) in self.stock.iter_mut().enumerate() {
-            let produced = if [0, 2, 3, 1, 4][i] == k { 5 } else { 1 };
+            let produced = if i == 0 && k == 0 {
+                crate::climate::at(tick).grain
+            } else if [0, 2, 3, 1, 4][i] == k {
+                5
+            } else {
+                1
+            };
             let total = *v + produced;
             *v = total.saturating_sub(if k == 4 { 1 } else { 2 }).min(60);
             self.spent[k] += u64::from(total - *v);
@@ -1105,7 +1111,7 @@ impl Voyage {
                 }
             }
             for (i, p) in self.ports.iter_mut().enumerate() {
-                p.daily(i);
+                p.daily(i, t);
             }
             if self.garden {
                 self.ports[1].stock[2] += 2;
@@ -1224,7 +1230,8 @@ impl Voyage {
             let bonus = u32::from(p.stock[0] < 20 && p.cash > 0);
             p.cash -= bonus;
             a.bag.gold = before.1.gold + bonus;
-            a.reason = format!("捕到 3 条鱼，获得 {bonus} 金");
+            let catch = a.bag.food - before.1.food;
+            a.reason = format!("捕到 {catch} 条鱼，获得 {bonus} 金");
             a.log[0].text = format!("{} · {}", s.name, a.reason);
         }
         if s.kind == "wolf" {
@@ -1251,7 +1258,7 @@ impl Voyage {
                 gear.rescues += 1;
             }
             if s.kind == "wolf" {
-                a.reason.push_str(&format!("，生命 -{}", before.2 - a.hp));
+                a.reason.push_str(&format!("，生命 {:+}", a.hp - before.2));
                 a.log[0].text = format!("{} · {}", s.name, a.reason);
             }
         }
@@ -1340,6 +1347,13 @@ impl Voyage {
         if s.kind == "ruin" && gear.lamp > 0 {
             gear.lamp -= 1;
             a.bag.gold += 6;
+        }
+        if s.kind == "ruin" {
+            a.reason = format!("发现一件遗物，生命 {:+}", a.hp - before.2);
+            if a.bag.gold > before.1.gold {
+                a.reason.push_str("，探灯寻宝 +6 金");
+            }
+            a.log[0].text = format!("{} · {}", s.name, a.reason);
         }
         if t >= self.ship_ready && self.boats > 0 && self.ships_available() {
             a.tired = a.tired.saturating_sub(1);
@@ -1446,7 +1460,7 @@ fn clinic_and_support() {
     p.patients = 4;
     p.stock[2] = 8;
     let before = p.served;
-    p.daily(1);
+    p.daily(1, g.tick);
     let queue = p.patients;
     let credited = p.served - before;
     p.trust = 117;
