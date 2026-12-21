@@ -434,6 +434,7 @@ impl Voyage {
         facts.push_str(&self.word_recall(i));
         facts.push_str(&self.storm_memory(i));
         facts.push_str(&self.recovery_memory(i));
+        facts.push_str(&self.cave_memory(i));
         facts.push_str(&self.report_recall(i));
         facts.push_str(&self.message_recall(i));
         if let Some(f) = &self.fleet {

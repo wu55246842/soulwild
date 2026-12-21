@@ -20,6 +20,8 @@ pub struct Dive {
     pub moves: Vec<u8>,
     pub outcome: Option<End>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bonds: Option<[i16; 2]>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub prize: Option<Prize>,
 }
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -124,6 +126,22 @@ impl Voyage {
                     && d.tick <= g.tick
                     && d.event <= self.event
                     && d.event >= chapter(d.site)
+                    && (d.event == 1
+                        || self
+                            .history
+                            .get(d.event as usize - 2)
+                            .is_some_and(|h| h.tick <= d.tick))
+                    && (d.event == self.event
+                        || self
+                            .history
+                            .get(d.event as usize - 1)
+                            .is_some_and(|h| h.tick >= d.tick))
+                    && match d.outcome {
+                        Some(End::Won) => d
+                            .bonds
+                            .is_some_and(|b| b.iter().all(|x| (0..=3).contains(x))),
+                        _ => d.bonds.is_none(),
+                    }
                     && (n == 0
                         || (self.dives[n - 1].tick <= d.tick && self.dives[n - 1].event <= d.event))
                     && self.dives[..n].iter().filter(|r| r.site == d.site).count() < 3
@@ -184,6 +202,7 @@ impl Voyage {
                     tick: g.tick,
                     moves: vec![],
                     outcome: None,
+                    bonds: None,
                     prize: None,
                 });
             }
@@ -201,6 +220,16 @@ impl Voyage {
                 let run = self.dives.last_mut().unwrap();
                 run.moves.push(choice);
                 run.outcome = b.end();
+                if run.outcome == Some(End::Won) {
+                    let [i, j] = run.team;
+                    let bonus = if b.used == [true, true] { 3 } else { 2 };
+                    run.bonds = Some([(i, j), (j, i)].map(|(a, b)| {
+                        let t = &mut self.people[a].trust[b];
+                        let change = (100 - *t).clamp(0, bonus);
+                        *t += change;
+                        change
+                    }));
+                }
             }
             Action::Claim { run, split } => {
                 let Some(d) = self.dives.get(run) else {
@@ -281,6 +310,37 @@ impl Voyage {
                 )
             })
     }
+    pub fn cave_memory(&self, i: usize) -> String {
+        let mut facts = String::new();
+        for d in self
+            .dives
+            .iter()
+            .rev()
+            .filter(|d| d.team.contains(&i) && d.outcome.is_some())
+            .take(3)
+        {
+            let slot = usize::from(d.team[1] == i);
+            let name = ["盐晶回廊", "鲸骨沉井", "鸣潮王座"][d.site];
+            let result = match d.outcome {
+                Some(End::Won) => "压制了守卫",
+                Some(End::Left) => "主动撤回",
+                _ => "败退",
+            };
+            let share = match d.prize.as_ref().map(|p| p.split) {
+                Some(Split::Sell) => "，变卖入账",
+                Some(Split::Gift) => "，捐药给当地港口",
+                Some(Split::Supply) => "，换取铜和药草",
+                None => "",
+            };
+            let change = d.bonds.map_or(0, |b| b[slot]);
+            facts.push_str(&format!(
+                "第{}步与旅人{}在{name}{result}{share}，信任增加{change}。",
+                d.tick,
+                d.team[1 - slot] + 1
+            ));
+        }
+        facts
+    }
     pub fn grotto_info(&self, g: &Game) -> Option<Value> {
         self.callings.as_ref()?;
         self.harbors.as_ref()?;
@@ -317,6 +377,40 @@ mod tests {
         v.callings = Some([0, 1, 2].map(crate::calling::Calling::new));
         v.harbors = Some(Default::default());
         (g, v)
+    }
+    #[test]
+    fn both_skills_raise_mutual_trust_and_only_participants_remember() {
+        let (g, mut v) = game();
+        let team = [0, v.partner(&g, 0).unwrap()];
+        assert!(v.dive_order(&g, Action::Enter { site: 0, team }));
+        for choice in [0, 0, 0, 5, 6, 3, 3, 4, 2] {
+            if !v.diving() {
+                break;
+            }
+            let turn = v.dives[0].moves.len();
+            assert!(v.dive_order(&g, Action::Move { choice, turn }));
+        }
+        assert_eq!(v.dives[0].bonds, Some([3, 3]));
+        assert_eq!(v.people[0].trust[team[1]], 3);
+        assert_eq!(v.people[team[1]].trust[0], 3);
+        let mut results = vec![];
+        for split in [Split::Gift, Split::Supply, Split::Sell] {
+            let mut branch = v.clone();
+            assert!(branch.dive_order(&g, Action::Claim { run: 0, split }));
+            assert!(!branch.dive_order(&g, Action::Claim { run: 0, split }));
+            assert!(!branch.dive_order(&g, Action::Enter { site: 0, team }));
+            assert!(branch.dives_valid(&g));
+            for i in 0..3 {
+                assert_eq!(
+                    branch.cave_memory(i).contains("盐晶回廊"),
+                    team.contains(&i)
+                );
+            }
+            results.push(branch);
+        }
+        assert!(results[0].ports[island(g.map.seed, 0)].stock[2] > 12);
+        assert!(results[1].ledger.ore > v.ledger.ore);
+        assert!(results[2].ledger.gold > v.ledger.gold);
     }
     #[test]
     fn rations_locks_and_withdrawal() {

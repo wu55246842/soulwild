@@ -1025,6 +1025,7 @@ function draw() {
   else if (tab === 3) {
     page.append(node("h3", L("已发生的事", "Chronicle")));
     promiseHistory(v);
+    if(v.dives?.length)caveHistory(v.dives);
     if (!v.history.length)
       page.append(
         node(
@@ -5041,6 +5042,17 @@ function caveTurn(v,c,camp){
   }
   camp.append(actions);
 }
+function caveHistory(runs){
+  const section=div("cavePlans",node("b",L("潮窟纪事","Cave log")));
+  for(const d of [...runs].reverse()){
+    const names=d.team.map(i=>travelerName(i)).join(" + ");
+    const outcome={won:L("胜利","Victory"),lost:L("败退","Defeat"),left:L("撤回","Withdrew")}[d.outcome]||L("进行中","In progress");
+    section.append(node("small","#"+d.tick+" · "+caveName(d.site)+" · "+names+" · "+outcome+" · "+d.moves.length+L(" 回合"," turns")+
+      (d.bonds?L(" · 双方信任 +"," · Trust +")+d.bonds.join(" / +"):"")+
+      (d.prize?" · "+prizeLabel(d.prize):d.outcome==="won"?L(" · 待领取"," · Claim pending"):"")));
+  }
+  page.append(section);
+}
 function prizeLabel(p){
   if(p.split==="sell")return L("变卖 · 公账 +","Sell · Shared gold +")+p.gold+L(" 金","");
   if(p.split==="supply")return L("补给 · 铜 +","Supplies · Ore +")+p.ore+L(" · 药草 +"," · Herbs +")+p.herbs;
@@ -5052,7 +5064,8 @@ function cavePage(v,c){
   if(c.active){
     const d=c.runs.at(-1);
     const camp=div("caveSite",node("b",caveName(d.site)+" · "+d.team.map(travelerName).join(" + ")),
-      node("small",L("回合制探险，世界暂停。退出不会退回口粮。","Turn-based expedition. World paused. Leaving spends the ration.")));
+      node("small",L("回合制探险，世界暂停。退出不会退回口粮。胜利后相互信任 +2，两人都用过技能则 +3，上限 100。",
+        "Turn-based. The world waits. Rations are spent on entry. Win for +2 mutual trust, or +3 if both used a skill, capped at 100.")));
     caveTurn(v,c,camp);
     camp.append(caveAction(v,L("撤回营地","Withdraw"),{kind:"leave"},"caveLeave"));
     page.append(camp);
@@ -5060,6 +5073,7 @@ function cavePage(v,c){
   }
   if(c.runs.length){
     const last=c.runs.at(-1);
+    caveHistory([last]);
     page.append(node("b",caveName(last.site)+" · "+
       (last.outcome==="won"?L("守卫已压制","Guardian subdued"):last.outcome==="lost"?L("败退，可另行组队","Defeated. Regroup at camp."):L("主动撤回","Withdrew"))));
   }
