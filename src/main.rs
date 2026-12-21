@@ -24,6 +24,7 @@ mod fair;
 mod feelings;
 mod field;
 mod guild;
+mod grotto;
 #[cfg(test)]
 #[path = "../tests/internal/guild.rs"]
 mod guild_tests;

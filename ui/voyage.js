@@ -871,6 +871,14 @@ function draw() {
   );
   $("new").hidden = tab !== 4 || !!v;
   $("new").textContent = L("新沙盒", "New sandbox");
+  if(v&&game.grotto){
+    $("tabs").append(btn(L("潮窟","Caves"),()=>showDeck(7),tab===7?"on":""));
+    if(tab===7){
+      $("caption").textContent=L("潮窟远征","Tide caves");
+      page.replaceChildren();
+      return cavePage(v,game.grotto);
+    }
+  }
   page.replaceChildren();
   if (tab === 4) {
     banner(0);
@@ -4978,6 +4986,23 @@ function promiseDetail(card, v, t, id, person) {
       );
   }
   card.append(lines);
+}
+function caveName(i){
+  return [L("盐晶回廊","Saltglass Gallery"),L("鲸骨沉井","Whalebone Well"),L("鸣潮王座","Throne of the Tides")][i];
+}
+function cavePage(v,c){
+  page.append(node("h3",L("潮窟远征","Tide caves")),
+    node("small",L("每章解锁一处遗迹。错过的洞窟可以回访。","One ruin opens per chapter. Earlier caves remain available.")));
+  for(const site of c.sites){
+    const card=div("caveSite",node("b","0"+(site.id+1)+"  ·  "+caveName(site.id)),
+      node("small",harborName(site.island)+L(" · 离港直线格距 "," · Grid distance from port ")+site.distance));
+    if(!site.open)card.append(node("small",L("解锁于 ","Unlocks at ")+code(site.chapter)));
+    else card.append(btn(L("在地图上定位遗迹","Locate ruin"),()=>{
+      closeDeck();closePort();setFollow(false);
+      cx=X(site.pos);cy=Y(site.pos);scale=Math.max(24,scale);
+    },"caveLocate"));
+    page.append(card);
+  }
 }
 function people(v) {
   if(v.recovery)recoveryPanel(v);

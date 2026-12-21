@@ -803,6 +803,8 @@ body.contrast #paper :is(.dockVoice,.wordReceipt,.dockChoice) :is(small,b,strong
 .recoveryPanel .actions:empty {display:none}
 .clinicTransit {display:grid;gap:5px;padding:10px 12px;margin:8px 0;border-left:3px solid #6fa69b;background:rgba(90,146,136,.09);overflow-wrap:anywhere}
 .clinicTransit button {justify-self:start;max-width:100%;white-space:normal}
+.caveSite {display:grid;gap:9px;margin:12px 0;padding:15px;border:1px solid #68958e70;border-left:4px solid #72c0ac;border-radius:7px;background:linear-gradient(125deg,#17555035,transparent)}
+.caveSite button {justify-self:start;white-space:normal;max-width:100%}
 #paper .pharmacy .stockline .queueNote {color:var(--ink);font-weight:600}
 #clinicLink {max-width:100%;white-space:normal;overflow-wrap:anywhere}
 .recoveryPanel .insight {margin:0}

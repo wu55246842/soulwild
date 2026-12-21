@@ -662,6 +662,7 @@ async fn handle(
                 "bans":g.agents.iter().map(Agent::bans).collect::<Vec<_>>(),
                 "prices":g.voyage.as_ref().map(|v|v.ports.iter().map(|p|p.prices()).collect::<Vec<_>>())});
             state["recoveryOffers"] = g.voyage.as_ref().and_then(|v|v.recovery_offers(g)).unwrap_or_default();
+            state["grotto"] = g.voyage.as_ref().and_then(|v|v.grotto_info(g)).unwrap_or_default();
             state["pharmacy"] = g
                 .voyage
                 .as_ref()
