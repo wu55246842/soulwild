@@ -1,7 +1,7 @@
 //! Optional tide-cave expeditions. The three chart fragments point to distinct
 //! ruins on the current world's map, one new destination per chapter.
 use crate::{
-    sim::Game,
+    sim::{Game, Mind},
     voyage::Voyage,
     world::{distance, hash},
 };
@@ -15,6 +15,45 @@ fn chapter(site: usize) -> u8 {
     1 + 8 * site as u8
 }
 impl Voyage {
+    fn decline(&self, g: &Game, i: usize) -> Option<&'static str> {
+        let a = &g.agents[i];
+        if self.busy(i) || a.feelings.remaining > 0 {
+            Some("busy")
+        } else if !Mind::allowed_goals(&a.persona).contains(&"探险") {
+            Some("ban")
+        } else if a.hp < 30 || a.energy < 12 {
+            Some("weak")
+        } else if a.wary() && a.mind.nature == "谨慎" {
+            Some("wary")
+        } else {
+            None
+        }
+    }
+    fn partner(&self, g: &Game, i: usize) -> Option<usize> {
+        let roles = self.callings.as_ref()?;
+        if self.decline(g, i).is_some() {
+            return None;
+        }
+        (0..3)
+            .filter(|&j| {
+                j != i
+                    && self.decline(g, j).is_none()
+                    && self.people[j].trust[i] >= -5
+                    && self.people[i].trust[j] >= -5
+            })
+            .max_by_key(|&j| {
+                let trust = i32::from(self.people[i].trust[j]);
+                let affinity = match (g.agents[i].mind.nature.as_str(), roles[j].role) {
+                    ("谨慎", 1 | 2) | ("好奇", 0 | 5) | ("勇敢", 4) | ("精明", 3) => 5,
+                    ("仁慈", _) if g.agents[j].hp < 75 => 4,
+                    _ => 0,
+                };
+                (
+                    trust + affinity + 3 * i32::from(roles[i].role != roles[j].role),
+                    std::cmp::Reverse(j),
+                )
+            })
+    }
     pub fn grotto_info(&self, g: &Game) -> Option<Value> {
         self.callings.as_ref()?;
         self.harbors.as_ref()?;
@@ -25,12 +64,33 @@ impl Voyage {
             json!({"id":i,"island":k,"pos":pos,"distance":distance(pos,home),
                 "chapter":chapter(i),"open":self.event>=chapter(i)})
         });
-        Some(json!({"sites":sites}))
+        let crew =
+            [0, 1, 2].map(|i| json!({"invite":self.partner(g,i),"decline":self.decline(g,i)}));
+        Some(json!({"sites":sites,"crew":crew}))
     }
 }
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn traveler_can_decline_and_change_partner() {
+        let mut g = Game::new(741);
+        let mut v = Voyage::new("caves".into(), false, 1);
+        v.callings = Some([0, 1, 2].map(crate::calling::Calling::new));
+        for a in &mut g.agents {
+            a.persona.soul = "谨慎".into();
+            a.persona.prompt = "探险".into();
+        }
+        v.people[0].trust[2] = 12;
+        assert_eq!(v.partner(&g, 0), Some(2));
+        g.agents[2].persona.soul = "绝不探险".into();
+        assert_eq!(v.decline(&g, 2), Some("ban"));
+        assert_eq!(v.partner(&g, 0), Some(1));
+        v.people[1].trust[0] = -6;
+        assert_eq!(v.partner(&g, 0), None);
+        g.agents[0].energy = 0;
+        assert_eq!(v.decline(&g, 0), Some("weak"));
+    }
     #[test]
     fn chart_uses_three_real_islands() {
         for seed in [0, 741, 19, 49283, u32::MAX] {

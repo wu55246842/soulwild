@@ -4993,6 +4993,18 @@ function caveName(i){
 function cavePage(v,c){
   page.append(node("h3",L("潮窟远征","Tide caves")),
     node("small",L("每章解锁一处遗迹。错过的洞窟可以回访。","One ruin opens per chapter. Earlier caves remain available.")));
+  const plans=div("cavePlans",node("b",L("谁愿意同行","Who will join?")));
+  const refusals={busy:L("有约在身或正在休息","On duty or resting"),ban:L("不参加探险","Exploration ruled out"),
+    weak:L("需要 30 生命、12 体力","Needs 30 HP and 12 energy"),wary:L("心神不宁，先休息","Too wary to leave")};
+  c.crew.forEach((person,i)=>{
+    const j=person.invite;
+    plans.append(node("small",travelerName(i)+" · "+presets[v.callings[i].role][en?5:0]+"　"+
+      (j==null?(refusals[person.decline]||L("暂无合适同伴","No willing partner")):
+      L("邀请 ","Invites ")+travelerName(j)+L(" · 信任 "," · Trust ")+v.people[i].trust[j])));
+  });
+  plans.append(node("small",L("旅人按信任、性格和职业互补性邀请同伴。任何一方信任低于 −5 都不会结伴。",
+    "Travelers weigh trust, temperament and complementary skills. Either side can refuse below −5 trust.")));
+  page.append(plans);
   for(const site of c.sites){
     const card=div("caveSite",node("b","0"+(site.id+1)+"  ·  "+caveName(site.id)),
       node("small",harborName(site.island)+L(" · 离港直线格距 "," · Grid distance from port ")+site.distance));
@@ -5511,6 +5523,7 @@ function journalUpdate() {
   const current =
     JSON.stringify([
       game.rounds ? [game.generation,game.rounds] : null,
+      tab===7 && game.grotto,
       game.council,
       game.crossingTalk, v.word,
       v.storm_log, e===7 && [v.ports[1].stock[2],v.ports[0].stock[1]],
@@ -5696,7 +5709,7 @@ function journalUpdate() {
     );
     if (journal.open && tab === 0) draw();
     if (journal.open && tab === 1) draw();
-    if (journal.open && tab === 2) draw();
+    if (journal.open && (tab === 2||tab===7)) draw();
     const notice =
       v.id +
       "-" +
