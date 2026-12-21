@@ -360,6 +360,12 @@ impl Departure {
 #[derive(Deserialize)]
 #[serde(tag = "action")]
 enum Command {
+    Recovery {
+        instance:String,
+        generation:u64,
+        revision:u32,
+        plan:crate::recovery::Plan,
+    },
     Pharmacy {
         instance: String,
         generation: u64,
@@ -650,6 +656,7 @@ async fn handle(
                 "onDuty":(0..g.agents.len()).map(|i| s.locked(i)).collect::<Vec<_>>(),
                 "bans":g.agents.iter().map(Agent::bans).collect::<Vec<_>>(),
                 "prices":g.voyage.as_ref().map(|v|v.ports.iter().map(|p|p.prices()).collect::<Vec<_>>())});
+            state["recoveryOffers"] = g.voyage.as_ref().and_then(|v|v.recovery_offers(g)).unwrap_or_default();
             state["pharmacy"] = g
                 .voyage
                 .as_ref()
@@ -777,6 +784,7 @@ async fn handle(
                 }
                 Ok(
                     action @ (Command::Decide { .. }
+                    | Command::Recovery { .. }
                     | Command::GiveWord { .. }
                     | Command::Milestone { .. }
                     | Command::Assist { .. }
@@ -812,6 +820,7 @@ async fn handle(
                     let visit = matches!(
                         action,
                         Command::Visit { .. }
+                            | Command::Recovery { .. }
                             | Command::GiveWord { .. }
                             | Command::Post { .. }
                             | Command::Fair { .. }
@@ -819,6 +828,10 @@ async fn handle(
                             | Command::Pharmacy { .. }
                     );
                     let accepted = match action {
+                        Command::Recovery {instance,generation,revision,plan}
+                            if instance==v.id && generation==s.generation && revision==v.revision=>{
+                            v.start_recovery(&g,plan)
+                        }
                         Command::Pharmacy {
                             instance,
                             generation,

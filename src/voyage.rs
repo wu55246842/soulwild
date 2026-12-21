@@ -143,6 +143,8 @@ pub struct Fleet {
 #[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct Voyage {
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub recovery: Option<crate::recovery::Project>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub storm_log: Option<crate::storm::Storm>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub word: Option<crate::crossing::Word>,
@@ -219,6 +221,7 @@ impl Voyage {
         Self {
             minutes: None,
             storm_log: None,
+            recovery: None,
             word: None,
             mail: Vec::new(),
             surplus: None,
@@ -280,6 +283,7 @@ impl Voyage {
     pub fn valid(&self, g: &Game) -> bool {
         self.history.len() <= 24
             && self.word.as_ref().map_or(true, |w| w.valid(self, g))
+            && self.recovery.as_ref().map_or(true, |r| r.valid(self, g))
             && self.storm_log.as_ref().map_or(true, |s| s.valid(self, g))
             && self.minutes.as_ref().map_or(true, |m| m.valid(self))
             && self.surplus.as_ref().map_or(true, |s| s.valid(self, g))
@@ -426,6 +430,7 @@ impl Voyage {
         );
         facts.push_str(&self.word_recall(i));
         facts.push_str(&self.storm_memory(i));
+        facts.push_str(&self.recovery_memory(i));
         facts.push_str(&self.report_recall(i));
         facts.push_str(&self.message_recall(i));
         if let Some(f) = &self.fleet {
@@ -1140,6 +1145,7 @@ impl Voyage {
     }
     pub fn advance(&mut self, g: &mut Game) {
         let t = g.tick;
+        self.open_recovery(t);
         let before = (self.ledger.food, self.ledger.herb);
         let dawn = if t % 360 == 0 && self.harbors.is_some() {
             Some(std::array::from_fn::<_, 5, _>(|k| {
@@ -1189,6 +1195,9 @@ impl Voyage {
                     produced,
                 });
             }
+        }
+        if t % 180 == 0 {
+            self.recovery_shift(g);
         }
         self.herb_step(g);
         if self.mail_run().is_some() {

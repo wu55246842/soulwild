@@ -2479,6 +2479,86 @@ function wordStatus(v) {
       (talk.mended!=null ? L("　失约 −6，补救 #","　Breach −6 · Rescue #")+talk.mended : "")),
     node("small",L("当前对领队信任 ","Current trust in guide ")+v.people[w.courier].trust[0])));
 }
+function recoveryPanel(v,offers){
+  const job=v.recovery;
+  if(!job&&!offers?.length)return;
+  const plan=job?.plan||offers[0].plan;
+  const title=work=>work==="pier"?L("修复商埠","Rebuild the pier"):
+    work==="rounds"?L("流动巡诊","Mobile clinic"):L("不参与","Sits out");
+  const panel=div("recoveryPanel",node("strong",L("灾后重建","Storm recovery")+
+    (job?" · "+title(plan.work):L(" · 可选"," · Optional"))));
+  panel.append(node("small","#"+plan.tick+" · "+(plan.route?L("母港通航","Home route open"):L("母港受损","Home route damaged"))+
+    L(" · 候诊 "," · Waiting ")+plan.waiting+L(" · 当地草药 "," · Local herbs ")+plan.stock+
+    (plan.clinic?L(" · 诊所已开"," · Clinic open"):L(" · 诊所未开"," · Clinic closed"))),
+    node("small",plan.votes.map((vote,i)=>travelerName(i)+" · "+title(vote)).join("　/　")));
+  if(job){
+    const pier=plan.work==="pier";
+    panel.append(node("small",L("公账已付 ","Paid from shared stores ")+cargo(plan.cost)+
+      (job.opening?L(" · 完工 #"," · Completed #"):L(" · 预计完工 #"," · Ready at #"))+plan.ready));
+    if(job.opening){
+      const o=job.opening;
+      panel.append(node("b",pier?(o.route?L("航线已通，商埠开始营业。","Route already open. Pier now trading."):
+        L("母港航线已恢复。","Home route restored.")):
+        o.queue?L("开诊时救治 1 人，候诊 ","First visit treated 1. Queue ")+o.queue+" → "+(o.queue-1):
+        L("开诊时无人候诊，随队草药 1 株入库。","No patients at opening. Stored the team's herb.")));
+    }
+    for(const d of job.days){
+      let line="#"+d.tick+" · ";
+      if(pier)line+=L("商埠现金 ","Pier funds ")+d.cash+" → "+(d.cash+d.amount);
+      else if(!d.amount)line+=d.stock<=8?L("保留药草储备，未出诊。","Reserve protected. No trip."):
+        L("无候诊或补药需求。","No patients or shortages.");
+      else{
+        line+=(d.queue?L("出诊 · ","Visit · "):L("补药 · ","Restock · "))+
+          (d.from===d.to?harborName(d.from):harborName(d.from)+" → "+harborName(d.to))+
+          L(" · 携药 "," · Herbs carried ")+d.amount;
+        if(d.arrival==null)line+=L(" · 预计抵达 #"," · Due #")+d.eta;
+        else{
+          const treated=Math.min(d.amount,d.arrival);
+          line+=L(" · 抵达 #"," · Arrived #")+d.eta+L(" · 候诊 "," · Waiting ")+d.arrival+" → "+(d.arrival-treated)+
+            L(" · 入库 "," · Stored ")+(d.amount-treated);
+        }
+      }
+      panel.append(node("small",line));
+    }
+    const offset=pier?0:180;
+    const next=360*(Math.floor((plan.ready-offset)/360)+1+job.days.length)+offset;
+    panel.append(node("small",job.days.length===3?
+      (!pier&&job.days[2].arrival==null?L("末班巡诊在途","Last clinic team en route"):L("三次班次已结算","All three shifts settled")):
+      L("下一班 #","Next shift #")+next+" · "+job.days.length+" / 3"));
+  }else{
+    panel.append(node("small",L("一支施工队，只选一项。第十幕结束前可开工，与剧情共用物资。",
+      "One crew, one project. Start before E10 ends. Story choices draw on the same supplies.")));
+    const actions=div("actions"),epoch=game.generation;
+    let pending=false;
+    for(const {plan:p,enabled} of offers){
+      const row=div("insight",node("b",title(p.work)+" · "+(p.ready-p.tick)+L(" 步"," steps")),
+        node("small",p.work==="pier"?L("修通母港航线。随后三个清晨各补商埠现金 6 金，上限 360，不进公账。",
+          "Restore the home route. Add up to 6 gold to local trading funds at each of the next three dawns, capped at 360."):
+          L("开诊时救治 1 人或将药草入库。随后三班在晨间结算后 180 步出诊，优先本港，其次是候诊最多的港口。无人候诊时为库存低于 6 株的港口补药。每班最多带 2 株，供药港留 8 株。",
+          "Treat one at opening or store the herb. For three shifts, 180 steps after dawn, serve this port first, then the longest queue. If all queues are empty, restock a port below 6 herbs. Carry up to 2 and leave 8 behind.")));
+      const choose=btn((enabled?L("查看开工费用 · ","Review cost · "):L("物资不足 · ","Need supplies · "))+cargo(p.cost),()=>{
+        if(pending)return;
+        const ok=btn(L("确认开工","Start work"),async()=>{
+          if(pending||epoch!==game.generation||v.id!==game.voyage?.id)return;
+          pending=true;
+          ok.disabled=true;
+          try{
+            if(!await command({action:"Recovery",generation:epoch,instance:v.id,revision:v.revision,plan:p}))await poll();
+            if(journal.open)draw();
+          }finally{pending=false;ok.disabled=false;}
+        },"startRecovery");
+        actions.replaceChildren(node("b",title(p.work)+L(" · 扣公账 "," · Spend ")+cargo(p.cost)+L(" · 完工 #"," · Ready #")+p.ready),
+          ok,btn(L("取消","Cancel"),()=>{if(!pending)actions.replaceChildren();},"cancelRecovery"));
+      },"reviewRecovery");
+      choose.dataset.work=p.work;
+      choose.disabled=!enabled;
+      row.append(choose);
+      panel.append(row);
+    }
+    panel.append(actions);
+  }
+  page.append(panel);
+}
 function stormReceipt(v){
   const log=v.storm_log, route=v.history[6]?.choice;
   if(!log||route==null)return;
@@ -3110,6 +3190,7 @@ function scene(v) {
   if (e===6 && v.waiting) dockVoices(v);
   if (e>=6 && e<=8 && v.word) wordStatus(v);
   if(e===8 && v.storm_log)stormReceipt(v);
+  if(e>=9&&e<=11)recoveryPanel(v,game.recoveryOffers);
   if (v.pledges)
     for (const [id, t] of game.threads.entries()) {
       const r = v.pledges.entries[id];
@@ -4828,6 +4909,7 @@ function promiseDetail(card, v, t, id, person) {
   card.append(lines);
 }
 function people(v) {
+  if(v.recovery)recoveryPanel(v);
   if (v.word) wordStatus(v);
   if(v.storm_log)stormReceipt(v);
   if (v.callings && game.milestones) {
@@ -5336,6 +5418,7 @@ function journalUpdate() {
       game.council,
       game.crossingTalk, v.word,
       v.storm_log, e===7 && [v.ports[1].stock[2],v.ports[0].stock[1]],
+      v.recovery,game.recoveryOffers&&[game.generation,game.recoveryOffers],
       game.post ? [game.generation,game.post,v.mail] : null,
       game.fair ? [game.generation, game.fair, v.fair, game.speed] : null,
       game.service ? [game.service,v.surplus,game.speed===0?game.tick:Math.floor(game.tick/12)] : null,

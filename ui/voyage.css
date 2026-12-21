@@ -796,6 +796,12 @@ body.contrast #paper :is(.dockVoice,.wordReceipt,.dockChoice) :is(small,b,strong
   background: rgba(188,144,74,.09);
 }
 .stormReceipt {display:grid;gap:7px;margin:10px 0;overflow-wrap:anywhere}
+.recoveryPanel {
+  display:grid; gap:8px; margin:12px 0; padding:12px;
+  border-left:3px solid #6fa69b; background:rgba(90,146,136,.09); overflow-wrap:anywhere;
+}
+.recoveryPanel .actions:empty {display:none}
+.recoveryPanel .insight {margin:0}
 .berth { border-top: 3px solid #81dabe; padding: 6px; overflow-wrap: anywhere; }
 .berth > b { color: #a1eed0; }
 .berth.late { border-color: #ffa879; }

@@ -15,6 +15,7 @@ pub struct TurnKey {
     report: Option<(u64, crate::relief::Response)>,
     message: Option<crate::relay::Message>,
     storm_settled: bool,
+    recovery: Option<(u64, bool, usize)>,
     stage: Option<(u32, bool, Option<usize>)>,
     expires: u64,
 }
@@ -30,6 +31,7 @@ impl TurnKey {
             pledge_version: g.voyage.as_ref().and_then(|v| v.promise_version()),
             report: g.voyage.as_ref().and_then(|v| v.report_stamp(i)),
             message: g.voyage.as_ref().and_then(|v| v.message(i)),
+            recovery: g.voyage.as_ref().and_then(|v| v.recovery_stamp()),
             storm_settled: g
                 .voyage
                 .as_ref()
@@ -55,6 +57,7 @@ impl TurnKey {
             && self.pledge_version == g.voyage.as_ref().and_then(|v| v.promise_version())
             && self.report == g.voyage.as_ref().and_then(|v| v.report_stamp(i))
             && self.message == g.voyage.as_ref().and_then(|v| v.message(i))
+            && self.recovery == g.voyage.as_ref().and_then(|v| v.recovery_stamp())
             && self.storm_settled
                 == g.voyage
                     .as_ref()

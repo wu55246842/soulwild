@@ -10,7 +10,7 @@ const js = ["story", "locale", "voyage"].reduce(
   html.split("<script>")[1].split("</script>")[0],
 );
 async function play(lang, mode) {
-  if(["approve","decline","relay","storm","shore"].includes(mode)){
+  if(["approve","decline","relay","storm","shore","recovery","review"].includes(mode)){
     const response=await fetch(origin+"/",{signal:AbortSignal.timeout(5000)});
     assert.ok(response.ok);
     const script=(await response.text()).split("<script>")[1].split("</script>")[0];
@@ -48,6 +48,48 @@ async function play(lang, mode) {
   run(js);
   await run("poll()");
   assert.deepEqual(errors, []);
+  if(mode==="recovery"||mode==="review"){
+    await els.book.click();
+    if(mode==="review")await els.tabs.children[2].click();
+    const flat=e=>[e,...(e.children||[]).flatMap(flat)];
+    const find=cls=>flat(els.paper).filter(e=>e.className===cls);
+    const content=()=>{
+      const panel=find("recoveryPanel")[0];
+      assert.ok(panel);
+      const text=flat(panel).map(e=>e.textContent).join(" ");
+      assert.match(text,lang==="zh"?/灾后重建/:/Storm recovery/);
+      assert.doesNotMatch(text,/undefined|NaN/);
+      if(lang==="en")assert.doesNotMatch(text,/\p{Script=Han}/u);
+      return text;
+    };
+    content();
+    if(mode==="review"){
+      assert.match(content(),/三次班次已结算|All three shifts settled/);
+      for(const d of run("game.voyage.recovery.days")){
+        assert.ok(content().includes("#"+d.tick));
+        if(d.arrival!=null&&d.amount)assert.ok(content().includes("#"+d.eta));
+      }
+      assert.deepEqual(commands,[]);
+    }else{
+      const work=process.argv[4];
+      const review=()=>find("reviewRecovery").find(e=>e.dataset.work===work);
+      assert.equal(find("reviewRecovery").length,2);
+      assert.ok(!review().disabled,content());
+      await review().click();
+      await find("cancelRecovery")[0].click();
+      assert.equal(find("startRecovery").length,0);
+      assert.deepEqual(commands,[]);
+      await review().click();
+      const commit=find("startRecovery")[0];
+      await Promise.all([commit.click(),commit.click()]);
+      assert.deepEqual(commands,["Recovery"]);
+      assert.match(content(),/公账已付|Paid from shared stores/);
+      assert.equal(find("reviewRecovery").length,0);
+    }
+    assert.deepEqual(errors,[]);
+    console.log("PASS",mode,lang);
+    return;
+  }
   if(mode==="storm"||mode==="shore"){
     await els.book.click();
     const flat=e=>[e,...(e.children||[]).flatMap(flat)];
