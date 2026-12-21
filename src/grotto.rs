@@ -19,6 +19,8 @@ pub struct Dive {
     pub tick: u64,
     pub moves: Vec<u8>,
     pub outcome: Option<End>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub prize: Option<Prize>,
 }
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
@@ -27,11 +29,53 @@ pub enum End {
     Won,
     Left,
 }
+#[derive(Serialize, Deserialize, Clone, Debug, Copy, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum Split {
+    Sell,
+    Supply,
+    Gift,
+}
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct Prize {
+    pub split: Split,
+    pub gold: u32,
+    pub herbs: u32,
+    pub ore: u32,
+    pub port: usize,
+    pub trust: i32,
+}
+impl Board {
+    fn prize(&self, seed: u32, split: Split) -> Prize {
+        let value = 4 + self.site as u32 * 2 + u32::from(self.level + self.pearls);
+        let mut r = Prize {
+            port: island(seed, self.site),
+            split,
+            gold: 0,
+            herbs: 0,
+            ore: 0,
+            trust: 0,
+        };
+        match split {
+            Split::Sell => r.gold = value,
+            Split::Supply => {
+                r.ore = 1 + self.site as u32;
+                r.herbs = 1 + u32::from(self.pearls) / 3;
+            }
+            Split::Gift => {
+                r.herbs = 2 + u32::from(self.pearls) / 2;
+                r.trust = (value / 2) as i32;
+            }
+        }
+        r
+    }
+}
 #[derive(Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum Action {
     Enter { site: usize, team: [usize; 2] },
     Move { choice: u8, turn: usize },
+    Claim { run: usize, split: Split },
     Leave,
 }
 fn island(seed: u32, site: usize) -> usize {
@@ -83,6 +127,15 @@ impl Voyage {
                     && (n == 0
                         || (self.dives[n - 1].tick <= d.tick && self.dives[n - 1].event <= d.event))
                     && self.dives[..n].iter().filter(|r| r.site == d.site).count() < 3
+                    && !self.dives[..n]
+                        .iter()
+                        .any(|r| r.site == d.site && r.outcome == Some(End::Won))
+                    && d.prize.as_ref().map_or(true, |p| {
+                        d.outcome == Some(End::Won)
+                            && self
+                                .replay(g, d)
+                                .is_some_and(|b| b.prize(g.map.seed, p.split) == *p)
+                    })
                     && (d.outcome.is_some()
                         || (n + 1 == self.dives.len()
                             && g.speed == 0
@@ -103,6 +156,10 @@ impl Voyage {
             && g.schema >= 16
             && g.speed == 0
             && self.ledger.food >= 1
+            && !self
+                .dives
+                .iter()
+                .any(|r| r.site == site && r.outcome == Some(End::Won))
             && self.dives.iter().filter(|r| r.site == site).count() < 3
             && !self.challenging()
             && self.watch().is_none()
@@ -127,6 +184,7 @@ impl Voyage {
                     tick: g.tick,
                     moves: vec![],
                     outcome: None,
+                    prize: None,
                 });
             }
             Action::Move { choice, turn } => {
@@ -143,6 +201,37 @@ impl Voyage {
                 let run = self.dives.last_mut().unwrap();
                 run.moves.push(choice);
                 run.outcome = b.end();
+            }
+            Action::Claim { run, split } => {
+                let Some(d) = self.dives.get(run) else {
+                    return false;
+                };
+                if self.diving() || d.outcome != Some(End::Won) || d.prize.is_some() {
+                    return false;
+                }
+                let Some(b) = self.replay(g, d) else {
+                    return false;
+                };
+                let prize = b.prize(g.map.seed, split);
+                if split == Split::Gift {
+                    let p = &mut self.ports[prize.port];
+                    if p.stock[2] + prize.herbs >= 1_000_000 {
+                        return false;
+                    }
+                    p.stock[2] += prize.herbs;
+                    p.goodwill(prize.trust);
+                } else {
+                    if self.ledger.gold + prize.gold >= 100_000_000
+                        || self.ledger.ore + prize.ore >= 100_000_000
+                        || self.ledger.herb + prize.herbs >= 100_000_000
+                    {
+                        return false;
+                    }
+                    self.ledger.gold += prize.gold;
+                    self.ledger.herb += prize.herbs;
+                    self.ledger.ore += prize.ore;
+                }
+                self.dives[run].prize = Some(prize);
             }
             Action::Leave => {
                 if !self.diving() {
@@ -201,14 +290,19 @@ impl Voyage {
             let home = g.map.landmark(k as u8 + 1, "village").pos;
             json!({"id":i,"island":k,"pos":pos,"distance":distance(pos,home),
                 "chapter":chapter(i),"open":self.event>=chapter(i),"ready":self.can_dive(g,i),
+                "won":self.dives.iter().any(|r|r.site==i && r.outcome==Some(End::Won)),
                 "tries":self.dives.iter().filter(|r|r.site==i).count()})
         });
         let crew =
             [0, 1, 2].map(|i| json!({"invite":self.partner(g,i),"decline":self.decline(g,i)}));
+        let claims:Vec<_>=self.dives.iter().enumerate().filter(|(_,r)|r.outcome==Some(End::Won)&&r.prize.is_none()).filter_map(|(i,r)|{
+            let b=self.replay(g,r)?;
+            Some(json!({"run":i,"options":[Split::Sell,Split::Supply,Split::Gift].map(|s|b.prize(g.map.seed,s))}))
+        }).collect();
         let board = self.dives.last().and_then(|d| self.replay(g, d));
         let moves = board.as_ref().map(Board::options);
         Some(
-            json!({"sites":sites,"crew":crew,"active":self.diving(),"runs":self.dives,"board":board,"moves":moves}),
+            json!({"sites":sites,"crew":crew,"active":self.diving(),"runs":self.dives,"board":board,"moves":moves,"claims":claims}),
         )
     }
 }

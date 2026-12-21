@@ -5041,6 +5041,11 @@ function caveTurn(v,c,camp){
   }
   camp.append(actions);
 }
+function prizeLabel(p){
+  if(p.split==="sell")return L("变卖 · 公账 +","Sell · Shared gold +")+p.gold+L(" 金","");
+  if(p.split==="supply")return L("补给 · 铜 +","Supplies · Ore +")+p.ore+L(" · 药草 +"," · Herbs +")+p.herbs;
+  return L("捐给","Give to ")+harborName(p.port)+L(" · 港药 +"," · Local herbs +")+p.herbs+L(" · 信任最多 +"," · Trust up to +")+p.trust;
+}
 function cavePage(v,c){
   page.append(node("h3",L("潮窟远征","Tide caves")),
     node("small",L("每章解锁一处遗迹。错过的洞窟可以回访。","One ruin opens per chapter. Earlier caves remain available.")));
@@ -5060,6 +5065,12 @@ function cavePage(v,c){
   }
   if(game.speed)page.append(btn(L("暂停并组队","Pause to form party"),async()=>{await command({action:"Speed",value:0});draw();},"cavePause"));
   page.append(node("small",L("每处可尝试 3 次，每次从公账支出 1 份口粮。进行中的任务结束后再出发。","Three attempts per ruin. Spend 1 shared ration per entry. Finish any active mission first.")));
+  for(const claim of c.claims){
+    const prize=div("caveSite",node("b",caveName(c.runs[claim.run].site)+L(" · 选择一项战利品"," · Choose one reward")));
+    if(!game.speed)for(const p of claim.options)prize.append(caveAction(v,prizeLabel(p),{kind:"claim",run:claim.run,split:p.split},"caveClaim"));
+    else prize.append(node("small",L("暂停领取","Pause to claim")));
+    page.append(prize);
+  }
   const plans=div("cavePlans",node("b",L("谁愿意同行","Who will join?")));
   const refusals={busy:L("有约在身或正在休息","On duty or resting"),ban:L("不参加探险","Exploration ruled out"),
     weak:L("需要 30 生命、12 体力","Needs 30 HP and 12 energy"),wary:L("心神不宁，先休息","Too wary to leave")};
@@ -5080,7 +5091,8 @@ function cavePage(v,c){
       closeDeck();closePort();setFollow(false);
       cx=X(site.pos);cy=Y(site.pos);scale=Math.max(24,scale);
     },"caveLocate"));
-    if(site.open){
+    if(site.won)card.append(node("b",L("已通关","Cleared")));
+    else if(site.open){
       card.append(node("small",L("剩余次数 ","Attempts left ")+(3-site.tries)+" · "+L("公账口粮 ","Rations ")+v.ledger.food));
       if(site.ready)c.crew.forEach(({invite:j},i)=>{
         if(j!=null)card.append(caveAction(v,travelerName(i)+" + "+travelerName(j)+L(" · 出发 −1 粮"," · Enter −1 food"),
