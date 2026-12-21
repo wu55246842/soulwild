@@ -1,0 +1,8 @@
+岛间会诊 · 0.10.0-preview.4
+关闭游戏，备份 %LOCALAPPDATA%\Soulwild\saves。解压到新目录，运行 Soulwild.exe。需要 WebView2。请使用空槽。
+完整旅程选主动模式，队中安排一名医师（巡诊的第二把钥匙）。第 8、15、22 幕后，派医师接应，或让同伴接应受伤的医师。会合后查看伤势、药草、候诊人数和建议。就地包扎消耗一株队伍药草，护送按抵达时的诊所和药草库存结算。可以改选。回顾救援并在第 24 幕听旅人的理由。
+
+Island consultations · 0.10.0-preview.4
+Exit and back up %LOCALAPPDATA%\Soulwild\saves. Extract to a new folder. Run Soulwild.exe with WebView2 installed. Use a free slot.
+Choose a guided full journey with a healer (A second clinic key). After E08, E15 or E22, send the healer to help or have a crew member reach an injured healer. Check HP, herbs, the queue and the advice. Field care spends one party herb. Escort depends on the clinic and supplies on arrival. You may override the advice. Revisit the rescue record and hear the council at E24.
+

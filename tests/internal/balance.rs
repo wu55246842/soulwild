@@ -128,6 +128,7 @@ fn campaign_balance_matrix() {
                         .all(|r| r.closed.is_some() && r.automatic && r.advisor.is_some()));
                 }
                 rows.push(json!({"seed":seed,"difficulty":difficulty,"role":role,"endingStep":at,"ending":v.ending,"actions":a.decisions,"noSales":no_sales,
+                  "consultations":v.rescues.as_ref().map(|rs|rs.iter().map(|r|&r.consultation).collect::<Vec<_>>()),
                   "diversions":diversions,"tense":tense,"council":council,"alerts":v.alerts,"pledges":v.pledges,"letters":v.letters,"history":v.history,
                   "callings":v.callings.as_ref().map(|cs|cs.iter().map(|c|json!([c.role,c.evidence.iter().flatten().count(),c.story.len()])).collect::<Vec<_>>()),
                   "rescues":v.rescues.as_ref().map(|rs|rs.iter().map(|r|json!([r.helper,r.treatment,r.late,r.repaid,r.finished.unwrap()-r.started])).collect::<Vec<_>>()),

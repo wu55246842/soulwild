@@ -481,6 +481,14 @@ impl Voyage {
                     r.late,
                     r.repaid
                 ));
+                if let Some(c) = &r.consultation {
+                    facts.push_str(&format!(
+                        "会诊时第{}岛候诊{}人，有诊所{}，港口药草{}，队伍药草{}，伤员生命{}，建议{}，最终{}。",
+                        c.port+1,c.queue,c.clinic,c.stock,c.party,c.hp,
+                        if c.plan(r).0==0 {"包扎"} else {"护送"},
+                        if r.treatment==Some(0) {"包扎"} else {"护送"}
+                    ));
+                }
             }
         }
         if let Some(list) = &self.callings {

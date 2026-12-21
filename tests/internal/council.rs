@@ -49,7 +49,7 @@ fn only_witnesses_and_settled_promises_count() {
                     assert_eq!(m.arrived, Some(r.tick));
                     assert_eq!(m.deadline >= r.tick, r.kind == "survey");
                 }
-                "late" | "village" | "helped" | "rescued" => {
+                "late" | "village" | "helped" | "rescued" | "ward_gap" | "mobile_care" => {
                     assert!(v
                         .rescues
                         .as_ref()

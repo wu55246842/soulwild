@@ -118,7 +118,9 @@ impl Snapshot {
             .max_by_key(|(_, t)| *t)
         {
             let e = r.event as usize;
-            if r.late {
+            if let Some((kind, path, weight)) = r.clinical_vote(v, i) {
+                add(kind, e, t, path, weight)
+            } else if r.late {
                 add("late", e, t, 0, 3)
             } else if r.helper.is_none() {
                 add("village", e, t, 0, 2)
@@ -143,7 +145,13 @@ impl Snapshot {
             }
         }
         if let Some((kind, tick, path)) = v.word_memory(i) {
-            add(kind, if kind == "reconciled" { 8 } else { 7 }, tick, path, 2);
+            add(
+                kind,
+                if kind == "reconciled" { 8 } else { 7 },
+                tick,
+                path,
+                2,
+            );
         }
         if self.queue >= 4 {
             add("queue", 0, 0, 0, 2)

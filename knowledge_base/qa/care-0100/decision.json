@@ -1,0 +1,391 @@
+{
+  "previous": "1facfcae45759fa80d5045d3c11232c730614cbd39c082ebcbac21d41571acc8",
+  "engine": "1facfcae45759fa80d5045d3c11232c730614cbd39c082ebcbac21d41571acc8",
+  "checkpoint": "5980a21d635aa47d6042a149d18cd3e5ba59bc7556b36a8341d99912ffc2055c",
+  "seed": 49283,
+  "difficulty": 1,
+  "tick": 3299,
+  "mode": "mock-dom-real-engine",
+  "duplicateRejected": true,
+  "reloaded": true,
+  "runs": [
+    {
+      "lang": "zh",
+      "suggested": 0,
+      "rescue": {
+        "bill": 0,
+        "consultation": {
+          "advice": "mobile",
+          "clinic": true,
+          "doctor": 1,
+          "energy": 56,
+          "escort_energy": 52,
+          "hp": 80,
+          "party": 14,
+          "port": 4,
+          "queue": 0,
+          "stock": 37,
+          "tick": 3299
+        },
+        "deadline": 3375,
+        "event": 22,
+        "finished": 3299,
+        "food": 0,
+        "helper": 1,
+        "herbs": 1,
+        "hp_after": 88,
+        "injury": 20,
+        "late": false,
+        "port": null,
+        "reached": 3299,
+        "repaid": false,
+        "scout": 0,
+        "signal": 3272,
+        "site": 7358,
+        "stage": "Done",
+        "started": 3251,
+        "treatment": 0,
+        "ward_until": null
+      },
+      "council": {
+        "available": [
+          true,
+          true,
+          true
+        ],
+        "pick": 2,
+        "queue": 0,
+        "split": false,
+        "voices": [
+          {
+            "choice": 2,
+            "name": "Ava",
+            "nature": 3,
+            "reasons": [
+              {
+                "id": 3,
+                "kind": "nature",
+                "path": 1,
+                "tick": 0,
+                "weight": 3
+              },
+              {
+                "id": 6,
+                "kind": "survey",
+                "path": 2,
+                "tick": 3001,
+                "weight": 4
+              },
+              {
+                "id": 22,
+                "kind": "mobile_care",
+                "path": 2,
+                "tick": 3299,
+                "weight": 3
+              },
+              {
+                "id": 2,
+                "kind": "kept",
+                "path": 1,
+                "tick": 2961,
+                "weight": 1
+              }
+            ],
+            "scores": [
+              0,
+              4,
+              7
+            ],
+            "willing": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "choice": 2,
+            "name": "Finn",
+            "nature": 3,
+            "reasons": [
+              {
+                "id": 3,
+                "kind": "nature",
+                "path": 1,
+                "tick": 0,
+                "weight": 3
+              },
+              {
+                "id": 3,
+                "kind": "survey",
+                "path": 2,
+                "tick": 1392,
+                "weight": 4
+              },
+              {
+                "id": 22,
+                "kind": "mobile_care",
+                "path": 2,
+                "tick": 3299,
+                "weight": 3
+              },
+              {
+                "id": 1,
+                "kind": "kept",
+                "path": 1,
+                "tick": 3121,
+                "weight": 1
+              }
+            ],
+            "scores": [
+              0,
+              4,
+              7
+            ],
+            "willing": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "choice": 2,
+            "name": "Nora",
+            "nature": 0,
+            "reasons": [
+              {
+                "id": 0,
+                "kind": "nature",
+                "path": 0,
+                "tick": 0,
+                "weight": 3
+              },
+              {
+                "id": 5,
+                "kind": "survey",
+                "path": 2,
+                "tick": 2735,
+                "weight": 4
+              },
+              {
+                "id": 15,
+                "kind": "rescued",
+                "path": 1,
+                "tick": 2339,
+                "weight": 2
+              },
+              {
+                "id": 4,
+                "kind": "kept",
+                "path": 1,
+                "tick": 2681,
+                "weight": 1
+              }
+            ],
+            "scores": [
+              3,
+              3,
+              4
+            ],
+            "willing": [
+              true,
+              true,
+              true
+            ]
+          }
+        ]
+      },
+      "ending": 2,
+      "events": 24,
+      "calls": 0
+    },
+    {
+      "lang": "en",
+      "suggested": 0,
+      "rescue": {
+        "bill": 0,
+        "consultation": {
+          "advice": "mobile",
+          "clinic": true,
+          "doctor": 1,
+          "energy": 56,
+          "escort_energy": 52,
+          "hp": 80,
+          "party": 14,
+          "port": 4,
+          "queue": 0,
+          "stock": 37,
+          "tick": 3299
+        },
+        "deadline": 3375,
+        "event": 22,
+        "finished": 3332,
+        "food": 0,
+        "helper": 1,
+        "herbs": 1,
+        "hp_after": 100,
+        "injury": 20,
+        "late": false,
+        "port": 4,
+        "reached": 3299,
+        "repaid": false,
+        "scout": 0,
+        "signal": 3272,
+        "site": 7358,
+        "stage": "Done",
+        "started": 3251,
+        "treatment": 1,
+        "ward_until": 3332
+      },
+      "council": {
+        "available": [
+          true,
+          true,
+          true
+        ],
+        "pick": 1,
+        "queue": 0,
+        "split": false,
+        "voices": [
+          {
+            "choice": 1,
+            "name": "Ava",
+            "nature": 3,
+            "reasons": [
+              {
+                "id": 3,
+                "kind": "nature",
+                "path": 1,
+                "tick": 0,
+                "weight": 3
+              },
+              {
+                "id": 6,
+                "kind": "survey",
+                "path": 2,
+                "tick": 3001,
+                "weight": 4
+              },
+              {
+                "id": 22,
+                "kind": "rescued",
+                "path": 1,
+                "tick": 3332,
+                "weight": 2
+              },
+              {
+                "id": 2,
+                "kind": "kept",
+                "path": 1,
+                "tick": 2961,
+                "weight": 1
+              }
+            ],
+            "scores": [
+              0,
+              6,
+              4
+            ],
+            "willing": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "choice": 1,
+            "name": "Finn",
+            "nature": 3,
+            "reasons": [
+              {
+                "id": 3,
+                "kind": "nature",
+                "path": 1,
+                "tick": 0,
+                "weight": 3
+              },
+              {
+                "id": 3,
+                "kind": "survey",
+                "path": 2,
+                "tick": 1392,
+                "weight": 4
+              },
+              {
+                "id": 22,
+                "kind": "helped",
+                "path": 1,
+                "tick": 3332,
+                "weight": 2
+              },
+              {
+                "id": 1,
+                "kind": "kept",
+                "path": 1,
+                "tick": 3121,
+                "weight": 1
+              }
+            ],
+            "scores": [
+              0,
+              6,
+              4
+            ],
+            "willing": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "choice": 2,
+            "name": "Nora",
+            "nature": 0,
+            "reasons": [
+              {
+                "id": 0,
+                "kind": "nature",
+                "path": 0,
+                "tick": 0,
+                "weight": 3
+              },
+              {
+                "id": 5,
+                "kind": "survey",
+                "path": 2,
+                "tick": 2735,
+                "weight": 4
+              },
+              {
+                "id": 15,
+                "kind": "rescued",
+                "path": 1,
+                "tick": 2339,
+                "weight": 2
+              },
+              {
+                "id": 4,
+                "kind": "kept",
+                "path": 1,
+                "tick": 2681,
+                "weight": 1
+              }
+            ],
+            "scores": [
+              3,
+              3,
+              4
+            ],
+            "willing": [
+              true,
+              true,
+              true
+            ]
+          }
+        ]
+      },
+      "ending": 1,
+      "events": 24,
+      "calls": 0
+    }
+  ]
+}

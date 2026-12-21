@@ -6,7 +6,7 @@
 
 ## Windows x64 桌面试玩
 
-**0.10.0-preview.3**　退出游戏并备份 %LOCALAPPDATA%\Soulwild\saves。将本地 dist/Soulwild-0.10.0-preview.3.zip 解压到独立目录，双击 Soulwild.exe，需要 WebView2。使用空槽，选中旅人，展开体力下方的「心绪」，在陆地尝试短休。详见[玩法与验证](knowledge_base/44-feelings.md)、[同一旅人的两条路线](knowledge_base/qa/feelings-0100/mood.html)和[现场表](knowledge_base/field-0100-3/playtest.html)。
+**0.10.0-preview.4**　退出游戏并备份 %LOCALAPPDATA%\Soulwild\saves。将本地 dist/Soulwild-0.10.0-preview.4.zip 解压到独立目录，双击 Soulwild.exe，需要 WebView2。空槽开始完整旅程，选择主动模式，派医师接应伤员。详见[岛间会诊](knowledge_base/45-care.md)、[两种救援的结果](knowledge_base/qa/care-0100/care.html)和[现场表](knowledge_base/field-0100-4/playtest.html)。
 
 ### 历史版本 0.8.9
 

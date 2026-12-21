@@ -1,0 +1,2328 @@
+{
+  "seed": 741,
+  "languages": [
+    "zh",
+    "en"
+  ],
+  "marketLinks": 10,
+  "stackedSelections": 6,
+  "renders": {
+    "start": "e07df83c5c05c5aea5cacba34004fa43a9f3c9bf6e9afabff5a437bb77771e6a",
+    "islands": "722eaa3f1d3390bd0f02b31ce2733f6fd131d8ef852db8384565313c99c5be10",
+    "coast": "2c6c321a3a0d72917904b1e5b4f485c59ac41072bb39e5482b60601493a83d63",
+    "trail": "ccc0051c17840aba2d16599f7b53d94b67cebed3d30f993392f39e8d10f12a52",
+    "night": "256498ce038c3a48517fd72fabba784d72c2b5656646a086af2fd4da04235e1c",
+    "storm": "8798cd544442cf17a6582d10e369813fbfad60018bead956f165b955f155bbd0"
+  },
+  "synthetic": [
+    "night",
+    "storm"
+  ],
+  "desktopWindow": false,
+  "modelCalls": 0,
+  "engine": "1facfcae45759fa80d5045d3c11232c730614cbd39c082ebcbac21d41571acc8",
+  "activity": {
+    "seed": 741,
+    "tick": 504,
+    "observed": [
+      "camp",
+      "food",
+      "herb",
+      "meal",
+      "ore",
+      "ruin",
+      "tower",
+      "village",
+      "wood"
+    ],
+    "records": [
+      [
+        {
+          "change": [
+            9,
+            0,
+            0,
+            0,
+            0,
+            -1,
+            0,
+            8,
+            65
+          ],
+          "kind": "village",
+          "pos": 2598,
+          "site": 3,
+          "tick": 474
+        },
+        {
+          "change": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            2,
+            -8,
+            -4
+          ],
+          "kind": "ruin",
+          "pos": 3040,
+          "site": 5,
+          "tick": 460
+        },
+        {
+          "change": [
+            24,
+            1,
+            0,
+            0,
+            0,
+            -2,
+            0,
+            16,
+            58
+          ],
+          "kind": "village",
+          "pos": 4423,
+          "site": 0,
+          "tick": 390
+        },
+        {
+          "change": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            2,
+            -8,
+            -4
+          ],
+          "kind": "ruin",
+          "pos": 4865,
+          "site": 2,
+          "tick": 376
+        },
+        {
+          "change": [
+            0,
+            -1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            52
+          ],
+          "kind": "meal",
+          "pos": 3077,
+          "site": null,
+          "tick": 356
+        }
+      ],
+      [
+        {
+          "change": [
+            0,
+            0,
+            0,
+            0,
+            2,
+            0,
+            0,
+            0,
+            -4
+          ],
+          "kind": "herb",
+          "pos": 6219,
+          "site": 125,
+          "tick": 485
+        },
+        {
+          "change": [
+            3,
+            0,
+            0,
+            0,
+            -2,
+            0,
+            6,
+            0,
+            22
+          ],
+          "kind": "village",
+          "pos": 4423,
+          "site": 0,
+          "tick": 461
+        },
+        {
+          "change": [
+            0,
+            0,
+            0,
+            0,
+            2,
+            0,
+            0,
+            0,
+            -4
+          ],
+          "kind": "herb",
+          "pos": 5098,
+          "site": 124,
+          "tick": 448
+        },
+        {
+          "change": [
+            3,
+            0,
+            0,
+            0,
+            -2,
+            0,
+            6,
+            0,
+            53
+          ],
+          "kind": "village",
+          "pos": 4423,
+          "site": 0,
+          "tick": 435
+        },
+        {
+          "change": [
+            0,
+            0,
+            0,
+            0,
+            2,
+            0,
+            0,
+            0,
+            -4
+          ],
+          "kind": "herb",
+          "pos": 3067,
+          "site": 136,
+          "tick": 407
+        }
+      ],
+      [
+        {
+          "change": [
+            0,
+            -1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            52
+          ],
+          "kind": "meal",
+          "pos": 5289,
+          "site": null,
+          "tick": 498
+        },
+        {
+          "change": [
+            0,
+            0,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            -4
+          ],
+          "kind": "wood",
+          "pos": 2384,
+          "site": 58,
+          "tick": 454
+        },
+        {
+          "change": [
+            0,
+            -1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            52
+          ],
+          "kind": "meal",
+          "pos": 2044,
+          "site": null,
+          "tick": 447
+        },
+        {
+          "change": [
+            20,
+            0,
+            -2,
+            -1,
+            0,
+            0,
+            8,
+            0,
+            -4
+          ],
+          "kind": "tower",
+          "pos": 2044,
+          "site": 4,
+          "tick": 445
+        },
+        {
+          "change": [
+            0,
+            -1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            52
+          ],
+          "kind": "meal",
+          "pos": 6412,
+          "site": null,
+          "tick": 395
+        }
+      ]
+    ],
+    "paired": [
+      {
+        "trait": "谨慎",
+        "aim": "赚钱",
+        "start": 4423,
+        "reason": "在岸边捕鱼换钱",
+        "projected": {
+          "distance": 25,
+          "island": 1,
+          "kind": "fish",
+          "name": "浅滩鱼群",
+          "path": [
+            4424,
+            4425,
+            4426,
+            4427,
+            4428,
+            4429,
+            4430,
+            4431,
+            4543,
+            4655,
+            4767,
+            4879,
+            4991,
+            5103,
+            5215,
+            5327,
+            5439,
+            5551,
+            5663,
+            5775,
+            5887,
+            5999,
+            6111,
+            6223,
+            6335
+          ],
+          "sea": 0,
+          "site": 6336,
+          "start": 4423
+        },
+        "actual": {
+          "change": [
+            0,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            -4
+          ],
+          "kind": "fish",
+          "pos": 6335,
+          "site": 101,
+          "tick": 26
+        }
+      },
+      {
+        "trait": "勇敢",
+        "aim": "赚钱",
+        "start": 4423,
+        "reason": "领取猎狼赏金",
+        "projected": {
+          "distance": 14,
+          "island": 1,
+          "kind": "wolf",
+          "name": "荒原狼",
+          "path": [
+            4422,
+            4421,
+            4420,
+            4419,
+            4418,
+            4417,
+            4416,
+            4415,
+            4527,
+            4639,
+            4751,
+            4863,
+            4975,
+            5087
+          ],
+          "sea": 0,
+          "site": 5088,
+          "start": 4423
+        },
+        "actual": {
+          "change": [
+            5,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2,
+            -13,
+            -4
+          ],
+          "kind": "wolf",
+          "pos": 5087,
+          "site": 88,
+          "tick": 15
+        }
+      }
+    ],
+    "localizedClicks": 30,
+    "clearedOnLoad": true,
+    "apiCalls": 0,
+    "fixtureSheet": "e63739f87fa42d75e9aaeb056941edfc51193edb8f3b91eca1c338dbf9e539d7"
+  },
+  "ui": {
+    "index.html": "05d320001f83c396e4c1d0f45e989bfcf084fe9c834921ebe376dcba9d82a60d",
+    "locale.js": "e8a0a5447edf23b3fd7d40da7631046bf6ba1f395705cbf7fb57c9492ec76535",
+    "story.js": "634f44046c959920abaa6fa7e4a5ca41692d07aa302a01a115a3fd0cced772fe",
+    "voyage.css": "60750b18b1036b7fa67435f75536c17b8d579282dfc61def2eca78cf6a7253a8",
+    "voyage.js": "31cbff5b428743058222dc713b40c822ff5ca77efa12bc2ef65a371ea3cc0083"
+  },
+  "embedded": true,
+  "bundle": "0134c77fe298c632f6b9d34245adc5f323868e31b454bf35b0f53b197cbb026d",
+  "approval": false,
+  "webview": false,
+  "desktopEngine": true,
+  "tests": {
+    "shore_release.py": "3c7dae6ad773acee7ab8c48b3ec3ca8cad7045add93c27a787933f1cc8c48797",
+    "shore_090.py": "9106d0a497a4fce123291bf08e43f4b7fa04c70de0e0a1ee74006779e00df87f",
+    "shore_090.cjs": "c85f4556177289cfc6713f259ec8ccf1222cd3c59664bee8768ea3dd6a58da3c",
+    "dom.cjs": "d331eb9c76da006d9ab92df29c394e9dca8b162b597f2a1cd2e2bb0f79488cd8",
+    "solve_print.cjs": "ec60785ada2a6aa44a00eef97a7033ce47a1573a871259cae904a7aaa7e011dd",
+    "route_tactics.cjs": "815a5356eddbe4fe97af62a8fb9528066e6fcad5e326e9ed1b22c2d2b22bd95f",
+    "actors.cjs": "c255cf06ba0293b2741027437591638fc2d8c54090da9579a6f646ba872b1b94",
+    "actors_live.py": "73cf5061c2452683ebb35cb70d795c83ca4b3689b67126354cdf64fb345d83ac",
+    "internal/feelings.rs": "2eafb814a9533856df2ccdae170783ff60b2968698306bf6b70e37fb58e2d9a9",
+    "internal/care.rs": "061ed028a00d922c50e5e7d37e5b68e85ec0b9cb4bdaf053c486043b64a114ab",
+    "care_matrix.py": "61c7a42c54cae1ae1510ef29f802e71ae4f245eca954a728fc7bb45ea5468a7c",
+    "care.cjs": "5a9874bbb6c56b3c05ee22e0f2284fb2ed9991563c9f7a15f295b12fe3b0c2f9",
+    "internal/crossing.rs": "91b09bac9df3e85068012f48be16b0528c87d9099e4cb23a5d6b69c1c00c8bef",
+    "internal/council.rs": "0225c5faefd4514d0e995027af2d02d5eedb44642d27458a5b4446e3564e8a52",
+    "internal/balance.rs": "d02274c927348218db872c6599bdb15a5006c3edb14e947a0c0cf396b81c97e5",
+    "climate_balance.py": "2ec3bcfb7c0c815fc26dc687656c7e097508a4b7d6e8c80e3f38e0bf486cfc41",
+    "climate.cjs": "d9c4a884fa8b0c4e54d8f1c3f7fc0c5ffe1d6f38d1ceb36da2bbae09519b21b6",
+    "climate.py": "fbf1712b0fd6b63625106c8d68e9793b418e87ae2957ed92da79a7e4e1c0b1a2",
+    "internal/climate.rs": "b145bc433a9fc096b4d52427544ec091738c7e0148bc3246574c013553ac27f5",
+    "departure.cjs": "4b8e051c49eec724e9a3674e59f344aaa7046caa215e2d7d533ebb24a120d4e5",
+    "departure.py": "c372a78bb719bdb933225c5d6579feebda0f7fa4be8b07291bba7555026f6bbf",
+    "internal/departure.rs": "81fe7fbd7e42246c916666d8ede7a854320d09f5544b77903a178e3a2b5ed0e7",
+    "refresh_090.cjs": "e446ceca3a92d4c4fb057b3cf21d3802b15243df9ce5d5b62ffe33c0c52c91ec",
+    "ui.cjs": "a0312bfbb188ea54060f0a32377041d1d7d36e539eff34f70d813b5f4486a2b5",
+    "desktop-engine.cjs": "24cabd108b737a87648ab43c31d6c3ea70eb8a5d93112aad6c4b0233f0157260",
+    "fair_journey.cjs": "e62be8b2437550e7b4b0897f822266ddbdf94ca8cceb8167b1dfd21037b21d5a"
+  },
+  "climate": {
+    "engine": "1facfcae45759fa80d5045d3c11232c730614cbd39c082ebcbac21d41571acc8",
+    "previous": "f79409775108e8374586d22e2b703a78edf98b84c320ec209639903bca7c43c8",
+    "migratedTick": 811,
+    "seed": 741,
+    "verifiedWindows": 32,
+    "windows": [
+      {
+        "tick": 2,
+        "phase": 0,
+        "storm": false
+      },
+      {
+        "tick": 101,
+        "phase": 0,
+        "storm": true
+      },
+      {
+        "tick": 185,
+        "phase": 0,
+        "storm": false
+      },
+      {
+        "tick": 281,
+        "phase": 0,
+        "storm": false
+      },
+      {
+        "tick": 365,
+        "phase": 0,
+        "storm": true
+      },
+      {
+        "tick": 461,
+        "phase": 0,
+        "storm": false
+      },
+      {
+        "tick": 545,
+        "phase": 0,
+        "storm": false
+      },
+      {
+        "tick": 641,
+        "phase": 0,
+        "storm": false
+      },
+      {
+        "tick": 725,
+        "phase": 1,
+        "storm": false
+      },
+      {
+        "tick": 821,
+        "phase": 1,
+        "storm": false
+      },
+      {
+        "tick": 905,
+        "phase": 1,
+        "storm": false
+      },
+      {
+        "tick": 1001,
+        "phase": 1,
+        "storm": false
+      },
+      {
+        "tick": 1085,
+        "phase": 1,
+        "storm": true
+      },
+      {
+        "tick": 1181,
+        "phase": 1,
+        "storm": true
+      },
+      {
+        "tick": 1265,
+        "phase": 1,
+        "storm": false
+      },
+      {
+        "tick": 1361,
+        "phase": 1,
+        "storm": true
+      },
+      {
+        "tick": 1448,
+        "phase": 2,
+        "storm": false
+      },
+      {
+        "tick": 1541,
+        "phase": 2,
+        "storm": false
+      },
+      {
+        "tick": 1625,
+        "phase": 2,
+        "storm": false
+      },
+      {
+        "tick": 1721,
+        "phase": 2,
+        "storm": false
+      },
+      {
+        "tick": 1805,
+        "phase": 2,
+        "storm": false
+      },
+      {
+        "tick": 1901,
+        "phase": 2,
+        "storm": false
+      },
+      {
+        "tick": 1985,
+        "phase": 2,
+        "storm": false
+      },
+      {
+        "tick": 2081,
+        "phase": 2,
+        "storm": false
+      },
+      {
+        "tick": 2165,
+        "phase": 3,
+        "storm": true
+      },
+      {
+        "tick": 2261,
+        "phase": 3,
+        "storm": false
+      },
+      {
+        "tick": 2345,
+        "phase": 3,
+        "storm": false
+      },
+      {
+        "tick": 2441,
+        "phase": 3,
+        "storm": false
+      },
+      {
+        "tick": 2528,
+        "phase": 3,
+        "storm": false
+      },
+      {
+        "tick": 2612,
+        "phase": 3,
+        "storm": true
+      },
+      {
+        "tick": 2711,
+        "phase": 3,
+        "storm": false
+      },
+      {
+        "tick": 2801,
+        "phase": 3,
+        "storm": false
+      },
+      {
+        "tick": 2897,
+        "phase": 0,
+        "storm": false
+      }
+    ],
+    "cycle": [
+      {
+        "berries": 4,
+        "fish": 3,
+        "grain": 5,
+        "herbs": 2,
+        "index": 0,
+        "storm_percent": 20
+      },
+      {
+        "berries": 3,
+        "fish": 4,
+        "grain": 5,
+        "herbs": 2,
+        "index": 1,
+        "storm_percent": 40
+      },
+      {
+        "berries": 6,
+        "fish": 3,
+        "grain": 7,
+        "herbs": 3,
+        "index": 2,
+        "storm_percent": 10
+      },
+      {
+        "berries": 2,
+        "fish": 2,
+        "grain": 3,
+        "herbs": 1,
+        "index": 3,
+        "storm_percent": 30
+      }
+    ],
+    "receipts": [
+      {
+        "phase": 0,
+        "agent": 1,
+        "receipt": {
+          "change": [
+            0,
+            0,
+            0,
+            2,
+            0,
+            0,
+            0,
+            0,
+            -4
+          ],
+          "kind": "ore",
+          "pos": 5091,
+          "site": 78,
+          "tick": 15
+        }
+      },
+      {
+        "phase": 0,
+        "agent": 2,
+        "receipt": {
+          "change": [
+            0,
+            0,
+            0,
+            0,
+            2,
+            0,
+            0,
+            0,
+            -4
+          ],
+          "kind": "herb",
+          "pos": 5098,
+          "site": 124,
+          "tick": 7
+        }
+      },
+      {
+        "phase": 0,
+        "agent": 0,
+        "receipt": {
+          "change": [
+            2,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            -4
+          ],
+          "kind": "fish",
+          "pos": 6335,
+          "site": 101,
+          "tick": 30
+        }
+      },
+      {
+        "phase": 0,
+        "agent": 2,
+        "receipt": {
+          "change": [
+            0,
+            4,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            -4
+          ],
+          "kind": "food",
+          "pos": 4211,
+          "site": 28,
+          "tick": 214
+        }
+      },
+      {
+        "phase": 1,
+        "agent": 1,
+        "receipt": {
+          "change": [
+            0,
+            0,
+            0,
+            2,
+            0,
+            0,
+            0,
+            0,
+            -4
+          ],
+          "kind": "ore",
+          "pos": 4526,
+          "site": 79,
+          "tick": 727
+        }
+      },
+      {
+        "phase": 1,
+        "agent": 2,
+        "receipt": {
+          "change": [
+            0,
+            0,
+            0,
+            0,
+            2,
+            0,
+            0,
+            0,
+            -4
+          ],
+          "kind": "herb",
+          "pos": 3655,
+          "site": 126,
+          "tick": 730
+        }
+      },
+      {
+        "phase": 1,
+        "agent": 0,
+        "receipt": {
+          "change": [
+            2,
+            4,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            -4
+          ],
+          "kind": "fish",
+          "pos": 4050,
+          "site": 116,
+          "tick": 748
+        }
+      },
+      {
+        "phase": 1,
+        "agent": 1,
+        "receipt": {
+          "change": [
+            2,
+            4,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            -4
+          ],
+          "kind": "fish",
+          "pos": 6335,
+          "site": 101,
+          "tick": 772
+        }
+      },
+      {
+        "phase": 2,
+        "agent": 2,
+        "receipt": {
+          "change": [
+            0,
+            0,
+            0,
+            0,
+            3,
+            0,
+            0,
+            0,
+            -4
+          ],
+          "kind": "herb",
+          "pos": 3097,
+          "site": 138,
+          "tick": 1460
+        }
+      },
+      {
+        "phase": 2,
+        "agent": 0,
+        "receipt": {
+          "change": [
+            0,
+            6,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            -4
+          ],
+          "kind": "food",
+          "pos": 1252,
+          "site": 15,
+          "tick": 1465
+        }
+      },
+      {
+        "phase": 2,
+        "agent": 1,
+        "receipt": {
+          "change": [
+            0,
+            0,
+            0,
+            2,
+            0,
+            0,
+            0,
+            0,
+            -4
+          ],
+          "kind": "ore",
+          "pos": 7699,
+          "site": 84,
+          "tick": 1464
+        }
+      },
+      {
+        "phase": 3,
+        "agent": 0,
+        "receipt": {
+          "change": [
+            0,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            -4
+          ],
+          "kind": "food",
+          "pos": 7756,
+          "site": 32,
+          "tick": 2160
+        }
+      },
+      {
+        "phase": 3,
+        "agent": 1,
+        "receipt": {
+          "change": [
+            0,
+            0,
+            0,
+            2,
+            0,
+            0,
+            0,
+            0,
+            -4
+          ],
+          "kind": "ore",
+          "pos": 5091,
+          "site": 78,
+          "tick": 2160
+        }
+      },
+      {
+        "phase": 3,
+        "agent": 0,
+        "receipt": {
+          "change": [
+            0,
+            0,
+            0,
+            2,
+            0,
+            0,
+            0,
+            0,
+            -4
+          ],
+          "kind": "ore",
+          "pos": 6412,
+          "site": 64,
+          "tick": 2177
+        }
+      },
+      {
+        "phase": 3,
+        "agent": 2,
+        "receipt": {
+          "change": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            -4
+          ],
+          "kind": "herb",
+          "pos": 6143,
+          "site": 131,
+          "tick": 2192
+        }
+      },
+      {
+        "phase": 3,
+        "agent": 2,
+        "receipt": {
+          "change": [
+            0,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            -4
+          ],
+          "kind": "food",
+          "pos": 3964,
+          "site": 31,
+          "tick": 2389
+        }
+      }
+    ],
+    "plans": [
+      {
+        "agent": 1,
+        "tick": 749,
+        "reason": "夏季鱼群靠岸，捕鱼换钱",
+        "kind": "fish"
+      },
+      {
+        "agent": 0,
+        "tick": 1460,
+        "reason": "秋果丰收，采果换钱",
+        "kind": "food"
+      },
+      {
+        "agent": 0,
+        "tick": 2165,
+        "reason": "冬季鱼少，改采铜矿",
+        "kind": "ore"
+      }
+    ],
+    "apiCalls": 0,
+    "images": {
+      "live-0.png": "a00d79e71531fadf6cfd6665e4ab45bac0f275cdcf2c2244437b9904904bcf68",
+      "live-1.png": "e92eeba5ec6200eb4a1825a14ae72c5f23f3defedb1e74e14bcc1b70f063ceaa",
+      "live-2.png": "78f20d7104fa9832292a2d5764257052a10f33862fabe012652c58ecb7cfdf86",
+      "live-3.png": "0397a3616055cded965c3a28c0747822ce9480fb5078e13f2b88ef0bf0b76d64",
+      "snow.png": "4cfa0fed0bc04058b400a23f2ea9253f757af6fdf246f6bc7636cb82f975954c",
+      "year.png": "eb4fb36ae3822eab22ce2d4a7b2a562b841d93cf88abf3259ea86876722e1bfd"
+    },
+    "captures": [
+      {
+        "tick": 2,
+        "storm": false,
+        "terrain": "4975d7ba6b47b194b0db7fc07cf6f5d5dc4779705ad67656b66b1f716fc8ad7f"
+      },
+      {
+        "tick": 725,
+        "storm": false,
+        "terrain": "61d4159aed97f1f78add88abdbd964dcad8a21c6c15df9ec3399b3eefe84cc7b"
+      },
+      {
+        "tick": 1448,
+        "storm": false,
+        "terrain": "3a5eb675e6a3dc2389ad205e0191dd7385157aadaa55f84f45cfc2ec33eb0834"
+      },
+      {
+        "tick": 2165,
+        "storm": true,
+        "terrain": "5c58889b222b7c64b833fcce1a31d5e371b628049e9cd861390317874e41d2d4"
+      }
+    ],
+    "drafts": [
+      {
+        "lang": "zh",
+        "commands": [
+          "PreviewWish",
+          "Edit"
+        ],
+        "goal": "采果",
+        "cancelledUnchanged": true,
+        "blockedFishing": true
+      },
+      {
+        "lang": "en",
+        "commands": [
+          "PreviewWish",
+          "Edit"
+        ],
+        "goal": "采果",
+        "cancelledUnchanged": true,
+        "blockedFishing": true
+      }
+    ],
+    "reduced": true,
+    "comparison": "same position, same hour, weather off, initial crew"
+  },
+  "departure": {
+    "results": [
+      {
+        "lang": "zh",
+        "slot": 1,
+        "labels": [
+          "勇敢 · 赚钱 苇风镇 / 荒原狼 领取猎狼赏金 14 格 · 水路 0 格",
+          "勇敢 · 助人 松针湾 / 月光草 寻找村民需要的药草 · 松针湾一带 47 格 · 水路 1 格 已排除　狩猎 受限或未识别的步骤　1",
+          "谨慎 · 探险 松针湾 / 失落花园 探查古代遗迹 · 失落花园一带 54 格 · 水路 1 格"
+        ],
+        "first": [
+          {
+            "distance": 14,
+            "island": 1,
+            "kind": "wolf",
+            "name": "荒原狼",
+            "path": [
+              4422,
+              4421,
+              4420,
+              4419,
+              4418,
+              4417,
+              4416,
+              4415,
+              4527,
+              4639,
+              4751,
+              4863,
+              4975,
+              5087
+            ],
+            "sea": 0,
+            "site": 5088,
+            "start": 4423
+          },
+          {
+            "distance": 47,
+            "island": 2,
+            "kind": "herb",
+            "name": "月光草",
+            "path": [
+              4315,
+              4203,
+              4091,
+              3979,
+              3867,
+              3755,
+              3643,
+              3531,
+              3419,
+              3307,
+              3195,
+              3083,
+              2971,
+              2970,
+              2969,
+              2968,
+              2967,
+              2966,
+              2965,
+              2964,
+              2963,
+              2962,
+              2961,
+              2960,
+              2959,
+              2958,
+              2957,
+              2956,
+              2955,
+              2954,
+              2953,
+              2952,
+              2840,
+              2728,
+              2727,
+              2726,
+              2614,
+              2613,
+              2501,
+              2500,
+              2499,
+              2498,
+              2497,
+              2496,
+              2495,
+              2494,
+              2493
+            ],
+            "sea": 1,
+            "site": 2494,
+            "start": 4427
+          },
+          {
+            "distance": 54,
+            "island": 2,
+            "kind": "ruin",
+            "name": "失落花园",
+            "path": [
+              4647,
+              4535,
+              4423,
+              4311,
+              4199,
+              4087,
+              3975,
+              3863,
+              3751,
+              3639,
+              3527,
+              3415,
+              3303,
+              3191,
+              3190,
+              3189,
+              3188,
+              3187,
+              3186,
+              3185,
+              3184,
+              3183,
+              3182,
+              3181,
+              3180,
+              3179,
+              3178,
+              3177,
+              3176,
+              3175,
+              3063,
+              3062,
+              3061,
+              3060,
+              3059,
+              3058,
+              3057,
+              3056,
+              3055,
+              3054,
+              3053,
+              3052,
+              3051,
+              3050,
+              3049,
+              3048,
+              3047,
+              3046,
+              3045,
+              3044,
+              3043,
+              3042,
+              3041,
+              3040
+            ],
+            "sea": 1,
+            "site": 3041,
+            "start": 4759
+          }
+        ],
+        "receipt": {
+          "change": [
+            5,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2,
+            -13,
+            -4
+          ],
+          "kind": "wolf",
+          "pos": 5087,
+          "site": 88,
+          "tick": 15
+        },
+        "apiCalls": 0,
+        "previews": 7
+      },
+      {
+        "lang": "en",
+        "slot": 2,
+        "labels": [
+          "Brave · Trade Reedwind / Wolves Taking a wolf bounty 14 tiles · 0 by water",
+          "Brave · Aid Pine Bay / Moonwort Finding herbs for the clinic · Pine Bay area 47 tiles · 1 by water Excluded　Hunt Blocked or unrecognized steps　1",
+          "Cautious · Explore Pine Bay / Lost Garden Exploring ruins · Lost Garden area 54 tiles · 1 by water"
+        ],
+        "first": [
+          {
+            "distance": 14,
+            "island": 1,
+            "kind": "wolf",
+            "name": "荒原狼",
+            "path": [
+              4422,
+              4421,
+              4420,
+              4419,
+              4418,
+              4417,
+              4416,
+              4415,
+              4527,
+              4639,
+              4751,
+              4863,
+              4975,
+              5087
+            ],
+            "sea": 0,
+            "site": 5088,
+            "start": 4423
+          },
+          {
+            "distance": 47,
+            "island": 2,
+            "kind": "herb",
+            "name": "月光草",
+            "path": [
+              4315,
+              4203,
+              4091,
+              3979,
+              3867,
+              3755,
+              3643,
+              3531,
+              3419,
+              3307,
+              3195,
+              3083,
+              2971,
+              2970,
+              2969,
+              2968,
+              2967,
+              2966,
+              2965,
+              2964,
+              2963,
+              2962,
+              2961,
+              2960,
+              2959,
+              2958,
+              2957,
+              2956,
+              2955,
+              2954,
+              2953,
+              2952,
+              2840,
+              2728,
+              2727,
+              2726,
+              2614,
+              2613,
+              2501,
+              2500,
+              2499,
+              2498,
+              2497,
+              2496,
+              2495,
+              2494,
+              2493
+            ],
+            "sea": 1,
+            "site": 2494,
+            "start": 4427
+          },
+          {
+            "distance": 54,
+            "island": 2,
+            "kind": "ruin",
+            "name": "失落花园",
+            "path": [
+              4647,
+              4535,
+              4423,
+              4311,
+              4199,
+              4087,
+              3975,
+              3863,
+              3751,
+              3639,
+              3527,
+              3415,
+              3303,
+              3191,
+              3190,
+              3189,
+              3188,
+              3187,
+              3186,
+              3185,
+              3184,
+              3183,
+              3182,
+              3181,
+              3180,
+              3179,
+              3178,
+              3177,
+              3176,
+              3175,
+              3063,
+              3062,
+              3061,
+              3060,
+              3059,
+              3058,
+              3057,
+              3056,
+              3055,
+              3054,
+              3053,
+              3052,
+              3051,
+              3050,
+              3049,
+              3048,
+              3047,
+              3046,
+              3045,
+              3044,
+              3043,
+              3042,
+              3041,
+              3040
+            ],
+            "sea": 1,
+            "site": 3041,
+            "start": 4759
+          }
+        ],
+        "receipt": {
+          "change": [
+            5,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2,
+            -13,
+            -4
+          ],
+          "kind": "wolf",
+          "pos": 5087,
+          "site": 88,
+          "tick": 15
+        },
+        "apiCalls": 0,
+        "previews": 7
+      }
+    ],
+    "images": {
+      "compare.png": "1b29dc3477a9b9c22d38faad0ab0c0a5f857d8c1bc167a8a7d108cb4455a9926",
+      "route-0.png": "ee1e7b9da52474602e0cbce04c6aef4b5a4d966ddd38f4d81670c22e826533c9",
+      "route-1.png": "41db11330b7e8dd739952e945a84f0b35a973f343f0dab1d807596eb295e85dd",
+      "route-2.png": "a8ff5f4e7b9e767d2a8bf741d6ac14a33d150074a48eb77a2aa6be333fee424f"
+    },
+    "engine": "1facfcae45759fa80d5045d3c11232c730614cbd39c082ebcbac21d41571acc8"
+  },
+  "journeys": [
+    {
+      "lang": "zh",
+      "dock": {
+        "plans": [
+          {
+            "agent": 1,
+            "anxious": true,
+            "bid": true,
+            "nature": "仁慈",
+            "plan": 3,
+            "shares": true,
+            "trust": 4
+          },
+          {
+            "agent": 2,
+            "anxious": true,
+            "bid": false,
+            "nature": "谨慎",
+            "plan": 3,
+            "shares": true,
+            "trust": 0
+          }
+        ],
+        "offers": [
+          "volunteer",
+          "grateful"
+        ],
+        "courier": 2,
+        "before": 0,
+        "kept": true,
+        "after": 6,
+        "word": {
+          "courier": 2,
+          "deadline": 805,
+          "names": [
+            "阿岚",
+            "岩舟"
+          ],
+          "tick": 575
+        }
+      },
+      "fairPlans": 2,
+      "promise": {
+        "arrived": null,
+        "benefit": null,
+        "event": 2,
+        "missed": 1811,
+        "notice": 1081,
+        "order": null,
+        "signed": 0,
+        "via_agent": false
+      },
+      "promiseDue": 15,
+      "sent": 6,
+      "priority": 2,
+      "boards": [
+        {
+          "advisor": null,
+          "automatic": false,
+          "closed": 215,
+          "id": 0,
+          "loss": 0,
+          "moves": [
+            26,
+            5,
+            0,
+            1,
+            2,
+            3,
+            4,
+            9,
+            14
+          ],
+          "opened": 215,
+          "prepared": false,
+          "secured": 6
+        },
+        {
+          "advisor": null,
+          "automatic": false,
+          "closed": 1191,
+          "id": 1,
+          "loss": 0,
+          "moves": [
+            5,
+            0,
+            1,
+            2,
+            7,
+            12,
+            13,
+            18,
+            23,
+            22,
+            23,
+            18,
+            19,
+            14
+          ],
+          "opened": 1191,
+          "prepared": true,
+          "secured": 7
+        },
+        {
+          "advisor": null,
+          "automatic": false,
+          "closed": 1441,
+          "id": 2,
+          "loss": 0,
+          "moves": [
+            15,
+            20,
+            21,
+            22,
+            23,
+            24,
+            19,
+            14
+          ],
+          "opened": 1441,
+          "prepared": true,
+          "secured": 2
+        },
+        {
+          "advisor": null,
+          "automatic": false,
+          "closed": 1706,
+          "id": 3,
+          "loss": 0,
+          "moves": [
+            5,
+            0,
+            1,
+            2,
+            3,
+            4,
+            9,
+            14
+          ],
+          "opened": 1706,
+          "prepared": false,
+          "secured": 2
+        },
+        {
+          "advisor": null,
+          "automatic": false,
+          "closed": 2357,
+          "id": 4,
+          "loss": 0,
+          "moves": [
+            11,
+            12,
+            17,
+            22,
+            21,
+            22,
+            17,
+            12,
+            7,
+            2,
+            7,
+            12,
+            13,
+            14
+          ],
+          "opened": 2357,
+          "prepared": true,
+          "secured": 3
+        }
+      ],
+      "guildChanges": 2,
+      "quests": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "slot": 1,
+      "inspections": 101,
+      "tick": 3025,
+      "events": 24,
+      "surveys": 6,
+      "rescues": [
+        1,
+        1,
+        1
+      ],
+      "ports": 5,
+      "ending": 0,
+      "council": {
+        "available": [
+          true,
+          true,
+          true
+        ],
+        "pick": 0,
+        "queue": 0,
+        "split": false,
+        "voices": [
+          {
+            "choice": 0,
+            "name": "阿岚",
+            "nature": 2,
+            "reasons": [
+              {
+                "id": 2,
+                "kind": "nature",
+                "path": 2,
+                "tick": 0,
+                "weight": 3
+              },
+              {
+                "id": 4,
+                "kind": "delayed",
+                "path": 0,
+                "tick": 1683,
+                "weight": 4
+              },
+              {
+                "id": 22,
+                "kind": "rescued",
+                "path": 1,
+                "tick": 2873,
+                "weight": 2
+              },
+              {
+                "id": 5,
+                "kind": "missed",
+                "path": 0,
+                "tick": 1811,
+                "weight": 2
+              },
+              {
+                "id": 7,
+                "kind": "honored",
+                "path": 1,
+                "tick": 805,
+                "weight": 2
+              }
+            ],
+            "scores": [
+              6,
+              4,
+              3
+            ],
+            "willing": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "choice": 0,
+            "name": "小满",
+            "nature": 3,
+            "reasons": [
+              {
+                "id": 3,
+                "kind": "nature",
+                "path": 1,
+                "tick": 0,
+                "weight": 3
+              },
+              {
+                "id": 5,
+                "kind": "survey",
+                "path": 2,
+                "tick": 2239,
+                "weight": 4
+              },
+              {
+                "id": 22,
+                "kind": "ward_gap",
+                "path": 0,
+                "tick": 2873,
+                "weight": 5
+              }
+            ],
+            "scores": [
+              5,
+              3,
+              4
+            ],
+            "willing": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "choice": 1,
+            "name": "岩舟",
+            "nature": 0,
+            "reasons": [
+              {
+                "id": 0,
+                "kind": "nature",
+                "path": 0,
+                "tick": 0,
+                "weight": 3
+              },
+              {
+                "id": 6,
+                "kind": "survey",
+                "path": 2,
+                "tick": 2502,
+                "weight": 4
+              },
+              {
+                "id": 15,
+                "kind": "rescued",
+                "path": 1,
+                "tick": 1945,
+                "weight": 2
+              },
+              {
+                "id": 7,
+                "kind": "honored",
+                "path": 1,
+                "tick": 805,
+                "weight": 2
+              }
+            ],
+            "scores": [
+              3,
+              4,
+              4
+            ],
+            "willing": [
+              true,
+              true,
+              true
+            ]
+          }
+        ]
+      },
+      "retreat": [
+        false,
+        false
+      ],
+      "actions": 294,
+      "previews": 2,
+      "prints": [
+        {
+          "id": 0,
+          "gear": "rope",
+          "hints": 0,
+          "checks": 2,
+          "ink": 9,
+          "size": 5
+        },
+        {
+          "id": 1,
+          "gear": "lamp",
+          "hints": 0,
+          "checks": 1,
+          "ink": 13,
+          "size": 5
+        },
+        {
+          "id": 2,
+          "gear": "armor",
+          "hints": 0,
+          "checks": 1,
+          "ink": 22,
+          "size": 6
+        },
+        {
+          "id": 3,
+          "gear": "rope",
+          "hints": 0,
+          "checks": 1,
+          "ink": 16,
+          "size": 6
+        },
+        {
+          "id": 4,
+          "gear": "lamp",
+          "hints": 0,
+          "checks": 1,
+          "ink": 34,
+          "size": 7
+        },
+        {
+          "id": 5,
+          "gear": "armor",
+          "hints": 0,
+          "checks": 1,
+          "ink": 29,
+          "size": 7
+        }
+      ],
+      "tactics": [
+        {
+          "event": 17,
+          "actions": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            2,
+            6,
+            1,
+            1,
+            1,
+            1,
+            4,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "won": true,
+          "hits": 0,
+          "bonus": true,
+          "reward": 7
+        },
+        {
+          "event": 23,
+          "actions": [
+            1,
+            4,
+            3,
+            0,
+            0,
+            0,
+            0,
+            1,
+            3,
+            0,
+            2,
+            1,
+            1,
+            2,
+            1,
+            2,
+            1,
+            1,
+            5,
+            0,
+            0
+          ],
+          "won": true,
+          "hits": 0,
+          "bonus": true,
+          "reward": 7
+        }
+      ],
+      "strategyChanges": 2,
+      "drawCalls": 2556991,
+      "apiCalls": 0
+    },
+    {
+      "lang": "en",
+      "dock": {
+        "plans": [
+          {
+            "agent": 1,
+            "anxious": false,
+            "bid": false,
+            "nature": "仁慈",
+            "plan": 0,
+            "shares": true,
+            "trust": 0
+          },
+          {
+            "agent": 2,
+            "anxious": true,
+            "bid": true,
+            "nature": "谨慎",
+            "plan": 1,
+            "shares": true,
+            "trust": 0
+          }
+        ],
+        "offers": [
+          "amends",
+          "ration"
+        ],
+        "courier": 1,
+        "before": 0,
+        "kept": false,
+        "after": -6,
+        "word": {
+          "courier": 1,
+          "deadline": 857,
+          "names": [
+            "Lan",
+            "Man"
+          ],
+          "tick": 627
+        }
+      },
+      "fairPlans": 2,
+      "promise": {
+        "arrived": null,
+        "benefit": null,
+        "event": 2,
+        "missed": 1027,
+        "notice": null,
+        "order": null,
+        "signed": 0,
+        "via_agent": false
+      },
+      "promiseDue": 9,
+      "sent": 8,
+      "priority": 3,
+      "boards": [
+        {
+          "advisor": 0,
+          "automatic": false,
+          "closed": 215,
+          "id": 0,
+          "loss": 0,
+          "moves": [
+            5,
+            0,
+            1,
+            2,
+            3,
+            4,
+            9,
+            14
+          ],
+          "opened": 215,
+          "prepared": true,
+          "secured": 6
+        },
+        {
+          "advisor": 0,
+          "automatic": false,
+          "closed": 1188,
+          "id": 1,
+          "loss": 0,
+          "moves": [
+            5,
+            0,
+            1,
+            2,
+            7,
+            12,
+            13,
+            18,
+            23,
+            22,
+            23,
+            18,
+            19,
+            14
+          ],
+          "opened": 1188,
+          "prepared": true,
+          "secured": 7
+        },
+        {
+          "advisor": 0,
+          "automatic": false,
+          "closed": 1438,
+          "id": 2,
+          "loss": 0,
+          "moves": [
+            15,
+            20,
+            21,
+            22,
+            23,
+            24,
+            19,
+            14
+          ],
+          "opened": 1438,
+          "prepared": true,
+          "secured": 2
+        },
+        {
+          "advisor": null,
+          "automatic": false,
+          "closed": 1703,
+          "id": 3,
+          "loss": 0,
+          "moves": [
+            25
+          ],
+          "opened": 1703,
+          "prepared": true,
+          "secured": 0
+        },
+        {
+          "advisor": 0,
+          "automatic": false,
+          "closed": 2381,
+          "id": 4,
+          "loss": 0,
+          "moves": [
+            5,
+            0,
+            1,
+            2,
+            7,
+            12,
+            13,
+            14
+          ],
+          "opened": 2381,
+          "prepared": false,
+          "secured": 5
+        }
+      ],
+      "guildChanges": 2,
+      "quests": [
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1
+        ]
+      ],
+      "slot": 2,
+      "inspections": 49,
+      "tick": 3002,
+      "events": 24,
+      "surveys": 6,
+      "rescues": [
+        2,
+        2,
+        2
+      ],
+      "ports": 5,
+      "ending": 2,
+      "council": {
+        "available": [
+          true,
+          false,
+          true
+        ],
+        "pick": 0,
+        "queue": 0,
+        "split": false,
+        "voices": [
+          {
+            "choice": 0,
+            "name": "Lan",
+            "nature": 2,
+            "reasons": [
+              {
+                "id": 2,
+                "kind": "nature",
+                "path": 2,
+                "tick": 0,
+                "weight": 3
+              },
+              {
+                "id": 4,
+                "kind": "delayed",
+                "path": 0,
+                "tick": 1670,
+                "weight": 4
+              },
+              {
+                "id": 5,
+                "kind": "missed",
+                "path": 0,
+                "tick": 1027,
+                "weight": 2
+              },
+              {
+                "id": 7,
+                "kind": "broken",
+                "path": 0,
+                "tick": 857,
+                "weight": 2
+              }
+            ],
+            "scores": [
+              8,
+              0,
+              3
+            ],
+            "willing": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "choice": 0,
+            "name": "Man",
+            "nature": 3,
+            "reasons": [
+              {
+                "id": 3,
+                "kind": "nature",
+                "path": 1,
+                "tick": 0,
+                "weight": 3
+              },
+              {
+                "id": 5,
+                "kind": "delayed",
+                "path": 0,
+                "tick": 2368,
+                "weight": 4
+              },
+              {
+                "id": 8,
+                "kind": "village",
+                "path": 0,
+                "tick": 1003,
+                "weight": 2
+              },
+              {
+                "id": 7,
+                "kind": "broken",
+                "path": 0,
+                "tick": 857,
+                "weight": 2
+              }
+            ],
+            "scores": [
+              8,
+              3,
+              0
+            ],
+            "willing": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "choice": 0,
+            "name": "Yan",
+            "nature": 0,
+            "reasons": [
+              {
+                "id": 0,
+                "kind": "nature",
+                "path": 0,
+                "tick": 0,
+                "weight": 3
+              },
+              {
+                "id": 6,
+                "kind": "survey",
+                "path": 2,
+                "tick": 2571,
+                "weight": 4
+              },
+              {
+                "id": 22,
+                "kind": "village",
+                "path": 0,
+                "tick": 2850,
+                "weight": 2
+              }
+            ],
+            "scores": [
+              5,
+              0,
+              4
+            ],
+            "willing": [
+              true,
+              true,
+              true
+            ]
+          }
+        ]
+      },
+      "retreat": [
+        true,
+        true
+      ],
+      "actions": 208,
+      "previews": 2,
+      "prints": [
+        {
+          "id": 0,
+          "gear": "rope",
+          "hints": 1,
+          "checks": 2,
+          "ink": 9,
+          "size": 5
+        },
+        {
+          "id": 1,
+          "gear": "lamp",
+          "hints": 1,
+          "checks": 1,
+          "ink": 13,
+          "size": 5
+        },
+        {
+          "id": 2,
+          "gear": "armor",
+          "hints": 1,
+          "checks": 1,
+          "ink": 22,
+          "size": 6
+        },
+        {
+          "id": 3,
+          "gear": "rope",
+          "hints": 1,
+          "checks": 1,
+          "ink": 16,
+          "size": 6
+        },
+        {
+          "id": 4,
+          "gear": "lamp",
+          "hints": 1,
+          "checks": 1,
+          "ink": 34,
+          "size": 7
+        },
+        {
+          "id": 5,
+          "gear": "armor",
+          "hints": 1,
+          "checks": 1,
+          "ink": 29,
+          "size": 7
+        }
+      ],
+      "tactics": [
+        {
+          "event": 17,
+          "actions": [
+            0,
+            0,
+            0,
+            10
+          ],
+          "won": false,
+          "hits": 0,
+          "bonus": false,
+          "reward": 0
+        },
+        {
+          "event": 23,
+          "actions": [
+            1,
+            4,
+            3,
+            10
+          ],
+          "won": false,
+          "hits": 0,
+          "bonus": false,
+          "reward": 0
+        }
+      ],
+      "strategyChanges": 2,
+      "drawCalls": 2214287,
+      "apiCalls": 0
+    }
+  ]
+}

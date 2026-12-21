@@ -1,0 +1,3 @@
+﻿device,windows,cpu,gpu,ram_gb,webview_runtime,resolution,os_scale,standard_account,clean_setup,launch,single_instance,save,restart_load,offline_campaign,network_record,update,rollback,uninstall,preserved_saves,start_ms,load_ms,capture_tool,capture_interval,median_ms,p95_ms,p99_ms,worst_ms,speed8_response_ms,frame_trace,evidence,defect
+A,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+B,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,

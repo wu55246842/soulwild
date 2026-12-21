@@ -11,7 +11,7 @@ import markdown
 
 ROOT = Path(__file__).resolve().parent
 NAMES = """commercial gameplay agents world economy social storm content experience
-architecture contracts development observation qa release roadmap records agent-frameworks preview rescue planning callings harbors watch guild pledges delivery wishes surveys tactics installation rounds recovery post evidence fair services next travelers departure climate council crossing feelings""".split()
+architecture contracts development observation qa release roadmap records agent-frameworks preview rescue planning callings harbors watch guild pledges delivery wishes surveys tactics installation rounds recovery post evidence fair services next travelers departure climate council crossing feelings care""".split()
 PAGES = {"README.md": "home"}
 PAGES.update({f"{n:02d}-{name}.md": f"ch{n:02d}" for n, name in enumerate(NAMES, 1)})
 
@@ -59,7 +59,7 @@ mark{background:#ffe08b}#results{max-width:1050px;padding-top:20px}#results a{di
 </style></head><body>
 <aside><div class="brand">灵野 <small>SOULWILD / DESIGN + DEV</small></div>
 <input id="query" type="search" placeholder="搜索全文，例如 顺延、E07、预算" aria-label="搜索知识库">
-<div id="count" aria-live="polite">@@COUNT@@ 个专题 · 0.9 开发中</div>
+<div id="count" aria-live="polite">@@COUNT@@ 个专题 · 0.10 开发中</div>
 <nav aria-label="知识库目录">@@NAV@@</nav>
 <p><button id="print">打印全册 / 另存 PDF</button></p></aside>
 <main><div id="results" hidden></div>@@BODY@@</main>
@@ -72,7 +72,7 @@ const rows=pages.flatMap((p,i)=>[...p.querySelectorAll('h1,h2,h3,p,li,tr,pre')].
 function openPage(){
  const target=document.getElementById(location.hash.slice(1));
  const active=target?.closest('article')||pages[0];
- q.value='';res.hidden=true;count.textContent='@@COUNT@@ 个专题 · 0.9 开发中';
+ q.value='';res.hidden=true;count.textContent='@@COUNT@@ 个专题 · 0.10 开发中';
  pages.forEach(p=>p.hidden=p!==active);links.forEach((a,i)=>a.classList.toggle('active',pages[i]===active));
  document.title=active.querySelector('h1').textContent+' · 灵野知识库';
  if(target&&target!==active&&active.contains(target))target.scrollIntoView();
@@ -119,6 +119,8 @@ def render():
                 "field-0100/playtest.html",
                 "field-0100-2/playtest.html",
                 "field-0100-3/playtest.html",
+                "field-0100-4/playtest.html",
+                *(f"qa/care-0100/{name}" for name in ("review.json","decision.json","branches.json","matrix.json","care.html")),
                 *(f"qa/feelings-0100/{name}" for name in ("review.json","rest.json","matrix.json","pair.json","crews.json","mood.html")),
                 *(f"qa/crossing-0100/{name}" for name in ("branches.json","matrix.json","review.json","pier.html")),
                 *(f"qa/council-0100/{name}" for name in ("pair.json","matrix.json","review.json","companions.json","council.html"))

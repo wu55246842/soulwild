@@ -24,6 +24,8 @@ pub enum Stage {
 
 #[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct Rescue {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub consultation: Option<crate::care::Consultation>,
     pub event: u8,
     pub stage: Stage,
     pub scout: usize,
@@ -93,6 +95,10 @@ impl Rescue {
             _ => return false,
         };
         if self.scout != scout
+            || self
+                .consultation
+                .as_ref()
+                .is_some_and(|c| !c.valid(self, v, t))
             || site.island != island
             || site.kind != kind
             || self.bill
@@ -271,6 +277,7 @@ impl Voyage {
         let site = g.map.landmark(island, kind).id;
         head_to(g, i, site, "前往险区");
         self.rescues.as_mut().unwrap().push(Rescue {
+            consultation: None,
             event: e,
             stage: Stage::Approach,
             scout: i,
@@ -391,6 +398,7 @@ impl Voyage {
                 choices.push(json!({"agent":i,"term":term,"enabled":allowed,"eta":eta}));
             }
         }
+        let consultation = self.consultation(g, r, port);
         let escort = self.ledger.herb == 0
             || r.late
             || (g.agents[r.scout].hp < 45
@@ -398,7 +406,8 @@ impl Voyage {
                 && self.ports[port].stock[2] > 0);
         Some(
             json!({"site":g.map.sites[site].name,"port":port,"village":g.map.landmark(port as u8+1,"village").name,
-  "offered":choices,"suggested":if r.stage==Stage::Triage {usize::from(escort)}else{best.1},"medicine":self.ledger.herb>0,
+  "consultation":consultation,
+  "offered":choices,"suggested":if r.stage==Stage::Triage {consultation.as_ref().map_or(usize::from(escort), |c| c.plan(r).0)}else{best.1},"medicine":self.ledger.herb>0,
   "clinic":self.ports[port].clinic,"stock":self.ports[port].stock[2]}),
         )
     }
@@ -425,8 +434,10 @@ impl Voyage {
             r.stage = Stage::Inbound;
             head_to(g, choice, id, "携带救援物资");
         } else if stage == Stage::Triage && choice == 0 && self.ledger.herb > 0 {
+            let note = self.consultation(g, r, self.triage_port(g, r));
             self.ledger.herb -= 1;
             let r = self.rescues.as_mut().unwrap().last_mut().unwrap();
+            r.consultation = note;
             r.treatment = Some(0);
             r.herbs = 1;
             let hp = if r.late { 65 } else { 88 };
@@ -436,7 +447,9 @@ impl Voyage {
             let public = stage == Stage::Signal;
             let k = self.triage_port(g, r);
             let helper = r.helper;
+            let note = self.consultation(g, r, k);
             let r = self.rescues.as_mut().unwrap().last_mut().unwrap();
+            r.consultation = note;
             r.port = Some(k);
             r.treatment = Some(if public { 2 } else { 1 });
             if public {

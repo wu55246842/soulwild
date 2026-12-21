@@ -1606,6 +1606,25 @@ function rescueStage(r) {
     Ward: L("留院休养", "In recovery"),
   }[r.stage];
 }
+function careAdvice(c) {
+  const reasons = {
+    empty:L("队里没有药草，请送医。","We're out of herbs. Escort to the village."),
+    unstocked:L("当地没有备好药的诊所，就地包扎。","No stocked clinic there. Treat here."),
+    urgent:L("伤势重或会合已迟，送往有药的诊所。","Low HP or a late meeting. Head to the stocked clinic."),
+    reserve:L("给候诊者留药，用队伍的药草包扎。","Keep the village supply in reserve. Use a party herb."),
+    last:L("只剩一株随队药草，送医留作应急。","One party herb left. Escort and save it for an emergency."),
+    recover:L("伤员需要休养，趁诊所有药送医。","The patient needs rest. Escort while the clinic has herbs."),
+    fatigue:L("接应者已疲惫，先就地包扎。","Our escort is exhausted. Treat here."),
+    rest:L("伤员体力不足，送医休养。","The patient is tired. Escort to the clinic for rest."),
+    mobile:L("伤势轻，现场处理后继续赶路。","A minor wound. Treat here and keep moving.")
+  };
+  return tr(game.agents[c.doctor].persona.name)+" · "+L("会诊 #","Consult #")+c.tick+" · "+
+    L("第 ","Island ")+(c.port+1)+L(" 岛","")+" · HP "+c.hp+
+    L(" · 伤员体力 "," · Patient energy ")+c.energy+L(" · 接应者体力 "," · Escort energy ")+c.escort_energy+
+    L(" · 候诊 "," · Waiting ")+c.queue+L(" · 港口药草 "," · Port herbs ")+c.stock+
+    (c.clinic?"":L("（无诊所）"," (no clinic)"))+L(" · 队伍药草 "," · Party herbs ")+c.party+
+    "　"+reasons[c.advice];
+}
 function rescueResult(r) {
   return [
     game.agents[r.scout].persona.name +
@@ -1630,6 +1649,7 @@ function rescueResult(r) {
       : "",
     r.food ? L("口粮 −1", "Ration −1") : "",
     L("完成 #", "Finished #") + r.finished,
+    r.consultation ? careAdvice(r.consultation) : "",
   ]
     .filter(Boolean)
     .join(" · ");
@@ -1752,6 +1772,12 @@ function rescueCard(v, r) {
       3,
     );
   } else if (r.stage === "Triage") {
+    if(info.consultation) {
+      const consult=div("insight careNote",
+        node("b",careAdvice(info.consultation)),
+        node("small",L("你可以改选。护送按抵达时库存结算。","You can choose either available option. Escort uses stock on arrival.")));
+      page.append(consult);
+    }
     page.append(
       node(
         "p",
@@ -2791,6 +2817,8 @@ function councilPanel(v, c) {
     card.append(summary);
     const lines = {
       nature:L("我的性格倾向","My inclination"),
+      mobile_care:L("那次轻伤在路上就处理好了。我愿带药远行。","We treated a minor injury in the field. I'll carry herbs on a longer journey."),
+      ward_gap:L("上次送医时没用上药。我想守好沿岸的救护线。","There was no treatment on arrival. I want better care along the coast."),
       survey:L("我赶上了潮窗，想去更远的地方。","I made the tide. I want to go farther."),
       delayed:L("我错过了潮窗，想先守好航线。","I missed the tide. Let's secure our routes first."),
       late:L("救援来迟了。沿岸还需要更多灯火。","Help came late. Our shores need more beacons."),
