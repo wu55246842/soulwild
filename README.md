@@ -6,7 +6,7 @@
 
 ## Windows x64 桌面试玩
 
-**0.10.0-preview.1**　先退出游戏并备份 %LOCALAPPDATA%\Soulwild\saves。解压本地 dist/Soulwild-0.10.0-preview.1.zip 到新目录，双击 Soulwild.exe。空槽选「新旅程」，开启完整旅程主动模式。第 24 幕可展开三人的姓名查看议事依据。详见[灯下议事](knowledge_base/42-council.md)、[两种路线对照](knowledge_base/qa/council-0100/council.html)和[本版现场表](knowledge_base/field-0100/playtest.html)。
+**0.10.0-preview.2**　退出游戏并备份 %LOCALAPPDATA%\Soulwild\saves。将本地 dist/Soulwild-0.10.0-preview.2.zip 解压到独立目录，双击 Soulwild.exe。空槽选择完整旅程主动模式。在第 6 幕听两位送货人的建议，第 7 幕试排航次，第 8 幕查看风暴结果。详见[码头之约](knowledge_base/43-crossing.md)、[航次对照](knowledge_base/qa/crossing-0100/pier.html)和[现场表](knowledge_base/field-0100-2/playtest.html)。
 
 ### 历史版本 0.8.9
 

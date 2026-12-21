@@ -1713,6 +1713,8 @@ function rescueCard(v, r) {
       empty: L("缺少口粮", "No rations"),
       ration: L("需要口粮 ×1", "Costs 1 ration"),
       favor: L("愿意还人情", "Will repay a favor"),
+      grateful: L("记得守约，主动接应","Repaying your promise · no ration"),
+      amends: L("领队愿弥补失约，及时会合并完成救援可和解","Guide offers amends · meet in time and finish the rescue"),
       volunteer: L("自愿帮忙", "Volunteers"),
     };
     page.append(
@@ -2428,6 +2430,68 @@ function watchCard(v, w) {
   page.append(btn(L("撤离", "Withdraw"), () => move(25), "watchLeave"));
   if (!v.auto) cells.find((c) => !c.disabled)?.focus?.({ preventScroll: true });
 }
+const boatLabels = () => [L("药箱先行","Medicine first"), L("灯芯先行","Wick first"),
+  L("协商","Negotiate"), L("双船","Two boats")];
+function wordStatus(v) {
+  const w = v.word, talk = game.crossingTalk;
+  if (!w || !talk) return;
+  const cargoName = w.courier===1 ? L("药箱","medicine") : L("灯芯","wick");
+  const names = w.names.map(tr);
+  const result = talk.mended != null ? L("曾误期，领队及时接应，信任 +8","Late, then rescued by the guide. Trust +8 after rescue")
+    : talk.kept == null ? L("等候风暴结算","Awaiting the storm")
+    : talk.kept ? L("按时抵达，信任 +6","On time · Trust +6") : L("错过风暴期限，信任 −6","Missed the storm deadline · Trust −6");
+  const text = talk.mended!=null ? L("我没忘记那次迟到。可我发出信号时，你真的来了。","I remember the delay. I also remember who came when I called.")
+    : talk.kept===true ? L("你守住了承诺。若有人遇险，我愿意出力。","You kept your word. I'll help if someone is in danger.")
+    : talk.kept===false ? L("说好的时间已经过了。我会记得。","The hour passed without us. I won't forget.")
+    : L("我会记得你答应的时间。","I'll hold you to that deadline.");
+  page.append(div("wordReceipt",
+    node("small",L("码头之约","Dockside promise")+" · E06 #"+w.tick+"　"+names[0]+" → "+names[1]),
+    node("b",cargoName+" · "+result),
+    node("span",names[1]+L("　「","　“")+text+L("」","”")),
+    node("small",(w.deadline==null ? L("分船后核对抵达时间。","Arrival is checked after dispatch.") :
+      L("期限 #","Due #")+w.deadline+"　"+L("预计抵达 #","ETA #")+v.fleet.eta[w.courier-1])+
+      (talk.mended!=null ? L("　失约 −6，补救 #","　Breach −6 · Rescue #")+talk.mended : "")),
+    node("small",L("当前对领队信任 ","Current trust in guide ")+v.people[w.courier].trust[0])));
+}
+function dockVoices(v, inspect) {
+  const talk=game.crossingTalk;
+  if (!talk?.voices.length) return;
+  const board=div("dockVoices"), prompt=div("dockChoice");
+  const epoch=game.generation;
+  let sending=false;
+  for (const x of talk.voices) {
+    const i=x.agent, who=tr(game.agents[i].persona.name), med=i===1;
+    const cargoName=med ? L("药箱","medicine") : L("灯芯","wick");
+    const plea=med ? (x.bid ? L("我答应过林医师。那孩子还在等药。","I gave Dr Lin my word. The child is waiting.")
+      : L("天一黑，病人就得再熬一夜。","After dark the patients face another night."))
+      : (x.bid ? L("铜都赊来了，可不能让航灯熄灭。","We borrowed copper. We can't let the beacon go dark.")
+        : L("风暴一到，暗礁前就只剩这盏灯。","When the storm hits, that light is all the ships have."));
+    const opinion=x.plan===3 ? L("用掉备用船，谁都不用等。","Use the skiff. Nobody has to wait.")
+      : x.plan===2 ? L("按约定协商，我愿意听听对方的理由。","Let's negotiate. I'll hear the other courier out.")
+      : med ? L("快船请留给药箱。","Save the fast boat for the medicine.") : L("先送灯芯，别让商船绕航。","Take the wick first. Spare the convoy a detour.");
+    const card=div("dockVoice",node("strong",who+" · "+cargoName),
+      node("small",tr(x.nature)+" · "+(x.anxious?L("担忧","Worried"):L("沉着","Steady"))+" · "+L("对领队信任 ","Trust in guide ")+x.trust),
+      node("span",plea+" "+opinion));
+    card.style.setProperty("--member",colors[i]);
+    if (inspect) card.append(btn(L("试排 · ","Preview · ")+boatLabels()[x.plan],()=>inspect(x.plan),"dockPreview"));
+    if (talk.canSign) card.append(btn(L("考虑答应","Consider promising ")+who,()=>{
+      if(sending)return;
+      const commit=btn(L("确认向","Give my word to ")+who+L("承诺",""),async()=>{
+        if(sending || game.generation!==epoch || game.voyage?.id!==v.id || !game.crossingTalk?.canSign)return;
+        sending=true;commit.disabled=true;
+        const ok=await command({action:"GiveWord",instance:v.id,generation:epoch,revision:v.revision,courier:i});
+        if(!ok){sending=false;commit.disabled=false;await poll();}
+      },"wordCommit");
+      prompt.replaceChildren(node("strong",L("保证","Promise to deliver the ")+cargoName+L("在风暴前抵达"," by the storm")),
+        node("small",L("只能向一人承诺，确认后不能撤回。准时信任 +6，迟到 −6。下幕仍可自由分船。",
+          "One binding promise. On time +6 trust, late −6. You still choose the boat next scene.")),
+        div("actions",commit,btn(L("取消","Cancel"),()=>{if(!sending)prompt.replaceChildren();},"wordCancel")));
+    },"wordConsider"));
+    board.append(card);
+  }
+  page.append(node("b",L("码头上的两种声音","Two voices on the pier")),board,prompt);
+  if(talk.canSign)page.append(node("small",L("承诺可选。直接处理下方账目就不作保证。","Optional. Settle the ledger below to continue without a promise.")));
+}
 function crossingBoard(v) {
   const labels = [L("药箱先行","Medicine"), L("灯芯先行","Wick"),
     L("协商","Negotiate"), L("双船","Two boats")];
@@ -2460,13 +2524,20 @@ function crossingBoard(v) {
       : i===3 ? L("消耗一艘备用船。","Uses one skiff.")
       : L("直接指定，不增减人情。","Direct order. Favors unchanged.");
     view.append(node("strong",account));
+    if(v.word && enabled){
+      const kept=p.on_time[v.word.courier-1];
+      view.append(node("strong",tr(v.word.names[1])+" · "+(kept
+        ? L("预计兑现，信任 +6","Expected on time · Trust +6")
+        : L("预计失约，信任 −6","Expected late · Trust −6"))));
+    }
     if(!enabled) view.append(node("small",i===3&&!v.boats ? L("没有可用的备用船。","No spare skiff.") :
       L("需备齐物资　","Supplies needed　")+cargo(cost)));
   }
   picks.append(...routes);
   card.append(node("b", L("试排航次 · 风暴 #","Compare sailings · Storm #")+game.options[0].crossing.deadline),
     node("small",L("切换预演不消耗物资。在下方正式下令。","Preview freely. Give the actual order below.")), picks,view);
-  inspect(2);
+  dockVoices(v, inspect);
+  inspect(v.word ? game.recommended : 2);
   page.append(card);
 }
 function visitKit(i) {
@@ -2728,6 +2799,9 @@ function councilPanel(v, c) {
       helped:L("我把同伴带了回来。下次也要有人去接应。","I brought a friend home. Everyone deserves that chance."),
       kept:L("我的承诺有了回响，五岛可以彼此托付。","My promise paid off. The islands can count on one another."),
       missed:L("我曾误了约定，想先把航路修好。","I missed a promise. I'd put the routes in order first."),
+      honored:L("码头的承诺兑现了，互助值得信赖。","We kept our word at the pier. A pact can work."),
+      broken:L("那晚我们误了期，先把航线守好。","We missed our deadline that night. Secure the routes first."),
+      reconciled:L("虽然误了期，后来领队赶上了营救。","We missed the crossing, but the guide reached the rescue in time."),
       queue:L("有一港候诊人数达到 ","The longest clinic queue was ")+c.queue+L(" 人，岸上需要人手。",". We need hands ashore.")
     };
     for (const r of voice.reasons) {
@@ -2947,6 +3021,8 @@ function scene(v) {
       (v.dock ? L("船坞就绪", "Dock ready") : L("无船坞", "No dock")),
   };
   if (callbacks[e]) page.append(div("insight", callbacks[e]()));
+  if (e===6 && v.waiting) dockVoices(v);
+  if (e>=6 && e<=8 && v.word) wordStatus(v);
   if (v.pledges)
     for (const [id, t] of game.threads.entries()) {
       const r = v.pledges.entries[id];
@@ -3065,6 +3141,9 @@ function scene(v) {
       "choice",
     );
     if (cargo(cost)) pick.append(node("small", cargo(cost)));
+    if(e===7 && enabled && v.word && game.options[i].crossing)
+      pick.append(node("small",game.options[i].crossing.on_time[v.word.courier-1]?
+        L("兑现 +6","Keep +6"):L("失约 −6","Break −6")));
     if (v.auto && game.recommended === i)
       pick.append(node("small", L("自动计划", "Planned")));
     pick.disabled = !enabled;
@@ -4514,6 +4593,7 @@ function promiseDetail(card, v, t, id, person) {
   card.append(lines);
 }
 function people(v) {
+  if (v.word) wordStatus(v);
   if (v.callings && game.milestones) {
     page.append(
       node("h3", L("三个人的心愿", "Personal quests")),
@@ -5018,6 +5098,7 @@ function journalUpdate() {
     JSON.stringify([
       game.rounds ? [game.generation,game.rounds] : null,
       game.council,
+      game.crossingTalk, v.word,
       game.post ? [game.generation,game.post,v.mail] : null,
       game.fair ? [game.generation, game.fair, v.fair, game.speed] : null,
       game.service ? [game.service,v.surplus,game.speed===0?game.tick:Math.floor(game.tick/12)] : null,

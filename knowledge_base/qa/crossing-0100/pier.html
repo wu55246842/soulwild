@@ -1,0 +1,44 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>码头之约 · 灵野</title>
+<style>
+*{box-sizing:border-box}body{background:#112a2e;color:#f1efe0;font:16px/1.7 system-ui,sans-serif;margin:auto;max-width:840px;padding:40px 18px 70px}
+h1{font-size:clamp(28px,5vw,48px);margin:8px 0;line-height:1.28}p{color:#c4d8d3}small{color:#9bdad0}h2{font-size:1.27em;margin:0}
+a,strong{color:#fbd596}a{margin-right:14px}label{cursor:pointer;display:inline-block;border:1px solid #729e94;padding:7px 14px;margin:5px 5px 5px 0;border-radius:7px}
+input{opacity:0;position:absolute}input:checked+label{background:#ffdc99;color:#163537}input:focus-visible+label{outline:3px solid white}
+section,article{padding:20px;margin:16px 0;border:1px solid #426360;background:#183837;border-radius:13px}section{display:none}
+#b0:checked~.s0,#b1:checked~.s1,#b2:checked~.s2,#b3:checked~.s3{display:block}
+.track{margin:16px 0 0}.ruler{position:relative;color:#f6dca7;font-size:.88em}.ruler span{position:absolute;left:75%;transform:translateX(-50%);white-space:nowrap}
+.bar{background:#0e2429;height:14px;border-radius:5px;position:relative;margin:10px 0}.bar div{height:100%;background:#76cfc2;border-radius:5px}.track:last-child .bar div{background:#efb169}
+.bar:before{content:"";position:absolute;top:-5px;bottom:-5px;left:75%;width:2px;background:white}
+li{padding:5px 0}footer{font-size:.9em;color:#aed1c9}
+</style><main><small>SOULWILD　/　E06 — E08　/　0.10.0-preview.2</small>
+<h1>一艘快船，两份托付</h1>
+<p>选一种分船方案，看看哪件货能准时到。白线标出风暴抵达的时间。两条信任记录来自分开的测试，每次只能向一人承诺。</p><input type="radio" id="b0" name="plan" ><label for="b0">药箱先行</label><input type="radio" id="b1" name="plan" checked><label for="b1">灯芯先行</label><input type="radio" id="b2" name="plan" ><label for="b2">让旅人协商</label><input type="radio" id="b3" name="plan" ><label for="b3">双船分运</label><section class="s0"><h2>药箱先行</h2><p>让药箱搭上快船。灯芯走慢船，商队绕航。</p>
+    <div class="ruler">出发 #850 <span>风暴 #940</span></div><div class="track"><b>药箱　#890</b>　提前 50 步
+        <div class="bar"><div style="width:33.33%"></div></div>
+        <small>如果只向这名旅人承诺</small><br><strong>守约　+6</strong>　信任 4 → 10</div><div class="track"><b>灯芯　#965</b>　迟到 25 步
+        <div class="bar"><div style="width:95.83%"></div></div>
+        <small>如果只向这名旅人承诺</small><br><strong>失约　−6</strong>　信任 0 → -6</div></section><section class="s1"><h2>灯芯先行</h2><p>灯芯先到，药箱迟到，诊所新增三名病人。</p>
+    <div class="ruler">出发 #850 <span>风暴 #940</span></div><div class="track"><b>药箱　#965</b>　迟到 25 步
+        <div class="bar"><div style="width:95.83%"></div></div>
+        <small>如果只向这名旅人承诺</small><br><strong>失约　−6</strong>　信任 4 → -2</div><div class="track"><b>灯芯　#890</b>　提前 50 步
+        <div class="bar"><div style="width:33.33%"></div></div>
+        <small>如果只向这名旅人承诺</small><br><strong>守约　+6</strong>　信任 0 → 6</div></section><section class="s2"><h2>让旅人协商</h2><p>这次协商让药箱先行，送药人欠送灯芯的同伴一次人情。</p>
+    <div class="ruler">出发 #850 <span>风暴 #940</span></div><div class="track"><b>药箱　#890</b>　提前 50 步
+        <div class="bar"><div style="width:33.33%"></div></div>
+        <small>如果只向这名旅人承诺</small><br><strong>守约　+6</strong>　信任 4 → 10</div><div class="track"><b>灯芯　#965</b>　迟到 25 步
+        <div class="bar"><div style="width:95.83%"></div></div>
+        <small>如果只向这名旅人承诺</small><br><strong>失约　−6</strong>　信任 0 → -6</div></section><section class="s3"><h2>双船分运</h2><p>用掉一艘备用渔船，两件货物都赶在风暴前抵达。</p>
+    <div class="ruler">出发 #850 <span>风暴 #940</span></div><div class="track"><b>药箱　#890</b>　提前 50 步
+        <div class="bar"><div style="width:33.33%"></div></div>
+        <small>如果只向这名旅人承诺</small><br><strong>守约　+6</strong>　信任 4 → 10</div><div class="track"><b>灯芯　#915</b>　提前 25 步
+        <div class="bar"><div style="width:54.17%"></div></div>
+        <small>如果只向这名旅人承诺</small><br><strong>守约　+6</strong>　信任 0 → 6</div></section><article><small>WINDOWS　/　旧档第 710 步　/　种子 741</small>
+<h2>答应送药，却把快船给了灯芯</h2>
+<p>同样让灯芯先行，没有承诺时，送药人对领队的信任维持在 4。有了承诺，这段经历会改变两人的关系。</p>
+<ol><li>第 940 步，风暴到达。药箱仍在途中，信任 <strong>4 → -2</strong>。</li>
+<li>第 1062 步，送药人受伤求救。领队不要求额外口粮，第 1107 步会合，比期限早 115 步。</li>
+<li>第 1136 步，治疗结束，信任恢复到 <strong>6</strong>。失约仍有记录。</li></ol>
+<p>如果当时用备用船分运，送药人信任会升至 10。如果只答应送灯芯且让灯芯先行，送灯芯的旅人信任会升至 6。</p></article>
+<footer>上方八条航线记录来自 Rust 测试。下方四个分支来自游戏包内引擎。此页只读，不连接游戏或模型。<p>
+<a href="branches.json">分支记录</a><a href="review.json">双语旅程</a><a href="matrix.json">72 局回归</a></p></footer></main></html>

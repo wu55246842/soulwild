@@ -10,13 +10,15 @@ os.chdir(root)
 os.environ.pop('OPENROUTER_API_KEY',None)
 os.environ.update(CARGO_BUILD_JOBS='1',RUST_MIN_STACK='33554432',DOTNET_PROCESSOR_COUNT='1',
                   TOKIO_WORKER_THREADS='1',RUST_TEST_THREADS='1',DOTNET_CLI_TELEMETRY_OPTOUT='1')
-council='--council' in sys.argv[1:]
+crossing='--crossing' in sys.argv[1:]
+council=crossing or '--council' in sys.argv[1:]
 climate=council or '--climate' in sys.argv[1:]
 departure=climate or '--departure' in sys.argv[1:]
 actors=departure or '--actors' in sys.argv[1:]
 version='0.9.0-preview.3' if departure else '0.9.0-preview.2' if actors else '0.9.0-preview.1'
 if climate:version='0.9.0-preview.4'
 if council:version='0.10.0-preview.1'
+if crossing:version='0.10.0-preview.2'
 title='Soulwild-'+version
 dest=root/'dist'/(title+'.zip')
 old=root/'dist/Soulwild-0.8.9-preview.zip'
@@ -63,6 +65,7 @@ def build():
         if climate:guide='PLAY-090-4.txt'
         play.insert(6,(root/'knowledge_base'/guide).read_text(encoding='utf8'))
         if council:play.insert(6,(root/'knowledge_base/PLAY-0100.txt').read_text(encoding='utf8'))
+        if crossing:play.insert(6,(root/'knowledge_base/PLAY-0100-2.txt').read_text(encoding='utf8'))
         files={'Soulwild.exe':launcher.read_bytes(),'Engine.exe':engine.read_bytes(),
                'PLAY.txt':('\n'.join(play)+'\n').encode(),'ThirdParty.txt':notice,'LICENSE.txt':(root/'LICENSE').read_bytes()}
         assert before==source()
@@ -76,7 +79,7 @@ def build():
         check(dest)
 
 if __name__=='__main__':
-    if actors:sys.argv.remove('--council' if council else '--climate' if climate else '--departure' if departure else '--actors')
+    if actors:sys.argv.remove('--crossing' if crossing else '--council' if council else '--climate' if climate else '--departure' if departure else '--actors')
     if sys.argv[1:]==['--verify']:check(dest)
     elif not sys.argv[1:]:build()
     else:raise SystemExit('Use --verify or no arguments')

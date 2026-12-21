@@ -1,0 +1,449 @@
+{
+  "engine": "f56d6d554befebe8784e58e7a4f3204ecea291269e5601dbc3bb7be432ab51d8",
+  "previous": "c3d973cc97ffa6aa18817bb10c010d4499e54763d554a8a623f677eda2aa1bb8",
+  "tick": 710,
+  "seed": 741,
+  "checkpoint": "922291f64b7eacd4a746549adee26aa8674ab8381045536681029a068253c85f",
+  "runs": [
+    {
+      "courier": null,
+      "choice": 1,
+      "storm": 940,
+      "eta": [
+        965,
+        890
+      ],
+      "onTime": [
+        false,
+        true
+      ],
+      "before": [
+        0,
+        4,
+        0
+      ],
+      "after": [
+        0,
+        4,
+        0
+      ]
+    },
+    {
+      "courier": 1,
+      "choice": 1,
+      "storm": 940,
+      "eta": [
+        965,
+        890
+      ],
+      "onTime": [
+        false,
+        true
+      ],
+      "before": [
+        0,
+        4,
+        0
+      ],
+      "after": [
+        0,
+        -2,
+        0
+      ],
+      "rescue": {
+        "bill": 0,
+        "deadline": 1222,
+        "event": 8,
+        "finished": 1136,
+        "food": 0,
+        "helper": 0,
+        "herbs": 1,
+        "hp_after": 100,
+        "injury": 24,
+        "late": false,
+        "port": 0,
+        "reached": 1107,
+        "repaid": false,
+        "scout": 1,
+        "signal": 1062,
+        "site": 3870,
+        "stage": "Done",
+        "started": 1000,
+        "treatment": 1,
+        "ward_until": 1136
+      },
+      "restored": 6
+    },
+    {
+      "courier": 2,
+      "choice": 1,
+      "storm": 940,
+      "eta": [
+        965,
+        890
+      ],
+      "onTime": [
+        false,
+        true
+      ],
+      "before": [
+        0,
+        4,
+        0
+      ],
+      "after": [
+        0,
+        4,
+        6
+      ]
+    },
+    {
+      "courier": 1,
+      "choice": 3,
+      "storm": 940,
+      "eta": [
+        890,
+        915
+      ],
+      "onTime": [
+        true,
+        true
+      ],
+      "before": [
+        0,
+        4,
+        0
+      ],
+      "after": [
+        0,
+        10,
+        0
+      ]
+    }
+  ],
+  "reloaded": true,
+  "staleRejected": true,
+  "testBinary": "dbeaafe7dd14c9073f32e8c5bef931827ce1f73ce55fcda0c8cb0494587a7c05",
+  "routes": [
+    {
+      "after": 10,
+      "before": 4,
+      "courier": 1,
+      "cutoff": 940,
+      "fleet": {
+        "cargo": {
+          "food": 0,
+          "gold": 0,
+          "herb": 0,
+          "ore": 0,
+          "wood": 0
+        },
+        "delivered": [
+          true,
+          true
+        ],
+        "depart": 850,
+        "eta": [
+          890,
+          965
+        ],
+        "lengths": [
+          49,
+          11
+        ],
+        "on_time": [
+          true,
+          false
+        ],
+        "scores": [
+          6,
+          6
+        ],
+        "winner": 0,
+        "yielded": false
+      },
+      "kept": true,
+      "route": 0
+    },
+    {
+      "after": -2,
+      "before": 4,
+      "courier": 1,
+      "cutoff": 940,
+      "fleet": {
+        "cargo": {
+          "food": 0,
+          "gold": 0,
+          "herb": 0,
+          "ore": 0,
+          "wood": 0
+        },
+        "delivered": [
+          true,
+          true
+        ],
+        "depart": 850,
+        "eta": [
+          965,
+          890
+        ],
+        "lengths": [
+          49,
+          11
+        ],
+        "on_time": [
+          false,
+          true
+        ],
+        "scores": [
+          6,
+          6
+        ],
+        "winner": 1,
+        "yielded": false
+      },
+      "kept": false,
+      "route": 1
+    },
+    {
+      "after": 10,
+      "before": 4,
+      "courier": 1,
+      "cutoff": 940,
+      "fleet": {
+        "cargo": {
+          "food": 0,
+          "gold": 0,
+          "herb": 0,
+          "ore": 0,
+          "wood": 0
+        },
+        "delivered": [
+          true,
+          true
+        ],
+        "depart": 850,
+        "eta": [
+          890,
+          965
+        ],
+        "lengths": [
+          49,
+          11
+        ],
+        "on_time": [
+          true,
+          false
+        ],
+        "scores": [
+          6,
+          6
+        ],
+        "winner": 0,
+        "yielded": true
+      },
+      "kept": true,
+      "route": 2
+    },
+    {
+      "after": 10,
+      "before": 4,
+      "courier": 1,
+      "cutoff": 940,
+      "fleet": {
+        "cargo": {
+          "food": 0,
+          "gold": 0,
+          "herb": 0,
+          "ore": 0,
+          "wood": 0
+        },
+        "delivered": [
+          true,
+          true
+        ],
+        "depart": 850,
+        "eta": [
+          890,
+          915
+        ],
+        "lengths": [
+          49,
+          11
+        ],
+        "on_time": [
+          true,
+          true
+        ],
+        "scores": [
+          6,
+          6
+        ],
+        "winner": 0,
+        "yielded": false
+      },
+      "kept": true,
+      "route": 3
+    },
+    {
+      "after": -6,
+      "before": 0,
+      "courier": 2,
+      "cutoff": 940,
+      "fleet": {
+        "cargo": {
+          "food": 0,
+          "gold": 0,
+          "herb": 0,
+          "ore": 0,
+          "wood": 0
+        },
+        "delivered": [
+          true,
+          true
+        ],
+        "depart": 850,
+        "eta": [
+          890,
+          965
+        ],
+        "lengths": [
+          49,
+          11
+        ],
+        "on_time": [
+          true,
+          false
+        ],
+        "scores": [
+          6,
+          6
+        ],
+        "winner": 0,
+        "yielded": false
+      },
+      "kept": false,
+      "route": 0
+    },
+    {
+      "after": 6,
+      "before": 0,
+      "courier": 2,
+      "cutoff": 940,
+      "fleet": {
+        "cargo": {
+          "food": 0,
+          "gold": 0,
+          "herb": 0,
+          "ore": 0,
+          "wood": 0
+        },
+        "delivered": [
+          true,
+          true
+        ],
+        "depart": 850,
+        "eta": [
+          965,
+          890
+        ],
+        "lengths": [
+          49,
+          11
+        ],
+        "on_time": [
+          false,
+          true
+        ],
+        "scores": [
+          6,
+          6
+        ],
+        "winner": 1,
+        "yielded": false
+      },
+      "kept": true,
+      "route": 1
+    },
+    {
+      "after": -6,
+      "before": 0,
+      "courier": 2,
+      "cutoff": 940,
+      "fleet": {
+        "cargo": {
+          "food": 0,
+          "gold": 0,
+          "herb": 0,
+          "ore": 0,
+          "wood": 0
+        },
+        "delivered": [
+          true,
+          true
+        ],
+        "depart": 850,
+        "eta": [
+          890,
+          965
+        ],
+        "lengths": [
+          49,
+          11
+        ],
+        "on_time": [
+          true,
+          false
+        ],
+        "scores": [
+          6,
+          6
+        ],
+        "winner": 0,
+        "yielded": true
+      },
+      "kept": false,
+      "route": 2
+    },
+    {
+      "after": 6,
+      "before": 0,
+      "courier": 2,
+      "cutoff": 940,
+      "fleet": {
+        "cargo": {
+          "food": 0,
+          "gold": 0,
+          "herb": 0,
+          "ore": 0,
+          "wood": 0
+        },
+        "delivered": [
+          true,
+          true
+        ],
+        "depart": 850,
+        "eta": [
+          890,
+          915
+        ],
+        "lengths": [
+          49,
+          11
+        ],
+        "on_time": [
+          true,
+          true
+        ],
+        "scores": [
+          6,
+          6
+        ],
+        "winner": 0,
+        "yielded": false
+      },
+      "kept": true,
+      "route": 3
+    }
+  ]
+}

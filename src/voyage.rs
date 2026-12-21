@@ -142,6 +142,8 @@ pub struct Fleet {
 }
 #[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct Voyage {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub word: Option<crate::crossing::Word>,
     #[serde(default,skip_serializing_if = "Option::is_none")]
     pub minutes: Option<crate::council::Snapshot>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -214,6 +216,7 @@ impl Voyage {
     pub fn new(id: String, auto: bool, difficulty: u8) -> Self {
         Self {
             minutes: None,
+            word: None,
             mail: Vec::new(),
             surplus: None,
             fair: None,
@@ -273,6 +276,7 @@ impl Voyage {
     }
     pub fn valid(&self, g: &Game) -> bool {
         self.history.len() <= 24
+            && self.word.as_ref().map_or(true, |w| w.valid(self, g))
             && self.minutes.as_ref().map_or(true, |m| m.valid(self))
             && self.surplus.as_ref().map_or(true, |s| s.valid(self, g))
             && self.fair.as_ref().map_or(true, |f| f.valid(self, g))
@@ -416,6 +420,7 @@ impl Voyage {
             "\n亲历事件编号 {:?}。对同伴的信任 {:?}。所欠人情 {:?}。",
             person.facts, person.trust, person.favor
         );
+        facts.push_str(&self.word_recall(i));
         if let Some(f) = &self.fleet {
             if f.yielded
                 && person.facts.contains(&7)
@@ -920,7 +925,7 @@ impl Voyage {
         self.begin_watch(g, e);
         true
     }
-    fn boat_plan(&self, c: u8, depart: u64) -> Fleet {
+    pub(crate) fn boat_plan(&self, c: u8, depart: u64) -> Fleet {
         let scores = [
             3 + if self.choice(2) == Some(0) { 3 } else { 0 },
             3 + if self.choice(6) == Some(1) { 3 } else { 0 },
@@ -944,6 +949,7 @@ impl Voyage {
         }
     }
     fn depart(&mut self, g: &mut Game, c: u8, cargo: Cargo) {
+        self.seal_word();
         let mut fleet = self.boat_plan(c, g.tick);
         if c == 2 {
             let a = fleet.winner + 1;
@@ -1028,6 +1034,11 @@ impl Voyage {
         }
         if g.tick >= self.opened + 90 && f.on_time.is_none() {
             f.on_time = Some(f.delivered);
+            if let Some(w) = &self.word {
+                let trust = &mut self.people[w.courier].trust[0];
+                let change = if f.delivered[w.courier - 1] { 6 } else { -6 };
+                *trust = (*trust + change).clamp(-1000, 1000);
+            }
             self.ports[0].route = f.delivered[1];
             self.ports[1].clinic = f.delivered[0]
                 || self.legacy.as_ref().is_some_and(|l| l.clinic == Some(1))
@@ -1054,7 +1065,7 @@ impl Voyage {
             }
         }
         if self.event == 7 {
-            return 2;
+            return self.crossing_pick(g);
         }
         let lead = g.agents[0].mind.nature.as_str();
         let cautious = lead == "谨慎";

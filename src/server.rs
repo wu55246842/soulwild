@@ -511,6 +511,12 @@ enum Command {
         generation: u64,
         token: String,
     },
+    GiveWord {
+        instance: String,
+        generation: u64,
+        revision: u32,
+        courier: usize,
+    },
     Decide {
         instance: String,
         revision: u32,
@@ -609,6 +615,7 @@ async fn handle(
                 "milestones":g.voyage.as_ref().and_then(Voyage::milestones),
                 "recommended":g.voyage.as_ref().filter(|v|v.waiting&&!v.challenging()).map(|v|v.recommendation(g)),
                 "council":g.voyage.as_ref().and_then(|v|v.council(g)),
+                "crossingTalk":g.voyage.as_ref().and_then(|v|v.crossing_info(g)),
                 "field":g.voyage.as_ref().and_then(|v|v.field_info(g)),
                 "rescue":g.voyage.as_ref().and_then(|v|v.rescue_info(g)),
                 "offers":g.voyage.as_ref().map(|v|v.offers(g)),
@@ -746,6 +753,7 @@ async fn handle(
                 }
                 Ok(
                     action @ (Command::Decide { .. }
+                    | Command::GiveWord { .. }
                     | Command::Milestone { .. }
                     | Command::Assist { .. }
                     | Command::Scout { .. }
@@ -779,11 +787,20 @@ async fn handle(
                     let visit = matches!(
                         action,
                         Command::Visit { .. }
+                            | Command::GiveWord { .. }
                             | Command::Post { .. }
                             | Command::Fair { .. }
                             | Command::HarborService { .. }
                     );
                     let accepted = match action {
+                        Command::GiveWord {
+                            instance,
+                            generation,
+                            revision,
+                            courier,
+                        } if instance == v.id && generation == s.generation => {
+                            v.give_word(&g, revision, courier)
+                        }
                         Command::HarborService {
                             instance,
                             generation,

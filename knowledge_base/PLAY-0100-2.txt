@@ -1,0 +1,7 @@
+码头之约 · 0.10.0-preview.2
+退出游戏，备份 %LOCALAPPDATA%\Soulwild\saves 整个目录，在新目录解压，使用独立空槽。
+完整旅程主动模式第 6 幕，听两位送货人的意见，可向一人承诺准时送达，或直接处理账目。确认承诺后不能撤回。第 7 幕可预演四种分船方案，只有下方正式下令才出发。第 8 幕查看是否兑现。若失约，领队可尝试亲自接应伤员。打开「人物」回顾承诺，第 24 幕看看当事人怎么说。
+
+Dockside promise · 0.10.0-preview.2
+Exit, back up %LOCALAPPDATA%\Soulwild\saves and extract to a new directory. Start a full guided journey in a free slot. At E06, hear the couriers and optionally promise one a timely delivery. A confirmed promise is binding. Preview all four plans at E07. The order below the preview dispatches the boats. Check E08 for the result. A guide who breaks their word can try a rescue. Review the promise in People and hear both parties at E24.
+

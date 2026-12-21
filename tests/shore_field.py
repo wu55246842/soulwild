@@ -6,7 +6,8 @@ import tempfile,sys,subprocess,json,shutil
 if not __debug__:raise SystemExit("Assertions required")
 root=Path(__file__).resolve().parents[1]
 dist=root/'dist'
-council=sys.argv[1:]==['--council']
+crossing=sys.argv[1:]==['--crossing']
+council=crossing or sys.argv[1:]==['--council']
 seasonal=council or sys.argv[1:]==['--climate']
 departing=seasonal or sys.argv[1:]==['--departure']
 actors=departing or sys.argv[1:]==['--actors']
@@ -14,6 +15,7 @@ assert actors or not sys.argv[1:]
 version='0.9.0-preview.3' if departing else '0.9.0-preview.2' if actors else '0.9.0-preview.1'
 if seasonal:version='0.9.0-preview.4'
 if council:version='0.10.0-preview.1'
+if crossing:version='0.10.0-preview.2'
 stem='Soulwild-'+version
 game=dist/(stem+'.zip')
 out=dist/(stem+'-field-kit.zip')
@@ -21,18 +23,19 @@ kit=root/('knowledge_base/field-090-2' if actors else 'knowledge_base/field-090'
 if departing:kit=root/'knowledge_base/field-090-3'
 if seasonal:kit=root/'knowledge_base/field-090-4'
 if council:kit=root/'knowledge_base/field-0100'
+if crossing:kit=root/'knowledge_base/field-0100-2'
 old=dist/'Soulwild-0.8.9-preview-field-kit.zip'
 digest=lambda b:sha256(b).hexdigest()
 assert digest(old.read_bytes())=='3ea6632dcf1af0ba9a9d931bb57ae3b7c0e03f7500b295442b03b7f312d155fd'
 bundle=digest(game.read_bytes())
-assert bundle==('eb0fc416bea958061b8d6715f6fe739da67f46f2962a01c85d878023cc58bbd4' if council else '23cf6739a117a8c6927a84be5eb3c13a0e1fbf1dbd828fdde95dddcd63c932a9' if seasonal else '640a5cd99771e3180f74eebf5bbb65a2c801990a028cf228f78caf176f1361a4' if departing else '6b1109fa57df024c101f54d31dfe4816146ac7bf7b83581e50c57e388663a713' if actors else '1760fa679016122470d92213fcc6f874c0e64a1b78aeaac9439aa3a6f805422b')
+assert bundle==('3c293d2aaad9af69845f3cda3880b4231cfe361ff768453ce034e440c6784eeb' if crossing else 'eb0fc416bea958061b8d6715f6fe739da67f46f2962a01c85d878023cc58bbd4' if council else '23cf6739a117a8c6927a84be5eb3c13a0e1fbf1dbd828fdde95dddcd63c932a9' if seasonal else '640a5cd99771e3180f74eebf5bbb65a2c801990a028cf228f78caf176f1361a4' if departing else '6b1109fa57df024c101f54d31dfe4816146ac7bf7b83581e50c57e388663a713' if actors else '1760fa679016122470d92213fcc6f874c0e64a1b78aeaac9439aa3a6f805422b')
 with ZipFile(game) as z:
     engine=digest(z.read(stem+'/Engine.exe'))
 def revise(s):
     return (s.replace('0.8.9-preview',version).replace('0.8.9',version)
         .replace('d7910decb297c7bc069a31c41b9e63b0c3ea41a8fe01754c0d66fae5b6a88995',engine)
         .replace('d7910dec',engine[:8]).replace('c048e71e6be4d794aeea5aca60a2615049465b2e903378af8ad338c75ebf2bbd',bundle)
-        .replace('港务现场表','议事现场表' if council else '四季现场表' if seasonal else '启航现场表' if departing else '旅人手记现场表' if actors else '群岛地图现场表')
+        .replace('港务现场表','码头现场表' if crossing else '议事现场表' if council else '四季现场表' if seasonal else '启航现场表' if departing else '旅人手记现场表' if actors else '群岛地图现场表')
         .replace(version+' PREVIEW　·　D7910DEC',version+'　·　'+engine[:8].upper()))
 with ZipFile(old) as z:
     data={name:revise(z.read(name).decode()).encode() for name in z.namelist()}
@@ -78,6 +81,13 @@ if council:
 ## 议事专项
 
 完整旅程主动模式第 24 幕展开三人意见，核对姓名、理由、时间与调查、援助、承诺记录。试选与建议不同的可用结局，退出重读后查看议事回顾。三项均符合时填 PASS，任一失败填 FAIL 并保留证据，未完成请留空。
+""".encode()
+if crossing:
+    checks.extend(['dock_word','dock_routes','dock_response'])
+    data['START.md']+="""
+## 码头之约
+
+主动模式第 6 幕依次试考虑、取消、确认。dock_word 记录是否理解不承诺的走法与确认后不能撤回的限制。dock_routes 在第 7 幕分别试点两人的建议与四种预演，检查物资、实际下令、承诺期限与到达结果。dock_response 记录第 8 幕信任、救援条件、人物回顾与终章双方说法。保留证据编号，未经历的项目请留空。
 """.encode()
 lines[0]=lines[0].replace('three_chapters',','.join(checks)+',three_chapters')
 data['display.csv']=('\r\n'.join([lines[0]]+[v+','*len(checks) for v in lines[1:]])+'\r\n').encode()

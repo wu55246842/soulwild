@@ -129,6 +129,9 @@ async function play(lang, slot) {
   const start = Date.now();
   let inspections = 0;
   let council = null;
+  const crossing = !!process.env.SOULWILD_CROSSING_TEST;
+  const dock = {plans:[], offers:[]};
+  const byClass = name=>buttons().filter(b=>b.className===name);
   while (Date.now() - start < 90000) {
     await run("poll()");
     const state = run("game");
@@ -298,8 +301,20 @@ async function play(lang, slot) {
       assert.equal(v.history.length, 24);
       assert.equal(v.encounters.length, 2);
       assert.equal(v.ending, slot === 1 ? 0 : 2);
+      if(crossing){
+        assert.equal(dock.kept,slot===1);
+        assert.ok(dock.offers.includes(slot===1?"grateful":"amends"));
+        assert.equal(commands.filter(c=>c==="GiveWord").length,1);
+        for (const [i,voice] of council.voices.entries()){
+          const memory=voice.reasons.filter(r=>["honored","broken","reconciled"].includes(r.kind));
+          assert.equal(memory.length,i===0||i===dock.courier?1:0);
+          if(memory.length)assert.equal(memory[0].kind,slot===1?"honored":"broken");
+        }
+        dock.word=v.word;
+      }
       return {
         lang,
+        dock:crossing?dock:undefined,
         fairPlans:2,mail:v.mail,
         rounds:v.rounds,
         promise: v.pledges.entries[4],
@@ -330,6 +345,8 @@ async function play(lang, slot) {
     }
     if (state.rescue) {
       const r = v.rescues.at(-1);
+      if(crossing && r.event===8 && r.stage==="Signal")
+        dock.offers=state.rescue.offered.map(o=>o.term);
       assert.ok(["Signal", "Triage"].includes(r.stage));
       assert.equal(choices().length, r.stage === "Signal" ? 3 : 2);
       const allowed = choices().filter((b) => !b.disabled);
@@ -474,15 +491,58 @@ async function play(lang, slot) {
       }
     }
     let choice = slot === 1 ? 0 : 1;
+    if(crossing && v.event===6 && !v.word) {
+      assert.ok(state.crossingTalk.canSign);
+      assert.equal(byClass("wordConsider").length,2);
+      const before=commands.length;
+      await tap(byClass("wordConsider")[0]);
+      await tap(byClass("wordCancel")[0]);
+      assert.equal(byClass("wordCommit").length,0);
+      assert.equal(commands.length,before);
+      dock.courier=slot===1?2:1;
+      dock.before=v.people[dock.courier].trust[0];
+      await tap(byClass("wordConsider")[dock.courier-1]);
+      const sign=byClass("wordCommit")[0];
+      await tap(sign);
+      await sign.onclick();
+      assert.equal(commands.length,before+1);
+      assert.equal(run("game.voyage.word.courier"),dock.courier);
+      assert.equal(byClass("wordConsider").length,0);
+      assert.equal(run("game.tick"),state.tick);
+      continue;
+    }
+    if(crossing && v.event===8){
+      dock.kept=state.crossingTalk.kept;
+      dock.after=v.people[dock.courier].trust[0];
+      assert.equal(dock.after-dock.before,dock.kept?6:-6);
+      assert.equal(dock.kept,v.fleet.on_time[dock.courier-1]);
+      assert.ok(flatten(els.paper).some(n=>n.className==="wordReceipt"));
+      await tap(els.tabs.children[2]);
+      assert.ok(flatten(els.paper).some(n=>n.className==="wordReceipt"));
+      await tap(els.tabs.children[0]);
+    }
     if (v.event === 7) {
       choice = slot === 1 ? 3 : 1;
       const count = commands.length;
       const routes = buttons().filter(b=>b.className.startsWith("routePick"));
+      if(crossing){
+        const cards=byClass("dockPreview");
+        assert.equal(cards.length,2);
+        for(const [i,b] of cards.entries()){
+          const plan=state.crossingTalk.voices[i].plan;
+          await tap(b);
+          assert.equal(routes[plan].className,"routePick current");
+          assert.equal(commands.length,count);
+        }
+        dock.plans=state.crossingTalk.voices;
+      }
       assert.equal(routes.length,4);
       for(const [i,b] of routes.entries()) {
         await tap(b);
         const board = flatten(els.paper).find(e=>e.className==="crossingView");
         const text = flatten(board).map(e=>e.textContent).join(" ");
+        if(crossing && state.options[i].enabled)
+          assert.match(text,state.options[i].crossing.on_time[dock.courier-1]?/\+6/:/−6/);
         for(const t of state.options[i].crossing.eta) assert.ok(text.includes("#"+t));
         assert.equal(commands.length,count);
       }

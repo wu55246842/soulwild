@@ -340,6 +340,16 @@ impl Voyage {
         if self.people[i].favor[r.scout] > 0 {
             return "favor";
         }
+        if r.event == 8 {
+            if let Some(w) = &self.word {
+                if self.kept_word() == Some(false) && r.scout == w.courier && i == 0 {
+                    return "amends";
+                }
+                if self.kept_word() == Some(true) && w.courier == i {
+                    return "grateful";
+                }
+            }
+        }
         if a.mind.nature == "仁慈" || self.people[i].trust[r.scout] >= 6 {
             return "volunteer";
         }
@@ -363,10 +373,11 @@ impl Voyage {
                     continue;
                 }
                 let term = self.terms(g, r, i);
-                let allowed = matches!(term, "ration" | "volunteer" | "favor");
+                let allowed = matches!(term, "ration" | "volunteer" | "favor" | "amends" | "grateful");
                 let eta = self.rescue_eta(g, i, site);
                 let score = match term {
                     "favor" => 85,
+                    "amends" | "grateful" => 50,
                     "volunteer" => 30,
                     _ => 0,
                 } + i64::from(self.people[i].trust[r.scout])
@@ -400,7 +411,7 @@ impl Voyage {
         let id = r.site;
         if stage == Stage::Signal && choice < 3 {
             let fee = match self.terms(g, r, choice) {
-                "volunteer" | "favor" => 0,
+                "volunteer" | "favor" | "amends" | "grateful" => 0,
                 "ration" => 1,
                 _ => return false,
             };

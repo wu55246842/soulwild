@@ -747,6 +747,18 @@ body.contrast button:focus-visible {
 .surveyOrder ~ .goods > b { flex-basis:100%; }
 .surveyOrder ~ .goods > button { flex:1 1 40%; white-space:normal; }
 @media (max-width:520px) { .surveyOrder ~ .goods > button { flex-basis:100%; } }
+.dockVoices {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:10px;margin:10px 0}
+#paper .dockVoice,#paper .wordReceipt,#paper .dockChoice:not(:empty) {
+  display:grid;gap:6px;align-content:start;background:#193936;color:#edf7ef;
+  border-left:4px solid var(--member,#f3c37e);border-radius:7px;padding:12px;
+  line-height:1.55;overflow-wrap:anywhere;
+}
+#paper .wordReceipt,#paper .dockChoice:not(:empty) {margin:12px 0}
+#paper :is(.dockVoice,.wordReceipt,.dockChoice) small {color:#c8e2d9}
+#paper :is(.dockVoice,.wordReceipt,.dockChoice) :is(b,strong) {color:#ffe1a1}
+#paper :is(.dockVoice,.dockChoice) button {white-space:normal;overflow-wrap:anywhere}
+#paper .wordCommit {background:#ffdf94;color:#182d30}
+body.contrast #paper :is(.dockVoice,.wordReceipt,.dockChoice) :is(small,b,strong) {color:white}
 .crossingBoard > small, .berth > * { display: block; margin: 4px 0; }
 .crossingView { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
 .crossingView > strong, .crossingView > small { grid-column: 1/-1; }

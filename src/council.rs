@@ -142,6 +142,9 @@ impl Snapshot {
                 add("missed", j + 1, t, 0, 2)
             }
         }
+        if let Some((kind, tick, path)) = v.word_memory(i) {
+            add(kind, if kind == "reconciled" { 8 } else { 7 }, tick, path, 2);
+        }
         if self.queue >= 4 {
             add("queue", 0, 0, 0, 2)
         }
