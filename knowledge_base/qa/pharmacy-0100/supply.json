@@ -1,0 +1,201 @@
+{
+  "automatic": {
+    "ending": 0,
+    "prices": [
+      4,
+      2,
+      3,
+      5,
+      3
+    ],
+    "queue": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "rescues": [
+      {
+        "advice": "fatigue",
+        "clinic": true,
+        "doctor": 1,
+        "energy": 15,
+        "escort_energy": 16,
+        "hp": 64,
+        "party": 2,
+        "port": 1,
+        "queue": 0,
+        "stock": 26,
+        "tick": 1233
+      },
+      {
+        "advice": "unstocked",
+        "clinic": false,
+        "doctor": 1,
+        "energy": 48,
+        "escort_energy": 45,
+        "hp": 77,
+        "party": 6,
+        "port": 2,
+        "queue": 0,
+        "stock": 14,
+        "tick": 2297
+      },
+      {
+        "advice": "unstocked",
+        "clinic": false,
+        "doctor": 1,
+        "energy": 19,
+        "escort_energy": 52,
+        "hp": 72,
+        "party": 13,
+        "port": 4,
+        "queue": 1,
+        "stock": 16,
+        "tick": 3363
+      }
+    ],
+    "stock": [
+      13,
+      60,
+      19,
+      9,
+      21
+    ]
+  },
+  "baseline": {
+    "ending": 0,
+    "prices": [
+      4,
+      2,
+      4,
+      5,
+      4
+    ],
+    "queue": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "rescues": [
+      {
+        "advice": "fatigue",
+        "clinic": true,
+        "doctor": 1,
+        "energy": 15,
+        "escort_energy": 16,
+        "hp": 64,
+        "party": 2,
+        "port": 1,
+        "queue": 0,
+        "stock": 32,
+        "tick": 1233
+      },
+      {
+        "advice": "unstocked",
+        "clinic": false,
+        "doctor": 1,
+        "energy": 48,
+        "escort_energy": 45,
+        "hp": 77,
+        "party": 6,
+        "port": 2,
+        "queue": 0,
+        "stock": 9,
+        "tick": 2297
+      },
+      {
+        "advice": "unstocked",
+        "clinic": false,
+        "doctor": 1,
+        "energy": 19,
+        "escort_energy": 52,
+        "hp": 72,
+        "party": 13,
+        "port": 4,
+        "queue": 1,
+        "stock": 10,
+        "tick": 3363
+      }
+    ],
+    "stock": [
+      13,
+      60,
+      14,
+      9,
+      15
+    ]
+  },
+  "difficulty": 1,
+  "receipts": [
+    {
+      "arrived": 1167,
+      "automatic": true,
+      "clinic": false,
+      "offer": {
+        "clinic": false,
+        "from": 1,
+        "qty": 6,
+        "queue": 1,
+        "source": 28,
+        "stock": 3,
+        "to": 2
+      },
+      "queue_before": 1,
+      "start": 1080,
+      "stock_before": 3,
+      "treated": 1
+    },
+    {
+      "arrived": 2265,
+      "automatic": true,
+      "clinic": false,
+      "offer": {
+        "clinic": false,
+        "from": 1,
+        "qty": 6,
+        "queue": 0,
+        "source": 34,
+        "stock": 3,
+        "to": 4
+      },
+      "queue_before": 0,
+      "start": 2160,
+      "stock_before": 3,
+      "treated": 0
+    }
+  ],
+  "seed": 741,
+  "service": {
+    "auto_sent": false,
+    "automatic": true,
+    "boat": null,
+    "last": {
+      "arrived": 2265,
+      "automatic": true,
+      "clinic": false,
+      "offer": {
+        "clinic": false,
+        "from": 1,
+        "qty": 6,
+        "queue": 0,
+        "source": 34,
+        "stock": 3,
+        "to": 4
+      },
+      "queue_before": 0,
+      "start": 2160,
+      "stock_before": 3,
+      "treated": 0
+    },
+    "manifest": null,
+    "received": 12,
+    "revision": 5,
+    "shipped": 12,
+    "treated": 1
+  },
+  "tick": 5200
+}

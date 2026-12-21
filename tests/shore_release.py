@@ -6,7 +6,8 @@ from shore_090 import root,sha,test
 
 if not __debug__:
     raise SystemExit('enable assertions')
-care=sys.argv[1:]==['--care']
+pharmacy=sys.argv[1:]==['--pharmacy']
+care=pharmacy or sys.argv[1:]==['--care']
 feelings=care or sys.argv[1:]==['--feelings']
 crossing=feelings or sys.argv[1:]==['--crossing']
 council=crossing or sys.argv[1:]==['--council']
@@ -20,6 +21,7 @@ if council:version='0.10.0-preview.1'
 if crossing:version='0.10.0-preview.2'
 if feelings:version='0.10.0-preview.3'
 if care:version='0.10.0-preview.4'
+if pharmacy:version='0.10.0-preview.5'
 bundle=root/'dist'/('Soulwild-'+version+'.zip')
 os.chdir(root)
 expected='6b1109fa57df024c101f54d31dfe4816146ac7bf7b83581e50c57e388663a713' if actors else '1760fa679016122470d92213fcc6f874c0e64a1b78aeaac9439aa3a6f805422b'
@@ -29,6 +31,7 @@ if council:expected='eb0fc416bea958061b8d6715f6fe739da67f46f2962a01c85d878023cc5
 if crossing:expected='3c293d2aaad9af69845f3cda3880b4231cfe361ff768453ce034e440c6784eeb'
 if feelings:expected='260b892e67d641a777045766a5b0077b9d8f4e5bdef2f5ec62c436cb6a5a9de8'
 if care:expected='0134c77fe298c632f6b9d34245adc5f323868e31b454bf35b0f53b197cbb026d'
+if pharmacy:expected='c1ab747f4a56dc0654aff43bf84445fb916539fa4e625dd7a2a5b5431681b0b6'
 if sha(bundle.read_bytes())!=expected:
     raise SystemExit('wrong archive')
 subprocess.run([sys.executable,'-B','desktop/shore_package.py','--verify',*sys.argv[1:]],check=True)
@@ -49,6 +52,7 @@ with tempfile.TemporaryDirectory(prefix='sw-090-') as d, ZipFile(bundle) as z:
     extra=['actors.cjs','actors_live.py'] if actors else []
     if feelings:extra.append('internal/feelings.rs')
     if care:extra.extend(['internal/care.rs','care_matrix.py','care.cjs'])
+    if pharmacy:extra.extend(['internal/pharmacy.rs','pharmacy_matrix.py','pharmacy.cjs','pharmacy_live.py'])
     if crossing:
         env['SOULWILD_CROSSING_TEST']='1'
         extra.append('internal/crossing.rs')
@@ -98,6 +102,9 @@ with tempfile.TemporaryDirectory(prefix='sw-090-') as d, ZipFile(bundle) as z:
         dst.parent.mkdir(parents=True,exist_ok=True)
     if care:
         dst=root/'target/care/review.json'
+        dst.parent.mkdir(parents=True,exist_ok=True)
+    if pharmacy:
+        dst=root/'target/pharmacy/review.json'
         dst.parent.mkdir(parents=True,exist_ok=True)
     dst.write_text(json.dumps(report,indent=2,ensure_ascii=False)+'\n',encoding='utf8')
     print('PASS',[(x['lang'],x['events'],x['ending']) for x in journey['runs']])

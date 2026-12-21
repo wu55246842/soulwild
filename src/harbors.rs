@@ -27,6 +27,10 @@ pub struct Load {
 }
 #[derive(Clone, Debug, Serialize, Deserialize, Default)]
 pub struct Harbors {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub herbs_at_dawn: Option<crate::pharmacy::Dawn>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pharmacy: Option<crate::pharmacy::Service>,
     pub staff: [Worker; 5],
     pub priority: Option<usize>,
     pub sailings: Vec<Load>,
@@ -36,7 +40,12 @@ pub struct Harbors {
 }
 impl Harbors {
     pub fn valid(&self, v: &Voyage, g: &Game) -> bool {
-        if self.sailings.len() > 4
+        if self.pharmacy.as_ref().is_some_and(|s| !s.valid(g))
+            || self
+                .herbs_at_dawn
+                .as_ref()
+                .is_some_and(|d| !d.valid(g.tick))
+            || self.sailings.len() > 4
             || self
                 .priority
                 .is_some_and(|k| !(1..5).contains(&k) || g.tick % 360 >= 150)

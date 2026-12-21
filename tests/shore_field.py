@@ -6,7 +6,8 @@ import tempfile,sys,subprocess,json,shutil
 if not __debug__:raise SystemExit("Assertions required")
 root=Path(__file__).resolve().parents[1]
 dist=root/'dist'
-care=sys.argv[1:]==['--care']
+pharmacy=sys.argv[1:]==['--pharmacy']
+care=pharmacy or sys.argv[1:]==['--care']
 feelings=care or sys.argv[1:]==['--feelings']
 crossing=feelings or sys.argv[1:]==['--crossing']
 council=crossing or sys.argv[1:]==['--council']
@@ -20,6 +21,7 @@ if council:version='0.10.0-preview.1'
 if crossing:version='0.10.0-preview.2'
 if feelings:version='0.10.0-preview.3'
 if care:version='0.10.0-preview.4'
+if pharmacy:version='0.10.0-preview.5'
 stem='Soulwild-'+version
 game=dist/(stem+'.zip')
 out=dist/(stem+'-field-kit.zip')
@@ -30,18 +32,19 @@ if council:kit=root/'knowledge_base/field-0100'
 if crossing:kit=root/'knowledge_base/field-0100-2'
 if feelings:kit=root/'knowledge_base/field-0100-3'
 if care:kit=root/'knowledge_base/field-0100-4'
+if pharmacy:kit=root/'knowledge_base/field-0100-5'
 old=dist/'Soulwild-0.8.9-preview-field-kit.zip'
 digest=lambda b:sha256(b).hexdigest()
 assert digest(old.read_bytes())=='3ea6632dcf1af0ba9a9d931bb57ae3b7c0e03f7500b295442b03b7f312d155fd'
 bundle=digest(game.read_bytes())
-assert bundle==('0134c77fe298c632f6b9d34245adc5f323868e31b454bf35b0f53b197cbb026d' if care else '260b892e67d641a777045766a5b0077b9d8f4e5bdef2f5ec62c436cb6a5a9de8' if feelings else '3c293d2aaad9af69845f3cda3880b4231cfe361ff768453ce034e440c6784eeb' if crossing else 'eb0fc416bea958061b8d6715f6fe739da67f46f2962a01c85d878023cc58bbd4' if council else '23cf6739a117a8c6927a84be5eb3c13a0e1fbf1dbd828fdde95dddcd63c932a9' if seasonal else '640a5cd99771e3180f74eebf5bbb65a2c801990a028cf228f78caf176f1361a4' if departing else '6b1109fa57df024c101f54d31dfe4816146ac7bf7b83581e50c57e388663a713' if actors else '1760fa679016122470d92213fcc6f874c0e64a1b78aeaac9439aa3a6f805422b')
+assert bundle==('c1ab747f4a56dc0654aff43bf84445fb916539fa4e625dd7a2a5b5431681b0b6' if pharmacy else '0134c77fe298c632f6b9d34245adc5f323868e31b454bf35b0f53b197cbb026d' if care else '260b892e67d641a777045766a5b0077b9d8f4e5bdef2f5ec62c436cb6a5a9de8' if feelings else '3c293d2aaad9af69845f3cda3880b4231cfe361ff768453ce034e440c6784eeb' if crossing else 'eb0fc416bea958061b8d6715f6fe739da67f46f2962a01c85d878023cc58bbd4' if council else '23cf6739a117a8c6927a84be5eb3c13a0e1fbf1dbd828fdde95dddcd63c932a9' if seasonal else '640a5cd99771e3180f74eebf5bbb65a2c801990a028cf228f78caf176f1361a4' if departing else '6b1109fa57df024c101f54d31dfe4816146ac7bf7b83581e50c57e388663a713' if actors else '1760fa679016122470d92213fcc6f874c0e64a1b78aeaac9439aa3a6f805422b')
 with ZipFile(game) as z:
     engine=digest(z.read(stem+'/Engine.exe'))
 def revise(s):
     return (s.replace('0.8.9-preview',version).replace('0.8.9',version)
         .replace('d7910decb297c7bc069a31c41b9e63b0c3ea41a8fe01754c0d66fae5b6a88995',engine)
         .replace('d7910dec',engine[:8]).replace('c048e71e6be4d794aeea5aca60a2615049465b2e903378af8ad338c75ebf2bbd',bundle)
-        .replace('港务现场表','会诊现场表' if care else '心绪现场表' if feelings else '码头现场表' if crossing else '议事现场表' if council else '四季现场表' if seasonal else '启航现场表' if departing else '旅人手记现场表' if actors else '群岛地图现场表')
+        .replace('港务现场表','药船现场表' if pharmacy else '会诊现场表' if care else '心绪现场表' if feelings else '码头现场表' if crossing else '议事现场表' if council else '四季现场表' if seasonal else '启航现场表' if departing else '旅人手记现场表' if actors else '群岛地图现场表')
         .replace(version+' PREVIEW　·　D7910DEC',version+'　·　'+engine[:8].upper()))
 with ZipFile(old) as z:
     data={name:revise(z.read(name).decode()).encode() for name in z.namelist()}
@@ -108,6 +111,13 @@ if care:
 ## 岛间会诊
 
 完整旅程中由医师接应或让同伴救助医师。consult 记录能否复述建议及库存、体力和候诊的影响。override 记录主动改选、物资扣除和恢复结果。care_memory 记录回顾及终章理由能否对应当事人的经历。注明事件编号、语言、证据编号，未经历项留空。
+""".encode()
+if pharmacy:
+    checks.extend(['herb_book','herb_route','herb_arrival'])
+    data['START.md']+="""
+## 五港药船
+
+使用空槽开始完整旅程，升级前备份存档。herb_book 检查集市早班记录、调拨数量与最新库存。herb_route 记录是否能在地图分辨药船和粮船，在途重启后确认航线与货物。herb_arrival 核对村民照护、入库、次日价格及医师意见。记录步数、语言及证据编号，未经历的情形留空。
 """.encode()
 lines[0]=lines[0].replace('three_chapters',','.join(checks)+',three_chapters')
 data['display.csv']=('\r\n'.join([lines[0]]+[v+','*len(checks) for v in lines[1:]])+'\r\n').encode()

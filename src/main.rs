@@ -36,6 +36,7 @@ mod mail;
 #[path = "../tests/internal/pledges.rs"]
 mod pledge_tests;
 mod pledges;
+mod pharmacy;
 mod rescue;
 mod rounds;
 #[cfg(test)]

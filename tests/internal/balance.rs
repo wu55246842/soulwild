@@ -48,6 +48,17 @@ fn campaign_balance_matrix() {
                         Some([role, 1, 2].map(crate::calling::Calling::new));
                     g.voyage.as_mut().unwrap().journal = Some(Default::default());
                     g.voyage.as_mut().unwrap().rescues = Some(vec![]);
+                    if std::env::var_os("SOULWILD_HERB_FERRY").is_some() {
+                        g.schema = storage::LATEST;
+                        let mut v = g.voyage.take().unwrap();
+                        assert!(v.herb_order(
+                            &g,
+                            0,
+                            0,
+                            crate::pharmacy::Order::Automatic { enabled: true }
+                        ));
+                        g.voyage = Some(v);
+                    }
                 }
                 let mut longest = 0;
                 let mut last = 0;
@@ -58,9 +69,15 @@ fn campaign_balance_matrix() {
                 let mut no_sales = 0;
                 let mut diversions = [0u32; 3];
                 let mut tense = [0u32; 3];
+                let mut queue_steps = 0u64;
+                let mut dry_steps = 0u64;
                 for tick in 1..=10000 {
                     let n = g.agents[0].decisions;
                     g.step();
+                    for p in &g.voyage.as_ref().unwrap().ports {
+                        queue_steps += u64::from(p.patients);
+                        dry_steps += u64::from(p.stock[2] == 0);
+                    }
                     for (i, member) in g.agents.iter().enumerate() {
                         diversions[i] += u32::from(member.feelings.detour == Some(g.tick));
                         tense[i] += u32::from(member.wary());
@@ -128,6 +145,7 @@ fn campaign_balance_matrix() {
                         .all(|r| r.closed.is_some() && r.automatic && r.advisor.is_some()));
                 }
                 rows.push(json!({"seed":seed,"difficulty":difficulty,"role":role,"endingStep":at,"ending":v.ending,"actions":a.decisions,"noSales":no_sales,
+                  "supply":v.harbors.as_ref().and_then(|h|h.pharmacy.as_ref()),"queueSteps":queue_steps,"drySteps":dry_steps,
                   "consultations":v.rescues.as_ref().map(|rs|rs.iter().map(|r|&r.consultation).collect::<Vec<_>>()),
                   "diversions":diversions,"tense":tense,"council":council,"alerts":v.alerts,"pledges":v.pledges,"letters":v.letters,"history":v.history,
                   "callings":v.callings.as_ref().map(|cs|cs.iter().map(|c|json!([c.role,c.evidence.iter().flatten().count(),c.story.len()])).collect::<Vec<_>>()),

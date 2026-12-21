@@ -1313,10 +1313,13 @@
         ctx.stroke();
         ctx.setLineDash([]);
         routes();
-        for (const ship of game.voyage?.harbors?.sailings ?? []) {
+        const herbBoat=game.voyage?.harbors?.pharmacy?.boat;
+        const fleet=game.voyage?.harbors?.sailings ?? [];
+        for (const ship of herbBoat ? [...fleet,herbBoat] : fleet) {
+          const medicine=ship===herbBoat;
           const [x, y] = point(ship.pos),
             k = scale >= 16 ? 2 : 1;
-          ctx.strokeStyle = "#a3f6cb";
+          ctx.strokeStyle = medicine ? "#c6adff" : "#a3f6cb";
           ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.moveTo(x, y);
@@ -1338,8 +1341,8 @@
             ],
             {
               l: "#542f23",
-              w: "#fff2bd",
-              g: "#fbc34a",
+              w: medicine ? "#d8cbff" : "#fff2bd",
+              g: medicine ? "#7ddf94" : "#fbc34a",
               r: "#ac4e33",
               b: "#53271e",
               c: "#a3f6cb",
@@ -1352,8 +1355,8 @@
             label(
               x,
               y - 22,
-              "+" + ship.qty + " · " + harborName(ship.to),
-              "#c2ffdd",
+              (medicine ? L("药草 ","Herbs ") : "+") + ship.qty + " · " + harborName(ship.to),
+              medicine ? "#e3d9ff" : "#c2ffdd",
             );
         }
         if (a.dest !== null) {

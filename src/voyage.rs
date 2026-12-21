@@ -1129,6 +1129,13 @@ impl Voyage {
     pub fn advance(&mut self, g: &mut Game) {
         let t = g.tick;
         let before = (self.ledger.food, self.ledger.herb);
+        let dawn = if t % 360 == 0 && self.harbors.is_some() {
+            Some(std::array::from_fn::<_, 5, _>(|k| {
+                (self.ports[k].stock[2], self.ports[k].spent[2])
+            }))
+        } else {
+            None
+        };
         self.harbor_step(g);
         self.industry(g);
         self.agent_letters(g);
@@ -1157,7 +1164,21 @@ impl Voyage {
             }
             self.fund_services(g, before.0, before.1);
             self.settle_guild(g);
+            if let (Some(h), Some(start)) = (&mut self.harbors, dawn) {
+                let opening = start.map(|x| x.0);
+                let closing = std::array::from_fn(|k| self.ports[k].stock[2]);
+                let used = std::array::from_fn(|k| (self.ports[k].spent[2] - start[k].1) as u32);
+                let produced = std::array::from_fn(|k| closing[k] + used[k] - opening[k]);
+                h.herbs_at_dawn = Some(crate::pharmacy::Dawn {
+                    tick: t,
+                    opening,
+                    closing,
+                    used,
+                    produced,
+                });
+            }
         }
+        self.herb_step(g);
         if self.mail_run().is_some() {
             self.advance_mail(g);
             return;

@@ -3220,6 +3220,66 @@ function harborName(i) {
     game.sites.find((s) => s.kind === "village" && s.island === i + 1).name,
   );
 }
+function pharmacyBoard(v) {
+  const p=game.pharmacy;
+  if(!p||!v.harbors)return;
+  const s=v.harbors.pharmacy, boat=s?.boat, card=node("article","");
+  card.className="pharmacy";
+  const key={action:"Pharmacy",instance:v.id,generation:game.generation,revision:p.revision,day:p.day};
+  const submit=async(order,b)=>{
+    if(b.disabled)return;
+    b.disabled=true;
+    try {
+      if(!await command({...key,order}))await poll();
+      if(journal.open && tab===1)draw();
+    }finally{b.disabled=false;}
+  };
+  const mode=btn(p.automatic?L("关闭自动派船","Stop auto dispatch"):L("开启自动派船","Enable auto dispatch"),
+    ()=>submit({kind:"automatic",enabled:!p.automatic},mode),"herbAuto");
+  card.append(div("stockline",node("b",L("五港药船","Herb ferry")),mode),
+    node("small",L("每天最多一班，每船最多 6 株。无候诊者的供药港留 8 株。自动派船每 30 步检查库存低于 4 或候诊至少 2 人的港口，优先候诊多的港口。关闭后在途船仍会抵达。",
+      "One trip per day, up to 6 herbs. Donors keep 8 and must have no queue. Auto checks every 30 steps for stock below 4 or a queue of 2 or more. Longer queues come first. Trips in progress will finish.")));
+  if(boat){
+    card.append(div("insight",node("b",harborName(s.manifest.from)+" → "+harborName(boat.to)),
+      node("small",boat.qty+L(" 株在途 · 剩余 "," herbs in transit · ")+boat.path.length+
+        L(" 格 · 等待 "," tiles · Wait ")+boat.wait+L(" 步"," steps"))));
+  }else if(!p.available){
+    card.append(node("small",L("今天已出航。下次派船 #","Sailed today. Next departure from #")+(p.day+1)*360));
+  }else if(!p.offers.length){
+    card.append(node("small",L("暂无可调拨的余药或缺药港。","No eligible donor and destination right now.")));
+  }
+  for(const [i,place] of v.ports.entries()){
+    const q=p.offers.find(x=>x.to===i);
+    const row=div("stockline",node("b",harborName(i)),node("span",
+      L("药草 ","Herbs ")+place.stock[2]+L(" · 基价 "," · Base price ")+game.prices[i][2]+
+      L(" · 候诊 "," · Waiting ")+place.patients+(place.clinic?L(" · 诊所"," · Clinic"):"")));
+    const day=v.harbors.herbs_at_dawn;
+    if(day)row.append(node("small",L("早班 #","Dawn #")+day.tick+"　"+day.opening[i]+
+      L(" + 产出 "," + produced ")+day.produced[i]+L(" − 耗用及损失 "," − used or lost ")+day.used[i]+" = "+day.closing[i]));
+    if(q&&p.available){
+      const use=Math.min(q.queue,q.qty,q.clinic?3:1);
+      const b=btn((p.urgent?.to===i?L("优先 · ","Priority · "):"")+L("从 ","From ")+harborName(q.from)+
+        L(" 调 "," · ")+q.qty+L(" 株"," herbs"),()=>submit({kind:"dispatch",offer:q},b),"sendHerbs");
+      b.dataset.port=String(i);
+      row.append(b,node("small",L("发船后供药港余 ","Donor keeps ")+(q.source-q.qty)+
+        L(" · 预计照护 "," · Est. treated ")+use+L(" · 入库 "," · Stored ")+(q.qty-use)));
+    }
+    card.append(row);
+  }
+  card.append(node("small",L("派船即扣供药港库存，不花公账。按抵达时的候诊人数用药，每人 1 株，诊所最多 3 人，临时救护最多 1 人。余药入库，药价按日更新。",
+    "Dispatch draws from the donor port only. At arrival, one herb per waiting patient, up to 3 at a clinic or 1 at first aid. The rest enters stock. Prices update daily.")));
+  if(s?.last){
+    const r=s.last,o=r.offer;
+    card.append(div("insight",node("b",(r.automatic?L("自动到港 #","Auto delivery #"):L("手动到港 #","Manual delivery #"))+
+      r.arrived+" · "+harborName(o.from)+" → "+harborName(o.to)),node("small",
+      L("送到 ","Delivered ")+o.qty+L(" · 照护 "," · Treated ")+r.treated+
+      L(" · 候诊 "," · Queue ")+r.queue_before+" → "+(r.queue_before-r.treated)+
+      L(" · 库存 "," · Stock ")+r.stock_before+" → "+(r.stock_before+o.qty-r.treated))));
+    card.append(node("small",L("累计发出 ","Shipped ")+s.shipped+L(" · 到港 "," · Received ")+s.received+
+      L(" · 照护 "," · Treated ")+s.treated));
+  }
+  page.append(card);
+}
 function harborBoard(v) {
   const h = v.harbors;
   if (!h) return;
@@ -3981,6 +4041,7 @@ function market(v) {
     ),
   );
   supplyPanel(v);
+  pharmacyBoard(v);
   guildPanel(v);
   harborBoard(v);
   jobs(v);
@@ -5175,6 +5236,10 @@ function journalUpdate() {
       v.alerts?.map((r, i) => watchRisk(v, i)),
       v.harbors?.staff[port],
       v.harbors?.priority,
+      game.pharmacy,
+      v.harbors?.herbs_at_dawn,
+      game.pharmacy && [game.generation,v.harbors?.pharmacy?.boat?.path.length,
+        v.harbors?.pharmacy?.boat?.wait,v.ports.map((p,i)=>[p.stock[2],p.patients,p.clinic,game.prices[i][2]])],
       v.guild?.revision,
       v.guild?.days,
       game.guild?.preview,

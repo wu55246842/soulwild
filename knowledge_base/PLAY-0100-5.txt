@@ -1,0 +1,8 @@
+五港药船 · 0.10.0-preview.5
+退出游戏，备份 %LOCALAPPDATA%\Soulwild\saves 整个目录。新目录解压，运行 Soulwild.exe。需要 WebView2。旅程存档升级为 16，旧程序无法读取，请使用空槽。
+选择完整旅程，在集市找到五港药船。查看早班产出、耗用、库存、药价和候诊人数。可手动指定收药港，或开启自动派船。派船立即扣除供药港的药草，途中会遇风暴。关闭自动派船不会召回在途船。到港时先照护候诊者，余药入库。可在集市查看回执。
+
+Herb ferry · 0.10.0-preview.5
+Exit and back up %LOCALAPPDATA%\Soulwild\saves. Extract to a new folder and run Soulwild.exe with WebView2 installed. Use a free slot. Campaign saves upgrade to format 16 and cannot be reopened by previous builds.
+Start a full journey. Open the market and find Herb ferry. Check dawn production, usage, stocks, prices and queues. Choose a destination or enable auto dispatch. Herbs leave donor stock at once. Storms may slow the ferry. Disabling automation leaves the current voyage intact. Waiting patients get first use on arrival. The remaining herbs enter local stock. Review the receipt in the market.
+

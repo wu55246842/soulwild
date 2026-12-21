@@ -360,6 +360,13 @@ impl Departure {
 #[derive(Deserialize)]
 #[serde(tag = "action")]
 enum Command {
+    Pharmacy {
+        instance: String,
+        generation: u64,
+        revision: u64,
+        day: u64,
+        order: crate::pharmacy::Order,
+    },
     HarborService {
         instance: String,
         generation: u64,
@@ -612,8 +619,7 @@ async fn handle(
         (&Method::GET, "/state") => {
             let s = state.lock().await;
             let g = &s.game;
-            json_reply(
-                json!({"tick":g.tick,"speed":g.speed,"agents":g.agents,"sites":g.map.sites,"storm":g.storm(),"seed":g.map.seed,"saved":s.saving,"thinking":s.thinking,"model":s.model,"generation":s.generation,
+            let mut state = json!({"tick":g.tick,"speed":g.speed,"agents":g.agents,"sites":g.map.sites,"storm":g.storm(),"seed":g.map.seed,"saved":s.saving,"thinking":s.thinking,"model":s.model,"generation":s.generation,
                 "cloud":{"active":s.cloud.active(),"limit":s.cloud.limit,"stats":s.cloud.stats,"router":s.cloud.router,"exhausted":s.cloud.exhausted(),"budget":cloud::BUDGET},
                 "progress":s.progress,"since":s.since,"slot":s.slot,"voyage":g.voyage,"desktop":std::env::args().any(|a|a=="--desktop"),
                 "options":g.voyage.as_ref().map(|v|v.options(g)),
@@ -643,8 +649,13 @@ async fn handle(
                 "activities":g.agents.iter().map(|a| &a.activities).collect::<Vec<_>>(),
                 "onDuty":(0..g.agents.len()).map(|i| s.locked(i)).collect::<Vec<_>>(),
                 "bans":g.agents.iter().map(Agent::bans).collect::<Vec<_>>(),
-                "prices":g.voyage.as_ref().map(|v|v.ports.iter().map(|p|p.prices()).collect::<Vec<_>>())}),
-            )
+                "prices":g.voyage.as_ref().map(|v|v.ports.iter().map(|p|p.prices()).collect::<Vec<_>>())});
+            state["pharmacy"] = g
+                .voyage
+                .as_ref()
+                .and_then(|v| v.herb_info(g.tick))
+                .unwrap_or_default();
+            json_reply(state)
         }
         (&Method::POST, "/command") => {
             if req.headers().get("origin").and_then(|h| h.to_str().ok())
@@ -771,6 +782,7 @@ async fn handle(
                     | Command::Report { .. }
                     | Command::Build { .. }
                     | Command::Priority { .. }
+                    | Command::Pharmacy { .. }
                     | Command::Subscribe { .. }
                     | Command::HarborService { .. }
                     | Command::Fair { .. }
@@ -800,8 +812,18 @@ async fn handle(
                             | Command::Post { .. }
                             | Command::Fair { .. }
                             | Command::HarborService { .. }
+                            | Command::Pharmacy { .. }
                     );
                     let accepted = match action {
+                        Command::Pharmacy {
+                            instance,
+                            generation,
+                            revision,
+                            day,
+                            order,
+                        } if instance == v.id && generation == s.generation => {
+                            v.herb_order(&g, day, revision, order)
+                        }
                         Command::GiveWord {
                             instance,
                             generation,

@@ -11,7 +11,7 @@ import markdown
 
 ROOT = Path(__file__).resolve().parent
 NAMES = """commercial gameplay agents world economy social storm content experience
-architecture contracts development observation qa release roadmap records agent-frameworks preview rescue planning callings harbors watch guild pledges delivery wishes surveys tactics installation rounds recovery post evidence fair services next travelers departure climate council crossing feelings care""".split()
+architecture contracts development observation qa release roadmap records agent-frameworks preview rescue planning callings harbors watch guild pledges delivery wishes surveys tactics installation rounds recovery post evidence fair services next travelers departure climate council crossing feelings care pharmacy""".split()
 PAGES = {"README.md": "home"}
 PAGES.update({f"{n:02d}-{name}.md": f"ch{n:02d}" for n, name in enumerate(NAMES, 1)})
 
@@ -120,6 +120,8 @@ def render():
                 "field-0100-2/playtest.html",
                 "field-0100-3/playtest.html",
                 "field-0100-4/playtest.html",
+                "field-0100-5/playtest.html",
+                *(f"qa/pharmacy-0100/{name}" for name in ("review.json","branches.json","matrix.json","supply.json","ferry.html")),
                 *(f"qa/care-0100/{name}" for name in ("review.json","decision.json","branches.json","matrix.json","care.html")),
                 *(f"qa/feelings-0100/{name}" for name in ("review.json","rest.json","matrix.json","pair.json","crews.json","mood.html")),
                 *(f"qa/crossing-0100/{name}" for name in ("branches.json","matrix.json","review.json","pier.html")),

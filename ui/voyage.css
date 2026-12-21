@@ -503,6 +503,18 @@ body.contrast button:disabled {
 body.contrast button:focus-visible {
   outline-width: 4px;
 }
+#paper .pharmacy {
+  border-left: 3px solid #bda2f2;
+}
+#paper .pharmacy .stockline > small {
+  flex-basis: 100%;
+  text-align: left;
+  line-height: 1.35;
+}
+#paper .pharmacy .herbAuto, #paper .pharmacy .sendHerbs {
+  margin-left: auto;
+  white-space: normal;
+}
 .stockline {
   display: flex;
   align-items: center;

@@ -1,0 +1,6160 @@
+{
+  "testBinary": "a420839005beb93334449b62fb84661ee5f8fb5ec2ab16cd7bd3e96a0e6b0a0b",
+  "steps": 10000,
+  "baseline": {
+    "endings": {
+      "2": 39,
+      "1": 13,
+      "0": 20
+    },
+    "queueSteps": 150190,
+    "drySteps": 6772,
+    "onTime": 337,
+    "shipped": 0,
+    "received": 0,
+    "treated": 0,
+    "atSea": 0
+  },
+  "automatic": {
+    "endings": {
+      "2": 39,
+      "1": 13,
+      "0": 20
+    },
+    "queueSteps": 138248,
+    "drySteps": 347,
+    "onTime": 337,
+    "shipped": 783,
+    "received": 783,
+    "treated": 31,
+    "atSea": 0
+  },
+  "adviceChanged": [],
+  "treatmentChanged": [],
+  "rows": [
+    [
+      {
+        "seed": 0,
+        "role": 0,
+        "difficulty": 0,
+        "ending": 2,
+        "endingStep": 3558,
+        "queueSteps": 2721,
+        "drySteps": 66,
+        "minHp": 82,
+        "maxActionGap": 209,
+        "onTime": 6,
+        "consultations": [
+          [
+            "fatigue",
+            35,
+            0,
+            1,
+            1249
+          ],
+          [
+            "unstocked",
+            12,
+            0,
+            2,
+            2324
+          ],
+          null
+        ],
+        "treatment": [
+          0,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 0,
+        "role": 1,
+        "difficulty": 0,
+        "ending": 1,
+        "endingStep": 3704,
+        "queueSteps": 1203,
+        "drySteps": 0,
+        "minHp": 86,
+        "maxActionGap": 200,
+        "onTime": 6,
+        "consultations": [
+          [
+            "rest",
+            41,
+            0,
+            1,
+            1212
+          ],
+          [
+            "unstocked",
+            29,
+            0,
+            2,
+            2416
+          ],
+          [
+            "rest",
+            38,
+            0,
+            4,
+            3485
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 0,
+        "role": 2,
+        "difficulty": 0,
+        "ending": 0,
+        "endingStep": 3430,
+        "queueSteps": 3259,
+        "drySteps": 134,
+        "minHp": 76,
+        "maxActionGap": 219,
+        "onTime": 6,
+        "consultations": [
+          [
+            "recover",
+            9,
+            0,
+            0,
+            1133
+          ],
+          [
+            "mobile",
+            5,
+            0,
+            0,
+            2161
+          ],
+          [
+            "fatigue",
+            12,
+            0,
+            4,
+            3238
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 0,
+        "role": 3,
+        "difficulty": 0,
+        "ending": 2,
+        "endingStep": 3479,
+        "queueSteps": 3282,
+        "drySteps": 50,
+        "minHp": 100,
+        "maxActionGap": 106,
+        "onTime": 6,
+        "consultations": [
+          [
+            "fatigue",
+            36,
+            0,
+            1,
+            1170
+          ],
+          [
+            "unstocked",
+            9,
+            0,
+            2,
+            2244
+          ],
+          [
+            "fatigue",
+            15,
+            0,
+            4,
+            3287
+          ]
+        ],
+        "treatment": [
+          0,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 0,
+        "role": 4,
+        "difficulty": 0,
+        "ending": 2,
+        "endingStep": 3604,
+        "queueSteps": 923,
+        "drySteps": 0,
+        "minHp": 70,
+        "maxActionGap": 150,
+        "onTime": 6,
+        "consultations": [
+          [
+            "rest",
+            35,
+            0,
+            1,
+            1184
+          ],
+          [
+            "unstocked",
+            21,
+            0,
+            2,
+            2381
+          ],
+          null
+        ],
+        "treatment": [
+          1,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 0,
+        "role": 5,
+        "difficulty": 0,
+        "ending": 2,
+        "endingStep": 3559,
+        "queueSteps": 2450,
+        "drySteps": 0,
+        "minHp": 86,
+        "maxActionGap": 200,
+        "onTime": 6,
+        "consultations": [
+          [
+            "recover",
+            9,
+            0,
+            0,
+            1131
+          ],
+          [
+            "rest",
+            12,
+            0,
+            0,
+            2181
+          ],
+          [
+            "rest",
+            14,
+            0,
+            4,
+            3340
+          ]
+        ],
+        "treatment": [
+          1,
+          1,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 0,
+        "role": 0,
+        "difficulty": 1,
+        "ending": 2,
+        "endingStep": 3681,
+        "queueSteps": 4119,
+        "drySteps": 663,
+        "minHp": 76,
+        "maxActionGap": 264,
+        "onTime": 3,
+        "consultations": [
+          [
+            "urgent",
+            35,
+            0,
+            1,
+            1249
+          ],
+          [
+            "unstocked",
+            11,
+            0,
+            2,
+            2350
+          ],
+          [
+            "rest",
+            12,
+            0,
+            4,
+            3446
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 0,
+        "role": 1,
+        "difficulty": 1,
+        "ending": 1,
+        "endingStep": 3605,
+        "queueSteps": 1219,
+        "drySteps": 0,
+        "minHp": 80,
+        "maxActionGap": 166,
+        "onTime": 6,
+        "consultations": [
+          [
+            "rest",
+            41,
+            0,
+            1,
+            1172
+          ],
+          [
+            "unstocked",
+            26,
+            0,
+            2,
+            2340
+          ],
+          [
+            "fatigue",
+            37,
+            0,
+            4,
+            3413
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 0,
+        "role": 2,
+        "difficulty": 1,
+        "ending": 2,
+        "endingStep": 3556,
+        "queueSteps": 3259,
+        "drySteps": 49,
+        "minHp": 68,
+        "maxActionGap": 236,
+        "onTime": 6,
+        "consultations": [
+          [
+            "recover",
+            9,
+            0,
+            0,
+            1133
+          ],
+          [
+            "rest",
+            6,
+            0,
+            0,
+            2170
+          ],
+          [
+            "recover",
+            8,
+            0,
+            4,
+            3331
+          ]
+        ],
+        "treatment": [
+          1,
+          1,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 0,
+        "role": 3,
+        "difficulty": 1,
+        "ending": 2,
+        "endingStep": 3479,
+        "queueSteps": 4447,
+        "drySteps": 50,
+        "minHp": 100,
+        "maxActionGap": 108,
+        "onTime": 5,
+        "consultations": [
+          [
+            "fatigue",
+            36,
+            0,
+            1,
+            1170
+          ],
+          [
+            "unstocked",
+            9,
+            0,
+            2,
+            2244
+          ],
+          [
+            "fatigue",
+            15,
+            0,
+            4,
+            3287
+          ]
+        ],
+        "treatment": [
+          0,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 0,
+        "role": 4,
+        "difficulty": 1,
+        "ending": 2,
+        "endingStep": 3506,
+        "queueSteps": 1355,
+        "drySteps": 0,
+        "minHp": 49,
+        "maxActionGap": 116,
+        "onTime": 5,
+        "consultations": [
+          [
+            "rest",
+            35,
+            0,
+            1,
+            1184
+          ],
+          null,
+          null
+        ],
+        "treatment": [
+          1,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 0,
+        "role": 5,
+        "difficulty": 1,
+        "ending": 2,
+        "endingStep": 3532,
+        "queueSteps": 3186,
+        "drySteps": 0,
+        "minHp": 80,
+        "maxActionGap": 142,
+        "onTime": 6,
+        "consultations": [
+          [
+            "recover",
+            9,
+            0,
+            0,
+            1131
+          ],
+          [
+            "rest",
+            12,
+            0,
+            0,
+            2175
+          ],
+          [
+            "rest",
+            14,
+            0,
+            4,
+            3307
+          ]
+        ],
+        "treatment": [
+          1,
+          1,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 0,
+        "role": 0,
+        "difficulty": 2,
+        "ending": 0,
+        "endingStep": 3681,
+        "queueSteps": 3964,
+        "drySteps": 202,
+        "minHp": 67,
+        "maxActionGap": 264,
+        "onTime": 3,
+        "consultations": [
+          [
+            "urgent",
+            35,
+            0,
+            1,
+            1249
+          ],
+          [
+            "unstocked",
+            11,
+            0,
+            2,
+            2350
+          ],
+          [
+            "urgent",
+            12,
+            0,
+            4,
+            3446
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 0,
+        "role": 1,
+        "difficulty": 2,
+        "ending": 1,
+        "endingStep": 3605,
+        "queueSteps": 1219,
+        "drySteps": 0,
+        "minHp": 74,
+        "maxActionGap": 166,
+        "onTime": 6,
+        "consultations": [
+          [
+            "rest",
+            41,
+            0,
+            1,
+            1172
+          ],
+          [
+            "unstocked",
+            26,
+            0,
+            2,
+            2340
+          ],
+          [
+            "fatigue",
+            37,
+            0,
+            4,
+            3413
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 0,
+        "role": 2,
+        "difficulty": 2,
+        "ending": 2,
+        "endingStep": 3556,
+        "queueSteps": 3468,
+        "drySteps": 49,
+        "minHp": 63,
+        "maxActionGap": 236,
+        "onTime": 5,
+        "consultations": [
+          [
+            "recover",
+            9,
+            0,
+            0,
+            1133
+          ],
+          [
+            "rest",
+            6,
+            0,
+            0,
+            2170
+          ],
+          [
+            "recover",
+            8,
+            0,
+            4,
+            3331
+          ]
+        ],
+        "treatment": [
+          1,
+          1,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 0,
+        "role": 3,
+        "difficulty": 2,
+        "ending": 1,
+        "endingStep": 3547,
+        "queueSteps": 3554,
+        "drySteps": 176,
+        "minHp": 100,
+        "maxActionGap": 134,
+        "onTime": 5,
+        "consultations": [
+          [
+            "urgent",
+            36,
+            0,
+            1,
+            1200
+          ],
+          [
+            "unstocked",
+            10,
+            0,
+            2,
+            2335
+          ],
+          null
+        ],
+        "treatment": [
+          1,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 0,
+        "role": 4,
+        "difficulty": 2,
+        "ending": 0,
+        "endingStep": 3579,
+        "queueSteps": 964,
+        "drySteps": 0,
+        "minHp": 42,
+        "maxActionGap": 164,
+        "onTime": 4,
+        "consultations": [
+          [
+            "fatigue",
+            37,
+            0,
+            1,
+            1170
+          ],
+          [
+            "unstocked",
+            21,
+            0,
+            2,
+            2319
+          ],
+          [
+            "rest",
+            30,
+            0,
+            4,
+            3354
+          ]
+        ],
+        "treatment": [
+          0,
+          0,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 0,
+        "role": 5,
+        "difficulty": 2,
+        "ending": 2,
+        "endingStep": 3532,
+        "queueSteps": 3186,
+        "drySteps": 0,
+        "minHp": 74,
+        "maxActionGap": 142,
+        "onTime": 5,
+        "consultations": [
+          [
+            "recover",
+            9,
+            0,
+            0,
+            1131
+          ],
+          [
+            "rest",
+            12,
+            0,
+            0,
+            2175
+          ],
+          [
+            "rest",
+            14,
+            0,
+            4,
+            3307
+          ]
+        ],
+        "treatment": [
+          1,
+          1,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 741,
+        "role": 0,
+        "difficulty": 0,
+        "ending": 2,
+        "endingStep": 3555,
+        "queueSteps": 2329,
+        "drySteps": 112,
+        "minHp": 80,
+        "maxActionGap": 155,
+        "onTime": 6,
+        "consultations": [
+          [
+            "fatigue",
+            32,
+            0,
+            1,
+            1233
+          ],
+          [
+            "unstocked",
+            9,
+            0,
+            2,
+            2297
+          ],
+          [
+            "unstocked",
+            10,
+            0,
+            4,
+            3363
+          ]
+        ],
+        "treatment": [
+          0,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 741,
+        "role": 1,
+        "difficulty": 0,
+        "ending": 1,
+        "endingStep": 3575,
+        "queueSteps": 679,
+        "drySteps": 0,
+        "minHp": 86,
+        "maxActionGap": 193,
+        "onTime": 6,
+        "consultations": [
+          [
+            "rest",
+            39,
+            0,
+            1,
+            1163
+          ],
+          [
+            "unstocked",
+            27,
+            0,
+            2,
+            2308
+          ],
+          [
+            "rest",
+            37,
+            0,
+            4,
+            3356
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 741,
+        "role": 2,
+        "difficulty": 0,
+        "ending": 2,
+        "endingStep": 3444,
+        "queueSteps": 2056,
+        "drySteps": 0,
+        "minHp": 80,
+        "maxActionGap": 204,
+        "onTime": 6,
+        "consultations": [
+          [
+            "rest",
+            11,
+            0,
+            0,
+            1171
+          ],
+          null,
+          [
+            "rest",
+            17,
+            0,
+            4,
+            3225
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 741,
+        "role": 3,
+        "difficulty": 0,
+        "ending": 2,
+        "endingStep": 3728,
+        "queueSteps": 2455,
+        "drySteps": 590,
+        "minHp": 100,
+        "maxActionGap": 123,
+        "onTime": 6,
+        "consultations": [
+          [
+            "rest",
+            35,
+            0,
+            1,
+            1288
+          ],
+          [
+            "unstocked",
+            8,
+            0,
+            2,
+            2501
+          ],
+          [
+            "mobile",
+            10,
+            0,
+            4,
+            3536
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 741,
+        "role": 4,
+        "difficulty": 0,
+        "ending": 2,
+        "endingStep": 3743,
+        "queueSteps": 1551,
+        "drySteps": 0,
+        "minHp": 56,
+        "maxActionGap": 159,
+        "onTime": 6,
+        "consultations": [
+          [
+            "rest",
+            35,
+            0,
+            1,
+            1291
+          ],
+          [
+            "unstocked",
+            22,
+            0,
+            2,
+            2498
+          ],
+          null
+        ],
+        "treatment": [
+          1,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 741,
+        "role": 5,
+        "difficulty": 0,
+        "ending": 2,
+        "endingStep": 3620,
+        "queueSteps": 2076,
+        "drySteps": 54,
+        "minHp": 86,
+        "maxActionGap": 146,
+        "onTime": 6,
+        "consultations": [
+          [
+            "rest",
+            11,
+            0,
+            0,
+            1170
+          ],
+          [
+            "rest",
+            16,
+            0,
+            0,
+            2281
+          ],
+          [
+            "fatigue",
+            14,
+            0,
+            4,
+            3428
+          ]
+        ],
+        "treatment": [
+          1,
+          1,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 741,
+        "role": 0,
+        "difficulty": 1,
+        "ending": 0,
+        "endingStep": 3555,
+        "queueSteps": 4066,
+        "drySteps": 112,
+        "minHp": 72,
+        "maxActionGap": 163,
+        "onTime": 1,
+        "consultations": [
+          [
+            "fatigue",
+            32,
+            0,
+            1,
+            1233
+          ],
+          [
+            "unstocked",
+            9,
+            0,
+            2,
+            2297
+          ],
+          [
+            "unstocked",
+            10,
+            1,
+            4,
+            3363
+          ]
+        ],
+        "treatment": [
+          0,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 741,
+        "role": 1,
+        "difficulty": 1,
+        "ending": 1,
+        "endingStep": 3617,
+        "queueSteps": 698,
+        "drySteps": 0,
+        "minHp": 80,
+        "maxActionGap": 199,
+        "onTime": 5,
+        "consultations": [
+          [
+            "rest",
+            41,
+            0,
+            1,
+            1165
+          ],
+          [
+            "unstocked",
+            33,
+            0,
+            2,
+            2334
+          ],
+          [
+            "rest",
+            33,
+            0,
+            4,
+            3392
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 741,
+        "role": 2,
+        "difficulty": 1,
+        "ending": 2,
+        "endingStep": 3567,
+        "queueSteps": 2308,
+        "drySteps": 0,
+        "minHp": 76,
+        "maxActionGap": 173,
+        "onTime": 5,
+        "consultations": [
+          [
+            "rest",
+            11,
+            0,
+            0,
+            1171
+          ],
+          [
+            "recover",
+            15,
+            0,
+            0,
+            2228
+          ],
+          [
+            "rest",
+            17,
+            0,
+            4,
+            3342
+          ]
+        ],
+        "treatment": [
+          1,
+          1,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 741,
+        "role": 3,
+        "difficulty": 1,
+        "ending": 0,
+        "endingStep": 3755,
+        "queueSteps": 4207,
+        "drySteps": 358,
+        "minHp": 100,
+        "maxActionGap": 123,
+        "onTime": 3,
+        "consultations": [
+          [
+            "rest",
+            35,
+            0,
+            1,
+            1288
+          ],
+          [
+            "unstocked",
+            8,
+            0,
+            2,
+            2454
+          ],
+          [
+            "rest",
+            14,
+            0,
+            4,
+            3530
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 741,
+        "role": 4,
+        "difficulty": 1,
+        "ending": 2,
+        "endingStep": 3757,
+        "queueSteps": 1992,
+        "drySteps": 0,
+        "minHp": 61,
+        "maxActionGap": 196,
+        "onTime": 3,
+        "consultations": [
+          [
+            "urgent",
+            35,
+            0,
+            1,
+            1291
+          ],
+          [
+            "unstocked",
+            17,
+            0,
+            2,
+            2473
+          ],
+          [
+            "rest",
+            26,
+            0,
+            4,
+            3532
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 741,
+        "role": 5,
+        "difficulty": 1,
+        "ending": 2,
+        "endingStep": 3630,
+        "queueSteps": 2322,
+        "drySteps": 0,
+        "minHp": 80,
+        "maxActionGap": 134,
+        "onTime": 4,
+        "consultations": [
+          [
+            "recover",
+            11,
+            0,
+            0,
+            1170
+          ],
+          [
+            "rest",
+            16,
+            0,
+            0,
+            2289
+          ],
+          [
+            "mobile",
+            14,
+            0,
+            4,
+            3438
+          ]
+        ],
+        "treatment": [
+          1,
+          1,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 741,
+        "role": 0,
+        "difficulty": 2,
+        "ending": 0,
+        "endingStep": 3555,
+        "queueSteps": 4052,
+        "drySteps": 112,
+        "minHp": 63,
+        "maxActionGap": 155,
+        "onTime": 1,
+        "consultations": [
+          [
+            "fatigue",
+            32,
+            0,
+            1,
+            1233
+          ],
+          [
+            "unstocked",
+            9,
+            0,
+            2,
+            2297
+          ],
+          [
+            "unstocked",
+            10,
+            1,
+            4,
+            3363
+          ]
+        ],
+        "treatment": [
+          0,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 741,
+        "role": 1,
+        "difficulty": 2,
+        "ending": 1,
+        "endingStep": 3617,
+        "queueSteps": 857,
+        "drySteps": 0,
+        "minHp": 74,
+        "maxActionGap": 199,
+        "onTime": 3,
+        "consultations": [
+          [
+            "rest",
+            41,
+            0,
+            1,
+            1165
+          ],
+          [
+            "unstocked",
+            33,
+            0,
+            2,
+            2334
+          ],
+          [
+            "rest",
+            33,
+            0,
+            4,
+            3392
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 741,
+        "role": 2,
+        "difficulty": 2,
+        "ending": 0,
+        "endingStep": 3764,
+        "queueSteps": 2237,
+        "drySteps": 373,
+        "minHp": 67,
+        "maxActionGap": 283,
+        "onTime": 4,
+        "consultations": [
+          [
+            "rest",
+            11,
+            0,
+            0,
+            1171
+          ],
+          [
+            "urgent",
+            9,
+            0,
+            0,
+            2269
+          ],
+          [
+            "urgent",
+            4,
+            0,
+            4,
+            3539
+          ]
+        ],
+        "treatment": [
+          1,
+          1,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 741,
+        "role": 3,
+        "difficulty": 2,
+        "ending": 0,
+        "endingStep": 3668,
+        "queueSteps": 3711,
+        "drySteps": 463,
+        "minHp": 100,
+        "maxActionGap": 145,
+        "onTime": 2,
+        "consultations": [
+          [
+            "rest",
+            35,
+            0,
+            1,
+            1228
+          ],
+          [
+            "unstocked",
+            8,
+            0,
+            2,
+            2401
+          ],
+          [
+            "rest",
+            14,
+            0,
+            4,
+            3443
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 741,
+        "role": 4,
+        "difficulty": 2,
+        "ending": 2,
+        "endingStep": 3739,
+        "queueSteps": 1685,
+        "drySteps": 0,
+        "minHp": 42,
+        "maxActionGap": 163,
+        "onTime": 3,
+        "consultations": [
+          [
+            "recover",
+            36,
+            0,
+            1,
+            1302
+          ],
+          [
+            "unstocked",
+            21,
+            0,
+            2,
+            2489
+          ],
+          null
+        ],
+        "treatment": [
+          1,
+          0,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 741,
+        "role": 5,
+        "difficulty": 2,
+        "ending": 0,
+        "endingStep": 3663,
+        "queueSteps": 2322,
+        "drySteps": 0,
+        "minHp": 74,
+        "maxActionGap": 167,
+        "onTime": 4,
+        "consultations": [
+          [
+            "recover",
+            11,
+            0,
+            0,
+            1170
+          ],
+          [
+            "rest",
+            16,
+            0,
+            0,
+            2289
+          ],
+          [
+            "urgent",
+            14,
+            0,
+            4,
+            3438
+          ]
+        ],
+        "treatment": [
+          1,
+          1,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 49283,
+        "role": 0,
+        "difficulty": 0,
+        "ending": 2,
+        "endingStep": 3636,
+        "queueSteps": 1509,
+        "drySteps": 263,
+        "minHp": 80,
+        "maxActionGap": 190,
+        "onTime": 6,
+        "consultations": [
+          [
+            "rest",
+            33,
+            0,
+            1,
+            1216
+          ],
+          [
+            "unstocked",
+            16,
+            0,
+            2,
+            2363
+          ],
+          [
+            "unstocked",
+            3,
+            0,
+            4,
+            3444
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 49283,
+        "role": 1,
+        "difficulty": 0,
+        "ending": 1,
+        "endingStep": 3555,
+        "queueSteps": 834,
+        "drySteps": 0,
+        "minHp": 86,
+        "maxActionGap": 152,
+        "onTime": 6,
+        "consultations": [
+          [
+            "recover",
+            38,
+            0,
+            1,
+            1173
+          ],
+          [
+            "unstocked",
+            30,
+            0,
+            2,
+            2319
+          ],
+          [
+            "rest",
+            36,
+            0,
+            4,
+            3336
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 49283,
+        "role": 2,
+        "difficulty": 0,
+        "ending": 2,
+        "endingStep": 3489,
+        "queueSteps": 1228,
+        "drySteps": 282,
+        "minHp": 70,
+        "maxActionGap": 260,
+        "onTime": 6,
+        "consultations": [
+          [
+            "recover",
+            11,
+            0,
+            0,
+            1194
+          ],
+          null,
+          null
+        ],
+        "treatment": [
+          1,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 49283,
+        "role": 3,
+        "difficulty": 0,
+        "ending": 1,
+        "endingStep": 3694,
+        "queueSteps": 2181,
+        "drySteps": 217,
+        "minHp": 100,
+        "maxActionGap": 167,
+        "onTime": 5,
+        "consultations": [
+          [
+            "rest",
+            33,
+            0,
+            1,
+            1211
+          ],
+          [
+            "unstocked",
+            17,
+            0,
+            2,
+            2404
+          ],
+          null
+        ],
+        "treatment": [
+          1,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 49283,
+        "role": 4,
+        "difficulty": 0,
+        "ending": 2,
+        "endingStep": 3783,
+        "queueSteps": 1829,
+        "drySteps": 10,
+        "minHp": 68,
+        "maxActionGap": 180,
+        "onTime": 6,
+        "consultations": [
+          [
+            "rest",
+            37,
+            0,
+            1,
+            1326
+          ],
+          [
+            "unstocked",
+            20,
+            0,
+            2,
+            2499
+          ],
+          [
+            "mobile",
+            18,
+            0,
+            4,
+            3591
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 49283,
+        "role": 5,
+        "difficulty": 0,
+        "ending": 2,
+        "endingStep": 3654,
+        "queueSteps": 1605,
+        "drySteps": 0,
+        "minHp": 86,
+        "maxActionGap": 191,
+        "onTime": 6,
+        "consultations": [
+          [
+            "recover",
+            11,
+            0,
+            0,
+            1196
+          ],
+          [
+            "rest",
+            9,
+            0,
+            0,
+            2278
+          ],
+          [
+            "rest",
+            12,
+            0,
+            4,
+            3435
+          ]
+        ],
+        "treatment": [
+          1,
+          1,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 49283,
+        "role": 0,
+        "difficulty": 1,
+        "ending": 0,
+        "endingStep": 3675,
+        "queueSteps": 3039,
+        "drySteps": 264,
+        "minHp": 72,
+        "maxActionGap": 196,
+        "onTime": 3,
+        "consultations": [
+          [
+            "rest",
+            33,
+            0,
+            1,
+            1216
+          ],
+          [
+            "unstocked",
+            16,
+            0,
+            2,
+            2386
+          ],
+          [
+            "unstocked",
+            3,
+            1,
+            4,
+            3483
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 49283,
+        "role": 1,
+        "difficulty": 1,
+        "ending": 2,
+        "endingStep": 3551,
+        "queueSteps": 842,
+        "drySteps": 0,
+        "minHp": 80,
+        "maxActionGap": 125,
+        "onTime": 6,
+        "consultations": [
+          [
+            "rest",
+            41,
+            0,
+            1,
+            1174
+          ],
+          [
+            "unstocked",
+            37,
+            0,
+            2,
+            2339
+          ],
+          [
+            "mobile",
+            37,
+            0,
+            4,
+            3349
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 49283,
+        "role": 2,
+        "difficulty": 1,
+        "ending": 2,
+        "endingStep": 3548,
+        "queueSteps": 1776,
+        "drySteps": 252,
+        "minHp": 68,
+        "maxActionGap": 259,
+        "onTime": 5,
+        "consultations": [
+          [
+            "recover",
+            11,
+            0,
+            0,
+            1194
+          ],
+          [
+            "fatigue",
+            8,
+            0,
+            0,
+            2271
+          ],
+          [
+            "rest",
+            8,
+            0,
+            4,
+            3323
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 49283,
+        "role": 3,
+        "difficulty": 1,
+        "ending": 0,
+        "endingStep": 3671,
+        "queueSteps": 2132,
+        "drySteps": 18,
+        "minHp": 100,
+        "maxActionGap": 155,
+        "onTime": 5,
+        "consultations": [
+          [
+            "rest",
+            33,
+            0,
+            1,
+            1211
+          ],
+          [
+            "unstocked",
+            17,
+            0,
+            2,
+            2422
+          ],
+          [
+            "rest",
+            3,
+            0,
+            4,
+            3436
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 49283,
+        "role": 4,
+        "difficulty": 1,
+        "ending": 2,
+        "endingStep": 3659,
+        "queueSteps": 1976,
+        "drySteps": 0,
+        "minHp": 61,
+        "maxActionGap": 155,
+        "onTime": 4,
+        "consultations": [
+          [
+            "recover",
+            34,
+            0,
+            1,
+            1250
+          ],
+          [
+            "unstocked",
+            18,
+            0,
+            2,
+            2444
+          ],
+          null
+        ],
+        "treatment": [
+          1,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 49283,
+        "role": 5,
+        "difficulty": 1,
+        "ending": 2,
+        "endingStep": 3535,
+        "queueSteps": 1713,
+        "drySteps": 89,
+        "minHp": 80,
+        "maxActionGap": 196,
+        "onTime": 5,
+        "consultations": [
+          [
+            "recover",
+            11,
+            0,
+            0,
+            1196
+          ],
+          [
+            "fatigue",
+            9,
+            0,
+            0,
+            2254
+          ],
+          [
+            "rest",
+            8,
+            0,
+            4,
+            3310
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 49283,
+        "role": 0,
+        "difficulty": 2,
+        "ending": 0,
+        "endingStep": 3605,
+        "queueSteps": 3199,
+        "drySteps": 313,
+        "minHp": 67,
+        "maxActionGap": 190,
+        "onTime": 2,
+        "consultations": [
+          [
+            "rest",
+            33,
+            0,
+            1,
+            1216
+          ],
+          [
+            "unstocked",
+            16,
+            0,
+            2,
+            2386
+          ],
+          null
+        ],
+        "treatment": [
+          1,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 49283,
+        "role": 1,
+        "difficulty": 2,
+        "ending": 1,
+        "endingStep": 3570,
+        "queueSteps": 874,
+        "drySteps": 0,
+        "minHp": 74,
+        "maxActionGap": 121,
+        "onTime": 5,
+        "consultations": [
+          [
+            "rest",
+            41,
+            0,
+            1,
+            1174
+          ],
+          [
+            "unstocked",
+            37,
+            0,
+            2,
+            2339
+          ],
+          [
+            "recover",
+            39,
+            0,
+            4,
+            3345
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 49283,
+        "role": 2,
+        "difficulty": 2,
+        "ending": 0,
+        "endingStep": 3598,
+        "queueSteps": 2136,
+        "drySteps": 668,
+        "minHp": 63,
+        "maxActionGap": 323,
+        "onTime": 4,
+        "consultations": [
+          [
+            "recover",
+            11,
+            0,
+            0,
+            1194
+          ],
+          [
+            "fatigue",
+            8,
+            0,
+            0,
+            2271
+          ],
+          [
+            "urgent",
+            7,
+            0,
+            4,
+            3373
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 49283,
+        "role": 3,
+        "difficulty": 2,
+        "ending": 1,
+        "endingStep": 3686,
+        "queueSteps": 2361,
+        "drySteps": 252,
+        "minHp": 100,
+        "maxActionGap": 158,
+        "onTime": 1,
+        "consultations": [
+          [
+            "rest",
+            33,
+            0,
+            1,
+            1214
+          ],
+          [
+            "unstocked",
+            17,
+            0,
+            2,
+            2440
+          ],
+          null
+        ],
+        "treatment": [
+          1,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 49283,
+        "role": 4,
+        "difficulty": 2,
+        "ending": 2,
+        "endingStep": 3681,
+        "queueSteps": 1774,
+        "drySteps": 0,
+        "minHp": 42,
+        "maxActionGap": 218,
+        "onTime": 3,
+        "consultations": [
+          [
+            "rest",
+            34,
+            0,
+            1,
+            1220
+          ],
+          [
+            "unstocked",
+            19,
+            0,
+            2,
+            2379
+          ],
+          [
+            "urgent",
+            20,
+            0,
+            4,
+            3456
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 49283,
+        "role": 5,
+        "difficulty": 2,
+        "ending": 0,
+        "endingStep": 3535,
+        "queueSteps": 1735,
+        "drySteps": 89,
+        "minHp": 74,
+        "maxActionGap": 196,
+        "onTime": 4,
+        "consultations": [
+          [
+            "recover",
+            11,
+            0,
+            0,
+            1196
+          ],
+          [
+            "fatigue",
+            9,
+            0,
+            0,
+            2254
+          ],
+          [
+            "urgent",
+            8,
+            0,
+            4,
+            3310
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 4294967295,
+        "role": 0,
+        "difficulty": 0,
+        "ending": 2,
+        "endingStep": 3566,
+        "queueSteps": 1171,
+        "drySteps": 0,
+        "minHp": 80,
+        "maxActionGap": 218,
+        "onTime": 6,
+        "consultations": [
+          [
+            "rest",
+            35,
+            0,
+            1,
+            1156
+          ],
+          [
+            "unstocked",
+            19,
+            0,
+            2,
+            2272
+          ],
+          [
+            "unstocked",
+            8,
+            0,
+            4,
+            3374
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 4294967295,
+        "role": 1,
+        "difficulty": 0,
+        "ending": 2,
+        "endingStep": 3474,
+        "queueSteps": 705,
+        "drySteps": 0,
+        "minHp": 86,
+        "maxActionGap": 118,
+        "onTime": 6,
+        "consultations": [
+          [
+            "rest",
+            43,
+            0,
+            1,
+            1142
+          ],
+          [
+            "unstocked",
+            28,
+            0,
+            2,
+            2259
+          ],
+          [
+            "mobile",
+            41,
+            0,
+            4,
+            3282
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 4294967295,
+        "role": 2,
+        "difficulty": 0,
+        "ending": 2,
+        "endingStep": 3414,
+        "queueSteps": 1221,
+        "drySteps": 0,
+        "minHp": 76,
+        "maxActionGap": 197,
+        "onTime": 6,
+        "consultations": [
+          [
+            "rest",
+            7,
+            0,
+            0,
+            1117
+          ],
+          null,
+          null
+        ],
+        "treatment": [
+          1,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 4294967295,
+        "role": 3,
+        "difficulty": 0,
+        "ending": 2,
+        "endingStep": 3573,
+        "queueSteps": 1215,
+        "drySteps": 125,
+        "minHp": 100,
+        "maxActionGap": 169,
+        "onTime": 5,
+        "consultations": [
+          [
+            "fatigue",
+            35,
+            0,
+            1,
+            1189
+          ],
+          [
+            "unstocked",
+            15,
+            0,
+            2,
+            2341
+          ],
+          [
+            "mobile",
+            12,
+            0,
+            4,
+            3381
+          ]
+        ],
+        "treatment": [
+          0,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 4294967295,
+        "role": 4,
+        "difficulty": 0,
+        "ending": 2,
+        "endingStep": 3580,
+        "queueSteps": 1076,
+        "drySteps": 0,
+        "minHp": 56,
+        "maxActionGap": 143,
+        "onTime": 6,
+        "consultations": [
+          [
+            "rest",
+            38,
+            0,
+            1,
+            1144
+          ],
+          [
+            "unstocked",
+            25,
+            0,
+            2,
+            2363
+          ],
+          [
+            "fatigue",
+            27,
+            0,
+            4,
+            3388
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 4294967295,
+        "role": 5,
+        "difficulty": 0,
+        "ending": 2,
+        "endingStep": 3540,
+        "queueSteps": 1150,
+        "drySteps": 0,
+        "minHp": 86,
+        "maxActionGap": 218,
+        "onTime": 6,
+        "consultations": [
+          [
+            "rest",
+            7,
+            0,
+            0,
+            1125
+          ],
+          [
+            "fatigue",
+            13,
+            0,
+            0,
+            2221
+          ],
+          [
+            "rest",
+            16,
+            0,
+            4,
+            3321
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 4294967295,
+        "role": 0,
+        "difficulty": 1,
+        "ending": 0,
+        "endingStep": 3561,
+        "queueSteps": 3019,
+        "drySteps": 0,
+        "minHp": 72,
+        "maxActionGap": 196,
+        "onTime": 3,
+        "consultations": [
+          [
+            "rest",
+            35,
+            0,
+            1,
+            1156
+          ],
+          [
+            "unstocked",
+            19,
+            0,
+            2,
+            2279
+          ],
+          [
+            "unstocked",
+            8,
+            2,
+            4,
+            3369
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 4294967295,
+        "role": 1,
+        "difficulty": 1,
+        "ending": 1,
+        "endingStep": 3546,
+        "queueSteps": 723,
+        "drySteps": 0,
+        "minHp": 80,
+        "maxActionGap": 193,
+        "onTime": 5,
+        "consultations": [
+          [
+            "recover",
+            41,
+            0,
+            1,
+            1146
+          ],
+          [
+            "unstocked",
+            40,
+            0,
+            2,
+            2253
+          ],
+          [
+            "rest",
+            42,
+            0,
+            4,
+            3321
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 4294967295,
+        "role": 2,
+        "difficulty": 1,
+        "ending": 2,
+        "endingStep": 3475,
+        "queueSteps": 1498,
+        "drySteps": 317,
+        "minHp": 64,
+        "maxActionGap": 262,
+        "onTime": 6,
+        "consultations": [
+          [
+            "rest",
+            7,
+            0,
+            0,
+            1117
+          ],
+          [
+            "rest",
+            16,
+            0,
+            0,
+            2152
+          ],
+          null
+        ],
+        "treatment": [
+          1,
+          1,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 4294967295,
+        "role": 3,
+        "difficulty": 1,
+        "ending": 0,
+        "endingStep": 3670,
+        "queueSteps": 2984,
+        "drySteps": 0,
+        "minHp": 100,
+        "maxActionGap": 169,
+        "onTime": 3,
+        "consultations": [
+          [
+            "fatigue",
+            35,
+            0,
+            1,
+            1189
+          ],
+          [
+            "unstocked",
+            15,
+            0,
+            2,
+            2357
+          ],
+          [
+            "recover",
+            18,
+            0,
+            4,
+            3445
+          ]
+        ],
+        "treatment": [
+          0,
+          0,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 4294967295,
+        "role": 4,
+        "difficulty": 1,
+        "ending": 2,
+        "endingStep": 3599,
+        "queueSteps": 1744,
+        "drySteps": 0,
+        "minHp": 56,
+        "maxActionGap": 154,
+        "onTime": 3,
+        "consultations": [
+          [
+            "rest",
+            38,
+            0,
+            1,
+            1144
+          ],
+          [
+            "unstocked",
+            28,
+            0,
+            2,
+            2378
+          ],
+          [
+            "mobile",
+            21,
+            0,
+            4,
+            3407
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 4294967295,
+        "role": 5,
+        "difficulty": 1,
+        "ending": 2,
+        "endingStep": 3560,
+        "queueSteps": 1880,
+        "drySteps": 0,
+        "minHp": 80,
+        "maxActionGap": 153,
+        "onTime": 6,
+        "consultations": [
+          [
+            "rest",
+            7,
+            0,
+            0,
+            1125
+          ],
+          [
+            "rest",
+            12,
+            0,
+            0,
+            2202
+          ],
+          [
+            "mobile",
+            10,
+            0,
+            4,
+            3368
+          ]
+        ],
+        "treatment": [
+          1,
+          1,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 4294967295,
+        "role": 0,
+        "difficulty": 2,
+        "ending": 0,
+        "endingStep": 3561,
+        "queueSteps": 2400,
+        "drySteps": 0,
+        "minHp": 54,
+        "maxActionGap": 196,
+        "onTime": 3,
+        "consultations": [
+          [
+            "rest",
+            35,
+            0,
+            1,
+            1156
+          ],
+          [
+            "unstocked",
+            19,
+            0,
+            2,
+            2279
+          ],
+          [
+            "unstocked",
+            8,
+            1,
+            4,
+            3369
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 4294967295,
+        "role": 1,
+        "difficulty": 2,
+        "ending": 1,
+        "endingStep": 3546,
+        "queueSteps": 723,
+        "drySteps": 0,
+        "minHp": 74,
+        "maxActionGap": 193,
+        "onTime": 4,
+        "consultations": [
+          [
+            "recover",
+            41,
+            0,
+            1,
+            1146
+          ],
+          [
+            "unstocked",
+            40,
+            0,
+            2,
+            2253
+          ],
+          [
+            "rest",
+            42,
+            0,
+            4,
+            3321
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 4294967295,
+        "role": 2,
+        "difficulty": 2,
+        "ending": 2,
+        "endingStep": 3475,
+        "queueSteps": 1257,
+        "drySteps": 0,
+        "minHp": 61,
+        "maxActionGap": 186,
+        "onTime": 6,
+        "consultations": [
+          [
+            "rest",
+            7,
+            0,
+            0,
+            1117
+          ],
+          [
+            "urgent",
+            16,
+            0,
+            0,
+            2152
+          ],
+          null
+        ],
+        "treatment": [
+          1,
+          1,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 4294967295,
+        "role": 3,
+        "difficulty": 2,
+        "ending": 0,
+        "endingStep": 3753,
+        "queueSteps": 1873,
+        "drySteps": 0,
+        "minHp": 100,
+        "maxActionGap": 143,
+        "onTime": 3,
+        "consultations": [
+          [
+            "recover",
+            35,
+            0,
+            1,
+            1203
+          ],
+          [
+            "unstocked",
+            18,
+            0,
+            2,
+            2364
+          ],
+          [
+            "urgent",
+            15,
+            0,
+            4,
+            3528
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 4294967295,
+        "role": 4,
+        "difficulty": 2,
+        "ending": 0,
+        "endingStep": 3626,
+        "queueSteps": 1547,
+        "drySteps": 0,
+        "minHp": 42,
+        "maxActionGap": 227,
+        "onTime": 3,
+        "consultations": [
+          [
+            "recover",
+            38,
+            0,
+            1,
+            1148
+          ],
+          [
+            "unstocked",
+            26,
+            0,
+            2,
+            2306
+          ],
+          [
+            "urgent",
+            25,
+            0,
+            4,
+            3391
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 4294967295,
+        "role": 5,
+        "difficulty": 2,
+        "ending": 0,
+        "endingStep": 3593,
+        "queueSteps": 1880,
+        "drySteps": 0,
+        "minHp": 74,
+        "maxActionGap": 186,
+        "onTime": 6,
+        "consultations": [
+          [
+            "rest",
+            7,
+            0,
+            0,
+            1125
+          ],
+          [
+            "rest",
+            12,
+            0,
+            0,
+            2202
+          ],
+          [
+            "urgent",
+            10,
+            0,
+            4,
+            3368
+          ]
+        ],
+        "treatment": [
+          1,
+          1,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      }
+    ],
+    [
+      {
+        "seed": 0,
+        "role": 0,
+        "difficulty": 0,
+        "ending": 2,
+        "endingStep": 3558,
+        "queueSteps": 2378,
+        "drySteps": 0,
+        "minHp": 82,
+        "maxActionGap": 209,
+        "onTime": 6,
+        "consultations": [
+          [
+            "fatigue",
+            29,
+            0,
+            1,
+            1249
+          ],
+          [
+            "unstocked",
+            17,
+            0,
+            2,
+            2324
+          ],
+          null
+        ],
+        "treatment": [
+          0,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 6,
+        "received": 6,
+        "treated": 1
+      },
+      {
+        "seed": 0,
+        "role": 1,
+        "difficulty": 0,
+        "ending": 1,
+        "endingStep": 3704,
+        "queueSteps": 1203,
+        "drySteps": 0,
+        "minHp": 86,
+        "maxActionGap": 200,
+        "onTime": 6,
+        "consultations": [
+          [
+            "rest",
+            41,
+            0,
+            1,
+            1212
+          ],
+          [
+            "unstocked",
+            29,
+            0,
+            2,
+            2416
+          ],
+          [
+            "rest",
+            38,
+            0,
+            4,
+            3485
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 0,
+        "role": 2,
+        "difficulty": 0,
+        "ending": 0,
+        "endingStep": 3430,
+        "queueSteps": 3156,
+        "drySteps": 49,
+        "minHp": 76,
+        "maxActionGap": 219,
+        "onTime": 6,
+        "consultations": [
+          [
+            "recover",
+            9,
+            0,
+            0,
+            1133
+          ],
+          [
+            "mobile",
+            5,
+            0,
+            0,
+            2161
+          ],
+          [
+            "fatigue",
+            18,
+            0,
+            4,
+            3238
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 24,
+        "received": 24,
+        "treated": 1
+      },
+      {
+        "seed": 0,
+        "role": 3,
+        "difficulty": 0,
+        "ending": 2,
+        "endingStep": 3479,
+        "queueSteps": 3165,
+        "drySteps": 50,
+        "minHp": 100,
+        "maxActionGap": 106,
+        "onTime": 6,
+        "consultations": [
+          [
+            "fatigue",
+            30,
+            0,
+            1,
+            1170
+          ],
+          [
+            "unstocked",
+            14,
+            0,
+            2,
+            2244
+          ],
+          [
+            "fatigue",
+            21,
+            0,
+            4,
+            3287
+          ]
+        ],
+        "treatment": [
+          0,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 12,
+        "received": 12,
+        "treated": 1
+      },
+      {
+        "seed": 0,
+        "role": 4,
+        "difficulty": 0,
+        "ending": 2,
+        "endingStep": 3604,
+        "queueSteps": 923,
+        "drySteps": 0,
+        "minHp": 70,
+        "maxActionGap": 150,
+        "onTime": 6,
+        "consultations": [
+          [
+            "rest",
+            35,
+            0,
+            1,
+            1184
+          ],
+          [
+            "unstocked",
+            21,
+            0,
+            2,
+            2381
+          ],
+          null
+        ],
+        "treatment": [
+          1,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 0,
+        "role": 5,
+        "difficulty": 0,
+        "ending": 2,
+        "endingStep": 3559,
+        "queueSteps": 2358,
+        "drySteps": 0,
+        "minHp": 86,
+        "maxActionGap": 200,
+        "onTime": 6,
+        "consultations": [
+          [
+            "recover",
+            9,
+            0,
+            0,
+            1131
+          ],
+          [
+            "rest",
+            12,
+            0,
+            0,
+            2181
+          ],
+          [
+            "rest",
+            20,
+            0,
+            4,
+            3340
+          ]
+        ],
+        "treatment": [
+          1,
+          1,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 12,
+        "received": 12,
+        "treated": 1
+      },
+      {
+        "seed": 0,
+        "role": 0,
+        "difficulty": 1,
+        "ending": 2,
+        "endingStep": 3681,
+        "queueSteps": 3485,
+        "drySteps": 0,
+        "minHp": 76,
+        "maxActionGap": 264,
+        "onTime": 3,
+        "consultations": [
+          [
+            "urgent",
+            29,
+            0,
+            1,
+            1249
+          ],
+          [
+            "unstocked",
+            16,
+            0,
+            2,
+            2350
+          ],
+          [
+            "rest",
+            18,
+            0,
+            4,
+            3446
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 24,
+        "received": 24,
+        "treated": 1
+      },
+      {
+        "seed": 0,
+        "role": 1,
+        "difficulty": 1,
+        "ending": 1,
+        "endingStep": 3605,
+        "queueSteps": 1219,
+        "drySteps": 0,
+        "minHp": 80,
+        "maxActionGap": 166,
+        "onTime": 6,
+        "consultations": [
+          [
+            "rest",
+            41,
+            0,
+            1,
+            1172
+          ],
+          [
+            "unstocked",
+            26,
+            0,
+            2,
+            2340
+          ],
+          [
+            "fatigue",
+            37,
+            0,
+            4,
+            3413
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 0,
+        "role": 2,
+        "difficulty": 1,
+        "ending": 2,
+        "endingStep": 3556,
+        "queueSteps": 3156,
+        "drySteps": 49,
+        "minHp": 68,
+        "maxActionGap": 236,
+        "onTime": 6,
+        "consultations": [
+          [
+            "recover",
+            9,
+            0,
+            0,
+            1133
+          ],
+          [
+            "rest",
+            6,
+            0,
+            0,
+            2170
+          ],
+          [
+            "recover",
+            14,
+            0,
+            4,
+            3331
+          ]
+        ],
+        "treatment": [
+          1,
+          1,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 18,
+        "received": 18,
+        "treated": 1
+      },
+      {
+        "seed": 0,
+        "role": 3,
+        "difficulty": 1,
+        "ending": 2,
+        "endingStep": 3479,
+        "queueSteps": 4330,
+        "drySteps": 50,
+        "minHp": 100,
+        "maxActionGap": 108,
+        "onTime": 5,
+        "consultations": [
+          [
+            "fatigue",
+            30,
+            0,
+            1,
+            1170
+          ],
+          [
+            "unstocked",
+            14,
+            0,
+            2,
+            2244
+          ],
+          [
+            "fatigue",
+            21,
+            0,
+            4,
+            3287
+          ]
+        ],
+        "treatment": [
+          0,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 12,
+        "received": 12,
+        "treated": 1
+      },
+      {
+        "seed": 0,
+        "role": 4,
+        "difficulty": 1,
+        "ending": 2,
+        "endingStep": 3506,
+        "queueSteps": 1355,
+        "drySteps": 0,
+        "minHp": 49,
+        "maxActionGap": 116,
+        "onTime": 5,
+        "consultations": [
+          [
+            "rest",
+            35,
+            0,
+            1,
+            1184
+          ],
+          null,
+          null
+        ],
+        "treatment": [
+          1,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 0,
+        "role": 5,
+        "difficulty": 1,
+        "ending": 2,
+        "endingStep": 3532,
+        "queueSteps": 3088,
+        "drySteps": 0,
+        "minHp": 80,
+        "maxActionGap": 142,
+        "onTime": 6,
+        "consultations": [
+          [
+            "recover",
+            9,
+            0,
+            0,
+            1131
+          ],
+          [
+            "rest",
+            12,
+            0,
+            0,
+            2175
+          ],
+          [
+            "rest",
+            20,
+            0,
+            4,
+            3307
+          ]
+        ],
+        "treatment": [
+          1,
+          1,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 18,
+        "received": 18,
+        "treated": 1
+      },
+      {
+        "seed": 0,
+        "role": 0,
+        "difficulty": 2,
+        "ending": 0,
+        "endingStep": 3681,
+        "queueSteps": 3485,
+        "drySteps": 0,
+        "minHp": 67,
+        "maxActionGap": 264,
+        "onTime": 3,
+        "consultations": [
+          [
+            "urgent",
+            29,
+            0,
+            1,
+            1249
+          ],
+          [
+            "unstocked",
+            16,
+            0,
+            2,
+            2350
+          ],
+          [
+            "urgent",
+            18,
+            0,
+            4,
+            3446
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 24,
+        "received": 24,
+        "treated": 1
+      },
+      {
+        "seed": 0,
+        "role": 1,
+        "difficulty": 2,
+        "ending": 1,
+        "endingStep": 3605,
+        "queueSteps": 1219,
+        "drySteps": 0,
+        "minHp": 74,
+        "maxActionGap": 166,
+        "onTime": 6,
+        "consultations": [
+          [
+            "rest",
+            41,
+            0,
+            1,
+            1172
+          ],
+          [
+            "unstocked",
+            26,
+            0,
+            2,
+            2340
+          ],
+          [
+            "fatigue",
+            37,
+            0,
+            4,
+            3413
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 0,
+        "role": 2,
+        "difficulty": 2,
+        "ending": 2,
+        "endingStep": 3556,
+        "queueSteps": 3188,
+        "drySteps": 49,
+        "minHp": 63,
+        "maxActionGap": 236,
+        "onTime": 5,
+        "consultations": [
+          [
+            "recover",
+            9,
+            0,
+            0,
+            1133
+          ],
+          [
+            "rest",
+            6,
+            0,
+            0,
+            2170
+          ],
+          [
+            "recover",
+            14,
+            0,
+            4,
+            3331
+          ]
+        ],
+        "treatment": [
+          1,
+          1,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 18,
+        "received": 18,
+        "treated": 1
+      },
+      {
+        "seed": 0,
+        "role": 3,
+        "difficulty": 2,
+        "ending": 1,
+        "endingStep": 3547,
+        "queueSteps": 3234,
+        "drySteps": 100,
+        "minHp": 100,
+        "maxActionGap": 134,
+        "onTime": 5,
+        "consultations": [
+          [
+            "urgent",
+            30,
+            0,
+            1,
+            1200
+          ],
+          [
+            "unstocked",
+            15,
+            0,
+            2,
+            2335
+          ],
+          null
+        ],
+        "treatment": [
+          1,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 24,
+        "received": 24,
+        "treated": 2
+      },
+      {
+        "seed": 0,
+        "role": 4,
+        "difficulty": 2,
+        "ending": 0,
+        "endingStep": 3579,
+        "queueSteps": 964,
+        "drySteps": 0,
+        "minHp": 42,
+        "maxActionGap": 164,
+        "onTime": 4,
+        "consultations": [
+          [
+            "fatigue",
+            37,
+            0,
+            1,
+            1170
+          ],
+          [
+            "unstocked",
+            21,
+            0,
+            2,
+            2319
+          ],
+          [
+            "rest",
+            30,
+            0,
+            4,
+            3354
+          ]
+        ],
+        "treatment": [
+          0,
+          0,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 0,
+        "role": 5,
+        "difficulty": 2,
+        "ending": 2,
+        "endingStep": 3532,
+        "queueSteps": 3088,
+        "drySteps": 0,
+        "minHp": 74,
+        "maxActionGap": 142,
+        "onTime": 5,
+        "consultations": [
+          [
+            "recover",
+            9,
+            0,
+            0,
+            1131
+          ],
+          [
+            "rest",
+            12,
+            0,
+            0,
+            2175
+          ],
+          [
+            "rest",
+            20,
+            0,
+            4,
+            3307
+          ]
+        ],
+        "treatment": [
+          1,
+          1,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 18,
+        "received": 18,
+        "treated": 1
+      },
+      {
+        "seed": 741,
+        "role": 0,
+        "difficulty": 0,
+        "ending": 2,
+        "endingStep": 3555,
+        "queueSteps": 1944,
+        "drySteps": 0,
+        "minHp": 80,
+        "maxActionGap": 155,
+        "onTime": 6,
+        "consultations": [
+          [
+            "fatigue",
+            26,
+            0,
+            1,
+            1233
+          ],
+          [
+            "unstocked",
+            14,
+            0,
+            2,
+            2297
+          ],
+          [
+            "unstocked",
+            16,
+            0,
+            4,
+            3363
+          ]
+        ],
+        "treatment": [
+          0,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 12,
+        "received": 12,
+        "treated": 1
+      },
+      {
+        "seed": 741,
+        "role": 1,
+        "difficulty": 0,
+        "ending": 1,
+        "endingStep": 3575,
+        "queueSteps": 679,
+        "drySteps": 0,
+        "minHp": 86,
+        "maxActionGap": 193,
+        "onTime": 6,
+        "consultations": [
+          [
+            "rest",
+            39,
+            0,
+            1,
+            1163
+          ],
+          [
+            "unstocked",
+            27,
+            0,
+            2,
+            2308
+          ],
+          [
+            "rest",
+            37,
+            0,
+            4,
+            3356
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 741,
+        "role": 2,
+        "difficulty": 0,
+        "ending": 2,
+        "endingStep": 3444,
+        "queueSteps": 1941,
+        "drySteps": 0,
+        "minHp": 80,
+        "maxActionGap": 204,
+        "onTime": 6,
+        "consultations": [
+          [
+            "rest",
+            11,
+            0,
+            0,
+            1171
+          ],
+          null,
+          [
+            "rest",
+            17,
+            0,
+            4,
+            3225
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 24,
+        "received": 24,
+        "treated": 1
+      },
+      {
+        "seed": 741,
+        "role": 3,
+        "difficulty": 0,
+        "ending": 2,
+        "endingStep": 3728,
+        "queueSteps": 1952,
+        "drySteps": 0,
+        "minHp": 100,
+        "maxActionGap": 123,
+        "onTime": 6,
+        "consultations": [
+          [
+            "rest",
+            29,
+            0,
+            1,
+            1288
+          ],
+          [
+            "unstocked",
+            13,
+            0,
+            2,
+            2501
+          ],
+          [
+            "mobile",
+            10,
+            0,
+            4,
+            3536
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 24,
+        "received": 24,
+        "treated": 1
+      },
+      {
+        "seed": 741,
+        "role": 4,
+        "difficulty": 0,
+        "ending": 2,
+        "endingStep": 3743,
+        "queueSteps": 1458,
+        "drySteps": 0,
+        "minHp": 56,
+        "maxActionGap": 159,
+        "onTime": 6,
+        "consultations": [
+          [
+            "rest",
+            29,
+            0,
+            1,
+            1291
+          ],
+          [
+            "unstocked",
+            27,
+            0,
+            2,
+            2498
+          ],
+          null
+        ],
+        "treatment": [
+          1,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 6,
+        "received": 6,
+        "treated": 1
+      },
+      {
+        "seed": 741,
+        "role": 5,
+        "difficulty": 0,
+        "ending": 2,
+        "endingStep": 3620,
+        "queueSteps": 1941,
+        "drySteps": 0,
+        "minHp": 86,
+        "maxActionGap": 146,
+        "onTime": 6,
+        "consultations": [
+          [
+            "rest",
+            11,
+            0,
+            0,
+            1170
+          ],
+          [
+            "rest",
+            16,
+            0,
+            0,
+            2281
+          ],
+          [
+            "fatigue",
+            14,
+            0,
+            4,
+            3428
+          ]
+        ],
+        "treatment": [
+          1,
+          1,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 12,
+        "received": 12,
+        "treated": 1
+      },
+      {
+        "seed": 741,
+        "role": 0,
+        "difficulty": 1,
+        "ending": 0,
+        "endingStep": 3555,
+        "queueSteps": 3641,
+        "drySteps": 0,
+        "minHp": 72,
+        "maxActionGap": 163,
+        "onTime": 1,
+        "consultations": [
+          [
+            "fatigue",
+            26,
+            0,
+            1,
+            1233
+          ],
+          [
+            "unstocked",
+            14,
+            0,
+            2,
+            2297
+          ],
+          [
+            "unstocked",
+            16,
+            1,
+            4,
+            3363
+          ]
+        ],
+        "treatment": [
+          0,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 12,
+        "received": 12,
+        "treated": 1
+      },
+      {
+        "seed": 741,
+        "role": 1,
+        "difficulty": 1,
+        "ending": 1,
+        "endingStep": 3617,
+        "queueSteps": 698,
+        "drySteps": 0,
+        "minHp": 80,
+        "maxActionGap": 199,
+        "onTime": 5,
+        "consultations": [
+          [
+            "rest",
+            41,
+            0,
+            1,
+            1165
+          ],
+          [
+            "unstocked",
+            33,
+            0,
+            2,
+            2334
+          ],
+          [
+            "rest",
+            33,
+            0,
+            4,
+            3392
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 741,
+        "role": 2,
+        "difficulty": 1,
+        "ending": 2,
+        "endingStep": 3567,
+        "queueSteps": 1963,
+        "drySteps": 0,
+        "minHp": 76,
+        "maxActionGap": 173,
+        "onTime": 5,
+        "consultations": [
+          [
+            "rest",
+            11,
+            0,
+            0,
+            1171
+          ],
+          [
+            "recover",
+            15,
+            0,
+            0,
+            2228
+          ],
+          [
+            "rest",
+            17,
+            0,
+            4,
+            3342
+          ]
+        ],
+        "treatment": [
+          1,
+          1,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 24,
+        "received": 24,
+        "treated": 1
+      },
+      {
+        "seed": 741,
+        "role": 3,
+        "difficulty": 1,
+        "ending": 0,
+        "endingStep": 3755,
+        "queueSteps": 3576,
+        "drySteps": 0,
+        "minHp": 100,
+        "maxActionGap": 123,
+        "onTime": 3,
+        "consultations": [
+          [
+            "rest",
+            29,
+            0,
+            1,
+            1288
+          ],
+          [
+            "unstocked",
+            13,
+            0,
+            2,
+            2454
+          ],
+          [
+            "rest",
+            14,
+            0,
+            4,
+            3530
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 18,
+        "received": 18,
+        "treated": 1
+      },
+      {
+        "seed": 741,
+        "role": 4,
+        "difficulty": 1,
+        "ending": 2,
+        "endingStep": 3757,
+        "queueSteps": 1899,
+        "drySteps": 0,
+        "minHp": 61,
+        "maxActionGap": 196,
+        "onTime": 3,
+        "consultations": [
+          [
+            "urgent",
+            29,
+            0,
+            1,
+            1291
+          ],
+          [
+            "unstocked",
+            22,
+            0,
+            2,
+            2473
+          ],
+          [
+            "rest",
+            26,
+            0,
+            4,
+            3532
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 6,
+        "received": 6,
+        "treated": 1
+      },
+      {
+        "seed": 741,
+        "role": 5,
+        "difficulty": 1,
+        "ending": 2,
+        "endingStep": 3630,
+        "queueSteps": 2177,
+        "drySteps": 0,
+        "minHp": 80,
+        "maxActionGap": 134,
+        "onTime": 4,
+        "consultations": [
+          [
+            "recover",
+            11,
+            0,
+            0,
+            1170
+          ],
+          [
+            "rest",
+            16,
+            0,
+            0,
+            2289
+          ],
+          [
+            "mobile",
+            14,
+            0,
+            4,
+            3438
+          ]
+        ],
+        "treatment": [
+          1,
+          1,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 12,
+        "received": 12,
+        "treated": 1
+      },
+      {
+        "seed": 741,
+        "role": 0,
+        "difficulty": 2,
+        "ending": 0,
+        "endingStep": 3555,
+        "queueSteps": 3627,
+        "drySteps": 0,
+        "minHp": 63,
+        "maxActionGap": 155,
+        "onTime": 1,
+        "consultations": [
+          [
+            "fatigue",
+            26,
+            0,
+            1,
+            1233
+          ],
+          [
+            "unstocked",
+            14,
+            0,
+            2,
+            2297
+          ],
+          [
+            "unstocked",
+            16,
+            1,
+            4,
+            3363
+          ]
+        ],
+        "treatment": [
+          0,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 12,
+        "received": 12,
+        "treated": 1
+      },
+      {
+        "seed": 741,
+        "role": 1,
+        "difficulty": 2,
+        "ending": 1,
+        "endingStep": 3617,
+        "queueSteps": 857,
+        "drySteps": 0,
+        "minHp": 74,
+        "maxActionGap": 199,
+        "onTime": 3,
+        "consultations": [
+          [
+            "rest",
+            41,
+            0,
+            1,
+            1165
+          ],
+          [
+            "unstocked",
+            33,
+            0,
+            2,
+            2334
+          ],
+          [
+            "rest",
+            33,
+            0,
+            4,
+            3392
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 741,
+        "role": 2,
+        "difficulty": 2,
+        "ending": 0,
+        "endingStep": 3764,
+        "queueSteps": 1974,
+        "drySteps": 0,
+        "minHp": 67,
+        "maxActionGap": 283,
+        "onTime": 4,
+        "consultations": [
+          [
+            "rest",
+            11,
+            0,
+            0,
+            1171
+          ],
+          [
+            "urgent",
+            9,
+            0,
+            0,
+            2269
+          ],
+          [
+            "urgent",
+            4,
+            0,
+            4,
+            3539
+          ]
+        ],
+        "treatment": [
+          1,
+          1,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 30,
+        "received": 30,
+        "treated": 1
+      },
+      {
+        "seed": 741,
+        "role": 3,
+        "difficulty": 2,
+        "ending": 0,
+        "endingStep": 3668,
+        "queueSteps": 3410,
+        "drySteps": 0,
+        "minHp": 100,
+        "maxActionGap": 145,
+        "onTime": 2,
+        "consultations": [
+          [
+            "rest",
+            29,
+            0,
+            1,
+            1228
+          ],
+          [
+            "unstocked",
+            13,
+            0,
+            2,
+            2401
+          ],
+          [
+            "rest",
+            14,
+            0,
+            4,
+            3443
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 24,
+        "received": 24,
+        "treated": 1
+      },
+      {
+        "seed": 741,
+        "role": 4,
+        "difficulty": 2,
+        "ending": 2,
+        "endingStep": 3739,
+        "queueSteps": 1685,
+        "drySteps": 0,
+        "minHp": 42,
+        "maxActionGap": 163,
+        "onTime": 3,
+        "consultations": [
+          [
+            "recover",
+            36,
+            0,
+            1,
+            1302
+          ],
+          [
+            "unstocked",
+            21,
+            0,
+            2,
+            2489
+          ],
+          null
+        ],
+        "treatment": [
+          1,
+          0,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 741,
+        "role": 5,
+        "difficulty": 2,
+        "ending": 0,
+        "endingStep": 3663,
+        "queueSteps": 2177,
+        "drySteps": 0,
+        "minHp": 74,
+        "maxActionGap": 167,
+        "onTime": 4,
+        "consultations": [
+          [
+            "recover",
+            11,
+            0,
+            0,
+            1170
+          ],
+          [
+            "rest",
+            16,
+            0,
+            0,
+            2289
+          ],
+          [
+            "urgent",
+            14,
+            0,
+            4,
+            3438
+          ]
+        ],
+        "treatment": [
+          1,
+          1,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 18,
+        "received": 18,
+        "treated": 1
+      },
+      {
+        "seed": 49283,
+        "role": 0,
+        "difficulty": 0,
+        "ending": 2,
+        "endingStep": 3636,
+        "queueSteps": 1246,
+        "drySteps": 0,
+        "minHp": 80,
+        "maxActionGap": 190,
+        "onTime": 6,
+        "consultations": [
+          [
+            "rest",
+            33,
+            0,
+            1,
+            1216
+          ],
+          [
+            "unstocked",
+            16,
+            0,
+            2,
+            2363
+          ],
+          [
+            "unstocked",
+            9,
+            0,
+            4,
+            3444
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 18,
+        "received": 18,
+        "treated": 0
+      },
+      {
+        "seed": 49283,
+        "role": 1,
+        "difficulty": 0,
+        "ending": 1,
+        "endingStep": 3555,
+        "queueSteps": 834,
+        "drySteps": 0,
+        "minHp": 86,
+        "maxActionGap": 152,
+        "onTime": 6,
+        "consultations": [
+          [
+            "recover",
+            38,
+            0,
+            1,
+            1173
+          ],
+          [
+            "unstocked",
+            30,
+            0,
+            2,
+            2319
+          ],
+          [
+            "rest",
+            36,
+            0,
+            4,
+            3336
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 49283,
+        "role": 2,
+        "difficulty": 0,
+        "ending": 2,
+        "endingStep": 3489,
+        "queueSteps": 1228,
+        "drySteps": 0,
+        "minHp": 70,
+        "maxActionGap": 260,
+        "onTime": 6,
+        "consultations": [
+          [
+            "recover",
+            11,
+            0,
+            0,
+            1194
+          ],
+          null,
+          null
+        ],
+        "treatment": [
+          1,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 18,
+        "received": 18,
+        "treated": 0
+      },
+      {
+        "seed": 49283,
+        "role": 3,
+        "difficulty": 0,
+        "ending": 1,
+        "endingStep": 3694,
+        "queueSteps": 1296,
+        "drySteps": 0,
+        "minHp": 100,
+        "maxActionGap": 167,
+        "onTime": 5,
+        "consultations": [
+          [
+            "rest",
+            33,
+            0,
+            1,
+            1211
+          ],
+          [
+            "unstocked",
+            22,
+            0,
+            2,
+            2404
+          ],
+          null
+        ],
+        "treatment": [
+          1,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 24,
+        "received": 24,
+        "treated": 1
+      },
+      {
+        "seed": 49283,
+        "role": 4,
+        "difficulty": 0,
+        "ending": 2,
+        "endingStep": 3783,
+        "queueSteps": 1550,
+        "drySteps": 0,
+        "minHp": 68,
+        "maxActionGap": 180,
+        "onTime": 6,
+        "consultations": [
+          [
+            "rest",
+            31,
+            0,
+            1,
+            1326
+          ],
+          [
+            "unstocked",
+            25,
+            0,
+            2,
+            2499
+          ],
+          [
+            "mobile",
+            18,
+            0,
+            4,
+            3591
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 6,
+        "received": 6,
+        "treated": 1
+      },
+      {
+        "seed": 49283,
+        "role": 5,
+        "difficulty": 0,
+        "ending": 2,
+        "endingStep": 3654,
+        "queueSteps": 1605,
+        "drySteps": 0,
+        "minHp": 86,
+        "maxActionGap": 191,
+        "onTime": 6,
+        "consultations": [
+          [
+            "recover",
+            11,
+            0,
+            0,
+            1196
+          ],
+          [
+            "rest",
+            9,
+            0,
+            0,
+            2278
+          ],
+          [
+            "rest",
+            18,
+            0,
+            4,
+            3435
+          ]
+        ],
+        "treatment": [
+          1,
+          1,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 18,
+        "received": 18,
+        "treated": 0
+      },
+      {
+        "seed": 49283,
+        "role": 0,
+        "difficulty": 1,
+        "ending": 0,
+        "endingStep": 3675,
+        "queueSteps": 2775,
+        "drySteps": 0,
+        "minHp": 72,
+        "maxActionGap": 196,
+        "onTime": 3,
+        "consultations": [
+          [
+            "rest",
+            33,
+            0,
+            1,
+            1216
+          ],
+          [
+            "unstocked",
+            16,
+            0,
+            2,
+            2386
+          ],
+          [
+            "unstocked",
+            9,
+            1,
+            4,
+            3483
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 18,
+        "received": 18,
+        "treated": 0
+      },
+      {
+        "seed": 49283,
+        "role": 1,
+        "difficulty": 1,
+        "ending": 2,
+        "endingStep": 3551,
+        "queueSteps": 842,
+        "drySteps": 0,
+        "minHp": 80,
+        "maxActionGap": 125,
+        "onTime": 6,
+        "consultations": [
+          [
+            "rest",
+            41,
+            0,
+            1,
+            1174
+          ],
+          [
+            "unstocked",
+            37,
+            0,
+            2,
+            2339
+          ],
+          [
+            "mobile",
+            37,
+            0,
+            4,
+            3349
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 49283,
+        "role": 2,
+        "difficulty": 1,
+        "ending": 2,
+        "endingStep": 3548,
+        "queueSteps": 1710,
+        "drySteps": 0,
+        "minHp": 68,
+        "maxActionGap": 259,
+        "onTime": 5,
+        "consultations": [
+          [
+            "recover",
+            11,
+            0,
+            0,
+            1194
+          ],
+          [
+            "fatigue",
+            8,
+            0,
+            0,
+            2271
+          ],
+          [
+            "rest",
+            8,
+            0,
+            4,
+            3323
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 18,
+        "received": 18,
+        "treated": 0
+      },
+      {
+        "seed": 49283,
+        "role": 3,
+        "difficulty": 1,
+        "ending": 0,
+        "endingStep": 3671,
+        "queueSteps": 1704,
+        "drySteps": 0,
+        "minHp": 100,
+        "maxActionGap": 155,
+        "onTime": 5,
+        "consultations": [
+          [
+            "rest",
+            33,
+            0,
+            1,
+            1211
+          ],
+          [
+            "unstocked",
+            23,
+            0,
+            2,
+            2422
+          ],
+          [
+            "rest",
+            7,
+            0,
+            4,
+            3436
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 18,
+        "received": 18,
+        "treated": 0
+      },
+      {
+        "seed": 49283,
+        "role": 4,
+        "difficulty": 1,
+        "ending": 2,
+        "endingStep": 3659,
+        "queueSteps": 1976,
+        "drySteps": 0,
+        "minHp": 61,
+        "maxActionGap": 155,
+        "onTime": 4,
+        "consultations": [
+          [
+            "recover",
+            34,
+            0,
+            1,
+            1250
+          ],
+          [
+            "unstocked",
+            18,
+            0,
+            2,
+            2444
+          ],
+          null
+        ],
+        "treatment": [
+          1,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 49283,
+        "role": 5,
+        "difficulty": 1,
+        "ending": 2,
+        "endingStep": 3535,
+        "queueSteps": 1624,
+        "drySteps": 0,
+        "minHp": 80,
+        "maxActionGap": 196,
+        "onTime": 5,
+        "consultations": [
+          [
+            "recover",
+            11,
+            0,
+            0,
+            1196
+          ],
+          [
+            "fatigue",
+            9,
+            0,
+            0,
+            2254
+          ],
+          [
+            "rest",
+            8,
+            0,
+            4,
+            3310
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 18,
+        "received": 18,
+        "treated": 0
+      },
+      {
+        "seed": 49283,
+        "role": 0,
+        "difficulty": 2,
+        "ending": 0,
+        "endingStep": 3605,
+        "queueSteps": 2886,
+        "drySteps": 0,
+        "minHp": 67,
+        "maxActionGap": 190,
+        "onTime": 2,
+        "consultations": [
+          [
+            "rest",
+            33,
+            0,
+            1,
+            1216
+          ],
+          [
+            "unstocked",
+            16,
+            0,
+            2,
+            2386
+          ],
+          null
+        ],
+        "treatment": [
+          1,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 18,
+        "received": 18,
+        "treated": 0
+      },
+      {
+        "seed": 49283,
+        "role": 1,
+        "difficulty": 2,
+        "ending": 1,
+        "endingStep": 3570,
+        "queueSteps": 874,
+        "drySteps": 0,
+        "minHp": 74,
+        "maxActionGap": 121,
+        "onTime": 5,
+        "consultations": [
+          [
+            "rest",
+            41,
+            0,
+            1,
+            1174
+          ],
+          [
+            "unstocked",
+            37,
+            0,
+            2,
+            2339
+          ],
+          [
+            "recover",
+            39,
+            0,
+            4,
+            3345
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 49283,
+        "role": 2,
+        "difficulty": 2,
+        "ending": 0,
+        "endingStep": 3598,
+        "queueSteps": 1732,
+        "drySteps": 0,
+        "minHp": 63,
+        "maxActionGap": 323,
+        "onTime": 4,
+        "consultations": [
+          [
+            "recover",
+            11,
+            0,
+            0,
+            1194
+          ],
+          [
+            "fatigue",
+            8,
+            0,
+            0,
+            2271
+          ],
+          [
+            "urgent",
+            7,
+            0,
+            4,
+            3373
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 30,
+        "received": 30,
+        "treated": 0
+      },
+      {
+        "seed": 49283,
+        "role": 3,
+        "difficulty": 2,
+        "ending": 1,
+        "endingStep": 3686,
+        "queueSteps": 1559,
+        "drySteps": 0,
+        "minHp": 100,
+        "maxActionGap": 158,
+        "onTime": 1,
+        "consultations": [
+          [
+            "rest",
+            33,
+            0,
+            1,
+            1214
+          ],
+          [
+            "unstocked",
+            23,
+            0,
+            2,
+            2440
+          ],
+          null
+        ],
+        "treatment": [
+          1,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 30,
+        "received": 30,
+        "treated": 0
+      },
+      {
+        "seed": 49283,
+        "role": 4,
+        "difficulty": 2,
+        "ending": 2,
+        "endingStep": 3681,
+        "queueSteps": 1774,
+        "drySteps": 0,
+        "minHp": 42,
+        "maxActionGap": 218,
+        "onTime": 3,
+        "consultations": [
+          [
+            "rest",
+            34,
+            0,
+            1,
+            1220
+          ],
+          [
+            "unstocked",
+            19,
+            0,
+            2,
+            2379
+          ],
+          [
+            "urgent",
+            20,
+            0,
+            4,
+            3456
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 49283,
+        "role": 5,
+        "difficulty": 2,
+        "ending": 0,
+        "endingStep": 3535,
+        "queueSteps": 1646,
+        "drySteps": 0,
+        "minHp": 74,
+        "maxActionGap": 196,
+        "onTime": 4,
+        "consultations": [
+          [
+            "recover",
+            11,
+            0,
+            0,
+            1196
+          ],
+          [
+            "fatigue",
+            9,
+            0,
+            0,
+            2254
+          ],
+          [
+            "urgent",
+            8,
+            0,
+            4,
+            3310
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 18,
+        "received": 18,
+        "treated": 0
+      },
+      {
+        "seed": 4294967295,
+        "role": 0,
+        "difficulty": 0,
+        "ending": 2,
+        "endingStep": 3566,
+        "queueSteps": 1171,
+        "drySteps": 0,
+        "minHp": 80,
+        "maxActionGap": 218,
+        "onTime": 6,
+        "consultations": [
+          [
+            "rest",
+            35,
+            0,
+            1,
+            1156
+          ],
+          [
+            "unstocked",
+            19,
+            0,
+            2,
+            2272
+          ],
+          [
+            "unstocked",
+            8,
+            0,
+            4,
+            3374
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 6,
+        "received": 6,
+        "treated": 0
+      },
+      {
+        "seed": 4294967295,
+        "role": 1,
+        "difficulty": 0,
+        "ending": 2,
+        "endingStep": 3474,
+        "queueSteps": 705,
+        "drySteps": 0,
+        "minHp": 86,
+        "maxActionGap": 118,
+        "onTime": 6,
+        "consultations": [
+          [
+            "rest",
+            43,
+            0,
+            1,
+            1142
+          ],
+          [
+            "unstocked",
+            28,
+            0,
+            2,
+            2259
+          ],
+          [
+            "mobile",
+            41,
+            0,
+            4,
+            3282
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 4294967295,
+        "role": 2,
+        "difficulty": 0,
+        "ending": 2,
+        "endingStep": 3414,
+        "queueSteps": 1181,
+        "drySteps": 0,
+        "minHp": 76,
+        "maxActionGap": 197,
+        "onTime": 6,
+        "consultations": [
+          [
+            "rest",
+            7,
+            0,
+            0,
+            1117
+          ],
+          null,
+          null
+        ],
+        "treatment": [
+          1,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 6,
+        "received": 6,
+        "treated": 0
+      },
+      {
+        "seed": 4294967295,
+        "role": 3,
+        "difficulty": 0,
+        "ending": 2,
+        "endingStep": 3573,
+        "queueSteps": 1215,
+        "drySteps": 0,
+        "minHp": 100,
+        "maxActionGap": 169,
+        "onTime": 5,
+        "consultations": [
+          [
+            "fatigue",
+            35,
+            0,
+            1,
+            1189
+          ],
+          [
+            "unstocked",
+            15,
+            0,
+            2,
+            2341
+          ],
+          [
+            "mobile",
+            12,
+            0,
+            4,
+            3381
+          ]
+        ],
+        "treatment": [
+          0,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 6,
+        "received": 6,
+        "treated": 0
+      },
+      {
+        "seed": 4294967295,
+        "role": 4,
+        "difficulty": 0,
+        "ending": 2,
+        "endingStep": 3580,
+        "queueSteps": 1076,
+        "drySteps": 0,
+        "minHp": 56,
+        "maxActionGap": 143,
+        "onTime": 6,
+        "consultations": [
+          [
+            "rest",
+            38,
+            0,
+            1,
+            1144
+          ],
+          [
+            "unstocked",
+            25,
+            0,
+            2,
+            2363
+          ],
+          [
+            "fatigue",
+            27,
+            0,
+            4,
+            3388
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 4294967295,
+        "role": 5,
+        "difficulty": 0,
+        "ending": 2,
+        "endingStep": 3540,
+        "queueSteps": 1150,
+        "drySteps": 0,
+        "minHp": 86,
+        "maxActionGap": 218,
+        "onTime": 6,
+        "consultations": [
+          [
+            "rest",
+            7,
+            0,
+            0,
+            1125
+          ],
+          [
+            "fatigue",
+            13,
+            0,
+            0,
+            2221
+          ],
+          [
+            "rest",
+            16,
+            0,
+            4,
+            3321
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 12,
+        "received": 12,
+        "treated": 0
+      },
+      {
+        "seed": 4294967295,
+        "role": 0,
+        "difficulty": 1,
+        "ending": 0,
+        "endingStep": 3561,
+        "queueSteps": 2739,
+        "drySteps": 0,
+        "minHp": 72,
+        "maxActionGap": 196,
+        "onTime": 3,
+        "consultations": [
+          [
+            "rest",
+            35,
+            0,
+            1,
+            1156
+          ],
+          [
+            "unstocked",
+            19,
+            0,
+            2,
+            2279
+          ],
+          [
+            "unstocked",
+            8,
+            1,
+            4,
+            3369
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 7,
+        "received": 7,
+        "treated": 1
+      },
+      {
+        "seed": 4294967295,
+        "role": 1,
+        "difficulty": 1,
+        "ending": 1,
+        "endingStep": 3546,
+        "queueSteps": 723,
+        "drySteps": 0,
+        "minHp": 80,
+        "maxActionGap": 193,
+        "onTime": 5,
+        "consultations": [
+          [
+            "recover",
+            41,
+            0,
+            1,
+            1146
+          ],
+          [
+            "unstocked",
+            40,
+            0,
+            2,
+            2253
+          ],
+          [
+            "rest",
+            42,
+            0,
+            4,
+            3321
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 4294967295,
+        "role": 2,
+        "difficulty": 1,
+        "ending": 2,
+        "endingStep": 3475,
+        "queueSteps": 1181,
+        "drySteps": 0,
+        "minHp": 64,
+        "maxActionGap": 262,
+        "onTime": 6,
+        "consultations": [
+          [
+            "rest",
+            7,
+            0,
+            0,
+            1117
+          ],
+          [
+            "rest",
+            16,
+            0,
+            0,
+            2152
+          ],
+          null
+        ],
+        "treatment": [
+          1,
+          1,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 18,
+        "received": 18,
+        "treated": 0
+      },
+      {
+        "seed": 4294967295,
+        "role": 3,
+        "difficulty": 1,
+        "ending": 0,
+        "endingStep": 3670,
+        "queueSteps": 2425,
+        "drySteps": 0,
+        "minHp": 100,
+        "maxActionGap": 169,
+        "onTime": 3,
+        "consultations": [
+          [
+            "fatigue",
+            33,
+            0,
+            1,
+            1189
+          ],
+          [
+            "unstocked",
+            15,
+            0,
+            2,
+            2357
+          ],
+          [
+            "recover",
+            18,
+            0,
+            4,
+            3445
+          ]
+        ],
+        "treatment": [
+          0,
+          0,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 8,
+        "received": 8,
+        "treated": 1
+      },
+      {
+        "seed": 4294967295,
+        "role": 4,
+        "difficulty": 1,
+        "ending": 2,
+        "endingStep": 3599,
+        "queueSteps": 1744,
+        "drySteps": 0,
+        "minHp": 56,
+        "maxActionGap": 154,
+        "onTime": 3,
+        "consultations": [
+          [
+            "rest",
+            38,
+            0,
+            1,
+            1144
+          ],
+          [
+            "unstocked",
+            28,
+            0,
+            2,
+            2378
+          ],
+          [
+            "mobile",
+            21,
+            0,
+            4,
+            3407
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 4294967295,
+        "role": 5,
+        "difficulty": 1,
+        "ending": 2,
+        "endingStep": 3560,
+        "queueSteps": 1880,
+        "drySteps": 0,
+        "minHp": 80,
+        "maxActionGap": 153,
+        "onTime": 6,
+        "consultations": [
+          [
+            "rest",
+            7,
+            0,
+            0,
+            1125
+          ],
+          [
+            "rest",
+            12,
+            0,
+            0,
+            2202
+          ],
+          [
+            "mobile",
+            10,
+            0,
+            4,
+            3368
+          ]
+        ],
+        "treatment": [
+          1,
+          1,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 4294967295,
+        "role": 0,
+        "difficulty": 2,
+        "ending": 0,
+        "endingStep": 3561,
+        "queueSteps": 2400,
+        "drySteps": 0,
+        "minHp": 54,
+        "maxActionGap": 196,
+        "onTime": 3,
+        "consultations": [
+          [
+            "rest",
+            35,
+            0,
+            1,
+            1156
+          ],
+          [
+            "unstocked",
+            19,
+            0,
+            2,
+            2279
+          ],
+          [
+            "unstocked",
+            8,
+            1,
+            4,
+            3369
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 6,
+        "received": 6,
+        "treated": 0
+      },
+      {
+        "seed": 4294967295,
+        "role": 1,
+        "difficulty": 2,
+        "ending": 1,
+        "endingStep": 3546,
+        "queueSteps": 723,
+        "drySteps": 0,
+        "minHp": 74,
+        "maxActionGap": 193,
+        "onTime": 4,
+        "consultations": [
+          [
+            "recover",
+            41,
+            0,
+            1,
+            1146
+          ],
+          [
+            "unstocked",
+            40,
+            0,
+            2,
+            2253
+          ],
+          [
+            "rest",
+            42,
+            0,
+            4,
+            3321
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 4294967295,
+        "role": 2,
+        "difficulty": 2,
+        "ending": 2,
+        "endingStep": 3475,
+        "queueSteps": 1181,
+        "drySteps": 0,
+        "minHp": 61,
+        "maxActionGap": 186,
+        "onTime": 6,
+        "consultations": [
+          [
+            "rest",
+            7,
+            0,
+            0,
+            1117
+          ],
+          [
+            "urgent",
+            16,
+            0,
+            0,
+            2152
+          ],
+          null
+        ],
+        "treatment": [
+          1,
+          1,
+          0
+        ],
+        "atSea": 0,
+        "shipped": 12,
+        "received": 12,
+        "treated": 0
+      },
+      {
+        "seed": 4294967295,
+        "role": 3,
+        "difficulty": 2,
+        "ending": 0,
+        "endingStep": 3753,
+        "queueSteps": 1873,
+        "drySteps": 0,
+        "minHp": 100,
+        "maxActionGap": 143,
+        "onTime": 3,
+        "consultations": [
+          [
+            "recover",
+            35,
+            0,
+            1,
+            1203
+          ],
+          [
+            "unstocked",
+            18,
+            0,
+            2,
+            2364
+          ],
+          [
+            "urgent",
+            15,
+            0,
+            4,
+            3528
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 6,
+        "received": 6,
+        "treated": 0
+      },
+      {
+        "seed": 4294967295,
+        "role": 4,
+        "difficulty": 2,
+        "ending": 0,
+        "endingStep": 3626,
+        "queueSteps": 1547,
+        "drySteps": 0,
+        "minHp": 42,
+        "maxActionGap": 227,
+        "onTime": 3,
+        "consultations": [
+          [
+            "recover",
+            38,
+            0,
+            1,
+            1148
+          ],
+          [
+            "unstocked",
+            26,
+            0,
+            2,
+            2306
+          ],
+          [
+            "urgent",
+            25,
+            0,
+            4,
+            3391
+          ]
+        ],
+        "treatment": [
+          1,
+          0,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      },
+      {
+        "seed": 4294967295,
+        "role": 5,
+        "difficulty": 2,
+        "ending": 0,
+        "endingStep": 3593,
+        "queueSteps": 1880,
+        "drySteps": 0,
+        "minHp": 74,
+        "maxActionGap": 186,
+        "onTime": 6,
+        "consultations": [
+          [
+            "rest",
+            7,
+            0,
+            0,
+            1125
+          ],
+          [
+            "rest",
+            12,
+            0,
+            0,
+            2202
+          ],
+          [
+            "urgent",
+            10,
+            0,
+            4,
+            3368
+          ]
+        ],
+        "treatment": [
+          1,
+          1,
+          1
+        ],
+        "atSea": 0,
+        "shipped": 0,
+        "received": 0,
+        "treated": 0
+      }
+    ]
+  ]
+}

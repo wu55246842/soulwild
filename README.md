@@ -6,7 +6,7 @@
 
 ## Windows x64 桌面试玩
 
-**0.10.0-preview.4**　退出游戏并备份 %LOCALAPPDATA%\Soulwild\saves。将本地 dist/Soulwild-0.10.0-preview.4.zip 解压到独立目录，双击 Soulwild.exe，需要 WebView2。空槽开始完整旅程，选择主动模式，派医师接应伤员。详见[岛间会诊](knowledge_base/45-care.md)、[两种救援的结果](knowledge_base/qa/care-0100/care.html)和[现场表](knowledge_base/field-0100-4/playtest.html)。
+**0.10.0-preview.5**　退出游戏并备份 %LOCALAPPDATA%\Soulwild\saves。将本地 dist/Soulwild-0.10.0-preview.5.zip 解压到独立目录，双击 Soulwild.exe，需要 WebView2。旅程存档升级为格式 16，旧程序不能读取。请用空槽开始完整旅程，在集市找到[五港药船](knowledge_base/46-pharmacy.md)。另见[药船对照报告](knowledge_base/qa/pharmacy-0100/ferry.html)与[现场表](knowledge_base/field-0100-5/playtest.html)。
 
 ### 历史版本 0.8.9
 
