@@ -45,6 +45,7 @@ mod rounds;
 #[path = "../tests/internal/rounds.rs"]
 mod rounds_tests;
 mod server;
+mod storm;
 mod sim;
 mod storage;
 mod surplus;

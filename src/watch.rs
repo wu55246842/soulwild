@@ -247,7 +247,9 @@ impl Voyage {
             .is_some_and(|r| r.hazard(t))
     }
     pub fn passage(&self, k: usize, t: u64) -> bool {
-        !self.ports[k].route || self.risk(0, t) || k == 4 && self.risk(4, t)
+        (!self.ports[k].route && !(k == 0 && self.temporary_marker(t)))
+            || self.risk(0, t)
+            || k == 4 && self.risk(4, t)
     }
     pub fn begin_watch(&mut self, g: &mut Game, event: u8) {
         let Some(i) = START.iter().position(|&e| e == event) else {

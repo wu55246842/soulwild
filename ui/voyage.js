@@ -2479,14 +2479,66 @@ function wordStatus(v) {
       (talk.mended!=null ? L("　失约 −6，补救 #","　Breach −6 · Rescue #")+talk.mended : "")),
     node("small",L("当前对领队信任 ","Current trust in guide ")+v.people[w.courier].trust[0])));
 }
+function stormReceipt(v){
+  const log=v.storm_log, route=v.history[6]?.choice;
+  if(!log||route==null)return;
+  const r=log.result, labels=boatLabels();
+  const panel=div("stormReceipt",node("strong",L("风暴航次 · ","Storm sailing · ")+labels[route]),
+    node("small","#"+log.tick+L(" 出航 · 截止 #"," departure · Cutoff #")+log.deadline+
+      L(" · 出航时候诊 "," · Waiting at departure ")+log.queue));
+  log.voices.forEach((s,i)=>{
+    const row=div("insight",node("b",travelerName(i)+" · "+labels[s.plan]+(s.plan===route?
+      L(" · 采纳"," · Chosen"):L(" · 未采纳"," · Passed over"))),
+      node("small",L("当时对 ","Trust in ")+travelerName(s.peer)+" "+s.trust));
+    if(i>0){
+      const j=i-1;
+      const outcome=!r?L("等待风暴结算","Awaiting cutoff"):v.fleet.on_time[j]?
+        L("按时送达，无需补救","On time. No backup needed."):
+        !s.willing?L("误期 · 个人禁令，未请求支援","Late · Personal rule prevented a request."):
+        !r.used[j]?L("误期 · 当地库存不足","Late · No local stock."):
+        j===0?L("误期 · 消耗当地草药 1 株，候诊 ","Late · Used 1 local herb. Queue ")+r.waiting+" → "+(r.waiting-1):
+        L("误期 · 当地木材 −1，临时浮标有效至 #","Late · Used 1 local timber. Marker until #")+(log.deadline+180);
+      row.append(node("small",L("抵达 #","Arrival #")+v.fleet.eta[j]+" · "+outcome));
+    }
+    panel.append(row);
+  });
+  page.append(panel);
+}
+function shorePreview(v,p,view){
+  const storm=game.crossingTalk?.storm;
+  if(!storm)return;
+  p.on_time.forEach((ok,j)=>{
+    if(ok)return;
+    const s=storm.voices[j+1], stock=j===0?v.ports[1].stock[2]:v.ports[0].stock[1];
+    const action=!s.willing?L("个人禁令，不请求岸上支援。","Personal rule prevents a shore request."):
+      j===0?L("若误期，请诊所用 1 株草药先救治 1 人。现有 ","If late, ask the clinic to treat one person with 1 herb. Stock ")+stock:
+      L("若误期，请岸上用 1 份木材设浮标，母港 180 步内免航线损坏绕行。现有 ","If late, use 1 local timber for a marker. Avoid home route damage delays for 180 steps. Stock ")+stock;
+    view.append(div("shorePreview",node("b",travelerName(j+1)),node("span",action)));
+  });
+  if(p.on_time.includes(false))view.append(node("small",L("按截止时的当地库存结算，误期仍记入承诺。","Local stock at cutoff applies. Late promises still count as broken.")));
+}
 function dockVoices(v, inspect) {
   const talk=game.crossingTalk;
   if (!talk?.voices.length) return;
   const board=div("dockVoices"), prompt=div("dockChoice");
+  const storm=talk.storm;
+  if(storm&&inspect){
+    const s=storm.voices[0];
+    const reason=v.word?L("我想守住码头的承诺。","I want to keep my word at the pier."):
+      s.plan===3?L("启用备用船，保住两趟航次。","Use the skiff to protect both arrivals."):
+      s.plan===0?L("诊所等不起了。","The clinic cannot wait."):
+      s.plan===1?L("没有候诊者，先守住航道。","No queue. Secure the channel first."):
+      L("让两位送货人按约定协商。","Let the couriers negotiate.");
+    const lead=div("dockVoice",node("strong",travelerName(0)+L(" · 领队"," · Guide")),
+      node("small",L("候诊 ","Waiting ")+storm.queue+L(" · 对送药人信任 "," · Trust in medicine courier ")+s.trust),
+      node("span",reason),btn(L("试排 · ","Preview · ")+boatLabels()[s.plan],()=>inspect(s.plan),"guidePreview"));
+    lead.style.setProperty("--member",colors[0]);
+    board.append(lead);
+  }
   const epoch=game.generation;
   let sending=false;
   for (const x of talk.voices) {
-    const i=x.agent, who=tr(game.agents[i].persona.name), med=i===1;
+    const i=x.agent, who=travelerName(i), med=i===1;
     const cargoName=med ? L("药箱","medicine") : L("灯芯","wick");
     const plea=med ? (x.bid ? L("我答应过林医师。那孩子还在等药。","I gave Dr Lin my word. The child is waiting.")
       : L("天一黑，病人就得再熬一夜。","After dark the patients face another night."))
@@ -2499,6 +2551,7 @@ function dockVoices(v, inspect) {
       node("small",tr(x.nature)+" · "+(x.anxious?L("担忧","Worried"):L("沉着","Steady"))+" · "+L("对领队信任 ","Trust in guide ")+x.trust),
       node("span",plea+" "+opinion));
     card.style.setProperty("--member",colors[i]);
+    if(storm)card.append(node("small",L("对同伴信任 ","Trust in fellow courier ")+storm.voices[i].trust));
     if (inspect) card.append(btn(L("试排 · ","Preview · ")+boatLabels()[x.plan],()=>inspect(x.plan),"dockPreview"));
     if (talk.canSign) card.append(btn(L("考虑答应","Consider promising ")+who,()=>{
       if(sending)return;
@@ -2515,7 +2568,7 @@ function dockVoices(v, inspect) {
     },"wordConsider"));
     board.append(card);
   }
-  page.append(node("b",L("码头上的两种声音","Two voices on the pier")),board,prompt);
+  page.append(node("b",storm?L("风暴前的三种意见","Three voices before the storm"):L("码头上的两种声音","Two voices on the pier")),board,prompt);
   if(talk.canSign)page.append(node("small",L("承诺可选。直接处理下方账目就不作保证。","Optional. Settle the ledger below to continue without a promise.")));
 }
 function crossingBoard(v) {
@@ -2550,6 +2603,7 @@ function crossingBoard(v) {
       : i===3 ? L("消耗一艘备用船。","Uses one skiff.")
       : L("直接指定，不增减人情。","Direct order. Favors unchanged.");
     view.append(node("strong",account));
+    shorePreview(v,p,view);
     if(v.word && enabled){
       const kept=p.on_time[v.word.courier-1];
       view.append(node("strong",tr(v.word.names[1])+" · "+(kept
@@ -2999,6 +3053,8 @@ function scene(v) {
     9: () =>
       f.on_time[1]
         ? L("商队准时，运费 10 金。", "On time. Freight pays 10 gold.")
+        : v.storm_log?.result?.used[1]
+        ? L("灯芯误期，运费仍为 3 金。临时浮标只帮助本地通行。","The late wick cut freight to 3 gold. The marker only aids local traffic.")
         : L(
             "灯芯迟到，绕航只剩 3 金运费。",
             "The late light cut freight pay to 3 gold.",
@@ -3006,6 +3062,8 @@ function scene(v) {
     10: () =>
       f.on_time[0]
         ? L("当夜诊所正常运行。", "The clinic stayed open.")
+        : v.storm_log?.result?.used[0]
+        ? L("药箱误期，新增 3 名病人，岸上先救治了 1 人。","Medicine was late. Three joined the queue and the shore crew treated one.")
         : L(
             "药箱迟到，当夜新增 3 名病人。",
             "Medicine arrived late. Three patients joined the queue.",
@@ -3051,6 +3109,7 @@ function scene(v) {
   if (callbacks[e]) page.append(div("insight", callbacks[e]()));
   if (e===6 && v.waiting) dockVoices(v);
   if (e>=6 && e<=8 && v.word) wordStatus(v);
+  if(e===8 && v.storm_log)stormReceipt(v);
   if (v.pledges)
     for (const [id, t] of game.threads.entries()) {
       const r = v.pledges.entries[id];
@@ -4770,6 +4829,7 @@ function promiseDetail(card, v, t, id, person) {
 }
 function people(v) {
   if (v.word) wordStatus(v);
+  if(v.storm_log)stormReceipt(v);
   if (v.callings && game.milestones) {
     page.append(
       node("h3", L("三个人的心愿", "Personal quests")),
@@ -5275,6 +5335,7 @@ function journalUpdate() {
       game.rounds ? [game.generation,game.rounds] : null,
       game.council,
       game.crossingTalk, v.word,
+      v.storm_log, e===7 && [v.ports[1].stock[2],v.ports[0].stock[1]],
       game.post ? [game.generation,game.post,v.mail] : null,
       game.fair ? [game.generation, game.fair, v.fair, game.speed] : null,
       game.service ? [game.service,v.surplus,game.speed===0?game.tick:Math.floor(game.tick/12)] : null,

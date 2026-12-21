@@ -10,7 +10,7 @@ const js = ["story", "locale", "voyage"].reduce(
   html.split("<script>")[1].split("</script>")[0],
 );
 async function play(lang, mode) {
-  if(mode==="approve"||mode==="decline"||mode==="relay"){
+  if(["approve","decline","relay","storm","shore"].includes(mode)){
     const response=await fetch(origin+"/",{signal:AbortSignal.timeout(5000)});
     assert.ok(response.ok);
     const script=(await response.text()).split("<script>")[1].split("</script>")[0];
@@ -48,6 +48,51 @@ async function play(lang, mode) {
   run(js);
   await run("poll()");
   assert.deepEqual(errors, []);
+  if(mode==="storm"||mode==="shore"){
+    await els.book.click();
+    const flat=e=>[e,...(e.children||[]).flatMap(flat)];
+    const all=cls=>flat(els.paper).filter(e=>e.className===cls);
+    const content=e=>flat(e).map(n=>n.textContent).join(" ");
+    if(mode==="storm"){
+      const voices=run("game.crossingTalk.storm.voices");
+      assert.equal(all("dockVoice").length,3);
+      const previews=[...all("guidePreview"),...all("dockPreview")];
+      assert.equal(previews.length,3);
+      const routes=flat(els.paper).filter(e=>e.className?.startsWith("routePick"));
+      for(const [i,b] of previews.entries()){
+        await b.click();
+        assert.equal(routes[voices[i].plan].className,"routePick current");
+      }
+      for(const [i,b] of routes.entries()){
+        await b.click();
+        const missed=run("game.options["+i+"].crossing.on_time").filter(t=>!t).length;
+        assert.equal(all("shorePreview").length,missed);
+        for(const row of all("shorePreview")){
+          assert.doesNotMatch(content(row),/undefined|NaN/);
+          if(lang==="en")assert.doesNotMatch(content(row),/\p{Script=Han}/u);
+        }
+      }
+      assert.deepEqual(commands,[]);
+      const choice=all("choice")[Number(process.argv[4])];
+      assert.ok(choice&&!choice.disabled);
+      await choice.click();
+      assert.deepEqual(commands,["Decide"]);
+    }else{
+      const receipt=all("stormReceipt")[0];
+      assert.ok(receipt);
+      const text=content(receipt);
+      assert.match(text,lang==="zh"?/风暴航次/:/Storm sailing/);
+      assert.doesNotMatch(text,/undefined|NaN/);
+      if(lang==="en")assert.doesNotMatch(text,/\p{Script=Han}/u);
+      const used=run("game.voyage.storm_log.result.used");
+      if(used[0])assert.match(text,/消耗当地草药|Used 1 local herb/);
+      if(used[1])assert.match(text,/临时浮标|Marker until/);
+      assert.deepEqual(commands,[]);
+    }
+    assert.deepEqual(errors,[]);
+    console.log("PASS",mode,lang);
+    return;
+  }
   const relief=mode==="approve"||mode==="decline";
   if(relief||mode==="relay"){
     assert.equal(els.appealLink.hidden,false);

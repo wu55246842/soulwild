@@ -54,6 +54,105 @@ fn ship(g: &mut Game, c: u8) {
     *g = save(g);
 }
 #[test]
+fn storm_opinions_and_local_actions_settle_once() {
+    let mut base = start();
+    base.voyage.as_mut().unwrap().harbors = Some(Default::default());
+    decide(&mut base, 1);
+    advance(&mut base, |v| v.event == 7 && v.waiting);
+    let trip = base.voyage.as_mut().unwrap();
+    trip.ports[1].stock[2] = 12;
+    trip.ports[0].stock[1] = 12;
+    trip.ports[1].patients = 2;
+    let base = save(&base);
+    let mut no_spare = base.clone();
+    no_spare.voyage.as_mut().unwrap().boats = 0;
+    let x = v(&no_spare).storm_preview(&no_spare).unwrap();
+    assert_ne!(x.voices[1].plan, x.voices[2].plan);
+    no_spare.voyage.as_mut().unwrap().people[0].trust[1] = 7;
+    assert_eq!(
+        v(&no_spare).storm_preview(&no_spare).unwrap().voices[0].plan,
+        0
+    );
+    for c in 0..4 {
+        let mut g = base.clone();
+        let preview = v(&g).storm_preview(&g).unwrap();
+        let before = serde_json::to_vec(&g).unwrap();
+        let _ = v(&g).crossing_info(&g);
+        assert_eq!(serde_json::to_vec(&g).unwrap(), before);
+        decide(&mut g, c);
+        assert_eq!(v(&g).storm_log.as_ref(), Some(&preview));
+        advance(&mut g, |v| v.fleet.as_ref().unwrap().on_time.is_some());
+        assert_eq!(g.tick, preview.deadline);
+        g = save(&g);
+        let tr = v(&g);
+        let on = tr.fleet.as_ref().unwrap().on_time.unwrap();
+        let r = tr.storm_log.as_ref().unwrap().result.as_ref().unwrap();
+        assert_eq!(r.used, on.map(|ok| !ok));
+        assert_eq!(r.stock[0] - u32::from(r.used[0]), tr.ports[1].stock[2]);
+        assert_eq!(r.stock[1] - u32::from(r.used[1]), tr.ports[0].stock[1]);
+        assert_eq!(r.waiting - u32::from(r.used[0]), tr.ports[1].patients);
+        assert_eq!(tr.temporary_marker(g.tick + 179), !on[1]);
+        assert!(!tr.temporary_marker(g.tick + 180));
+        if !on[1] {
+            assert!(!tr.ports[0].route);
+            assert_eq!(tr.passage(0, g.tick), tr.risk(0, g.tick));
+            assert!(tr.passage(0, g.tick + 180));
+            assert!(!tr.recall(1).contains("临时浮标"));
+        }
+        if !on[0] {
+            assert!(!tr.recall(2).contains("先救治了一人"));
+        }
+        let mut replay = g.voyage.take().unwrap();
+        let settled = serde_json::to_vec(&replay).unwrap();
+        replay.settle_shore(on);
+        assert!(replay.resolve(&mut g, 6, c, "crew-6".into()));
+        assert_eq!(serde_json::to_vec(&replay).unwrap(), settled);
+        g.voyage = Some(replay);
+        let raw = serde_json::to_value(&g).unwrap();
+        for path in [
+            "/voyage/storm_log/result/used/0",
+            "/voyage/storm_log/voices/1/plan",
+            "/voyage/storm_log/deadline",
+        ] {
+            let mut bad = raw.clone();
+            *bad.pointer_mut(path).unwrap() = if path.ends_with("/0") {
+                json!(on[0])
+            } else {
+                json!(9)
+            };
+            assert!(storage::decode(&serde_json::to_vec(&bad).unwrap()).is_err());
+        }
+        advance(&mut g, |v| v.waiting);
+        save(&g);
+    }
+}
+#[test]
+fn no_emergency_supplies_without_stock_or_consent() {
+    for c in [0, 1] {
+        let mut g = start();
+        g.voyage.as_mut().unwrap().harbors = Some(Default::default());
+        decide(&mut g, 1);
+        advance(&mut g, |v| v.waiting);
+        let i = if c == 1 { 1 } else { 2 };
+        g.agents[i].persona.prompt = "绝不助人".into();
+        let mut tr = g.voyage.take().unwrap();
+        tr.ports[1].stock[2] = 9;
+        tr.ports[0].stock[1] = 9;
+        let mut log = tr.storm_preview(&g).unwrap();
+        assert!(!log.voices[i].willing);
+        let on = [c == 0, c == 1];
+        tr.storm_log = Some(log.clone());
+        tr.settle_shore(on);
+        assert_eq!(tr.storm_log.unwrap().result.unwrap().used, [false; 2]);
+        log.voices[i].willing = true;
+        tr.storm_log = Some(log);
+        tr.ports[1].stock[2] = 0;
+        tr.ports[0].stock[1] = 0;
+        tr.settle_shore(on);
+        assert_eq!(tr.storm_log.unwrap().result.unwrap().used, [false; 2]);
+    }
+}
+#[test]
 fn optional_and_private() {
     let mut g = start();
     assert!(v(&g).word.is_none());

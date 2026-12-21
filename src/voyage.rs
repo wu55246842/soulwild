@@ -143,6 +143,8 @@ pub struct Fleet {
 #[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct Voyage {
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub storm_log: Option<crate::storm::Storm>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub word: Option<crate::crossing::Word>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub minutes: Option<crate::council::Snapshot>,
@@ -216,6 +218,7 @@ impl Voyage {
     pub fn new(id: String, auto: bool, difficulty: u8) -> Self {
         Self {
             minutes: None,
+            storm_log: None,
             word: None,
             mail: Vec::new(),
             surplus: None,
@@ -277,6 +280,7 @@ impl Voyage {
     pub fn valid(&self, g: &Game) -> bool {
         self.history.len() <= 24
             && self.word.as_ref().map_or(true, |w| w.valid(self, g))
+            && self.storm_log.as_ref().map_or(true, |s| s.valid(self, g))
             && self.minutes.as_ref().map_or(true, |m| m.valid(self))
             && self.surplus.as_ref().map_or(true, |s| s.valid(self, g))
             && self.fair.as_ref().map_or(true, |f| f.valid(self, g))
@@ -421,6 +425,7 @@ impl Voyage {
             person.facts, person.trust, person.favor
         );
         facts.push_str(&self.word_recall(i));
+        facts.push_str(&self.storm_memory(i));
         facts.push_str(&self.report_recall(i));
         facts.push_str(&self.message_recall(i));
         if let Some(f) = &self.fleet {
@@ -678,6 +683,9 @@ impl Voyage {
         }
         let e = self.event;
         let t = g.tick;
+        if e == 7 {
+            self.storm_log = self.storm_preview(g);
+        }
         if e == 24 {
             self.minutes = self.council_snapshot(g);
         }
@@ -1072,6 +1080,8 @@ impl Voyage {
             if f.delivered[1] {
                 self.aid += 1;
             }
+            let delivered = f.delivered;
+            self.settle_shore(delivered);
         }
     }
     pub fn recommendation(&self, g: &Game) -> u8 {

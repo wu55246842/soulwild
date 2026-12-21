@@ -787,6 +787,15 @@ body.contrast #paper :is(.dockVoice,.wordReceipt,.dockChoice) :is(small,b,strong
 .crossingBoard > small, .berth > * { display: block; margin: 4px 0; }
 .crossingView { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
 .crossingView > strong, .crossingView > small { grid-column: 1/-1; }
+.crossingView .shorePreview {
+  grid-column: 1/-1;
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border-left: 3px solid #bc904a;
+  background: rgba(188,144,74,.09);
+}
+.stormReceipt {display:grid;gap:7px;margin:10px 0;overflow-wrap:anywhere}
 .berth { border-top: 3px solid #81dabe; padding: 6px; overflow-wrap: anywhere; }
 .berth > b { color: #a1eed0; }
 .berth.late { border-color: #ffa879; }

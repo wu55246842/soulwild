@@ -151,6 +151,7 @@ impl Voyage {
             return None;
         }
         let mut voices = vec![];
+        let storm = self.storm_preview(g);
         if deciding {
             for i in 1..=2 {
                 let a = &g.agents[i];
@@ -173,6 +174,7 @@ impl Voyage {
                 } else {
                     (i - 1) as u8
                 };
+                let alt = storm.as_ref().map_or(alt, |s| s.voices[i].plan);
                 voices.push(
                     json!({"agent":i,"bid":bid,"anxious":anxious,"trust":self.people[i].trust[0],
                     "plan":alt,"nature":a.mind.nature,"shares":shares}),
@@ -180,7 +182,7 @@ impl Voyage {
             }
         }
         Some(
-            json!({"voices":voices,"kept":self.kept_word(),"mended":self.mended(),
+            json!({"voices":voices,"storm":storm,"kept":self.kept_word(),"mended":self.mended(),
             "canSign":deciding && self.event==6 && !self.auto && self.word.is_none()}),
         )
     }
