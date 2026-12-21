@@ -44,7 +44,7 @@ pub struct Harbors {
 }
 impl Harbors {
     pub fn valid(&self, v: &Voyage, g: &Game) -> bool {
-        if self.pharmacy.as_ref().is_some_and(|s| !s.valid(g))
+        if self.pharmacy.as_ref().is_some_and(|s| !s.valid(g,v))
             || self.relay.as_ref().is_some_and(|r| !r.valid(g))
             || !crate::relief::valid(
                 &self.reports,

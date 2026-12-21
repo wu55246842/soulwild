@@ -59,7 +59,19 @@ def main(route):
                     assert started["voyage"]["recovery"]["plan"]==p
                 decide(call,0)
                 call("Auto",instance=world,value=True)
-                call("Speed",value=8)
+                call("Speed",value=3 if work=="rounds" else 8)
+                if work=="rounds":
+                    wait(call,lambda x:x["pharmacy"].get("coordination") or x["tick"]>=base["tick"]+1150)
+                    call("Speed",value=0)
+                    transit=call()
+                    hint=transit["pharmacy"]["coordination"]
+                    assert hint and hint["eta"]>transit["tick"]
+                    port=transit["voyage"]["ports"][hint["port"]]
+                    treated=min(port["patients"],hint["qty"])
+                    assert (hint["queue"],hint["stock"])==(port["patients"]-treated,port["stock"][2]+hint["qty"]-treated)
+                    en_route=path.read_bytes()
+                    for language in ["zh","en"]:inspect(language,"transit",work)
+                    call("Speed",value=8)
                 wait(call,lambda x:x["tick"]>=base["tick"]+1370 or x["voyage"]["ending"] is not None)
                 call("Speed",value=0)
                 state=call()
@@ -85,6 +97,31 @@ def main(route):
                 if work=="rounds":
                     assert any(d["from"]!=d["to"] and d["amount"]>0 for d in job["days"])
                     inspect(lang,"review",work)
+        # Fork the paused clinic save, keeping the six original outcomes independent.
+        path.write_bytes(en_route)
+        with engine(exe,d,env) as call:
+            call("Load",slot=1,backup=0)
+            current=call()
+            assert current["pharmacy"]["coordination"]==hint
+            q=next(o for o in current["pharmacy"]["offers"] if o["to"]==hint["port"])
+            assert q["rounds"]["qty"]==hint["qty"]
+            assert q["qty"]==min(6,q["source"]-8,12-hint["stock"])
+            inspect("zh" if route else "en","reinforce",work)
+            both=call()["voyage"]
+            assert both["harbors"]["pharmacy"]["manifest"]==q
+            assert both["ports"][q["from"]]["stock"][2]==q["source"]-q["qty"]
+            assert both["ports"][q["to"]]==port
+        with engine(exe,d,env) as call:
+            call("Load",slot=1,backup=0)
+            assert call()["voyage"]==both
+            call("Speed",value=8)
+            settled=wait(call,lambda x:x["voyage"]["harbors"]["pharmacy"]["last"] and x["tick"]>=hint["eta"])
+            service=settled["voyage"]["harbors"]["pharmacy"]
+            assert service["received"]==service["shipped"]==q["qty"]
+            assert service["last"]["offer"]==q
+            day=next(d for d in settled["voyage"]["recovery"]["days"] if d["eta"]==hint["eta"])
+            assert day["arrival"] is not None
+            print("PASS concurrent clinic and manual ferry, save, reload, arrival",flush=True)
         print("PASS recovery branches, replay protection, reload, zero cloud calls")
 
 if __name__=="__main__":

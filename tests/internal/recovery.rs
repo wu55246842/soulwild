@@ -5,9 +5,12 @@ fn restore(g: &Game) -> Game {
         .unwrap_or_else(|e| panic!("step {} E{}: {e}", g.tick, g.voyage.as_ref().unwrap().event))
 }
 fn stop(event: u8) -> Game {
-    let mut g = Game::new(741);
+    scenario(event, 741, 1)
+}
+fn scenario(event: u8, seed: u32, difficulty: u8) -> Game {
+    let mut g = Game::new(seed);
     g.schema = storage::LATEST;
-    let mut v = Voyage::new("works".into(), true, 1);
+    let mut v = Voyage::new("works".into(), true, difficulty);
     v.callings = Some([0, 1, 2].map(Calling::new));
     v.harbors = Some(Default::default());
     v.alerts = Some(vec![]);
@@ -31,6 +34,8 @@ fn stop(event: u8) -> Game {
     }
     panic!("did not reach E{event}")
 }
+#[path = "coordination.rs"]
+mod coordination;
 #[test]
 fn one_crew_across_two_decisions_and_replays() {
     let base = stop(9);

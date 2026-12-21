@@ -158,11 +158,11 @@ impl Voyage {
     }
     pub fn review_report(&self, g: &Game, i: usize, tick: u64) -> Option<usize> {
         let r = self.report(i)?;
-        let p = &self.ports[r.port];
+        let (stock, queue) = self.after_rounds(r.port);
         (r.tick == tick
             && r.response == Pending
             && r.fresh(g.tick)
-            && needs(p.stock[2], p.patients, r.limit)
+            && needs(stock, queue, r.limit)
             && Mind::allowed_goals(&g.agents.get(i)?.persona).contains(&"助人"))
         .then_some(r.port)
     }

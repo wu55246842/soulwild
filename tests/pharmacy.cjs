@@ -10,7 +10,7 @@ const js = ["story", "locale", "voyage"].reduce(
   html.split("<script>")[1].split("</script>")[0],
 );
 async function play(lang, mode) {
-  if(["approve","decline","relay","storm","shore","recovery","review"].includes(mode)){
+  if(["approve","decline","relay","storm","shore","recovery","review","transit","reinforce"].includes(mode)){
     const response=await fetch(origin+"/",{signal:AbortSignal.timeout(5000)});
     assert.ok(response.ok);
     const script=(await response.text()).split("<script>")[1].split("</script>")[0];
@@ -150,7 +150,19 @@ async function play(lang, mode) {
   if(!relief&&mode!=="relay")assert.match(content(),/早班|Dawn/);
   assert.doesNotMatch(content(),/undefined|NaN/);
   if(lang==="en")assert.doesNotMatch(content(),/\p{Script=Han}/u);
-  if(mode==="relay"){
+  if(mode==="transit"){
+    const section=flat(board()).find(e=>e.className==="clinicTransit");
+    assert.ok(section);
+    const text=flat(section).map(e=>e.textContent).join(" ");
+    const hint=run("game.pharmacy.coordination");
+    assert.ok(text.includes("#"+hint.eta));
+    const patients=run("game.voyage.ports[game.pharmacy.coordination.port].patients");
+    assert.ok(text.includes((lang==="zh"?"预计救治 ":"Est. treated ")+(patients-hint.queue)));
+    assert.ok(text.includes((lang==="zh"?"预计入库 ":"Est. stored ")+(hint.qty-patients+hint.queue)));
+    assert.match(text,lang==="zh"?/巡诊在途/:/Clinic en route/);
+    assert.ok(text.includes((lang==="zh"?"剩余候诊 ":"Still waiting ")+hint.queue));
+    assert.deepEqual(commands,[]);
+  }else if(mode==="relay"){
     const section=flat(board()).find(e=>e.className==="relay");
     assert.ok(section);
     const text=flat(section).map(e=>e.textContent).join(" ");
@@ -172,8 +184,9 @@ async function play(lang, mode) {
     assert.deepEqual(commands,["Pharmacy"]);
     assert.match(content(),mode==="approve"?/药船已出发|Ferry dispatched/:/暂缓自动派船至|Auto dispatch deferred/);
     if(lang==="en")assert.doesNotMatch(content(),/\p{Script=Han}/u);
-  }else if(mode==="dispatch"){
-    const btn=flat(board()).find(e=>e.className==="sendHerbs"&&e.dataset.port==="4");
+  }else if(mode==="dispatch"||mode==="reinforce"){
+    const port=mode==="dispatch"?"4":String(run("game.pharmacy.coordination.port"));
+    const btn=flat(board()).find(e=>e.className==="sendHerbs"&&e.dataset.port===port);
     assert.ok(btn,content());
     await Promise.all([btn.click(),btn.click()]);
     assert.deepEqual(commands,["Pharmacy"]);

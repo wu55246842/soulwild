@@ -32,8 +32,24 @@ impl Dawn {
 const CAP: u32 = 6;
 const TARGET: u32 = 12;
 
+// Incoming cargo is a forecast only. Never credit the destination until landing.
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct Inbound {
+    pub qty: u32,
+    pub capacity: u32,
+    pub start: u64,
+}
+impl Inbound {
+    pub fn forecast(self, stock: u32, queue: u32) -> (u32, u32) {
+        let treated = queue.min(self.qty).min(self.capacity);
+        (stock.saturating_add(self.qty - treated), queue - treated)
+    }
+}
+
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Offer {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    rounds: Option<Inbound>,
     from: usize,
     to: usize,
     qty: u32,
@@ -92,19 +108,42 @@ fn capacity(clinic: bool) -> u32 {
     }
 }
 impl Offer {
+    fn matches_shift(&self, v: &Voyage, start: u64) -> bool {
+        self.rounds.map_or(true, |x| {
+            v.recovery.as_ref().is_some_and(|job| {
+                job.plan.work == crate::recovery::Work::Rounds
+                    && job.days.iter().any(|d| {
+                        d.tick == x.start
+                            && d.to == self.to
+                            && d.amount == x.qty
+                            && d.tick <= start
+                            && start < d.eta
+                    })
+            })
+        })
+    }
+    fn remaining(&self) -> (u32, u32) {
+        self.rounds.map_or((self.stock, self.queue), |x| {
+            x.forecast(self.stock, self.queue)
+        })
+    }
     fn valid(&self) -> bool {
+        let (stock, _) = self.remaining();
         self.from < 5
             && self.to < 5
             && self.from != self.to
             && self.source < 1_000_000
-            && self.source > self.stock
-            && self.stock < TARGET
+            && self.rounds.map_or(true, |r| {
+                (1..=2).contains(&r.qty) && r.capacity == 2 && r.start % 360 == 180
+            })
+            && self.source > stock
+            && stock < TARGET
             && self.queue < 1000
             && self.qty > 0
             && self.qty
                 == CAP
                     .min(self.source.saturating_sub(KEEP))
-                    .min(TARGET - self.stock)
+                    .min(TARGET - stock)
     }
     fn route(&self, map: &Map) -> (usize, Vec<usize>) {
         let village = |i: usize| map.landmark(i as u8 + 1, "village").pos;
@@ -113,13 +152,16 @@ impl Offer {
     }
 }
 impl Service {
+    pub fn inbound(&self) -> Option<(usize, u32, u64)> {
+        self.boat.as_ref().map(|b| (b.to, b.qty, b.start))
+    }
     pub fn route_stamp(&self) -> Option<(usize, u64)> {
         self.boat.as_ref().map(|b| (b.to, b.start))
     }
     fn available(&self, t: u64) -> bool {
         self.boat.is_none() && self.last.as_ref().map_or(true, |r| r.start / 360 < t / 360)
     }
-    pub fn valid(&self, g: &Game) -> bool {
+    pub fn valid(&self, g: &Game, v: &Voyage) -> bool {
         if g.schema < 16
             || self.revision == 0
             || self.revision > u64::MAX - 10000
@@ -133,6 +175,7 @@ impl Service {
         }
         if let Some(r) = &self.last {
             if !r.offer.valid()
+                || !r.offer.matches_shift(v, r.start)
                 || (r.automatic && r.start % 30 != 0)
                 || r.start >= r.arrived
                 || r.arrived > g.tick
@@ -151,6 +194,7 @@ impl Service {
         };
         let m = self.manifest.as_ref().unwrap();
         if !m.valid()
+            || !m.matches_shift(v, s.start)
             || (self.auto_sent && s.start % 30 != 0)
             || s.start > g.tick
             || s.to != m.to
@@ -175,19 +219,36 @@ impl Service {
     }
 }
 impl Voyage {
+    pub fn ferry_inbound(&self, k: usize) -> Option<Inbound> {
+        let (to, qty, start) = self.harbors.as_ref()?.pharmacy.as_ref()?.inbound()?;
+        (to == k).then(|| Inbound {
+            qty,
+            start,
+            capacity: capacity(self.ports[k].clinic),
+        })
+    }
+    pub fn after_rounds(&self, k: usize) -> (u32, u32) {
+        let p = &self.ports[k];
+        self.rounds_inbound(k)
+            .map_or((p.stock[2], p.patients), |x| {
+                x.forecast(p.stock[2], p.patients)
+            })
+    }
     fn offer_herbs(&self, to: usize) -> Option<Offer> {
         let p = self.ports.get(to)?;
-        if p.stock[2] >= TARGET {
+        let (expected, _) = self.after_rounds(to);
+        if expected >= TARGET {
             return None;
         }
         let (from, source) = self
             .ports
             .iter()
             .enumerate()
-            .filter(|(k, s)| *k != to && s.patients == 0 && s.stock[2] > KEEP.max(p.stock[2]))
+            .filter(|(k, s)| *k != to && s.patients == 0 && s.stock[2] > KEEP.max(expected))
             .max_by_key(|(k, s)| (s.stock[2], std::cmp::Reverse(*k)))?;
-        let qty = CAP.min(source.stock[2] - KEEP).min(TARGET - p.stock[2]);
+        let qty = CAP.min(source.stock[2] - KEEP).min(TARGET - expected);
         Some(Offer {
+            rounds: self.rounds_inbound(to),
             from,
             to,
             qty,
@@ -201,17 +262,29 @@ impl Voyage {
         (0..5)
             .filter(|&k| !self.declined(k, t))
             .filter_map(|i| self.offer_herbs(i))
-            .filter(|q| q.stock < 4 || q.queue >= 2)
-            .min_by_key(|q| (std::cmp::Reverse(q.queue), q.stock, q.to))
+            .filter(|q| {
+                let (s, n) = q.remaining();
+                s < 4 || (q.queue >= 2 && n > 0)
+            })
+            .min_by_key(|q| {
+                let (s, n) = q.remaining();
+                (std::cmp::Reverse(n), s, q.to)
+            })
     }
     pub fn herb_info(&self, t: u64) -> Option<Value> {
         let h = self.harbors.as_ref()?;
         let default = Service::default();
         let s = h.pharmacy.as_ref().unwrap_or(&default);
         let offers: Vec<_> = (0..5).filter_map(|i| self.offer_herbs(i)).collect();
+        let coordination = (0..5).find_map(|k| {
+            let load = self.rounds_inbound(k)?;
+            let (stock, queue) = self.after_rounds(k);
+            Some(json!({"port":k,"qty":load.qty,"stock":stock,"queue":queue,
+                "eta":self.recovery.as_ref()?.days.last()?.eta}))
+        });
         Some(
             json!({"available":s.available(t),"automatic":s.automatic,"revision":s.revision,
-          "offers":offers,"urgent":self.urgent_herbs(t),"day":t/360}),
+          "offers":offers,"urgent":self.urgent_herbs(t),"day":t/360,"coordination":coordination}),
         )
     }
     fn send_herbs(&mut self, g: &Game, s: &mut Service, offer: Offer, automatic: bool) {

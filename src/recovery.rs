@@ -1,6 +1,7 @@
 //! A single voluntary shore project after the first storm. Local effects are
 //! recorded at completion and on each of the following three shifts.
 use crate::{
+    pharmacy::Inbound,
     sim::{Game, Mind},
     voyage::{Cargo, Voyage},
 };
@@ -61,6 +62,8 @@ pub struct Opening {
 }
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Day {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ferry: Option<Inbound>,
     pub tick: u64,
     pub cash: u32,
     pub queue: u32,
@@ -145,7 +148,18 @@ impl Project {
                     && d.target_stock < 1_000_000
                     && (d.to != 1 || d.target_stock == d.stock)
                     && d.queue < 1000
-                    && d.amount == Self::benefit(p.work, d.cash, d.queue, d.stock, d.target_stock)
+                    && d.ferry.map_or(true, |f| {
+                        p.work == Work::Rounds
+                            && f.start < d.tick
+                            && (1..=6).contains(&f.qty)
+                            && matches!(f.capacity, 1 | 3)
+                    })
+                    && {
+                        let (s, q) = d.ferry.map_or((d.target_stock, d.queue), |f| {
+                            f.forecast(d.target_stock, d.queue)
+                        });
+                        d.amount == Self::benefit(p.work, d.cash, q, d.stock, s)
+                    }
                     && d.from == 1
                     && d.to < 5
                     && (if p.work == Work::Pier {
@@ -161,6 +175,16 @@ impl Project {
     }
 }
 impl Voyage {
+    pub fn rounds_inbound(&self, k: usize) -> Option<Inbound> {
+        let job = self.recovery.as_ref()?;
+        let d = job.days.last()?;
+        (job.plan.work == Work::Rounds && d.to == k && d.arrival.is_none() && d.amount > 0)
+            .then_some(Inbound {
+                qty: d.amount,
+                capacity: 2,
+                start: d.tick,
+            })
+    }
     fn plan_project(&self, g: &Game, work: Work) -> Option<Plan> {
         if !matches!(self.event, 9 | 10)
             || !self.waiting
@@ -259,7 +283,7 @@ impl Voyage {
     }
     pub fn recovery_shift(&mut self, g: &Game) {
         let t = g.tick;
-        let Some(job) = &mut self.recovery else {
+        let Some(job) = &self.recovery else {
             return;
         };
         if job.opening.is_none()
@@ -274,22 +298,36 @@ impl Voyage {
         // they may leave a small reserve at a port below six herbs.
         let from = 1;
         let mut to = 1;
-        if job.plan.work == Work::Rounds && stock > 8 && self.ports[1].patients == 0 {
+        let forecast = |k: usize| {
+            let p = &self.ports[k];
+            self.ferry_inbound(k).map_or((p.stock[2], p.patients), |f| {
+                f.forecast(p.stock[2], p.patients)
+            })
+        };
+        if job.plan.work == Work::Rounds && stock > 8 && forecast(1).1 == 0 {
             to = (0..5)
-                .filter(|&k| self.ports[k].patients > 0 || self.ports[k].stock[2] < 6)
+                .filter(|&k| {
+                    let (s, q) = forecast(k);
+                    q > 0 || s < 6
+                })
                 .max_by_key(|&k| {
-                    (
-                        self.ports[k].patients,
-                        std::cmp::Reverse(self.ports[k].stock[2]),
-                        std::cmp::Reverse(k),
-                    )
+                    let (s, q) = forecast(k);
+                    (q, std::cmp::Reverse(s), std::cmp::Reverse(k))
                 })
                 .unwrap_or(1);
         }
         let queue = self.ports[to].patients;
         let target_stock = self.ports[to].stock[2];
-        let amount = Project::benefit(job.plan.work, cash, queue, stock, target_stock);
+        let ferry = if job.plan.work == Work::Rounds {
+            self.ferry_inbound(to)
+        } else {
+            None
+        };
+        let (s, q) = ferry.map_or((target_stock, queue), |f| f.forecast(target_stock, queue));
+        let amount = Project::benefit(job.plan.work, cash, q, stock, s);
+        let job = self.recovery.as_mut().unwrap();
         let mut d = Day {
+            ferry,
             tick: t,
             cash,
             queue,

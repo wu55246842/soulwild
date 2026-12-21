@@ -2504,6 +2504,7 @@ function recoveryPanel(v,offers){
     }
     for(const d of job.days){
       let line="#"+d.tick+" · ";
+      if(d.ferry)line+=L("已计入药船 ","Ferry accounted for · ")+d.ferry.qty+L(" 株 · "," herbs · ");
       if(pier)line+=L("商埠现金 ","Pier funds ")+d.cash+" → "+(d.cash+d.amount);
       else if(!d.amount)line+=d.stock<=8?L("保留药草储备，未出诊。","Reserve protected. No trip."):
         L("无候诊或补药需求。","No patients or shortages.");
@@ -2534,8 +2535,8 @@ function recoveryPanel(v,offers){
       const row=div("insight",node("b",title(p.work)+" · "+(p.ready-p.tick)+L(" 步"," steps")),
         node("small",p.work==="pier"?L("修通母港航线。随后三个清晨各补商埠现金 6 金，上限 360，不进公账。",
           "Restore the home route. Add up to 6 gold to local trading funds at each of the next three dawns, capped at 360."):
-          L("开诊时救治 1 人或将药草入库。随后三班在晨间结算后 180 步出诊，优先本港，其次是候诊最多的港口。无人候诊时为库存低于 6 株的港口补药。每班最多带 2 株，供药港留 8 株。",
-          "Treat one at opening or store the herb. For three shifts, 180 steps after dawn, serve this port first, then the longest queue. If all queues are empty, restock a port below 6 herbs. Carry up to 2 and leave 8 behind.")));
+          L("开诊时救治 1 人或将药草入库。随后三班在晨间结算后 180 步出诊。先计入在途药船，优先本港，其次是剩余候诊最多的港口。无人候诊时为库存低于 6 株的港口补药。每班最多带 2 株，供药港留 8 株。",
+          "Treat one at opening or store the herb. Three shifts run 180 steps after dawn. After accounting for ferries, serve this port first, then the longest remaining queue. If none, restock a port below 6 herbs. Carry up to 2 and leave 8 behind.")));
       const choose=btn((enabled?L("查看开工费用 · ","Review cost · "):L("物资不足 · ","Need supplies · "))+cargo(p.cost),()=>{
         if(pending)return;
         const ok=btn(L("确认开工","Start work"),async()=>{
@@ -3462,8 +3463,18 @@ function pharmacyBoard(v) {
   const mode=btn(p.automatic?L("关闭自动派船","Stop auto dispatch"):L("开启自动派船","Enable auto dispatch"),
     ()=>submit({kind:"automatic",enabled:!p.automatic},mode),"herbAuto");
   card.append(div("stockline",node("b",L("五港药船","Herb ferry")),mode),
-    node("small",L("每天最多一班，每船最多 6 株。无候诊者的供药港留 8 株。自动派船每 30 步检查库存低于 4 或候诊至少 2 人的港口，优先候诊多的港口。关闭后在途船仍会抵达。",
-      "One trip per day, up to 6 herbs. Donors keep 8 and must have no queue. Auto checks every 30 steps for stock below 4 or a queue of 2 or more. Longer queues come first. Trips in progress will finish.")));
+    node("small",L("每天最多一班，每船最多 6 株。供药港须无人候诊且留足 8 株。每 30 步检查一次，巡诊后预计库存低于 4 株，或当前至少 2 人候诊且巡诊后仍有人等候时，自动派船优先支援剩余候诊最多的港口。关闭后在途船仍会抵达。",
+      "One trip a day, up to 6 herbs. Donors keep 8 and must have no queue. Every 30 steps, auto checks for projected stock below 4 or a queue of at least 2 that rounds cannot clear. The longest remaining queue comes first. Trips in progress will finish.")));
+  const inbound=p.coordination;
+  if(inbound){
+    const k=inbound.port, treated=v.ports[k].patients-inbound.queue;
+    const hint=div("clinicTransit",node("b",L("巡诊在途 · ","Clinic en route · ")+harborName(k)+L(" · 预计抵达 #"," · Due #")+inbound.eta),
+      node("small",L("携药 ","Carrying ")+inbound.qty+L(" 株 · 预计救治 "," herbs · Est. treated ")+treated+
+        L(" · 预计入库 "," · Est. stored ")+(inbound.qty-treated)+L(" · 剩余候诊 "," · Still waiting ")+inbound.queue),
+      node("small",L("自动派船按剩余需求排序。手动增援仍按实际抵达顺序结算。","Auto dispatch ranks remaining needs. Actual treatment follows arrival order.")));
+    if(p.available&&p.urgent)hint.append(node("b",L("药船优先 · ","Ferry priority · ")+harborName(p.urgent.to)));
+    card.append(hint);
+  }
   reliefCards(card,v,p,submit);
   relayCards(card,v);
   if(boat){
@@ -3484,7 +3495,7 @@ function pharmacyBoard(v) {
     if(day)row.append(node("small",L("早班 #","Dawn #")+day.tick+"　"+day.opening[i]+
       L(" + 产出 "," + produced ")+day.produced[i]+L(" − 耗用及损失 "," − used or lost ")+day.used[i]+" = "+day.closing[i]));
     if(q&&p.available){
-      const use=Math.min(q.queue,q.qty,q.clinic?3:1);
+      const use=Math.min(inbound?.port===i?inbound.queue:q.queue,q.qty,q.clinic?3:1);
       const b=btn((p.urgent?.to===i?L("优先 · ","Priority · "):"")+L("从 ","From ")+harborName(q.from)+
         L(" 调 "," · ")+q.qty+L(" 株"," herbs"),()=>submit({kind:"dispatch",offer:q},b),"sendHerbs");
       b.dataset.port=String(i);
