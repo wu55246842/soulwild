@@ -189,6 +189,20 @@
     grid-template-columns: 1fr;
   }
 }
+#paper .council {
+  background:#142f32; border:1px solid #527565; border-radius:12px;
+  padding:14px; margin:14px 0; overflow-wrap:anywhere; line-height:1.55;
+}
+#paper .council strong {color:#ffda8f; font-size:1.15em}
+#paper .council small {display:block; color:#c8e2d9; margin:5px 0}
+#paper .councilVoice {margin:8px 0; padding:0 12px; background:#203f3e; border-left:4px solid var(--member)}
+#paper .councilVoice summary {cursor:pointer; padding:10px 0; color:#fff2c7; font-weight:bold}
+#paper .councilVoice summary:focus-visible {outline:2px solid #ffe089}
+#paper .councilVoice[open] {padding-bottom:8px}
+#paper .councilReason {display:flex; flex-wrap:wrap; gap:4px 12px; padding:7px 0; border-top:1px solid #46615e; color:#edf7ef}
+#paper .councilReason span {flex:1 1 240px}
+#paper .councilReason b {color:#f5d68e}
+body.contrast #paper .council :is(summary,small,b,strong) {color:white}
 #paper .insight {
   border-left: 3px solid #efc777;
   background: #213d35;

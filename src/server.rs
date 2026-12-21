@@ -608,6 +608,7 @@ async fn handle(
                 "post":g.voyage.as_ref().and_then(|v|v.post_info(g)),
                 "milestones":g.voyage.as_ref().and_then(Voyage::milestones),
                 "recommended":g.voyage.as_ref().filter(|v|v.waiting&&!v.challenging()).map(|v|v.recommendation(g)),
+                "council":g.voyage.as_ref().and_then(|v|v.council(g)),
                 "field":g.voyage.as_ref().and_then(|v|v.field_info(g)),
                 "rescue":g.voyage.as_ref().and_then(|v|v.rescue_info(g)),
                 "offers":g.voyage.as_ref().map(|v|v.offers(g)),

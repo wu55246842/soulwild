@@ -142,6 +142,8 @@ pub struct Fleet {
 }
 #[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct Voyage {
+    #[serde(default,skip_serializing_if = "Option::is_none")]
+    pub minutes: Option<crate::council::Snapshot>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub surplus: Option<crate::surplus::Surplus>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -211,6 +213,7 @@ pub struct Voyage {
 impl Voyage {
     pub fn new(id: String, auto: bool, difficulty: u8) -> Self {
         Self {
+            minutes: None,
             mail: Vec::new(),
             surplus: None,
             fair: None,
@@ -270,6 +273,7 @@ impl Voyage {
     }
     pub fn valid(&self, g: &Game) -> bool {
         self.history.len() <= 24
+            && self.minutes.as_ref().map_or(true, |m| m.valid(self))
             && self.surplus.as_ref().map_or(true, |s| s.valid(self, g))
             && self.fair.as_ref().map_or(true, |f| f.valid(self, g))
             && self.alerts_valid(g)
@@ -659,6 +663,9 @@ impl Voyage {
         }
         let e = self.event;
         let t = g.tick;
+        if e == 24 {
+            self.minutes = self.council_snapshot(g);
+        }
         let cost = self.cost(e, c);
         self.ledger.pay(&cost);
         let witnesses = match e {
@@ -1041,6 +1048,11 @@ impl Voyage {
         }
     }
     pub fn recommendation(&self, g: &Game) -> u8 {
+        if self.event == 24 {
+            if let Some(council) = self.council(g) {
+                return council.pick;
+            }
+        }
         if self.event == 7 {
             return 2;
         }
@@ -1080,8 +1092,6 @@ impl Voyage {
                 21 => u8::from(trader && self.debt > 0),
                 22 => u8::from(!self.mentor && self.people[2].xp > self.people[0].xp),
                 23 => u8::from(kind || self.charts < 3 && !self.dock),
-                24 if kind => 1,
-                24 if curious => 2,
                 _ => 0,
             }
         };

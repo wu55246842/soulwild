@@ -1,0 +1,341 @@
+{
+  "detour": {
+    "council": {
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "pick": 0,
+      "queue": 0,
+      "split": false,
+      "voices": [
+        {
+          "choice": 0,
+          "name": "阿岚",
+          "nature": 2,
+          "reasons": [
+            {
+              "id": 2,
+              "kind": "nature",
+              "path": 2,
+              "tick": 0,
+              "weight": 3
+            },
+            {
+              "id": 6,
+              "kind": "delayed",
+              "path": 0,
+              "tick": 3028,
+              "weight": 4
+            },
+            {
+              "id": 22,
+              "kind": "rescued",
+              "path": 1,
+              "tick": 3436,
+              "weight": 2
+            },
+            {
+              "id": 2,
+              "kind": "kept",
+              "path": 1,
+              "tick": 2949,
+              "weight": 1
+            }
+          ],
+          "scores": [
+            4,
+            3,
+            3
+          ],
+          "willing": [
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "choice": 0,
+          "name": "小满",
+          "nature": 3,
+          "reasons": [
+            {
+              "id": 3,
+              "kind": "nature",
+              "path": 1,
+              "tick": 0,
+              "weight": 3
+            },
+            {
+              "id": 4,
+              "kind": "delayed",
+              "path": 0,
+              "tick": 1851,
+              "weight": 4
+            },
+            {
+              "id": 15,
+              "kind": "late",
+              "path": 0,
+              "tick": 2327,
+              "weight": 3
+            },
+            {
+              "id": 1,
+              "kind": "kept",
+              "path": 1,
+              "tick": 3109,
+              "weight": 1
+            }
+          ],
+          "scores": [
+            7,
+            4,
+            0
+          ],
+          "willing": [
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "choice": 2,
+          "name": "岩舟",
+          "nature": 0,
+          "reasons": [
+            {
+              "id": 0,
+              "kind": "nature",
+              "path": 0,
+              "tick": 0,
+              "weight": 3
+            },
+            {
+              "id": 5,
+              "kind": "survey",
+              "path": 2,
+              "tick": 2694,
+              "weight": 4
+            },
+            {
+              "id": 22,
+              "kind": "helped",
+              "path": 1,
+              "tick": 3436,
+              "weight": 2
+            },
+            {
+              "id": 4,
+              "kind": "kept",
+              "path": 1,
+              "tick": 2669,
+              "weight": 1
+            }
+          ],
+          "scores": [
+            3,
+            3,
+            4
+          ],
+          "willing": [
+            true,
+            true,
+            true
+          ]
+        }
+      ]
+    },
+    "mission": {
+      "agent": 0,
+      "answer": 0,
+      "arrived": 3028,
+      "closed": 3048,
+      "deadline": 3019,
+      "departure": {
+        "automatic": false,
+        "expected": 3028,
+        "lamp": false,
+        "priority": 0,
+        "saved": 0,
+        "tick": 2949
+      },
+      "detour": true,
+      "id": 5,
+      "opened": 2949,
+      "via": 3006
+    }
+  },
+  "difficulty": 2,
+  "direct": {
+    "council": {
+      "available": [
+        true,
+        true,
+        true
+      ],
+      "pick": 2,
+      "queue": 0,
+      "split": false,
+      "voices": [
+        {
+          "choice": 2,
+          "name": "阿岚",
+          "nature": 2,
+          "reasons": [
+            {
+              "id": 2,
+              "kind": "nature",
+              "path": 2,
+              "tick": 0,
+              "weight": 3
+            },
+            {
+              "id": 6,
+              "kind": "survey",
+              "path": 2,
+              "tick": 3003,
+              "weight": 4
+            },
+            {
+              "id": 22,
+              "kind": "rescued",
+              "path": 1,
+              "tick": 3394,
+              "weight": 2
+            },
+            {
+              "id": 2,
+              "kind": "kept",
+              "path": 1,
+              "tick": 2949,
+              "weight": 1
+            }
+          ],
+          "scores": [
+            0,
+            3,
+            7
+          ],
+          "willing": [
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "choice": 0,
+          "name": "小满",
+          "nature": 3,
+          "reasons": [
+            {
+              "id": 3,
+              "kind": "nature",
+              "path": 1,
+              "tick": 0,
+              "weight": 3
+            },
+            {
+              "id": 4,
+              "kind": "delayed",
+              "path": 0,
+              "tick": 1851,
+              "weight": 4
+            },
+            {
+              "id": 15,
+              "kind": "late",
+              "path": 0,
+              "tick": 2327,
+              "weight": 3
+            },
+            {
+              "id": 1,
+              "kind": "kept",
+              "path": 1,
+              "tick": 3109,
+              "weight": 1
+            }
+          ],
+          "scores": [
+            7,
+            4,
+            0
+          ],
+          "willing": [
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "choice": 2,
+          "name": "岩舟",
+          "nature": 0,
+          "reasons": [
+            {
+              "id": 0,
+              "kind": "nature",
+              "path": 0,
+              "tick": 0,
+              "weight": 3
+            },
+            {
+              "id": 5,
+              "kind": "survey",
+              "path": 2,
+              "tick": 2694,
+              "weight": 4
+            },
+            {
+              "id": 22,
+              "kind": "helped",
+              "path": 1,
+              "tick": 3394,
+              "weight": 2
+            },
+            {
+              "id": 4,
+              "kind": "kept",
+              "path": 1,
+              "tick": 2669,
+              "weight": 1
+            }
+          ],
+          "scores": [
+            3,
+            3,
+            4
+          ],
+          "willing": [
+            true,
+            true,
+            true
+          ]
+        }
+      ]
+    },
+    "mission": {
+      "agent": 0,
+      "answer": 0,
+      "arrived": 3003,
+      "closed": 3023,
+      "deadline": 3019,
+      "departure": {
+        "automatic": false,
+        "expected": 3003,
+        "lamp": false,
+        "priority": 0,
+        "saved": 0,
+        "tick": 2949
+      },
+      "detour": false,
+      "id": 5,
+      "opened": 2949,
+      "via": null
+    }
+  },
+  "fork": 2949,
+  "seed": 4294967295
+}

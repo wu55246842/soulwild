@@ -84,6 +84,13 @@ fn campaign_balance_matrix() {
                     }
                 }
                 let a = &g.agents[0];
+                let council = g.voyage.as_ref().unwrap().council(&g);
+                if let Some(c) = &council {
+                    assert_eq!(Some(c.pick), g.voyage.as_ref().unwrap().ending);
+                    assert!(c.voices.iter().all(|v| v
+                        .choice
+                        .map_or(true, |n| c.available[n as usize] && v.willing[n as usize])));
+                }
                 let v = g.voyage.unwrap();
                 assert_eq!(v.history.len(), 24);
                 assert!(no_sales < 20, "excessive failed trading {seed} {role}");
@@ -110,7 +117,7 @@ fn campaign_balance_matrix() {
                         .all(|r| r.closed.is_some() && r.automatic && r.advisor.is_some()));
                 }
                 rows.push(json!({"seed":seed,"difficulty":difficulty,"role":role,"endingStep":at,"ending":v.ending,"actions":a.decisions,"noSales":no_sales,
-                  "alerts":v.alerts,"pledges":v.pledges,"letters":v.letters,"history":v.history,
+                  "council":council,"alerts":v.alerts,"pledges":v.pledges,"letters":v.letters,"history":v.history,
                   "callings":v.callings.as_ref().map(|cs|cs.iter().map(|c|json!([c.role,c.evidence.iter().flatten().count(),c.story.len()])).collect::<Vec<_>>()),
                   "rescues":v.rescues.as_ref().map(|rs|rs.iter().map(|r|json!([r.helper,r.treatment,r.late,r.repaid,r.finished.unwrap()-r.started])).collect::<Vec<_>>()),
                   "surveys":v.journal.as_ref().map(|b|b.missions.iter().map(|m|json!([m.agent,m.detour,m.answer,m.arrived.unwrap()<=m.deadline,m.arrived.unwrap()-m.opened])).collect::<Vec<_>>()),

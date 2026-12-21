@@ -2690,6 +2690,58 @@ function postPanel(v,p) {
   paper.append(body);
   page.append(paper);
 }
+let councilView = {key:"", open:[]};
+function councilPanel(v, c) {
+  const key = JSON.stringify([game.generation,v.id,v.event]);
+  if (key !== councilView.key) councilView = {key,open:[]};
+  const view = councilView;
+  const end = i => endings[i][+en];
+  const traits = en ? ["Cautious","Brave","Curious","Kind","Shrewd"] : ["谨慎","勇敢","好奇","仁慈","精明"];
+  const panel = div("council");
+  const closed = v.ending != null;
+  const votes = c.voices.filter(x => x.choice != null);
+  const rule = !votes.length ? L("全员保留意见，自动模式沿用回忆","All abstain. Auto keeps a memory")
+    : c.split ? L("票数相同，按队伍顺序采纳首个建议","Tie. First vote in crew order wins")
+    : votes.length === 1 ? L("唯一建议","Only vote")
+    : votes.every(x => x.choice === c.pick) ? L("投票者一致","Unanimous among voters") : L("多数意见","Majority");
+  panel.append(node("strong",closed ? L("当晚的三人议事","Council record") : L("灯下议事","Council by lantern light")),
+    node("small",rule+" · "+end(c.pick)),
+    node("small",closed ? L("最终决定　","Final decision   ")+end(v.ending) :
+      v.auto ? L("自动模式将采纳议事结果。","Auto follows the council.") :
+        L("听完他们的理由，再选任一已开放的结局。","Hear them out, then choose any available ending.")));
+  for (const [i,voice] of c.voices.entries()) {
+    const card = node("details","");
+    card.open = !!view.open[i];
+    card.ontoggle = () => { view.open[i] = card.open; };
+    card.className = "councilVoice";
+    card.style.setProperty("--member",colors[i]);
+    const summary = node("summary",tr(voice.name)+" · "+traits[voice.nature]+"　"+
+      (voice.choice == null ? L("保留意见","Abstain") : end(voice.choice)));
+    card.append(summary);
+    const lines = {
+      nature:L("我的性格倾向","My inclination"),
+      survey:L("我赶上了潮窗，想去更远的地方。","I made the tide. I want to go farther."),
+      delayed:L("我错过了潮窗，想先守好航线。","I missed the tide. Let's secure our routes first."),
+      late:L("救援来迟了。沿岸还需要更多灯火。","Help came late. Our shores need more beacons."),
+      village:L("村民来接应我。我想留下照料港口。","The village came for me. I want to stay and tend the port."),
+      rescued:L("同伴接我回来了。我愿意守住互助的约定。","Someone came back for me. I want to keep that pact."),
+      helped:L("我把同伴带了回来。下次也要有人去接应。","I brought a friend home. Everyone deserves that chance."),
+      kept:L("我的承诺有了回响，五岛可以彼此托付。","My promise paid off. The islands can count on one another."),
+      missed:L("我曾误了约定，想先把航路修好。","I missed a promise. I'd put the routes in order first."),
+      queue:L("有一港候诊人数达到 ","The longest clinic queue was ")+c.queue+L(" 人，岸上需要人手。",". We need hands ashore.")
+    };
+    for (const r of voice.reasons) {
+      const prefix = ["survey","delayed"].includes(r.kind) ? "S" : ["kept","missed"].includes(r.kind) ? L("信","Letter ") : "E";
+      const tag = r.tick ? prefix+String(r.id).padStart(2,"0")+" · #"+r.tick+"　" : "";
+      card.append(div("councilReason",node("span",tag+lines[r.kind]),node("b",end(r.path)+" +"+r.weight)));
+    }
+    card.append(node("small",voice.scores.map((score,p) => end(p)+" "+score+
+      (!c.available[p] ? L("（未开放）"," (locked)") : !voice.willing[p] ? L("（违背心愿）"," (ruled out)") : "")).join("　·　")));
+    panel.append(card);
+  }
+  panel.append(node("small",L("展开姓名查看依据。个人同分先看性格，再按结局顺序。","Expand a name for evidence. Personal ties favor temperament, then list order.")));
+  page.append(panel);
+}
 function scene(v) {
   if(game.post?.active)return postPanel(v,game.post);
   if (game.watch) return watchCard(v, game.watch);
@@ -2751,6 +2803,7 @@ function scene(v) {
         "primary",
       ),
     );
+    if (game.council) councilPanel(v,game.council);
     guildPanel(v);
     seasonReport(v);
     return;
@@ -2977,6 +3030,7 @@ function scene(v) {
     return;
   }
   page.append(node("p", line[1]));
+  if(e===24 && game.council) councilPanel(v,game.council);
   if(game.post)postPanel(v,game.post);
   for(const m of v.mail??[])if(m.arrived!=null&&(m.event===e||postDue(m.event)===e||postDue(m.event)+1===e))page.append(postReceipt(m));
   if(game.rounds?.row?.event===e)roundsPanel(v,game.rounds);
@@ -4963,6 +5017,7 @@ function journalUpdate() {
   const current =
     JSON.stringify([
       game.rounds ? [game.generation,game.rounds] : null,
+      game.council,
       game.post ? [game.generation,game.post,v.mail] : null,
       game.fair ? [game.generation, game.fair, v.fair, game.speed] : null,
       game.service ? [game.service,v.surplus,game.speed===0?game.tick:Math.floor(game.tick/12)] : null,

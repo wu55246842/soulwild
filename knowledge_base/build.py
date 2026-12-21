@@ -11,7 +11,7 @@ import markdown
 
 ROOT = Path(__file__).resolve().parent
 NAMES = """commercial gameplay agents world economy social storm content experience
-architecture contracts development observation qa release roadmap records agent-frameworks preview rescue planning callings harbors watch guild pledges delivery wishes surveys tactics installation rounds recovery post evidence fair services next travelers departure climate""".split()
+architecture contracts development observation qa release roadmap records agent-frameworks preview rescue planning callings harbors watch guild pledges delivery wishes surveys tactics installation rounds recovery post evidence fair services next travelers departure climate council""".split()
 PAGES = {"README.md": "home"}
 PAGES.update({f"{n:02d}-{name}.md": f"ch{n:02d}" for n, name in enumerate(NAMES, 1)})
 
@@ -116,6 +116,9 @@ def render():
         for a in soup.select("a[href]"):
             url = a["href"]
             if url in ("field-090/playtest.html","field-090-2/playtest.html","field-090-3/playtest.html","field-090-4/playtest.html","qa/actors-090/notes.html") or url in {
+                "field-0100/playtest.html",
+                *(f"qa/council-0100/{name}" for name in ("pair.json","matrix.json","review.json","companions.json","council.html"))
+            } or url in {
                 f"qa/climate-090/{name}" for name in
                 ("live-0.png","live-1.png","live-2.png","live-3.png","year.png","snow.png","review.json","calendar.html","matrix.json")
             } or url in {

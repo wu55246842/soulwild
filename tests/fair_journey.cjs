@@ -128,6 +128,7 @@ async function play(lang, slot) {
   await tap(els.tabs.children[0]);
   const start = Date.now();
   let inspections = 0;
+  let council = null;
   while (Date.now() - start < 90000) {
     await run("poll()");
     const state = run("game");
@@ -201,6 +202,11 @@ async function play(lang, slot) {
       continue;
     }
     if (v.ending != null) {
+      if(process.env.SOULWILD_COUNCIL_TEST){
+        assert.ok(council && v.minutes);
+        assert.deepEqual(state.council,council);
+        assert.equal(flatten(els.paper).filter(n=>n.className==="councilVoice").length,3);
+      }
       if(process.env.SOULWILD_MAIL_TEST){
         assert.equal(commands.filter(x=>x==="Post").length,6);
         assert.deepEqual(Array.from(v.mail,m=>m.event),[1,11,18]);
@@ -311,6 +317,7 @@ async function play(lang, slot) {
         rescues: v.rescues.map((r) => r.treatment),
         ports: summary.find((x) => x.className === "islands").children.length,
         ending: v.ending,
+        council,
         retreat: v.encounters.map((c) => c.retreat),
         actions: commands.length,
         previews: commands.filter(x=>x==="PreviewWish").length,
@@ -481,7 +488,33 @@ async function play(lang, slot) {
       }
     }
     if (v.event === 17 || v.event === 23) choice = 0;
-    if (v.event === 24) choice = slot === 1 ? 0 : 2;
+    if (v.event === 24) {
+      choice = slot === 1 ? 0 : 2;
+      if (process.env.SOULWILD_COUNCIL_TEST) {
+        council=state.council;
+        assert.equal(council.voices.length,3);
+        assert.equal(council.pick,state.recommended);
+        assert.deepEqual(Array.from(council.available),Array.from(state.options,o=>o.enabled));
+        const cards=()=>flatten(els.paper).filter(n=>n.className==="councilVoice");
+        const count=commands.length;
+        assert.equal(cards().length,3);
+        for (const [i,card] of cards().entries()){
+          const who=council.voices[i];
+          assert.equal(who.name,state.agents[i].persona.name);
+          const text=flatten(card).map(n=>n.textContent).join(" ");
+          assert.doesNotMatch(text,/undefined|NaN/);
+          assert.ok(text.includes(run("tr(game.agents["+i+"].persona.name)")));
+          assert.equal(card.children[0].tag,"summary");
+          card.open=true;
+          card.ontoggle();
+          for(const r of who.reasons) if(r.tick) assert.ok(text.includes("#"+r.tick));
+        }
+        run("draw()");
+        assert.ok(cards().every(card=>card.open));
+        assert.equal(commands.length,count);
+        assert.equal(choices().length,3);
+      }
+    }
     if (choices()[choice].disabled) {
       const credit = buttons().filter((b) =>
         /赊借|Borrow missing/.test(b.textContent),

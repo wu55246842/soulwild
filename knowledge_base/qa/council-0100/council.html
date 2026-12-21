@@ -1,0 +1,31 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>灯下议事 · 灵野</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:930px;padding:4vw 20px 80px;background:#0d2529;color:#e7f0df;font:16px/1.75 system-ui,sans-serif}
+h1{font:700 clamp(30px,5vw,52px)/1.3 Georgia,serif;margin:.35em 0}h2{font-size:1.24em}p{color:#c0d6cb}
+strong,a,h1{color:#ffda93}small{color:#8cd6cf;letter-spacing:2px}label{display:inline-block;padding:8px 18px;background:#214245;cursor:pointer;border-radius:8px}
+input{position:absolute;opacity:0}input:focus-visible+label{outline:3px solid white}input:checked+label{background:#ffda93;color:#123033}
+section{display:none}#a:checked~.direct,#b:checked~.detour{display:block}
+.cards{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))}
+article{background:#1a383b;border:1px solid #315556;border-radius:10px;padding:16px}
+article div{display:grid;grid-template-columns:4em 1fr 2ch;align-items:center;gap:8px}meter{width:100%}
+.result{font-size:1.23em}table{width:100%;border-collapse:collapse}th,td{padding:6px 2px;border-bottom:1px solid #355254;text-align:left}
+hr{border:0;border-top:1px solid #416165;margin:32px 0}a{margin-right:12px}
+</style><main><small>SOULWILD　 /　 0.10.0-preview.1　 /　 S06</small>
+<h1>同一趟调查，两种结局</h1><p>第 2949 步，从同一份临时存档派阿岚出发。第 3019 步潮窗关闭。切换路线，比较三人的倾向分和自动决定。</p>
+<input type="radio" name="trip" id="a" checked><label for="a">直达</label>
+<input type="radio" name="trip" id="b"><label for="b">绕行取证</label>
+<section class="direct"><h2>第 3003 步抵达　提前 16 步</h2>
+    <p>如期抵达，阿岚想继续远航。小满和岩舟的意见没变。三种结局都已开放。</p><div class="cards"><article><strong>阿岚</strong>　再出发<div><span>守灯人</span><meter min="0" max="10" value="0"></meter>0</div><div><span>盟约港</span><meter min="0" max="10" value="3"></meter>3</div><div><span>再出发</span><meter min="0" max="10" value="7"></meter>7</div></article><article><strong>小满</strong>　守灯人<div><span>守灯人</span><meter min="0" max="10" value="7"></meter>7</div><div><span>盟约港</span><meter min="0" max="10" value="4"></meter>4</div><div><span>再出发</span><meter min="0" max="10" value="0"></meter>0</div></article><article><strong>岩舟</strong>　再出发<div><span>守灯人</span><meter min="0" max="10" value="3"></meter>3</div><div><span>盟约港</span><meter min="0" max="10" value="3"></meter>3</div><div><span>再出发</span><meter min="0" max="10" value="4"></meter>4</div></article></div>
+    <p class="result">两票通过　<strong>再出发</strong></p></section><section class="detour"><h2>第 3028 步抵达　迟到 9 步</h2>
+    <p>错过潮窗，阿岚想先守好航路。小满和岩舟的意见没变。三种结局都已开放。</p><div class="cards"><article><strong>阿岚</strong>　守灯人<div><span>守灯人</span><meter min="0" max="10" value="4"></meter>4</div><div><span>盟约港</span><meter min="0" max="10" value="3"></meter>3</div><div><span>再出发</span><meter min="0" max="10" value="3"></meter>3</div></article><article><strong>小满</strong>　守灯人<div><span>守灯人</span><meter min="0" max="10" value="7"></meter>7</div><div><span>盟约港</span><meter min="0" max="10" value="4"></meter>4</div><div><span>再出发</span><meter min="0" max="10" value="0"></meter>0</div></article><article><strong>岩舟</strong>　再出发<div><span>守灯人</span><meter min="0" max="10" value="3"></meter>3</div><div><span>盟约港</span><meter min="0" max="10" value="3"></meter>3</div><div><span>再出发</span><meter min="0" max="10" value="4"></meter>4</div></article></div>
+    <p class="result">两票通过　<strong>守灯人</strong></p></section>
+<p>Rust 模拟，种子 4294967295，难度编号 2。调查按时给再出发加 4 分，迟到给守灯人加 4 分。个人同分先看性格，再按结局顺序。</p>
+<hr><h2>换一位同伴，会改变结果吗？</h2>
+<p>Windows 包内引擎，种子 741。这两局均从新档开始，Finn 都建议再出发。另用四季版第 481 步存档升级，议事结果与第一组完全一致。三份记录均已重启重读。</p>
+<div class="cards"><article><strong>两位仁慈同伴</strong><p>Finn / 再出发　·　Ava / 盟约港　·　Nora / 盟约港</p>最终选择　盟约港</article><article><strong>换一位谨慎工匠</strong><p>Finn / 再出发　·　Ava / 盟约港　·　Nora / 再出发</p>最终选择　再出发</article></div>
+<hr><h2>72 局自动旅程</h2><p>每种领队各跑四个种子、三档难度。另两名队员固定。26 局三人意见各异，最终有 0 局与领队意见不同。这组数据只统计离线模拟。</p>
+<table><thead><tr><th>领队</th><th>守灯人</th><th>盟约港</th><th>再出发</th></tr></thead><tbody><tr><th>好奇探险家</th><td>7</td><td>0</td><td>5</td></tr><tr><th>仁慈医师</th><td>1</td><td>11</td><td>0</td></tr><tr><th>谨慎工匠</th><td>3</td><td>0</td><td>9</td></tr><tr><th>精明行商</th><td>2</td><td>4</td><td>6</td></tr><tr><th>勇敢守林人</th><td>2</td><td>0</td><td>10</td></tr><tr><th>谨慎渔夫</th><td>1</td><td>0</td><td>11</td></tr></tbody></table>
+<p>真人样本 0。界面回归使用模拟页面。以上为实测数据回放，未连接游戏或模型。</p>
+<a href="pair.json">路线</a><a href="companions.json">同伴</a><a href="matrix.json">72 局</a><a href="review.json">双语旅程</a>
+</main></html>

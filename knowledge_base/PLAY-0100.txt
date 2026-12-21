@@ -1,0 +1,6 @@
+灯下议事 · 0.10.0-preview.1
+退出旧版并备份 %LOCALAPPDATA%\Soulwild\saves，解压至独立文件夹，使用空槽。从完整旅程的主动模式进入第 24 幕，展开姓名查看每人的建议、经历编号和时间。可以选择任何已开放的结局。自动模式采纳多数意见，平票时取队伍中第一位愿意投票的旅人的建议，全员弃权时选择再出发。结局后在来信中回看。已通关的旧存档不会补写议事记录。下方保留此前版本的玩法介绍。
+
+Council by lantern light · 0.10.0-preview.1
+Exit previous versions, back up %LOCALAPPDATA%\Soulwild\saves and extract into a new folder. Use a free slot for a full guided journey. At E24, expand each name for reasons, references and times. Choose any unlocked ending. Auto follows the majority, then the first voter in party order on a tie. With no votes, it takes New Horizons. Review the record under Letter after the ending. Older completed saves keep their original ending without a council record. Previous feature guides follow.
+

@@ -17,6 +17,7 @@ mod challenge;
 mod climate;
 mod cloud;
 mod contracts;
+mod council;
 mod fair;
 mod field;
 mod guild;

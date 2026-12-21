@@ -1,0 +1,530 @@
+{
+  "engine": "c3d973cc97ffa6aa18817bb10c010d4499e54763d554a8a623f677eda2aa1bb8",
+  "previous": "040c10500b58a481272807cb463011b963db624b5da578463b024f3f8dd245b5",
+  "params": {
+    "seed": 741,
+    "difficulty": 0,
+    "roles": [
+      0,
+      1,
+      2
+    ],
+    "auto": true,
+    "expeditions": true,
+    "delegate_letters": true
+  },
+  "upgrade": 481,
+  "runs": [
+    {
+      "slot": 1,
+      "tick": 3408,
+      "council": {
+        "available": [
+          true,
+          true,
+          true
+        ],
+        "pick": 1,
+        "queue": 0,
+        "split": false,
+        "voices": [
+          {
+            "choice": 2,
+            "name": "Finn",
+            "nature": 2,
+            "reasons": [
+              {
+                "id": 2,
+                "kind": "nature",
+                "path": 2,
+                "tick": 0,
+                "weight": 3
+              },
+              {
+                "id": 6,
+                "kind": "survey",
+                "path": 2,
+                "tick": 2852,
+                "weight": 4
+              },
+              {
+                "id": 22,
+                "kind": "rescued",
+                "path": 1,
+                "tick": 3216,
+                "weight": 2
+              },
+              {
+                "id": 2,
+                "kind": "kept",
+                "path": 1,
+                "tick": 2737,
+                "weight": 1
+              }
+            ],
+            "scores": [
+              0,
+              3,
+              7
+            ],
+            "willing": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "choice": 1,
+            "name": "Ava",
+            "nature": 3,
+            "reasons": [
+              {
+                "id": 3,
+                "kind": "nature",
+                "path": 1,
+                "tick": 0,
+                "weight": 3
+              },
+              {
+                "id": 2,
+                "kind": "survey",
+                "path": 2,
+                "tick": 514,
+                "weight": 4
+              },
+              {
+                "id": 22,
+                "kind": "helped",
+                "path": 1,
+                "tick": 3216,
+                "weight": 2
+              },
+              {
+                "id": 1,
+                "kind": "kept",
+                "path": 1,
+                "tick": 2904,
+                "weight": 1
+              }
+            ],
+            "scores": [
+              0,
+              6,
+              4
+            ],
+            "willing": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "choice": 1,
+            "name": "Nora",
+            "nature": 3,
+            "reasons": [
+              {
+                "id": 3,
+                "kind": "nature",
+                "path": 1,
+                "tick": 0,
+                "weight": 3
+              },
+              {
+                "id": 5,
+                "kind": "survey",
+                "path": 2,
+                "tick": 2532,
+                "weight": 4
+              },
+              {
+                "id": 15,
+                "kind": "rescued",
+                "path": 1,
+                "tick": 2115,
+                "weight": 2
+              },
+              {
+                "id": 6,
+                "kind": "kept",
+                "path": 1,
+                "tick": 3034,
+                "weight": 1
+              }
+            ],
+            "scores": [
+              0,
+              6,
+              4
+            ],
+            "willing": [
+              true,
+              true,
+              true
+            ]
+          }
+        ]
+      },
+      "ending": 1,
+      "calls": 0,
+      "personas": [
+        {
+          "name": "Finn",
+          "prompt": "explore",
+          "soul": "curious explorer"
+        },
+        {
+          "name": "Ava",
+          "prompt": "help villagers",
+          "soul": "kind healer"
+        },
+        {
+          "name": "Nora",
+          "prompt": "help villagers",
+          "soul": "kind herbalist"
+        }
+      ]
+    },
+    {
+      "slot": 2,
+      "tick": 3408,
+      "council": {
+        "available": [
+          true,
+          true,
+          true
+        ],
+        "pick": 1,
+        "queue": 0,
+        "split": false,
+        "voices": [
+          {
+            "choice": 2,
+            "name": "Finn",
+            "nature": 2,
+            "reasons": [
+              {
+                "id": 2,
+                "kind": "nature",
+                "path": 2,
+                "tick": 0,
+                "weight": 3
+              },
+              {
+                "id": 6,
+                "kind": "survey",
+                "path": 2,
+                "tick": 2852,
+                "weight": 4
+              },
+              {
+                "id": 22,
+                "kind": "rescued",
+                "path": 1,
+                "tick": 3216,
+                "weight": 2
+              },
+              {
+                "id": 2,
+                "kind": "kept",
+                "path": 1,
+                "tick": 2737,
+                "weight": 1
+              }
+            ],
+            "scores": [
+              0,
+              3,
+              7
+            ],
+            "willing": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "choice": 1,
+            "name": "Ava",
+            "nature": 3,
+            "reasons": [
+              {
+                "id": 3,
+                "kind": "nature",
+                "path": 1,
+                "tick": 0,
+                "weight": 3
+              },
+              {
+                "id": 2,
+                "kind": "survey",
+                "path": 2,
+                "tick": 514,
+                "weight": 4
+              },
+              {
+                "id": 22,
+                "kind": "helped",
+                "path": 1,
+                "tick": 3216,
+                "weight": 2
+              },
+              {
+                "id": 1,
+                "kind": "kept",
+                "path": 1,
+                "tick": 2904,
+                "weight": 1
+              }
+            ],
+            "scores": [
+              0,
+              6,
+              4
+            ],
+            "willing": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "choice": 1,
+            "name": "Nora",
+            "nature": 3,
+            "reasons": [
+              {
+                "id": 3,
+                "kind": "nature",
+                "path": 1,
+                "tick": 0,
+                "weight": 3
+              },
+              {
+                "id": 5,
+                "kind": "survey",
+                "path": 2,
+                "tick": 2532,
+                "weight": 4
+              },
+              {
+                "id": 15,
+                "kind": "rescued",
+                "path": 1,
+                "tick": 2115,
+                "weight": 2
+              },
+              {
+                "id": 6,
+                "kind": "kept",
+                "path": 1,
+                "tick": 3034,
+                "weight": 1
+              }
+            ],
+            "scores": [
+              0,
+              6,
+              4
+            ],
+            "willing": [
+              true,
+              true,
+              true
+            ]
+          }
+        ]
+      },
+      "ending": 1,
+      "calls": 0,
+      "personas": [
+        {
+          "name": "Finn",
+          "prompt": "explore",
+          "soul": "curious explorer"
+        },
+        {
+          "name": "Ava",
+          "prompt": "help villagers",
+          "soul": "kind healer"
+        },
+        {
+          "name": "Nora",
+          "prompt": "help villagers",
+          "soul": "kind herbalist"
+        }
+      ]
+    },
+    {
+      "slot": 3,
+      "tick": 3574,
+      "council": {
+        "available": [
+          true,
+          true,
+          true
+        ],
+        "pick": 2,
+        "queue": 0,
+        "split": false,
+        "voices": [
+          {
+            "choice": 2,
+            "name": "Finn",
+            "nature": 2,
+            "reasons": [
+              {
+                "id": 2,
+                "kind": "nature",
+                "path": 2,
+                "tick": 0,
+                "weight": 3
+              },
+              {
+                "id": 6,
+                "kind": "survey",
+                "path": 2,
+                "tick": 3015,
+                "weight": 4
+              },
+              {
+                "id": 22,
+                "kind": "rescued",
+                "path": 1,
+                "tick": 3382,
+                "weight": 2
+              },
+              {
+                "id": 2,
+                "kind": "kept",
+                "path": 1,
+                "tick": 2914,
+                "weight": 1
+              }
+            ],
+            "scores": [
+              0,
+              3,
+              7
+            ],
+            "willing": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "choice": 1,
+            "name": "Ava",
+            "nature": 3,
+            "reasons": [
+              {
+                "id": 3,
+                "kind": "nature",
+                "path": 1,
+                "tick": 0,
+                "weight": 3
+              },
+              {
+                "id": 4,
+                "kind": "survey",
+                "path": 2,
+                "tick": 1961,
+                "weight": 4
+              },
+              {
+                "id": 15,
+                "kind": "helped",
+                "path": 1,
+                "tick": 2292,
+                "weight": 2
+              },
+              {
+                "id": 1,
+                "kind": "kept",
+                "path": 1,
+                "tick": 3074,
+                "weight": 1
+              }
+            ],
+            "scores": [
+              0,
+              6,
+              4
+            ],
+            "willing": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "choice": 2,
+            "name": "Nora",
+            "nature": 0,
+            "reasons": [
+              {
+                "id": 0,
+                "kind": "nature",
+                "path": 0,
+                "tick": 0,
+                "weight": 3
+              },
+              {
+                "id": 5,
+                "kind": "survey",
+                "path": 2,
+                "tick": 2705,
+                "weight": 4
+              },
+              {
+                "id": 22,
+                "kind": "helped",
+                "path": 1,
+                "tick": 3382,
+                "weight": 2
+              },
+              {
+                "id": 4,
+                "kind": "kept",
+                "path": 1,
+                "tick": 2634,
+                "weight": 1
+              }
+            ],
+            "scores": [
+              3,
+              3,
+              4
+            ],
+            "willing": [
+              true,
+              true,
+              true
+            ]
+          }
+        ]
+      },
+      "ending": 2,
+      "calls": 0,
+      "personas": [
+        {
+          "name": "Finn",
+          "prompt": "explore",
+          "soul": "curious explorer"
+        },
+        {
+          "name": "Ava",
+          "prompt": "help villagers",
+          "soul": "kind healer"
+        },
+        {
+          "name": "Nora",
+          "prompt": "build beacons",
+          "soul": "cautious engineer"
+        }
+      ]
+    }
+  ],
+  "reloaded": true
+}
