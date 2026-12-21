@@ -16,6 +16,7 @@ pub(super) struct Board {
     pub site: usize,
     pub level: u8,
     pub roles: [usize; 2],
+    pub used: [bool; 2],
     pub phase: u32,
 }
 impl Board {
@@ -37,6 +38,7 @@ impl Board {
             site,
             level,
             roles,
+            used: [false; 2],
             phase: hash(seed ^ ((site + 7) as u32)),
         };
         b.update();
@@ -63,6 +65,35 @@ impl Board {
     }
     fn fight(&mut self, m: u8) -> bool {
         let (strike, guard) = match m {
+            5 | 6 => {
+                let slot = usize::from(m - 5);
+                if self.used[slot] {
+                    return false;
+                }
+                let effect = match self.roles[slot] {
+                    0 => {
+                        self.charge = 2;
+                        (2, 2)
+                    }
+                    1 => {
+                        self.life = (self.life + 4).min(10);
+                        (0, 2)
+                    }
+                    2 => {
+                        self.charge = (self.charge + 1).min(2);
+                        (2, 5)
+                    }
+                    3 => {
+                        self.pearls += 3;
+                        (2, 1)
+                    }
+                    4 => (5, 0),
+                    5 => (1 + self.threat, 5),
+                    _ => return false,
+                };
+                self.used[slot] = true;
+                effect
+            }
             2 => (2, 0),
             3 => {
                 self.charge = (self.charge + 1).min(2);
@@ -104,10 +135,38 @@ impl Board {
         true
     }
     pub fn options(&self) -> Vec<Value> {
-        (0..=4).filter_map(|m|{
+        (0..=6).filter_map(|m|{
             let mut b=self.clone();
             b.advance(m).then(||json!({"id":m,"life":b.life,"pearls":b.pearls,"foe":b.foe,"charge":b.charge,"end":b.end()}))
         }).collect()
+    }
+}
+#[test]
+fn both_travelers_can_use_their_own_skill_once() {
+    for role in 0..6 {
+        let mut b = Board::new(741, 2, 1, [role, role]);
+        assert!(!b.advance(5));
+        for _ in 0..3 {
+            assert!(b.advance(0));
+        }
+        b.life = 6;
+        b.threat = 3;
+        assert!(b.advance(5));
+        assert_eq!(
+            (b.max_foe - b.foe, b.life, b.charge, b.pearls),
+            [
+                (2, 5, 2, 0),
+                (0, 9, 0, 0),
+                (2, 6, 1, 0),
+                (2, 4, 0, 3),
+                (5, 3, 0, 0),
+                (4, 6, 0, 0)
+            ][role]
+        );
+        let before = b.clone();
+        assert!(!b.advance(5));
+        assert_eq!(b, before);
+        assert!(b.advance(6));
     }
 }
 #[test]

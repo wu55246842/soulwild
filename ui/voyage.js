@@ -5000,6 +5000,16 @@ function caveAction(v,label,order,cls="caveAct"){
   },cls);
   return b;
 }
+function diveSkill(k){
+  return [
+    [L("测绘弱点","Map fault"),L("击 2，挡 2，蓄满力","Hit 2, block 2, full charge")],
+    [L("药雾","Herbal mist"),L("恢复 4，挡 2","Heal 4, block 2")],
+    [L("撑起闸门","Brace gate"),L("击 2，挡 5，蓄力 1","Hit 2, block 5, charge 1")],
+    [L("探宝钩","Salvage hook"),L("击 2，挡 1，取 3 珠","Hit 2, block 1, gain 3 pearls")],
+    [L("裂石箭","Stone splitter"),L("击 5，不格挡","Hit 5, no block")],
+    [L("借浪","Turn the wave"),L("挡 5，击 1 加本轮冲击","Block 5, hit for 1 plus incoming impact")]
+  ][k];
+}
 function guardian(i){
   return [L("石盐哨兵","Halite Sentinel"),L("潜钟机甲","Diving Bell"),L("逆潮巨像","Undertow Colossus")][i];
 }
@@ -5018,9 +5028,13 @@ function caveTurn(v,c,camp){
       node("small",L("直击 2。格挡减伤 4，反击 1 并蓄力。满 2 层可破甲，造成 6 点伤害并减伤 1。压制守卫后免受反击。",
        "Strike for 2. Brace blocks 4, counters for 1 and charges up. Spend 2 charges to hit for 6 and block 1. A finishing blow prevents retaliation.")));
   }
+  if(b.depth===3)b.roles.forEach((k,i)=>{
+    const [skill,desc]=diveSkill(k);
+    camp.append(node("small",travelerName(c.runs.at(-1).team[i])+" · "+skill+" · "+(b.used[i]?L("已用","Spent"):desc)));
+  });
   const actions=div("caveActions");
   for(const m of c.moves){
-    const label=[L("高路","Ridge"),L("潜入潮池","Dive"),L("直击","Strike"),L("格挡","Brace"),L("破甲","Shatter")][m.id];
+    const label=m.id>=5?travelerName(c.runs.at(-1).team[m.id-5])+" · "+diveSkill(b.roles[m.id-5])[0]:[L("高路","Ridge"),L("潜入潮池","Dive"),L("直击","Strike"),L("格挡","Brace"),L("破甲","Shatter")][m.id];
     const effect=b.depth<3?L(" · 潮珠 "," · Pearls ")+m.pearls:L(" · 守卫 "," · Guardian ")+m.foe;
     actions.append(caveAction(v,label+L(" · 耐力 "," · Stamina ")+m.life+effect+(m.end==="lost"?L(" · 败退"," · Defeat"):""),
       {kind:"move",choice:m.id,turn:b.turn},"caveMove"));
@@ -5051,7 +5065,7 @@ function cavePage(v,c){
     weak:L("需要 30 生命、12 体力","Needs 30 HP and 12 energy"),wary:L("心神不宁，先休息","Too wary to leave")};
   c.crew.forEach((person,i)=>{
     const j=person.invite;
-    plans.append(node("small",travelerName(i)+" · "+presets[v.callings[i].role][en?5:0]+"　"+
+    plans.append(node("small",travelerName(i)+" · "+presets[v.callings[i].role][en?5:0]+" · "+diveSkill(v.callings[i].role)[0]+"　"+
       (j==null?(refusals[person.decline]||L("暂无合适同伴","No willing partner")):
       L("邀请 ","Invites ")+travelerName(j)+L(" · 信任 "," · Trust ")+v.people[i].trust[j])));
   });
