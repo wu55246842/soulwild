@@ -175,6 +175,7 @@ const glossary = {
   采集木材换钱: "Cutting timber for gold",
   捕鱼换钱: "Fishing for gold",
   为村民送药: "Delivering medicine",
+  回访缺药村庄: "Returning with herbs for the village",
   寻找村民需要的药草: "Finding herbs for the clinic",
   追踪荒原狼: "Tracking wolves",
   去浅滩垂钓: "Fishing the shallows",

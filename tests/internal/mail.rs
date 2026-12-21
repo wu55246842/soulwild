@@ -56,6 +56,37 @@ fn sail(g: &mut Game, i: usize) {
     assert_eq!(g.tick, tick);
 }
 #[test]
+fn courier_only_reports_the_final_port_after_a_diversion() {
+    let mut g = start(741, 1);
+    let mut v = g.voyage.take().unwrap();
+    for k in [1, 2] {
+        v.ports[k].stock[2] = 0;
+        v.ports[k].patients = 4;
+    }
+    let first = v
+        .mail_options(&g)
+        .into_iter()
+        .find(|o| o.agent == 0 && o.port == 1)
+        .unwrap();
+    assert!(v.post(&mut g, first));
+    g.voyage = Some(v);
+    sail(&mut g, 0);
+    let mut v = g.voyage.take().unwrap();
+    assert!(v.report(0).is_none());
+    let next = v
+        .mail_options(&g)
+        .into_iter()
+        .find(|o| o.port == 2 && o.light)
+        .unwrap();
+    assert!(v.post(&mut g, next));
+    g.voyage = Some(v);
+    sail(&mut g, 0);
+    let v = g.voyage.as_ref().unwrap();
+    let report = v.report(0).unwrap();
+    assert_eq!((report.port, report.tick), (2, g.tick));
+    assert_eq!(v.review_report(&g, 0, g.tick), Some(2));
+}
+#[test]
 fn private_memory_reject_stale_and_damaged_offers() {
     let mut g = start(741, 1);
     g.agents[2].persona.prompt = "不要助人".into();

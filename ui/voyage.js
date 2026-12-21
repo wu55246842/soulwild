@@ -3220,6 +3220,49 @@ function harborName(i) {
     game.sites.find((s) => s.kind === "village" && s.island === i + 1).name,
   );
 }
+function reliefCards(card,v,p,submit) {
+  const reports=(v.harbors.reports||[]).map((r,i)=>({r,i})).filter(x=>x.r);
+  reports.sort((a,b)=>Number(b.r.response.state==="pending")-Number(a.r.response.state==="pending")||b.r.tick-a.r.tick);
+  for(const {r,i} of reports){
+    const k=r.port, port=v.ports[k], result=r.response, until=r.tick+360;
+    const facts=(n,m)=>n+L(" 株，候诊 "," herbs, waiting ")+m;
+    const name=game.agents[i].persona.name;
+    const reporter=name===["阿岚","小满","岩舟"][i]?L(name,["Lan","Man","Yan"][i]):name;
+    const reason=r.stock<r.limit?L("库存低于 ","Stock below ")+r.limit:L("候诊积压","Long queue");
+    const row=div("insight",node("b",reporter+L(" 的药讯 · "," reported a shortage · ")+harborName(k)+" · "+reason),
+      node("small","#"+r.tick+L(" 亲见 "," observed ")+facts(r.stock,r.queue)+
+        L("　现有 ","　Now ")+facts(port.stock[2],port.patients)));
+    switch(result.state){
+      case "pending": {
+        const q=p.offers.find(o=>o.to===k);
+        row.append(node("small",L("有效至 #","Expires at #")+until));
+        if(p.reviewable?.[i]!==k){
+          row.append(node("small",L("需求已缓解或旅人不再愿意助人。","Demand eased or the traveler can no longer help.")));
+        }else if(p.available&&q){
+          const b=btn(L("采纳 · 从 ","Approve · From ")+harborName(q.from)+L(" 调 "," · ")+q.qty+L(" 株"," herbs"),
+            ()=>submit({kind:"approve",agent:i,tick:r.tick,offer:q},b),"approveRelief");
+          b.dataset.agent=String(i);
+          row.append(b,node("small",L("供药港余 ","Donor keeps ")+(q.source-q.qty)));
+        }else row.append(node("small",!p.available?L("等待空船或下一班。","Waiting for the next sailing."):
+          L("暂无余药可调。","No spare herbs available.")));
+        const defer=btn(L("暂缓派船","Defer ferry"),()=>submit({kind:"decline",agent:i,tick:r.tick},defer),"declineRelief");
+        defer.dataset.agent=String(i);
+        row.append(defer,node("small",L("暂缓期间自动派船会跳过此港，旅人仍可亲自送药。","Auto dispatch skips this port while deferred. Travelers can still bring herbs.")));
+        break;
+      }
+      case "declined":row.append(node("small",L("暂缓自动派船至 #","Auto dispatch deferred until #")+until+
+        L("，可在下方手动派船。",". You can still dispatch below.")));break;
+      case "sent":row.append(node("small",L("药船已出发","Ferry dispatched")));break;
+      case "delivered":row.append(node("small",L("药船送达 ","Ferry delivered ")+result.qty+L(" 株 · 救治 "," herbs · Treated ")+result.treated));break;
+      case "expired":row.append(node("small",L("药讯已过期","Report expired")));break;
+      case "resolved":row.append(node("small",L("回访时短缺已缓解","Shortage eased on return")));break;
+      case "revisited":row.append(node("small",L("亲自回访，赠药 ","Returned in person with ")+result.gifts+L(" 株"," herbs")));break;
+    }
+    if(r.deferred&&result.state!=="declined"&&game.tick<until)
+      row.append(node("small",L("仍暂缓自动派船至 #","Auto dispatch still deferred until #")+until));
+    card.append(row);
+  }
+}
 function pharmacyBoard(v) {
   const p=game.pharmacy;
   if(!p||!v.harbors)return;
@@ -3239,6 +3282,7 @@ function pharmacyBoard(v) {
   card.append(div("stockline",node("b",L("五港药船","Herb ferry")),mode),
     node("small",L("每天最多一班，每船最多 6 株。无候诊者的供药港留 8 株。自动派船每 30 步检查库存低于 4 或候诊至少 2 人的港口，优先候诊多的港口。关闭后在途船仍会抵达。",
       "One trip per day, up to 6 herbs. Donors keep 8 and must have no queue. Auto checks every 30 steps for stock below 4 or a queue of 2 or more. Longer queues come first. Trips in progress will finish.")));
+  reliefCards(card,v,p,submit);
   if(boat){
     card.append(div("insight",node("b",harborName(s.manifest.from)+" → "+harborName(boat.to)),
       node("small",boat.qty+L(" 株在途 · 剩余 "," herbs in transit · ")+boat.path.length+
@@ -5237,6 +5281,8 @@ function journalUpdate() {
       v.harbors?.staff[port],
       v.harbors?.priority,
       game.pharmacy,
+      v.harbors?.reports,
+      v.harbors?.reports?.map(r=>r?.deferred && game.tick<r.tick+360),
       v.harbors?.herbs_at_dawn,
       game.pharmacy && [game.generation,v.harbors?.pharmacy?.boat?.path.length,
         v.harbors?.pharmacy?.boat?.wait,v.ports.map((p,i)=>[p.stock[2],p.patients,p.clinic,game.prices[i][2]])],
@@ -5425,6 +5471,15 @@ function gearFor(i) {
 }
 let restPending=false;
 function showFeelings(g,i) {
+  const link=$("appealLink"), pending=g.voyage?.harbors?.reports?.filter(r=>r?.response.state==="pending").length||0;
+  link.hidden=!pending;
+  if(pending){
+    link.textContent=L("查看药讯 · ","Review shortages · ")+pending;
+    link.onclick=async()=>{
+      await showDeck(1);
+      page.querySelector?.(".pharmacy")?.scrollIntoView?.({block:"start"});
+    };
+  }
   const a=g.agents[i], f=a.feelings, m=g.wellbeing?.[i], box=$("feelings");
   box.hidden=!f||!m;
   if(box.hidden)return;

@@ -37,6 +37,7 @@ mod mail;
 mod pledge_tests;
 mod pledges;
 mod pharmacy;
+mod relief;
 mod rescue;
 mod rounds;
 #[cfg(test)]

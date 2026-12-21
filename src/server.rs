@@ -653,7 +653,11 @@ async fn handle(
             state["pharmacy"] = g
                 .voyage
                 .as_ref()
-                .and_then(|v| v.herb_info(g.tick))
+                .and_then(|v| {
+                    let mut info=v.herb_info(g.tick)?;
+                    info["reviewable"]=json!([0,1,2].map(|i| v.report(i).and_then(|r|v.review_report(g,i,r.tick))));
+                    Some(info)
+                })
                 .unwrap_or_default();
             json_reply(state)
         }

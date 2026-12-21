@@ -10,6 +10,12 @@ const js = ["story", "locale", "voyage"].reduce(
   html.split("<script>")[1].split("</script>")[0],
 );
 async function play(lang, mode) {
+  if(mode==="approve"||mode==="decline"){
+    const response=await fetch(origin+"/",{signal:AbortSignal.timeout(5000)});
+    assert.ok(response.ok);
+    const script=(await response.text()).split("<script>")[1].split("</script>")[0];
+    assert.ok(js===script,"Rebuild the engine before checking the embedded interface.");
+  }
   const { noop, els, doc, nav, frames } = require("./dom.cjs")(html);
   const errors = [],
     commands = [];
@@ -42,16 +48,30 @@ async function play(lang, mode) {
   run(js);
   await run("poll()");
   assert.deepEqual(errors, []);
-  await els.book.click();
-  await els.tabs.children[1].click();
+  const relief=mode==="approve"||mode==="decline";
+  if(relief){
+    assert.equal(els.appealLink.hidden,false);
+    await els.appealLink.click();
+  }else{
+    await els.book.click();
+    await els.tabs.children[1].click();
+  }
   const flat=e=>[e,...(e.children||[]).flatMap(flat)];
   const board=()=>flat(els.paper).find(e=>e.className==="pharmacy");
   const content=()=>flat(board()).map(e=>e.textContent).join(" ");
   assert.match(content(),lang==="zh"?/五港药船/:/Herb ferry/);
-  assert.match(content(),/早班|Dawn/);
+  if(!relief)assert.match(content(),/早班|Dawn/);
   assert.doesNotMatch(content(),/undefined|NaN/);
   if(lang==="en")assert.doesNotMatch(content(),/\p{Script=Han}/u);
-  if(mode==="dispatch"){
+  if(relief){
+    assert.match(content(),/亲见|observed/);
+    const button=flat(board()).find(e=>e.className===mode+"Relief"&&e.dataset.agent===process.argv[4]);
+    assert.ok(button,content());
+    await Promise.all([button.click(),button.click()]);
+    assert.deepEqual(commands,["Pharmacy"]);
+    assert.match(content(),mode==="approve"?/药船已出发|Ferry dispatched/:/暂缓自动派船至|Auto dispatch deferred/);
+    if(lang==="en")assert.doesNotMatch(content(),/\p{Script=Han}/u);
+  }else if(mode==="dispatch"){
     const btn=flat(board()).find(e=>e.className==="sendHerbs"&&e.dataset.port==="4");
     assert.ok(btn,content());
     await Promise.all([btn.click(),btn.click()]);

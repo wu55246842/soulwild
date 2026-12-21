@@ -18,6 +18,112 @@ fn init() -> (Game, Voyage) {
 fn state(v: &Voyage) -> &Service {
     v.harbors.as_ref().unwrap().pharmacy.as_ref().unwrap()
 }
+#[test]
+fn report_tracks_the_actual_load_and_rejects_quote_drift() {
+    let (mut g, mut v) = init();
+    g.tick = 12;
+    v.observe_herbs(1, &g.agents[1], 4, g.tick, 0);
+    v.observe_herbs(2, &g.agents[2], 4, g.tick, 0);
+    assert!(v.report(2).is_none());
+    assert!(v.recall(1).contains("候诊4人"));
+    assert!(!v.recall(0).contains("候诊4人"));
+    let data = snapshot(&g, &v);
+    let mut loaded = read(&data).unwrap();
+    loaded.speed = 1;
+    let key = crate::agents::TurnKey::issue(&loaded, 1, 5);
+    assert!(key.accepts(&loaded, 1, 5));
+    for (field, bad) in [
+        ("tick", json!(13)),
+        ("port", json!(9)),
+        ("response", json!({"state":"sent"})),
+    ] {
+        let mut altered = data.clone();
+        altered["voyage"]["harbors"]["reports"][1][field] = bad;
+        assert!(read(&altered).is_err());
+    }
+    let offer = v.offer_herbs(4).unwrap();
+    let approve = |agent, tick| Order::Approve {
+        agent,
+        tick,
+        offer: offer.clone(),
+    };
+    assert!(!v.herb_order(&g, 0, 0, approve(0, 12)));
+    assert!(!v.herb_order(&g, 0, 0, approve(1, 11)));
+    v.ports[4].patients = 3;
+    assert!(!v.herb_order(&g, 0, 0, approve(1, 12)));
+    v.ports[4].patients = 4;
+    let old = g.agents[1].persona.clone();
+    g.agents[1].persona.soul = "绝不助人".into();
+    assert!(!v.herb_order(&g, 0, 0, approve(1, 12)));
+    g.agents[1].persona = old;
+    assert_eq!(snapshot(&g, &v), data);
+    let sum = conserved(&v);
+    assert!(v.herb_order(&g, 0, 0, approve(1, 12)));
+    assert!(!v.herb_order(&g, 0, 1, approve(1, 12)));
+    loaded.voyage = Some(v.clone());
+    assert!(!key.accepts(&loaded, 1, 5));
+    let mut v = read(&snapshot(&g, &v)).unwrap().voyage.unwrap();
+    assert_eq!(v.report(1).unwrap().response, Response::Sent);
+    v.ports[4].patients = 1;
+    for _ in 0..360 {
+        g.tick += 1;
+        v.herb_step(&g);
+        if state(&v).boat.is_none() {
+            break;
+        }
+    }
+    assert_eq!(
+        v.report(1).unwrap().response,
+        Response::Delivered { qty: 6, treated: 1 }
+    );
+    assert_eq!(conserved(&v), sum);
+    read(&snapshot(&g, &v)).unwrap();
+}
+
+#[test]
+fn deferred_relief_respects_priority_and_expires_without_a_service() {
+    let (mut g, mut v) = init();
+    g.tick = 30;
+    v.observe_herbs(1, &g.agents[1], 4, g.tick, 0);
+    let mut idle = v.clone();
+    assert!(v.herb_order(&g, 0, 0, Order::Decline { agent: 1, tick: 30 }));
+    assert!(v.herb_order(&g, 0, 1, Order::Automatic { enabled: true }));
+    v.herb_step(&g);
+    assert_eq!(state(&v).shipped, 0);
+    assert_eq!(v.ports[1].stock[2], 18);
+    let a = &mut g.agents[1];
+    a.bag.herb = 2;
+    let planned = |a: &crate::sim::Agent| a.planned_site(&g.map, 30, Some(&v));
+    assert_eq!(planned(a), Some(g.map.landmark(5, "village").id));
+    a.priority = Some(0);
+    assert_ne!(planned(a), Some(g.map.landmark(5, "village").id));
+    a.priority = None;
+    let mut branch = g.clone();
+    branch.voyage = Some(v.clone());
+    branch.voyage.as_mut().unwrap().auto = true;
+    for _ in 0..359 {
+        branch.step();
+        if matches!(
+            branch.voyage.as_ref().unwrap().report(1).unwrap().response,
+            Response::Revisited { .. }
+        ) {
+            break;
+        }
+    }
+    assert!(branch.tick > 30);
+    assert!(branch.voyage.as_ref().unwrap().declined(4, branch.tick));
+    assert_eq!(
+        branch.voyage.unwrap().report(1).unwrap().response,
+        Response::Revisited { gifts: 2 }
+    );
+    g.tick = 390;
+    idle.herb_step(&g);
+    assert_eq!(idle.report(1).unwrap().response, Response::Expired);
+    assert!(!idle.herb_order(&g, 1, 0, Order::Decline { agent: 1, tick: 30 }));
+    v.herb_step(&g);
+    assert_eq!(v.report(1).unwrap().response, Response::Expired);
+    assert_eq!(state(&v).shipped, 6);
+}
 fn snapshot(g: &Game, v: &Voyage) -> Value {
     let mut data = serde_json::to_value(g).unwrap();
     data["voyage"] = json!(v);

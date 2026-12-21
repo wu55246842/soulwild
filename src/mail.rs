@@ -419,6 +419,9 @@ impl Voyage {
         a.revision += 1;
         a.reason = format!("{prompt} · {}", dest.name);
         a.note(g.tick, a.reason.clone());
+        // The intended port may have changed at the signal. Only the final stop was seen.
+        let courier = m.agent;
+        self.observe_herbs(courier, a, k, g.tick, 0);
         self.waiting = true;
         self.opened = g.tick;
         if !self.auto {

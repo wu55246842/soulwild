@@ -214,6 +214,7 @@ impl Voyage {
         if let Some(h) = &mut self.harbors {
             h.introduce(k, d.agent, g.tick);
         }
+        self.observe_herbs(d.agent, a, k, g.tick, 0);
         self.record_arrival(&d);
         self.contracts.remember(d);
     }

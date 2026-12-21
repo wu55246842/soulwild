@@ -421,6 +421,7 @@ impl Voyage {
             person.facts, person.trust, person.favor
         );
         facts.push_str(&self.word_recall(i));
+        facts.push_str(&self.report_recall(i));
         if let Some(f) = &self.fleet {
             if f.yielded
                 && person.facts.contains(&7)
@@ -1418,6 +1419,15 @@ impl Voyage {
             list[i].record(s, a, &before.1, t);
         }
         self.route_wages(i, a, before.1.gold, shared_before);
+        if s.kind == "village" {
+            self.observe_herbs(
+                i,
+                a,
+                usize::from(s.island - 1),
+                t,
+                (a.bag.renown - before.1.renown) / 3,
+            );
+        }
     }
     fn ships_available(&self) -> bool {
         !self.sailing()

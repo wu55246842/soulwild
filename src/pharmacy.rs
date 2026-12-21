@@ -4,6 +4,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
 const KEEP: u32 = 8;
+use crate::relief::Response;
 // Covers the dawn settlement only. Trading, gifts and ferry receipts occur separately.
 #[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct Dawn {
@@ -44,8 +45,21 @@ pub struct Offer {
 #[derive(Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum Order {
-    Dispatch { offer: Offer },
-    Automatic { enabled: bool },
+    Approve {
+        agent: usize,
+        tick: u64,
+        offer: Offer,
+    },
+    Decline {
+        agent: usize,
+        tick: u64,
+    },
+    Dispatch {
+        offer: Offer,
+    },
+    Automatic {
+        enabled: bool,
+    },
 }
 #[derive(Serialize, Deserialize, Clone, Debug)]
 struct Receipt {
@@ -99,6 +113,9 @@ impl Offer {
     }
 }
 impl Service {
+    pub fn route_stamp(&self) -> Option<(usize, u64)> {
+        self.boat.as_ref().map(|b| (b.to, b.start))
+    }
     fn available(&self, t: u64) -> bool {
         self.boat.is_none() && self.last.as_ref().map_or(true, |r| r.start / 360 < t / 360)
     }
@@ -180,8 +197,9 @@ impl Voyage {
             clinic: p.clinic,
         })
     }
-    fn urgent_herbs(&self) -> Option<Offer> {
+    fn urgent_herbs(&self, t: u64) -> Option<Offer> {
         (0..5)
+            .filter(|&k| !self.declined(k, t))
             .filter_map(|i| self.offer_herbs(i))
             .filter(|q| q.stock < 4 || q.queue >= 2)
             .min_by_key(|q| (std::cmp::Reverse(q.queue), q.stock, q.to))
@@ -193,7 +211,7 @@ impl Voyage {
         let offers: Vec<_> = (0..5).filter_map(|i| self.offer_herbs(i)).collect();
         Some(
             json!({"available":s.available(t),"automatic":s.automatic,"revision":s.revision,
-          "offers":offers,"urgent":self.urgent_herbs(),"day":t/360}),
+          "offers":offers,"urgent":self.urgent_herbs(t),"day":t/360}),
         )
     }
     fn send_herbs(&mut self, g: &Game, s: &mut Service, offer: Offer, automatic: bool) {
@@ -208,6 +226,7 @@ impl Voyage {
             start: g.tick,
             wait: 0,
         });
+        self.ferry_response(offer.to, Response::Sent);
         s.manifest = Some(offer);
         s.auto_sent = automatic;
         s.revision += 1;
@@ -221,6 +240,25 @@ impl Voyage {
             return false;
         }
         match order {
+            Order::Approve { agent, tick, offer } => {
+                if self.review_report(g, agent, tick) != Some(offer.to)
+                    || !s.available(g.tick)
+                    || self.offer_herbs(offer.to).as_ref() != Some(&offer)
+                {
+                    return false;
+                }
+                self.send_herbs(g, &mut s, offer, false);
+            }
+            Order::Decline { agent, tick } => {
+                let Some(r) = self.report(agent) else {
+                    return false;
+                };
+                if r.tick != tick || r.response != Response::Pending || g.tick - tick >= 360 {
+                    return false;
+                }
+                self.ferry_response(r.port, Response::Declined);
+                s.revision += 1;
+            }
             Order::Dispatch { offer } => {
                 if !s.available(g.tick) || self.offer_herbs(offer.to).as_ref() != Some(&offer) {
                     return false;
@@ -239,6 +277,7 @@ impl Voyage {
         true
     }
     pub fn herb_step(&mut self, g: &Game) {
+        self.expire_reports(g.tick);
         let Some(mut s) = self.harbors.as_mut().and_then(|h| h.pharmacy.take()) else {
             return;
         };
@@ -272,13 +311,20 @@ impl Voyage {
                         clinic: p.clinic,
                         automatic: s.auto_sent,
                     });
+                    self.ferry_response(
+                        k,
+                        Response::Delivered {
+                            qty: boat.qty,
+                            treated,
+                        },
+                    );
                     s.boat = None;
                     s.auto_sent = false;
                     s.revision += 1;
                 }
             }
         } else if s.automatic && t % 30 == 0 && s.available(t) {
-            if let Some(q) = self.urgent_herbs() {
+            if let Some(q) = self.urgent_herbs(t) {
                 self.send_herbs(g, &mut s, q, true)
             }
         }

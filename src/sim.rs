@@ -610,7 +610,32 @@ impl Agent {
                         }
                 })
         };
-        let (id, s) = find(kind).unwrap_or_else(|| find("village").unwrap());
+        let follow_up = if kind == "village"
+            && !local
+            && self.hp >= 70
+            && !self.wary()
+            && self.mind.aim == "助人"
+            && self.bag.herb > 0
+            && focus.is_none()
+            && preferred.is_none()
+            && !Mind::restrictions(&self.persona)[8]
+        {
+            voyage
+                .and_then(|v| v.relief_target(self.id.checked_sub(1)? as usize, tick))
+                .and_then(|k| {
+                    map.sites.iter().enumerate().find(|(_, s)| {
+                        s.kind == "village" && s.island as usize == k + 1 && s.ready <= tick
+                    })
+                })
+        } else {
+            None
+        };
+        if follow_up.is_some() {
+            why = "回访缺药村庄";
+        }
+        let (id, s) = follow_up
+            .or_else(|| find(kind))
+            .unwrap_or_else(|| find("village").unwrap());
         self.reason = if s.kind == kind {
             why
         } else {
