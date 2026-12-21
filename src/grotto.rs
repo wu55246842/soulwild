@@ -7,6 +7,9 @@ use crate::{
 };
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
+#[path = "tide.rs"]
+mod tide;
+use tide::Board;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Dive {
@@ -26,6 +29,7 @@ pub enum End {
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum Action {
     Enter { site: usize, team: [usize; 2] },
+    Move { choice: u8, turn: usize },
     Leave,
 }
 fn island(seed: u32, site: usize) -> usize {
@@ -36,6 +40,24 @@ fn chapter(site: usize) -> u8 {
     1 + 8 * site as u8
 }
 impl Voyage {
+    fn replay(&self, g: &Game, d: &Dive) -> Option<Board> {
+        if d.moves.len() > 32 {
+            return None;
+        }
+        let roles = self.callings.as_ref()?;
+        let mut b = Board::new(
+            g.map.seed,
+            d.site,
+            self.difficulty,
+            d.team.map(|i| roles[i].role),
+        );
+        for &m in &d.moves {
+            if !b.advance(m) {
+                return None;
+            }
+        }
+        Some(b)
+    }
     pub fn diving(&self) -> bool {
         self.dives.last().is_some_and(|d| d.outcome.is_none())
     }
@@ -64,7 +86,7 @@ impl Voyage {
                             && g.speed == 0
                             && d.event == self.event
                             && d.tick == g.tick))
-                    && d.moves.is_empty()
+                    && self.replay(g, d).is_some()
             })
     }
     fn can_dive(&self, g: &Game, site: usize) -> bool {
@@ -101,6 +123,19 @@ impl Voyage {
                     moves: vec![],
                     outcome: None,
                 });
+            }
+            Action::Move { choice, turn } => {
+                if !self.diving() {
+                    return false;
+                }
+                let d = self.dives.last().unwrap();
+                let Some(mut b) = self.replay(g, d) else {
+                    return false;
+                };
+                if b.turn != turn || !b.advance(choice) {
+                    return false;
+                }
+                self.dives.last_mut().unwrap().moves.push(choice);
             }
             Action::Leave => {
                 if !self.diving() {
@@ -163,7 +198,11 @@ impl Voyage {
         });
         let crew =
             [0, 1, 2].map(|i| json!({"invite":self.partner(g,i),"decline":self.decline(g,i)}));
-        Some(json!({"sites":sites,"crew":crew,"active":self.diving(),"runs":self.dives}))
+        let board = self.dives.last().and_then(|d| self.replay(g, d));
+        let moves = board.as_ref().map(Board::options);
+        Some(
+            json!({"sites":sites,"crew":crew,"active":self.diving(),"runs":self.dives,"board":board,"moves":moves}),
+        )
     }
 }
 #[cfg(test)]

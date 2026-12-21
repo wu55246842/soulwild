@@ -5000,6 +5000,22 @@ function caveAction(v,label,order,cls="caveAct"){
   },cls);
   return b;
 }
+function caveTurn(v,c,camp){
+  const b=c.board;
+  camp.append(node("b",L("队伍耐力 ","Party stamina ")+b.life+"/10 · "+L("潮珠 ","Tide pearls ")+b.pearls));
+  if(b.depth<3){
+    const room=[L("滴水石门","Weeping arch"),L("蓝火栈桥","Bluefire bridge"),L("涨潮裂隙","Flooded cleft")][b.depth];
+    camp.append(node("b",(b.depth+1)+" / 3  "+room),node("small",L("潮力 ","Surge ")+b.tide+
+      L(" · 高路恢复 1 点耐力。低路冒险取珠。"," · Rest on the ridge for 1 stamina or brave the tide for pearls.")));
+  }
+  const actions=div("caveActions");
+  for(const m of c.moves){
+    const label=[L("高路","Ridge"),L("潜入潮池","Dive")][m.id];
+    actions.append(caveAction(v,label+L(" · 耐力 "," · Stamina ")+m.life+L(" · 潮珠 "," · Pearls ")+m.pearls,
+      {kind:"move",choice:m.id,turn:b.turn},"caveMove"));
+  }
+  camp.append(actions);
+}
 function cavePage(v,c){
   page.append(node("h3",L("潮窟远征","Tide caves")),
     node("small",L("每章解锁一处遗迹。错过的洞窟可以回访。","One ruin opens per chapter. Earlier caves remain available.")));
@@ -5007,6 +5023,7 @@ function cavePage(v,c){
     const d=c.runs.at(-1);
     const camp=div("caveSite",node("b",caveName(d.site)+" · "+d.team.map(travelerName).join(" + ")),
       node("small",L("回合制探险，世界暂停。退出不会退回口粮。","Turn-based expedition. World paused. Leaving spends the ration.")));
+    caveTurn(v,c,camp);
     camp.append(caveAction(v,L("撤回营地","Withdraw"),{kind:"leave"},"caveLeave"));
     page.append(camp);
     return;
