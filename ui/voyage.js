@@ -862,19 +862,26 @@ $("sound").onclick = () => {
 function draw() {
   const v = game.voyage;
   if (tab === "" || !journal.open) return;
-  if (!v && tab < 4) tab = 4;
-  $("caption").textContent = tab === 6 ? L("启航", "Set sail") : tabs()[tab];
+  if (!v && (tab < 4 || tab===7)) tab = 4;
+  if(v&&tab===7&&!game.grotto)tab=0;
+  if(game.grotto?.active && tab<3)tab=7;
+  $("caption").textContent = tab === 6 ? L("启航", "Set sail") : tab===7?L("潮窟远征","Tide caves"):tabs()[tab];
   $("tabs").replaceChildren(
     ...tabs()
       .map((s, i) => btn(s, () => showDeck(i), i === tab ? "on" : ""))
       .slice(v ? 0 : 4),
   );
   $("new").hidden = tab !== 4 || !!v;
+  if(game.grotto?.active){
+    // While exploring, other world-changing actions are locked by the engine.
+    for(const i of [0,1,2])$("tabs").children[i].disabled=true;
+
+  }
   $("new").textContent = L("新沙盒", "New sandbox");
   if(v&&game.grotto){
     $("tabs").append(btn(L("潮窟","Caves"),()=>showDeck(7),tab===7?"on":""));
     if(tab===7){
-      $("caption").textContent=L("潮窟远征","Tide caves");
+
       page.replaceChildren();
       return cavePage(v,game.grotto);
     }
@@ -1403,7 +1410,8 @@ async function loadSave(slot, backup, offer, skipped) {
   if (await command(offer ? { action: "ResumePending", slot, generation: offer.generation, token: offer.token } : { action: "Load", slot, backup })) {
     selected = 0;
     setFollow(true);
-    if (game.voyage?.waiting || surveyWaiting()) showDeck(0);
+    if(game.grotto?.active)showDeck(7);
+    else if (game.voyage?.waiting || surveyWaiting()) showDeck(0);
     else closeDeck();
   }
 }
@@ -4996,7 +5004,10 @@ function caveAction(v,label,order,cls="caveAct"){
   const b=btn(label,async()=>{
     if(b.disabled)return;
     b.disabled=true;
-    if(!await command({action:"Dive",instance:v.id,generation,order}))await poll();
+    if(order.kind==="leave"&&!confirm(L("撤回将放弃本次潮珠，口粮不退。确定撤回？","Withdraw and forfeit this run’s pearls and ration?"))){b.disabled=false;return;}
+    if(!await command({action:"Dive",instance:v.id,generation,order})){await poll();draw();return;}
+    else if(order.kind==="claim"||game.grotto.runs.at(-1)?.outcome==="won")chime();
+    else if(order.kind==="move")tone(order.choice===4?196:330,.13);
     if(game.voyage?.id===v.id)await showDeck(7);
   },cls);
   return b;
@@ -5014,8 +5025,65 @@ function diveSkill(k){
 function guardian(i){
   return [L("石盐哨兵","Halite Sentinel"),L("潜钟机甲","Diving Bell"),L("逆潮巨像","Undertow Colossus")][i];
 }
+function caveArt(b,party){
+  const art=node("canvas","");
+  art.width=320;art.height=92;art.className="caveArt";
+  art.ariaLabel=caveName(b.site)+" · "+(b.depth===3?guardian(b.site):L("潮路","Tidal path"));
+  const ctx=art.getContext("2d");
+  const [sky,stone,water,glow]=[
+    ["#11283c","#266074","#32999d","#affdd7"],
+    ["#201d3b","#484580","#586fc4","#9dedff"],
+    ["#291e35","#804158","#bd675b","#ffe191"]][b.site];
+  const ink="#0e1427",sand="#ffcc85",white="#fff3ce";
+  const box=(x,y,w,h,a)=>rect(ctx,x,y,w,h,a);
+  const pattern=n=>((n*197+b.phase)>>>0)%97;
+  box(0,0,320,92,sky);
+  for(let i=0;i<44;i++){
+    const x=i*8,dy=pattern(i*171)%41;
+    box(x,54-dy,9,24+dy,stone);
+    box(x,0,9,5+dy%17,ink);
+    if(i%3===0)box(x,0,3,18+dy%15,ink);
+    box(x+4,24+dy%24,1,2,glow);
+  }
+  const waterline=70-(b.depth<3?b.tide:b.threat)*2;
+  box(0,waterline,320,92-waterline,water);
+  for(let i=0;i<76;i++)box((i*89)%320,waterline+pattern(i)%(91-waterline),2+i%10,1,i%4?stone:glow);
+  for(const [x,w] of [[0,123],[198,122]]){
+    box(x,61,w,13,ink);box(x,59,w,3,glow);box(x,62,w,5,stone);
+    for(let i=0;i<w-9;i+=11)box(x+i,67,9,2+i%7,stone);
+  }
+  for(let i=0;i<3;i++){
+    const x=129+i*22,y=55-(i%2)*8;
+    box(x,y,15,6,ink);box(x,y,15,2,i<b.depth?sand:glow);
+    if(i===b.depth)sprite(ctx,["..o..",".owo.","owwwo",".owo.","..o.."],{w:white,o:sand},x+3,y-15,2);
+  }
+  hero(ctx,39,30,party[0],2,0,1);
+  hero(ctx,77,30,party[1],2,0,1);
+  if(b.depth<3){
+    for(let i=0;i<3;i++){
+      const x=223+22*i,h=14+pattern(i*9)%18;
+      for(let y=0;y<h;y++){
+        const w=Math.min(y+1,7);
+        box(x-w,59-h+y,w,1,glow);box(x,59-h+y,w,1,water);
+      }
+    }
+  }else{
+    const shell=[
+      [".....g..g....","....gagggg...","..gggaaaaag..","..gahhhaaag..",".ga#######ag.","gag#wwww#aga#","gag######aga#","#aaaggaagaaa#",".#aggggggaag.","..##a##a###..","..#aa..aaa#.."],
+      [".....hhh.....",".....#a#.....","...ggaaagg...","..gaahhhaag..",".gahaaaaaaag.",".ga#######ag.","#ga#wowow#ag#","#ga#######ag#",".gaaaaaaaaag.","ggaaahhhaaagg","#aa#######aa#"],
+      ["g.....o.....g","ga...owo...ag","gag..owo..gag",".gahhggghhag.",".#a#######a#.","..g#owwow#g..","..g#######g..","gggaahhhaaagg","gaaghohohgaag","#aagggggggaa#","..#aa###aa#..","..aaa...aaa.."]
+    ][b.site];
+    sprite(ctx,shell,{g:glow,a:water,h:stone,"#":ink,o:sand,w:b.threat>=3?"#ff705f":white},226,59-shell.length*4,4);
+    box(212,4,80,4,ink);box(213,5,Math.ceil(78*b.foe/b.max_foe),2,sand);
+    for(let i=0;i<b.threat;i++)box(213+i*5,12,3,3,"#ff916e");
+  }
+  for(let i=0;i<10;i++)box(12+i*10,8,8,4,i<b.life?glow:stone);
+  for(let i=0;i<b.charge;i++)box(12+i*10,15,8,3,sand);
+  return art;
+}
 function caveTurn(v,c,camp){
   const b=c.board;
+  camp.append(caveArt(b,c.runs.at(-1).team));
   camp.append(node("b",L("队伍耐力 ","Party stamina ")+b.life+"/10 · "+L("潮珠 ","Tide pearls ")+b.pearls));
   if(b.depth<3){
     const room=[L("滴水石门","Weeping arch"),L("蓝火栈桥","Bluefire bridge"),L("涨潮裂隙","Flooded cleft")][b.depth];
@@ -5620,7 +5688,19 @@ function journalUpdate() {
     noticed = "";
     return;
   }
-  if(game.grotto?.active&&!journal.open)showDeck(7);
+  if(game.grotto?.active){
+    $("edit").disabled=true;
+    document.querySelectorAll("nav button").forEach(b=>{if(+b.dataset.speed)b.disabled=true;});
+    $("mission").textContent=L("潮窟远征 · 继续","Caves · Resume");
+    $("mission").onclick=()=>showDeck(7);
+    if(stamp!=="dive:"+game.generation){
+      stamp="dive:"+game.generation;
+      dock.replaceChildren(btn(L("继续远征","Resume dive"),()=>showDeck(7),"primary"),
+        btn(L("存档","Saves"),()=>showDeck(4)));
+      if(journal.open && tab!==4 && tab!==5)showDeck(7);
+    }
+    return;
+  }
   const current =
     JSON.stringify([
       game.rounds ? [game.generation,game.rounds] : null,

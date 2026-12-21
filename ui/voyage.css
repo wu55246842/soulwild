@@ -804,6 +804,8 @@ body.contrast #paper :is(.dockVoice,.wordReceipt,.dockChoice) :is(small,b,strong
 .clinicTransit {display:grid;gap:5px;padding:10px 12px;margin:8px 0;border-left:3px solid #6fa69b;background:rgba(90,146,136,.09);overflow-wrap:anywhere}
 .clinicTransit button {justify-self:start;max-width:100%;white-space:normal}
 .caveSite {display:grid;gap:9px;margin:12px 0;padding:15px;border:1px solid #68958e70;border-left:4px solid #72c0ac;border-radius:7px;background:linear-gradient(125deg,#17555035,transparent)}
+.caveArt {display:block;width:100%;max-width:640px;justify-self:center;height:auto;image-rendering:pixelated;border-radius:5px}
+.caveSite .caveMove:focus-visible {outline:3px solid var(--ink);outline-offset:1px}
 .caveActions {display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
 .caveSite .caveActions button {width:100%;justify-self:stretch;text-align:left;line-height:1.45}
 .cavePlans {display:grid;gap:6px;line-height:1.4;padding:10px 0}
