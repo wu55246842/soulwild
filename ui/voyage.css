@@ -1020,7 +1020,7 @@ body[data-font="1"] #almanac,body[data-font="2"] #almanac { font-size:var(--read
 .villageHero,.villagePlan,.villageProject,.settlerInfo {border:1px solid #88beab59;border-radius:8px;background:#123638;padding:12px}
 .villageHero .lifeLines {flex:1 1 210px}
 .villageScene,.settlerFace {image-rendering:pixelated;border-radius:5px}
-.villageScene {width:min(100%,180px);height:auto}
+.villageScene {width:100%;height:auto;flex:1 0 100%;box-shadow:0 2px 0 #071c24}
 .settlerFace {width:54px;height:54px;background:#2d5450}
 .villagePlans {grid-template-columns:repeat(4,minmax(0,1fr))}
 .villagePlan {grid-template-rows:auto 1fr auto auto;background:#243e38}

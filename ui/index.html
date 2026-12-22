@@ -1212,6 +1212,12 @@
           if (village) {
             portHits.push({x, y, i:s.island-1, k});
             if (k >= 2) drawVillage(x, y, k, s.island, night, now);
+            else {
+              const era=game.voyage?.living?.villages?.society?.era;
+              const wards=game.voyage?.living?.villages?.districts[s.island-1]?.wards||0;
+              if(wards)rect(ctx,x-5,y-10,Math.ceil(wards*1.25),2,"#77f2b5");
+              if(era?.charters?.realms.some(r=>r.seat===s.island-1))sprite(ctx,["g.g.g","ggggg","bbbbb"],{g:"#ffdb65",b:"#472935"},x-2,y-14,1);
+            }
           }
           ctx.fillStyle = "#15322e55";
           ctx.beginPath();
@@ -1451,7 +1457,7 @@
             );
           }
           ctx.font = "bold 12px Microsoft YaHei UI, sans-serif";
-          const fullName = b.persona.name;
+          const fullName = travelerName(i);
           let name = fullName;
           if (ctx.measureText(name).width > 112) {
             const letters = Array.from(name);
@@ -1840,8 +1846,8 @@
             icon.width = 40;
             traveler(icon.getContext("2d"),19,36,i,2,"idle",0);
           }
-          btn.lastChild.textContent = b.persona.name;
-          btn.title = b.persona.name;
+          btn.lastChild.textContent = travelerName(i);
+          btn.title = travelerName(i);
           btn.classList.toggle("on", i === selected);
         });
         $("bars").replaceChildren(
@@ -2163,7 +2169,7 @@
           $("map").style.cursor = hit ? "pointer" : "grab";
           if (hit) {
             const tip = $("tip");
-            tip.textContent = hit.isle ? L("勘探 · ","Survey · ")+isleName(hit.i) : hit.traveler ? L("跟随 ", "Follow ") + game.agents[hit.i].persona.name
+            tip.textContent = hit.isle ? L("勘探 · ","Survey · ")+isleName(hit.i) : hit.traveler ? L("跟随 ", "Follow ") + travelerName(hit.i)
               : L("查看港口 · ", "Inspect port · ") + harborName(hit.i);
             tip.style.left = Math.max(0, Math.min(e.offsetX+10,ctx.canvas.width-240))+"px";
             tip.style.top = Math.max(0,e.offsetY-60)+"px";
