@@ -35,6 +35,7 @@ with tempfile.TemporaryDirectory(prefix="sw-restored-") as tmp:
         assert now["voyage"]["living"]["villages"]["society"].pop("mutual")["reserve"]==0
         for hero in now["voyage"]["living"]["villages"]["society"]["heroes"]:
             assert not hero["brain"].pop("insight")["checked"]
+        assert not now["voyage"]["living"]["villages"]["society"]["era"]["quest"].pop("academy")["rest"]
         assert before["voyage"]==now["voyage"]
         assert before["sites"]==now["sites"] and before["tick"]==now["tick"]
         call("Outer",instance=now["voyage"]["id"],generation=now["generation"],revision=0,order={"kind":"sail","island":0})

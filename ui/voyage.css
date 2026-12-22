@@ -1131,3 +1131,8 @@ body[data-font="1"] #almanac,body[data-font="2"] #almanac { font-size:var(--read
 .mutualBook{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,168px),1fr));gap:8px}
 .firmAccount{align-content:stretch;grid-template-rows:auto auto auto auto auto 1fr auto;overflow-wrap:anywhere}
 .firmAccount:has(button:enabled){border-color:#feb274;background:#493029}
+.raidRoles{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,206px),1fr))}
+.raidChoice{display:grid;align-content:start;min-width:0;gap:5px}
+.raidChoice small{color:#add4c9}
+.raidAid:enabled,.raidTemper:enabled{border-color:#efc078}
+.raidRecall{color:#ffbf98}

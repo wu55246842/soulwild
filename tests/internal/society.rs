@@ -543,3 +543,82 @@ fn bounded_helper_and_rotation() {
     s.rotate(0, &v.ports[0], &mut work);
     assert_eq!(work, [1, 1, 1, 0]);
 }
+
+#[test]
+fn rescue_recall_and_production() {
+    let mut g=world(741);
+    let train=||Order::Train{tick:0,hero:0,role:3};
+    assert!(order(&mut g,train()));
+    assert!(!order(&mut g,train()));
+    assert!(!order(&mut g,Order::Train{tick:0,hero:9,role:1}));
+    let temper=||Order::Temper{tick:0,hero:0,grade:0};
+    assert!(order(&mut g,temper()));
+    assert!(!order(&mut g,temper()));
+    assert!(!order(&mut g,Order::Temper{tick:0,hero:0,grade:1}));
+    assert!(order(&mut g,Order::RaidPlan{tick:0,active:false}));
+    let mut g=reload(&g);
+    for _ in 0..8*DAY {g.step();}
+    assert!(data(&g).era.quest.party.is_none());
+    assert!(data(&g).delivered>0);
+    assert!(data(&g).heroes.iter().all(|h|h.brain.xp==0));
+    g.speed=0;
+    let tick=g.tick;
+    assert!(order(&mut g,Order::RaidPlan{tick,active:true}));
+    for _ in 0..8*DAY {
+        g.step();
+        if data(&g).era.quest.party.is_some() {break}
+    }
+    let tick=g.tick;
+    g.speed=0;
+    let party=json!(data(&g).era.quest.party);
+    let started=party["started"].as_u64().unwrap();
+    assert!(!order(&mut g,Order::RaidPlan{tick,active:false}));
+    assert!(!order(&mut g,Order::AidTeam{tick,started,round:0,retreat:false}));
+    let before=json!(data(&g).era.quest);
+    assert!(order(&mut g,Order::AidTeam{tick,started,round:0,retreat:true}));
+    assert!(!order(&mut g,Order::AidTeam{tick,started,round:0,retreat:true}));
+    let g=reload(&g);
+    let q=json!(data(&g).era.quest);
+    assert_eq!(q["academy"]["recalled"],1);
+    for field in ["scouting","cleared","bosses","retreats"] {assert_eq!(q[field],before[field]);}
+    assert!(data(&g).heroes.iter().all(|h|h.brain.xp==0));
+}
+#[test]
+fn rescue_once_and_difficulty() {
+    for difficulty in 0..=2 {
+        let mut g=world(741);
+        g.voyage.as_mut().unwrap().difficulty=difficulty;
+        for (hero,role) in [(0,1),(1,2),(2,4)] {
+            assert!(order(&mut g,Order::Train{tick:0,hero,role}));
+        }
+        let mut saved=false;
+        for _ in 0..36*DAY {
+            g.step();
+            if saved || data(&g).era.quest.party.is_none(){continue}
+            let p=json!(data(&g).era.quest.party);
+            let round=p["round"].as_u64().unwrap() as u32;
+            if round==0 {continue}
+            let i=p["members"].as_array().unwrap().iter().map(|a|a.as_u64().unwrap() as usize)
+                .min_by_key(|&i|data(&g).heroes[i].agent.hp).unwrap();
+            let hp=data(&g).heroes[i].agent.hp;
+            if hp>70 { continue }
+            let tick=g.tick;
+            let started=p["started"].as_u64().unwrap();
+            g.speed=0;
+            let aid=||Order::AidTeam{tick,started,round,retreat:false};
+            let cash=&mut g.voyage.as_mut().unwrap().ledger;
+            cash.herb=4;
+            assert!(!order(&mut g,Order::AidTeam{tick,started,round:round-1,retreat:false}));
+            assert!(order(&mut g,aid()));
+            g=reload(&g);
+            assert!(!order(&mut g,aid()));
+            assert_eq!(data(&g).heroes[i].agent.hp,hp+25);
+            assert_eq!(g.voyage.as_ref().unwrap().ledger.herb,2);
+            saved=true;
+        }
+        let g=reload(&g);
+        let q=json!(data(&g).era.quest);
+        println!("difficulty {difficulty} clears {} boss {} retreats {} saved={saved}",q["cleared"],q["bosses"],q["retreats"]);
+        assert!(saved && data(&g).era.quest.bosses.iter().sum::<u32>()>0);
+    }
+}

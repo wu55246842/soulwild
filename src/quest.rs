@@ -12,9 +12,13 @@ pub(super) struct Team {
     max_hp: u32,
     round: u32,
     last_hit: u32,
+    #[serde(default)]
+    rescued: bool,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, Default)]
 pub(super) struct Quest {
+    #[serde(default)]
+    academy: Academy,
     pub(super) party: Option<Team>,
     pub(super) stance: usize,
     pub(super) cleared: [u32; 5],
@@ -33,7 +37,9 @@ impl Quest {
         let team = |m: [usize; 3]| {
             m.iter().all(|&i| i < heroes.len()) && m[0] != m[1] && m[1] != m[2] && m[0] != m[2]
         };
-        self.stance < 3
+        self.academy.valid(heroes)
+            && (!self.academy.rest || self.party.is_none())
+            && self.stance < 3
             && self.ready <= day + 4
             && self.retreats <= 10_000_000
             && self.scouting.iter().all(|&v| v <= 3)
@@ -51,6 +57,7 @@ impl Quest {
                 team(p.members)
                     && p.k < 5
                     && p.round <= 12
+                    && (!p.rescued || (self.academy.saves > 0 && p.round > 0))
                     && p.last_hit < 200
                     && p.started <= g.tick
                     && g.tick - p.started <= 3 * DAY
@@ -69,10 +76,19 @@ impl Quest {
     }
 }
 impl Society {
-    pub(super) fn expedition(&mut self, g: &mut Game, ports: &mut [Port; 5], storm: bool) {
+    pub(super) fn expedition(
+        &mut self,
+        g: &mut Game,
+        ports: &mut [Port; 5],
+        storm: bool,
+        difficulty: u8,
+    ) {
         let t = g.tick;
         let day = self.era.day;
         let q = &mut self.era.quest;
+        if q.academy.rest {
+            return;
+        }
         if q.party.is_none() && day >= 4 && day >= q.ready && t % 60 == 0 && !storm {
             let wins = q.cleared.iter().sum::<u32>();
             let giants = q.bosses.iter().sum::<u32>();
@@ -114,6 +130,11 @@ impl Society {
                     i32::from(self.heroes[captain].bonds[j + 3]) / 4
                         + if matches!(h.purpose, 5 | 8) { 9 } else { 0 }
                         + h.brain.gear as i32 * 3
+                        + i32::from(q.academy.kits[j].role > 0) * 5
+                        + i32::from(
+                            q.academy.kits[j].role != 0
+                                && q.academy.kits[j].role != q.academy.kits[captain].role,
+                        ) * 3
                         - h.brain.battles.min(50) as i32
                         + h.agent.hp / 10,
                 )
@@ -143,6 +164,7 @@ impl Society {
                 max_hp: hp,
                 round: 0,
                 last_hit: 0,
+                rescued: false,
             });
         }
         let Some(mut team) = q.party.take() else {
@@ -177,6 +199,7 @@ impl Society {
         }
         if !moving && t - team.started < 3 * DAY {
             team.round += 1;
+            let skill = q.academy.effects(m, &self.heroes, team.round);
             let power = m
                 .iter()
                 .map(|&i| {
@@ -187,7 +210,7 @@ impl Society {
                 })
                 .sum::<u32>();
             // Reef shell, storm pulse, ore armor, vine drain and the moon tide.
-            let shield = if team.boss && ((k == 0 && team.round % 3 == 1) || k == 2) {
+            let shield: u32 = if team.boss && ((k == 0 && team.round % 3 == 1) || k == 2) {
                 if k == 2 {
                     5
                 } else {
@@ -199,9 +222,10 @@ impl Society {
             // A retreat unlocks the telegraph for everyone. This memory resets on victory.
             let intel = if team.boss { q.scouting[k] } else { 0 };
             let damage = (power * [10, 8, 13][q.stance] / 10
+                + skill.attack
                 + intel * 7
                 + hash(g.map.seed ^ day ^ team.round) % 6)
-                .saturating_sub(shield);
+                .saturating_sub(shield.saturating_sub(skill.pierce));
             team.last_hit = damage;
             team.hp = team.hp.saturating_sub(damage);
             let heal = m.iter().any(|&i| matches!(self.heroes[i].purpose, 5 | 8));
@@ -236,6 +260,7 @@ impl Society {
                         hit += 4;
                     }
                 }
+                hit += [-3, 0, 3][difficulty as usize] - skill.guard;
                 for i in m {
                     let h = &mut self.heroes[i];
                     let harm =
@@ -243,6 +268,11 @@ impl Society {
                             .max(3);
                     h.agent.hp = (h.agent.hp - harm).max(1);
                     h.agent.energy = (h.agent.energy - 3).max(0);
+                }
+                if skill.heal > 0 {
+                    let patient = *m.iter().min_by_key(|&&i| self.heroes[i].agent.hp).unwrap();
+                    let a = &mut self.heroes[patient].agent;
+                    a.hp = (a.hp + skill.heal).min(100);
                 }
             }
             team.next = t + 45;
@@ -305,5 +335,170 @@ impl Society {
         }
         q.log.push((day, k, result, m, team.round));
         q.ready = day + 2;
+    }
+}
+
+// 0 keeps the original, untrained kit. Quality is permanent and separate from
+// the equipment rank earned through combat. A legacy campaign starts untrained.
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+struct Kit {
+    role: u8,
+    grade: u8,
+}
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+struct Academy {
+    rest: bool,
+    kits: [Kit; 9],
+    saves: u32,
+    recalled: u32,
+}
+#[derive(Default)]
+struct Skills {
+    attack: u32,
+    pierce: u32,
+    guard: i32,
+    heal: i32,
+}
+impl Academy {
+    fn valid(&self, heroes: &[Adventurer]) -> bool {
+        self.saves <= 10_000_000
+            && self.recalled <= 10_000_000
+            && self.kits.iter().enumerate().all(|(i, k)| {
+                if k.role == 0 {
+                    return k.grade == 0;
+                }
+                k.role <= 4
+                    && k.grade <= 3
+                    && heroes
+                        .get(i)
+                        .is_some_and(|h| h.brain.xp >= [0, 0, 6, 15][k.grade as usize])
+            })
+    }
+    fn effects(&self, m: [usize; 3], heroes: &[Adventurer], round: u32) -> Skills {
+        let mut skill = Skills::default();
+        let mut roles = 0u8;
+        for i in m {
+            let k = &self.kits[i];
+            let level = heroes[i].brain.gear / 3 + u32::from(k.grade);
+            if k.role > 0 {
+                roles |= 1 << k.role;
+            }
+            match k.role {
+                1 => {
+                    skill.attack += if round % 3 == 0 {
+                        6 + level * 2
+                    } else {
+                        1 + level
+                    }
+                }
+                2 => {
+                    skill.guard += if round == 1 {
+                        4 + level as i32
+                    } else {
+                        1 + level as i32 / 2
+                    }
+                }
+                3 => skill.heal += 4 + level as i32 * 2,
+                4 => {
+                    skill.pierce += 5 + level;
+                    skill.attack += 2 + level / 2;
+                }
+                _ => {}
+            }
+        }
+        if roles.count_ones() == 3 {
+            skill.attack += 3;
+            skill.guard += 1;
+        }
+        skill
+    }
+}
+impl Society {
+    pub(super) fn manage_raid(
+        &mut self,
+        t: u64,
+        order: Order,
+        cash: &mut crate::voyage::Cargo,
+    ) -> bool {
+        let q = &mut self.era.quest;
+        let a = &mut q.academy;
+        match order {
+            Order::RaidPlan { tick, active }
+                if t == tick && q.party.is_none() && a.rest == active =>
+            {
+                a.rest = !active;
+            }
+            Order::Train { tick, hero, role }
+                if t == tick
+                    && q.party.is_none()
+                    && hero < self.heroes.len()
+                    && (1..=4).contains(&role)
+                    && a.kits[hero].role != role
+                    && cash.gold >= 3 =>
+            {
+                cash.gold -= 3;
+                a.kits[hero].role = role;
+            }
+            Order::Temper { tick, hero, grade }
+                if t == tick
+                    && q.party.is_none()
+                    && hero < self.heroes.len()
+                    && grade < 3
+                    && a.kits[hero].role > 0
+                    && a.kits[hero].grade == grade
+                    && cash.ore > u32::from(grade)
+                    && self.heroes[hero].brain.xp >= [0, 6, 15][grade as usize] =>
+            {
+                cash.ore -= u32::from(grade) + 1;
+                a.kits[hero].grade += 1;
+            }
+            Order::AidTeam {
+                tick,
+                started,
+                round,
+                retreat,
+            } if tick == t => {
+                let Some(p) = q.party.as_ref() else {
+                    return false;
+                };
+                if p.started != started || p.round != round {
+                    return false;
+                }
+                let m = p.members;
+                if retreat {
+                    // Recall consumes time and food already committed. Never award
+                    // XP, scouting intel, loot or a win for an abandoned attempt.
+                    for i in m {
+                        let h = &mut self.heroes[i];
+                        h.agent.cancel();
+                        h.agent.tired = 12;
+                    }
+                    if q.log.len() == 20 {
+                        q.log.remove(0);
+                    }
+                    q.log.push((self.era.day, p.k, 3, m, round));
+                    q.ready = self.era.day + 2;
+                    a.recalled += 1;
+                    q.party = None;
+                } else {
+                    if p.rescued
+                        || round == 0
+                        || cash.herb < 2
+                        || !m.iter().any(|&i| self.heroes[i].agent.hp <= 70)
+                    {
+                        return false;
+                    }
+                    for i in m {
+                        let h = &mut self.heroes[i].agent;
+                        h.hp = (h.hp + 25).min(100);
+                    }
+                    cash.herb -= 2;
+                    q.party.as_mut().unwrap().rescued = true;
+                    a.saves += 1;
+                }
+            }
+            _ => return false,
+        }
+        true
     }
 }

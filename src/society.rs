@@ -522,7 +522,7 @@ impl Voyage {
             }
         }
         s.arrive(&mut self.ports, g.tick, storm);
-        s.expedition(g, &mut self.ports, storm);
+        s.expedition(g, &mut self.ports, storm, self.difficulty);
         s.explore(g, &mut self.ports, storm, &mut l.habitats);
     }
     pub(super) fn society_order(&mut self, g: &Game, order: Order) -> bool {
@@ -537,6 +537,8 @@ impl Voyage {
             return false;
         };
         match order {
+            Order::RaidPlan { .. } | Order::Train { .. } | Order::Temper { .. } | Order::AidTeam { .. } =>
+                s.manage_raid(t, order, &mut self.ledger),
             Order::Restructure { tick, firm } if tick == t => {
                 s.mutual.aid(&mut s.companies, &mut self.ledger, firm, s.era.day)
             }

@@ -489,6 +489,10 @@ impl Voyage {
 pub enum Order {
     Protect { tick:u64, port:usize },
     Restructure { tick:u64, firm:usize },
+    RaidPlan { tick:u64, active:bool },
+    Train { tick:u64, hero:usize, role:u8 },
+    Temper { tick:u64, hero:usize, grade:u8 },
+    AidTeam { tick:u64, started:u64, round:u32, retreat:bool },
     Enable,
     Summit {
         tick: u64,

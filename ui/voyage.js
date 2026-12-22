@@ -7199,7 +7199,7 @@ function drawIslanders(now,w,h,occupied=[]){
 }
 function islandCouncil(v){
   const c=v.living.villages,s=c.society;
-  if(islandView.id!==v.id||!s||islandView.index>=(s?[5,s.heroes.length,c.residents.length,5,1,1,1][islandView.section]:1))islandView={id:v.id,section:0,index:0};
+  if(islandView.id!==v.id||!s||islandView.index>=(s?[5,s.heroes.length,c.residents.length,5,1,1,s.heroes.length][islandView.section]:1))islandView={id:v.id,section:0,index:0};
   const {section,index}=islandView;
   const box=div("islandCouncil");page.append(box);
   const tick=game.tick,generation=game.generation;
@@ -7416,23 +7416,62 @@ function islandCouncil(v){
     const giants=[L("礁甲巨蟹","Reef crab"),L("风暴鳐","Storm ray"),L("铁脊巨像","Iron colossus"),L("荆棘树王","Briar king"),L("月潮巨蛇","Moon serpent")];
     const skills=[L("每三轮举盾","Periodic shield"),L("第三轮雷击","Third-round thunder"),L("持续减伤","Iron armor"),L("每轮复原","Regeneration"),L("半血狂暴","Enrage at half HP")];
     const crew=m=>div("socTabs",...m.map(i=>btn(islanderName(i)+" · "+s.heroes[i].agent.hp+" HP · "+L("装备 ","Gear ")+s.heroes[i].brain.gear,()=>view(1,i),"eraFighter")));
-    const p=q.party;
+    const p=q.party,academy=q.academy;
     box.append(node("h3",L("遗迹远征","Ruin expeditions")),
       line("D"+era.day,L("攻克 ","Cleared ")+total(q.cleared),L("首领 ","Bosses ")+total(q.bosses),L("撤退 ","Retreats ")+q.retreats),
       line(L("每攻克两处遗迹，就会挑战下一位世界首领。队伍自动集结，消耗当地 3 粮。","Every two clears unlock a world boss. Crews form automatically and use three local rations.")));
+    if(academy){
+      box.append(line([L("轻松 · 敌方攻击 −3","Relaxed · enemy attack −3"),L("标准伤害","Standard damage"),L("困难 · 敌方攻击 +3","Hard · enemy attack +3")][v.difficulty],
+        L("已救援 ","Rescues ")+academy.saves,L("主动撤离 ","Recalls ")+academy.recalled),
+        action(academy.rest?L("恢复远征","Resume raids"):L("专注生产 · 暂停自动远征","Focus on production · suspend raids"),
+          "raidPlan",{kind:"raid_plan",active:academy.rest},academy.rest?L("重新允许自动集结？","Allow automatic raids again?"):L("暂时不派队挑战遗迹，村庄生产照常进行？","Suspend automatic raids while production continues?"),!!p));
+    }
     if(p){
       const h=div("socPanel",node("b",harborName(p.k)+" · "+(p.boss?giants[p.k]:L("遗迹守卫","Ruin guard"))),
         line(p.round?L("回合 ","Round ")+p.round:L("集合中","Rallying"),p.hp+"/"+p.max_hp+" HP",L("上轮伤害 ","Last hit ")+p.last_hit),crew(p.members));
       const bar=node("progress","");bar.max=p.max_hp;bar.value=p.hp;h.append(bar);
       h.append(btn(L("定位战场","Find on map"),()=>{const loc=game.sites.find(a=>a.kind==="ruin"&&a.island===p.k+1);closeDeck();setFollow(false);cx=X(loc.pos);cy=Y(loc.pos);scale=Math.max(24,scale);},"eraLocate"));
+      if(academy){
+        const aid={kind:"aid_team",started:p.started,round:p.round};
+        const wounded=p.members.some(i=>s.heroes[i].agent.hp<=70);
+        h.append(line(L("开战后有人不超过 70 HP 时，全队可治疗一次。","Once per fight when someone falls to 70 HP or below.")),
+          div("socTabs",action(p.rescued?L("已救援","Rescued"):L("全队 +25 HP · 2 药","Party +25 HP · 2 herbs"),"raidAid",{...aid,retreat:false},L("消耗 2 药救援全队？","Spend 2 herbs to heal everyone?"),p.rescued||!p.round||!wounded||v.ledger.herb<2),
+          action(L("立即撤离","Recall team"),"raidRecall",{...aid,retreat:true},L("放弃奖励、经验和情报，休整两天？","Recall without rewards, XP or intel and rest two days?"))));
+      }
       box.append(h);
-    }else box.append(line(L("休整或等待通航、队员和粮食","Resting or waiting for routes, crew and supplies"),L("最早出发 D","Earliest departure D")+Math.max(4,q.ready)));
+    }else if(academy?.rest)box.append(line(L("专注生产中，不自动派队。","Production focus is active. Raids are on hold.")));
+    else box.append(line(L("休整或等待通航、队员和粮食","Resting or waiting for routes, crew and supplies"),L("最早出发 D","Earliest departure D")+Math.max(4,q.ready)));
     box.append(node("b",L("战术","Tactics")+" · "+stances[q.stance]),
       line(L("守护抵挡开场重击并提前撤退，强攻可打断第三轮重击。败退后全队共享情报，每级攻击 +7、受伤 −5，胜利后清零。暂停且队伍休整时可调整。","Guard blocks the opener and retreats early. Assault interrupts the third strike. Retreats grant shared intel, +7 attack and −5 damage taken per tier until victory. Pause between expeditions to switch.")),
       div("socTabs",...stances.map((v,i)=>action(v,"eraStance",{kind:"strategy",stance:i},L("更改后续战术为 ","Set future tactics to ")+v+"?",!!p||q.stance===i))));
+    if(academy&&s.heroes.length){
+      const roleNames=[L("未受训","Untrained"),L("突击手","Striker"),L("盾卫","Warden"),L("战地医师","Medic"),L("破甲师","Sapper")];
+      const grades=[L("普通","Plain"),L("精制","Fine"),L("卓越","Superior"),L("大师","Masterwork")];
+      const kit=academy.kits[index],hero=s.heroes[index],xp=hero.brain.xp,g=kit.grade,rank=Math.floor(hero.brain.gear/3)+g;
+      const notes=[
+        L("每击 +","Hit +")+(1+rank)+L("，第三轮及其倍数改为 +"," / every third hit +")+(6+rank*2),
+        L("全队减伤 ","Block ")+(1+Math.floor(rank/2))+L("，首轮改为 "," / opening block ")+(4+rank),
+        L("每轮为最弱队员恢复 ","Heal weakest ally for ")+(4+2*rank)+" HP",
+        L("攻击 +","Hit +")+(2+Math.floor(rank/2))+L("，穿甲 "," / pierce ")+(5+rank)
+      ];
+      box.append(node("h3",L("远征学堂","Expedition school")),
+        line(L("三种不同专精同队，攻击 +3，减伤 +1。队长优先邀请不同专精的队友。","Three different trained roles grant +3 attack and +1 block. Captains favor complementary skills.")),
+        selector(s.heroes.map((_,i)=>islanderName(i)),index,6),
+        div("socPanel raidKit",node("strong",islanderName(index)+" · "+roleNames[kit.role]),
+          line("XP "+xp,L("装备 ","Gear ")+hero.brain.gear+" · "+grades[g],L("技能强度 ","Skill power ")+rank),
+          line(L("每 3 级装备或 1 级品质增加 1 点技能强度。转职保留品质。","Gain 1 skill power every 3 gear levels or 1 quality tier. Retraining retains quality.")),
+          line(L("公账 ","Shared ")+v.ledger.gold+L(" 金"," gold"),v.ledger.ore+L(" 铜"," ore"),v.ledger.herb+L(" 药"," herbs")),
+          div("raidRoles",...notes.map((note,i)=>div("raidChoice",
+            action(roleNames[i+1]+(kit.role===i+1?" ✓":L(" · 3 金"," · 3 gold")),"raidTrain",
+              {kind:"train",hero:index,role:i+1},islanderName(index)+" → "+roleNames[i+1]+L("，支付 3 金？"," for 3 gold?"),!!p||kit.role===i+1||v.ledger.gold<3),
+            line(note)))),
+          g===3?line(L("已达最高品质","Maximum quality")):action(L("精炼至","Temper to ")+grades[g+1]+" · "+(g+1)+L(" 铜"," ore")+" · XP ≥ "+[0,6,15][g],"raidTemper",
+            {kind:"temper",hero:index,grade:g},islanderName(index)+" → "+grades[g+1]+" · "+(g+1)+L(" 铜？"," ore?"),!!p||!kit.role||v.ledger.ore<=g||xp<[0,6,15][g]),
+          line(L("暂停并在队伍休整时训练或精炼。","Pause between raids to train or temper."))));
+    }
     giants.forEach((name,k)=>box.append(div("eraQuote",node("b",name),line(harborName(k),skills[k]),line("✦ "+q.bosses[k],L("情报 ","Intel ")+q.scouting[k]+"/3"))));
     for(const [day,k,outcome,m,round] of [...q.log].reverse())box.append(div("socPanel",
-      line("D"+day,harborName(k),[L("撤退","Retreated"),L("攻克遗迹","Cleared"),giants[k]+" ✓"][outcome],round+L(" 回合"," rounds")),crew(m)));
+      line("D"+day,harborName(k),[L("撤退","Retreated"),L("攻克遗迹","Cleared"),giants[k]+" ✓",L("主动撤离","Recalled")][outcome],round+L(" 回合"," rounds")),crew(m)));
   }else{
     const labels=[L("中标","Contract"),L("到港","Delivery"),L("加工","Processing"),L("成为好友","Friendship"),L("争执","Dispute"),L("恋爱","Dating"),L("结婚","Marriage"),L("出生","Birth"),L("成年","Adulthood"),L("和解","Truce"),L("升为城镇","Town charter"),L("选举","Election"),L("临时政策","Mandate"),L("旅人加入","New traveler"),L("改变心愿","New wish"),L("修港","Pier repaired")];
     box.append(line(L("最近 72 条事件，点击查看当事人或港口。","Latest 72 events. Select a person or port for details.")));
