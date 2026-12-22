@@ -31,8 +31,8 @@ async function main(){
      return {rows,topic:p.topic,deadline:p.posted+3,total:rows.length,
        work:s.requests.open?.posted,mail:s.mail?.pending?.posted};
    });
-   assert.equal(result.total,155);
-   assert.equal(new Set(result.rows.map(r=>r.title)).size,155);
+   assert.equal(result.total,179);
+   assert.equal(new Set(result.rows.map(r=>r.title)).size,179);
    const report=result.rows.find(r=>r.id==="4-"+result.topic);
    assert.ok(report.when.endsWith("D"+result.deadline));
    if(result.work)assert.ok(result.rows.some(r=>r.group===1&&r.when.endsWith("D"+(result.work+6))));
@@ -53,8 +53,8 @@ async function main(){
      all.push(...await panel.locator("[data-event]").evaluateAll(els=>els.map(e=>e.dataset.event)));
      if(await panel.locator(".eventNext").isDisabled())break;
      await panel.locator(".eventNext").click();
-   }while(all.length<=155);
-   assert.equal(new Set(all).size,155);
+   }while(all.length<=179);
+   assert.equal(new Set(all).size,179);
    await panel.locator(".eventActive").click();
    const live=[];
    do{
@@ -66,7 +66,7 @@ async function main(){
    const input=panel.locator("input");
    await input.fill("<none>");
    await panel.locator(".eventClear").click();
-   for(const [group,id,section] of [[1,"1-3",8],[2,"2-1",12],[3,"3-15",16],[4,report.id,0],[5,"5-0",15],[6,"6-0",0],[7,"7-24",18],[8,"8-23",19]]){
+   for(const [group,id,section] of [[1,"1-3",8],[2,"2-1",12],[3,"3-15",16],[4,report.id,0],[5,"5-0",15],[6,"6-0",0],[7,"7-24",18],[8,"8-23",19],[9,"9-23",20]]){
      await panel.locator(".eventGroup").nth(group).click();
      const title=result.rows.find(r=>r.id===id).title;
      await input.fill(title);

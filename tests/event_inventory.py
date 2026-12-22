@@ -68,7 +68,13 @@ def load_data(m):
     assert all(len({row[i] for row in book})==24 for i in range(4))
     questions=table([x[:2] for x in book],cases,sums(r["questions"]["offered"] for r in runs),24)
     assert m["neighborForks"][-1]["different"]==[1]*24
-    categories={"neighbors":questions,"freight":bills,"finds":finds,"work":work,"letters":letters,"forum":motions,"posts":petitions,"hazards":disasters}
+    book=json.loads("["+section(ui,"const envoyBook=[","\n];")+"]")
+    terms=rules("envoys","TERMS")
+    assert len({(x[0],x[1]) for x in terms})==24
+    assert all(len({row[j] for row in book})==24 for j in range(8))
+    assert terms==[x["terms"] for x in m["envoyForks"][-1]["samples"]]
+    missions=table([x[:2] for x in book],terms,sums(b["offered"] for b in m["envoyForks"]),24)
+    categories={"envoys":missions,"neighbors":questions,"freight":bills,"finds":finds,"work":work,"letters":letters,"forum":motions,"posts":petitions,"hazards":disasters}
     items=[x for group in categories.values() for x in group]
     for lang in ("zh","en"):
         labels=[a[lang].casefold().strip() for a in items]
@@ -76,7 +82,7 @@ def load_data(m):
         assert all(labels) and not duplicates,(lang,duplicates)
         assert all(bool(re.search("[一-鿿]",s))==(lang=="zh") for s in labels)
     return dict(source=m["source"],target=300,distinct=len(items),workCountsAreLowerBounds=True,
-                freightTrialsForkedFromPublicOffers=True,postSurveysAndBudgetPreloaded=True,returnVisitsForkedWithSuppliesGoldAndPortCapacityFixture=True,groups=categories)
+                envoysForkedFromLiveOffers=True,freightTrialsForkedFromPublicOffers=True,postSurveysAndBudgetPreloaded=True,returnVisitsForkedWithSuppliesGoldAndPortCapacityFixture=True,groups=categories)
 
 def verify():
     tag=version.replace(".","").lstrip("0")

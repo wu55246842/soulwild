@@ -37,6 +37,13 @@ def report():
             assert len(bag["made"])==len(bag["used"])==30
             assert all(0<=m-u<=3 for m,u in zip(bag["made"],bag["used"]))
             assert 0<sum(bag["made"])<=bag["revision"]
+        missions=row["missions"]
+        assert len(missions["offered"])==len(missions["settled"])==24
+        assert sum(missions["offered"])==missions["serial"]>0
+        paid=sum(sum(x) for x in missions["settled"])
+        assert all(sum(a)<=n for a,n in zip(missions["settled"],missions["offered"]))
+        assert paid+missions["lapsed"]+sum(bool(x) for x in missions["active"])==missions["serial"]
+        assert (paid==0)==(row["policy"]=="observe")
         dialog=row["questions"]
         assert len(dialog["offered"])==24 and sum(dialog["offered"])==dialog["serial"]>0
         assert 4*dialog["serial"]+2<=row["days"]
@@ -81,6 +88,24 @@ def report():
         timing=perf["segments"]["milliseconds"][phase]
         assert 0<=timing["median"]<=timing["p95"]
     log=(root/"target/rc12-release.log").read_text(encoding="utf-8-sig")
+    envoys=[json.loads(x.split("ENVOYS ",1)[1]) for x in log.splitlines() if "ENVOYS {" in x]
+    assert [b["seed"] for b in envoys]==[741,19,49283]
+    for b in envoys:
+        assert b["days"]==180 and len(b["offered"])==len(b["samples"])==24
+        assert 0<=sum(b["offered"])-b["expired"]<=3
+    for i,sample in enumerate(envoys[-1]["samples"]):
+        ship,local=sample["paths"]
+        assert ship["offer"]==local["offer"] and ship["offer"]["topic"]==i
+        assert ship["day"]==local["day"]==sample["day"]
+        assert ship["source"] in range(5) and ship["source"]!=ship["offer"]["zone"] and local["source"] is None
+        assert ship["before"]==local["before"] and not ship["treated"]
+        phase,signal,n,qty,fee,a,b,slots=sample["terms"]
+        assert local["treated"]<=slots
+        for outcome,bonus in ((ship,a),(local,b)):
+            pred=min(8,outcome["before"]+bonus)
+            assert outcome["peace"]==(phase==0 and pred>=-2)
+            assert outcome["after"]==(1 if outcome["peace"] else pred)
+    assert any(x["paths"][0]["peace"]!=x["paths"][1]["peace"] for x in envoys[-1]["samples"])
     works=[json.loads(x.split("WORKS ",1)[1]) for x in log.splitlines() if "WORKS {" in x]
     assert len(works)==4
     forks=[json.loads(x.split("COUNSEL ",1)[1]) for x in log.splitlines() if "COUNSEL {" in x]
@@ -190,10 +215,10 @@ def report():
     for f in sorted([*root.glob("src/*.rs"),*root.glob("ui/*"),*root.glob("tests/internal/*.rs"),
                      root/"tests/matrix_report.py",root/"tests/benchmark.py",root/"tests/performance_live.py",root/"tests/performance_browser.cjs",root/"Cargo.lock",root/"Cargo.toml"]):
         h.update(f.relative_to(root).as_posix().encode()+b"\0"+f.read_bytes()+b"\0")
-    out={"source":h.hexdigest(),"neighborForks":forks,"returnBranches":finds,"freightForks":freight,"freightService":service,"wallClockSoak":False,"hardwareCertification":False,
+    out={"source":h.hexdigest(),"envoyForks":envoys,"neighborForks":forks,"returnBranches":finds,"freightForks":freight,"freightService":service,"wallClockSoak":False,"hardwareCertification":False,
         "localNews":{"simulatedBuyers":paths[0],"realMarketsWithSurveyAndBudgetFixture":markets},
         "outpostsWithSurveyAndBudgetFixture":posts[0],"loadouts":trial,"publicWorks":works,"shopTools":kits,"trades":trades,"capacity":samples,"networkModelCalls":0,"unit":"360 steps per simulated day","runs":matrix,"extended":endurance,"generations":generations,"client":perf}
-    dst=root/"knowledge_base/qa/rc270-matrix.json"
+    dst=root/"knowledge_base/qa/rc280-matrix.json"
     blob=json.dumps(out,indent=2)+"\n"
     if "--record" in sys.argv:
         dst.write_bytes(blob.encode())

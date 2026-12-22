@@ -1,6 +1,7 @@
-"""Run twelve click-throughs in real headless Edge using the local Windows ZIP.
+"""Run 24 click-throughs in real headless Edge using the local Windows ZIP.
 No synthetic command shortcuts or real profiles. Inspect the screenshots locally.
 """
+from concurrent.futures import ThreadPoolExecutor
 import argparse,hashlib,json,os,subprocess,tempfile,zipfile
 from pathlib import Path
 from urllib import request
@@ -9,14 +10,15 @@ if not __debug__:raise RuntimeError("Enable assertions")
 def sha(b):return hashlib.sha256(b).hexdigest()
 def digest(path):return sha(path.read_bytes())
 def configs():
-    return [(l,w,h,f,(j*2+f)%4) for l in ("zh","en") for j,(w,h) in enumerate(((960,640),(1280,800))) for f in range(3)]
+    return [(l,w,h,f,(j*2+f)%4) for l in ("zh","en") for j,(w,h) in enumerate(((960,640),(1280,800),(1280,720),(1920,1080))) for f in range(3)]
 def exercise(folder,exe,config):
-    origin="http://127.0.0.1:4393"
+    wide=config[2] in (720,1080)
+    origin="http://127.0.0.1:4396" if wide else "http://127.0.0.1:4393"
     env={k:v for k,v in os.environ.items() if k.upper() in ("SYSTEMROOT","WINDIR","PATH","PROGRAMFILES","PROGRAMFILES(X86)","USERPROFILE","SW_PLAYWRIGHT")}
     env.update(TEMP=str(folder),TMP=str(folder),SOULWILD_TEST_DIR=str(folder),LOCALAPPDATA=str(folder),
            TOKIO_WORKER_THREADS="1",RUST_MIN_STACK="33554432")
     http=request.build_opener(request.ProxyHandler({}))
-    flags=["--test-world","--fast","--soak","--rescue-test"]
+    flags=["--test-world","--fast","--soak","--quest-test" if wide else "--rescue-test"]
     with subprocess.Popen([exe,*flags],cwd=folder,env=env,stdout=subprocess.PIPE,creationflags=subprocess.CREATE_NO_WINDOW) as proc:
         try:
             assert any(line.strip()==f"Soulwild {origin}/".encode() for line in proc.stdout)
@@ -58,18 +60,20 @@ def validate(doc,engine,archive):
     rows=doc["runs"]
     assert [(r["lang"],r["width"],r["height"],r["font"],r["route"]) for r in rows]==configs()
     for lang in ("zh","en"):
-        assert {r["ending"] for r in rows if r["lang"]==lang}=={0,1,2}
+        for heights in ((640,800),(720,1080)):
+            assert {r["ending"] for r in rows if r["lang"]==lang and r["height"] in heights}=={0,1,2}
+    assert len({k for r in rows for k in r["screenshots"]})==96
     for r in rows:
         assert r["format"]==save_format and r["calls"]==0 and r["steps"]>=48
         assert len(r["decisions"])==24 and r["decisions"][-1]==r["ending"]==[0,2,1,2][r["route"]]
         assert len(set(r["screenshots"].values()))==4 and all(len(h)==64 for h in r["screenshots"].values())
-        assert set(r["screenshots"])=={f'{r["lang"]}-{r["width"]}-{r["font"]}-{code}.png' for code in ("start","rescue","pick","end")}
+        assert set(r["screenshots"])=={f'{r["lang"]}-{r["width"]}x{r["height"]}-{r["font"]}-{code}.png' for code in ("start","rescue","pick","end")}
 
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--record",action="store_true")
     parser.add_argument("--debug",action="store_true")
-    parser.add_argument("--single",type=int,choices=range(12))
+    parser.add_argument("--single",type=int,choices=range(len(configs())))
     args=parser.parse_args()
     if args.record:assert not args.debug and args.single is None
     bundle=root/"dist"/f"Soulwild-{version}-playtest.zip"
@@ -81,10 +85,17 @@ def main():
     with tempfile.TemporaryDirectory(prefix="sw-screen-") as tmp:
         exe=Path(tmp)/"Engine.exe"
         exe.write_bytes(raw)
-        for i,config in enumerate(configs()):
-            if args.single is not None and args.single!=i:continue
-            with tempfile.TemporaryDirectory(dir=tmp) as scratch:
-                rows.append(exercise(Path(scratch),exe,config))
+        # Two isolated loopback ports, never two worlds or Edge sessions on one port.
+        def lane(wide):
+            result=[]
+            for i,config in enumerate(configs()):
+                if (config[2] in (720,1080))!=wide:continue
+                if args.single is not None and args.single!=i:continue
+                with tempfile.TemporaryDirectory(dir=tmp) as scratch:
+                    result.append((i,exercise(Path(scratch),exe,config)))
+            return result
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            rows=[r for _,r in sorted(item for batch in pool.map(lane,[False,True]) for item in batch)]
     if args.single is not None:return
     archive=digest(bundle) if not args.debug else None
     doc=dict(version=version,saveFormat=save_format,engine=sha(raw),archive=archive,

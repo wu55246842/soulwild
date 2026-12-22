@@ -10,6 +10,8 @@ use crate::{
 use serde_json::json;
 #[path = "waybills.rs"]
 mod waybills;
+#[path="envoys.rs"]
+mod envoys;
 #[path = "forum.rs"]
 mod forum;
 #[path = "hazards.rs"]
@@ -192,6 +194,8 @@ pub(super) struct Society {
     circle:Vec<neighbors::Volunteer>,
     #[serde(default,skip_serializing_if="neighbors::questions::Questions::empty")]
     questions:neighbors::questions::Questions,
+    #[serde(default,skip_serializing_if="envoys::Missions::empty")]
+    missions:envoys::Missions,
     #[serde(default,skip_serializing_if="Vec::is_empty")]
     guild:Vec<trades::Shop>,
     #[serde(default,skip_serializing_if="Vec::is_empty")]
@@ -253,6 +257,7 @@ impl Society {
             mail: Default::default(),
             circle:vec![],
             questions:Default::default(),
+            missions:Default::default(),
             guild:vec![],
             stores:vec![],
             incidents:Default::default(),
@@ -410,6 +415,7 @@ impl Society {
         self.reserves(c,towns,&mut v.ports,habitats,t);
         self.post_work(seed,&mut v.ports);
         self.post_bills(seed,&v.ports,towns);
+        self.envoys(seed,&v.ports);
     }
     pub(super) fn valid(&self, c: &Villages, g: &Game) -> bool {
         self.born >= c.born
@@ -436,6 +442,7 @@ impl Society {
             && self.memorial.valid(c.residents.len(),self.era.day,g.schema)
             && self.valid_people(c, g.tick)
             && self.valid_circle(c,g.schema)
+            && self.missions.valid(&self.era,g.schema)
             && self.questions.valid(self.era.day,self.memorial.count+c.residents.len() as u32,g.schema,&self.circle)
             && self.valid_shops(c,g.schema)
             && self.valid_reserves(g.schema)
@@ -668,6 +675,14 @@ impl Voyage {
                 if ok {self.living.as_mut().unwrap().towns[port].quote(&mut self.ports[port]);}
                 ok
             }
+            Order::Negotiate{tick,serial,source} if tick==t && g.schema>=42 && source<=5 =>{
+                let donor=(source<5).then_some(source);
+                let Some(k)=s.negotiate(serial,donor,&mut self.ports,&mut self.ledger) else{return false};
+                let towns=&mut self.living.as_mut().unwrap().towns;
+                towns[k].quote(&mut self.ports[k]);
+                if let Some(h)=donor{towns[h].quote(&mut self.ports[h]);}
+                true
+            }
             Order::Counsel{tick,serial,choice} if tick==t && g.schema>=41 =>s.questions.reply(s.era.day,serial,choice),
             Order::Suggest {tick,number,task} if tick==t=>s.suggest(number,task),
             Order::Restructure { tick, firm } if tick == t => {
@@ -682,7 +697,11 @@ impl Voyage {
             Order::Vote{tick,serial,choice} if tick==t && g.schema>=34 =>
                 s.forum.vote(s.era.day,serial,choice,&mut self.ports,&mut self.ledger),
             Order::Reply{tick,serial,choice} if tick==t && g.schema>=30 =>
-                s.answer(serial,choice,&mut self.ports,&mut self.ledger),
+                {
+                    let ok=s.answer(serial,choice,&mut self.ports,&mut self.ledger);
+                    if ok {s.missions.refresh(&s.era);}
+                    ok
+                },
             Order::PublicWork{tick,serial,route} if tick==t=>s.resolve_work(serial,route,&mut self.ports,&mut self.ledger),
             Order::School { .. } | Order::Will { .. } =>
                 s.family_order(order,t,&c.residents,&mut self.ports,&mut self.ledger),
@@ -704,6 +723,7 @@ impl Voyage {
                 self.ports[rel.zone].cash += 4;
                 s.era.charters.conclude(s.era.day,pair,rel.zone,None,None);
                 rel.peace();
+                s.missions.refresh(&s.era);
                 true
             }
             Order::Strategy { tick, stance }

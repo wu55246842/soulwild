@@ -6,7 +6,7 @@ async function main(){
   const browser=await chromium.launch({channel:"msedge",headless:true,args:["--mute-audio","--disable-gpu","--renderer-process-limit=1"]});
   const page=await browser.newPage({viewport:{width,height}});
   const errors=[],shots=[];
-  const scenario=[lang,width,font].join("-");
+  const scenario=[lang,width+"x"+height,font].join("-");
   page.setDefaultTimeout(9000);
   page.on("pageerror",e=>errors.push(e.message));
   const loc=s=>page.locator(s);
@@ -25,7 +25,7 @@ async function main(){
   };
   try{
     await page.addInitScript(([l,f])=>{localStorage.setItem("sw.lang",l);localStorage.setItem("sw.font",f)},[lang,font]);
-    await page.goto("http://127.0.0.1:4393/");
+    await page.goto([720,1080].includes(height)?"http://127.0.0.1:4396/":"http://127.0.0.1:4393/");
     await loc("#dock .primary").click();
     await loc(".titlePlay").last().waitFor();
     assert.equal(await page.evaluate(()=>getComputedStyle(document.body).getPropertyValue("--reading").trim()),["14px","17.5px","21px"][+font]);

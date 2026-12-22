@@ -7885,9 +7885,80 @@ function neighborhoodPage(s,box,action,view,duties,reasons,line){
   }
 }
 
+const envoyBook=[
+  ["白旗炊烟","Smoke under White Flags","开战第一天，渡口两端都在等晚饭。","On the first day of war, both banks wait for supper.","分送行粮","Share field rations","开救护灶","Open a relief kitchen"],
+  ["浮桥缺板","A Gap in the Pontoon","战事第二天，撤离的木匠拆掉了桥心。","On the second day the carpenters have lifted the middle span.","铺回桥面","Replace the decking","雇摆渡人","Hire ferrymen"],
+  ["逆风绷带","Bandages against the Wind","战事第三天，伤员的船挂起一面血色帆。","On the third day a boat of wounded raises a bloodied sail.","补药篓","Refill medicine baskets","设包扎点","Set up a dressing station"],
+  ["熄烽前一刻","Before the Last Beacon","最后一日，双方守卫约好凭铜牌放行。","On the final day the guards will honor matching bronze tokens.","铸通行牌","Cast safe passes","请中立见证人","Bring neutral witnesses"],
+  ["归航的门楣","Lintels for Homecoming","刚停战，归来的船户认不出烧毁的家门。","Returning families barely recognize their doorways in the ash.","补门梁","Replace the lintels","请人标门牌","Pay for house numbers"],
+  ["药箱换岗","Change of Watch","休战期间仍有人候诊，随军医师即将离港。","The field doctors are leaving with patients still in line.","留下草药","Leave a dispensary stock","留聘军医","Retain the medics"],
+  ["封存的饭盒","Lunch Tins under Seal","休战余下不到四天，哨所要交还最后一批饭盒。","With fewer than four days of truce, the watch must return its tins.","装满再还","Fill the tins first","请医师查验","Pay for a health check"],
+  ["界碑上的姓氏","Names on the Boundary","休战港已有领主，家属想在界碑旁刻下失踪者姓名。","Families in a governed port want a record of the missing by the border stone.","立铜铭牌","Set a bronze plaque","雇书记造册","Hire a registrar"],
+  ["潮窗重开","A Tide Window Reopens","休战航道可以行船，头班客轮却没有餐食。","The channel is open during the truce but the first ferry has no meals.","供船餐","Provision the ferry","包下沿岸小馆","Book a quayside inn"],
+  ["秤砣之争","The Disputed Weight","关系已跌到负二或更低，两地商人各带一套秤砣。","At standing −2 or worse, the traders bring rival sets of weights.","浇铸公秤","Cast a common weight","请行家复核","Commission a weighmaster"],
+  ["栈道的裂口","A Split in the Catwalk","木材不足十一份，双方都说该由对岸修栈道。","With fewer than eleven timber units, each bank blames the other for the walk.","补运木料","Supply planks","雇绳桥工","Hire rope riggers"],
+  ["被扣的药笺","Prescriptions Impounded","港口还有病人，边吏却看不懂对岸的药笺。","Patients are waiting while guards puzzle over foreign prescriptions.","补齐药方","Supply missing remedies","派双语医师","Send bilingual doctors"],
+  ["一席之隔","One Empty Seat","关系只差一点便能和缓，双方都不肯先落座。","A single point divides the parties. Neither wants to sit first.","同分桌粮","Split the table rations","设和解茶席","Host a tea circle"],
+  ["重盖印的地图","A Map Sealed Twice","紧张局势下，领主和船家各拿一幅不同的海图。","Skippers contest the territorial seal on their charts.","铸对印","Cast matching seals","雇测绘员","Hire a surveyor"],
+  ["先让谁靠岸","Who Berths First","航道仍通，客船与货船为了泊位吵到天亮。","With the route open, crews argue until dawn over the first berth.","搭临时木台","Build a landing stage","请护送员分流","Hire landing escorts"],
+  ["生客的碗","Bowls for Strangers","双方尚未结盟。港口厨师想给初访者留一张桌。","Before an alliance forms, the cooks reserve a table for strangers.","备见面礼粮","Offer welcome provisions","开旅人歇脚处","Open a rest house"],
+  ["借一根桅杆","A Mast to Lend","木材少于十一份，渔家想凑一根备用桅杆。","Below eleven timber units, fishers want a shared spare mast.","调直木","Supply straight timber","付修补费","Pay for a splice"],
+  ["诊室的第二扇门","A Second Clinic Door","和平时期仍有病人排队，邻港的听诊员愿来支援。","In peacetime, a queue draws volunteers from a neighboring clinic.","填药柜","Stock the cabinets","增开诊室","Open a second ward"],
+  ["失声的雾钟","A Silent Fog Bell","铜矿少于九份，雾钟的裂纹一直没人补。","With fewer than nine ore units the fog bell still has a crack.","送铜补钟","Send copper for repairs","雇守雾人","Hire a fog watch"],
+  ["领港的新旗杆","The Harbor Standard","领港的旗杆歪向海面，访客看不清旗号。","A territorial flag leans so far seaward that guests cannot read it.","立新杆","Raise a new pole","聘旗语手","Hire a signaler"],
+  ["谷仓里的回声","Echoes in the Granary","口粮低于十八份，两地厨师想轮流煮粥。","Below eighteen food units, cooks propose taking turns at the pot.","拨粮入仓","Replenish the granary","代付粥钱","Fund the soup line"],
+  ["盟友的药圃","The Allies’ Physic Garden","盟约双方的医师交换药圃名册，发现品种互补。","Allied healers compare gardens and spot gaps in each collection.","交换药苗","Share cuttings","开联合义诊","Fund joint consultations"],
+  ["两枚同心章","Twin Medals","关系达到七点，两地学徒要为老师合铸纪念章。","At seven standing, apprentices plan a medal for their teachers.","提供铸料","Supply casting ore","赞助授章礼","Sponsor the ceremony"],
+  ["顺流大桌饭","A Table down the Tide","航线畅通，水手邀两岸的守港人共进晚餐。","An open channel brings both harbor watches to a sailors’ dinner.","供整桌食材","Provision the feast","办休养宴","Host a recovery supper"]
+];
+function envoyDetails(i){
+  const [z,e,zh,eng,a,b,c,d]=envoyBook[i],rules=game.villageInfo.envoys;
+  const [state,signal,n,qty,fee,ship,local,care]=rules.terms[i];
+  const phase=[L("交战","War"),L("休战","Truce"),L("紧张","Tension"),L("和平与结盟","Peace and alliance")][state];
+  const cargo=lifeGoods()[n]+" × "+qty,price=fee+L(" 公账金"," shared gold");
+  const options=[L(a,b)+" · "+cargo,L(c,d)+" · "+price];
+  const gain=[ship,local];
+  const terms=options.map((x,j)=>x+L(" · 关系 +"," · Standing +")+gain[j]+L(" · 民心 +"," · Trust +")+(j+1)+(j&&care?L(" · 最多救治 "," · Treat up to ")+care:""));
+  return {title:L(z,e),body:L(zh,eng),phase,state,n,fee,qty,care,cargo,price,gain,terms,options};
+}
+function envoyPage(v,s,box,action,view,parties,line){
+  const b=s.missions,rules=game.villageInfo.envoys;
+  const offers=b?.active.filter(Boolean)||[];
+  const heading=o=>parties[o.pair]+" × "+parties[(o.pair+1)%3]+" · "+harborName(o.zone);
+  box.append(btn("← "+L("势力外交","Diplomacy"),()=>view(5),"backDiplomacy"),
+    node("h3",L("双边使团","Bilateral missions")+" · "+offers.length),
+    line(L("仅管理权限可执行。议题按发布时的局势选定，关系阶段或受援港改变即撤回。交战议题当日有效，其余最多两天。","Manage authority required. Topics follow conditions at posting and lapse when the phase or receiving port changes. Wartime offers last one day, others up to two.")),
+    line(L("关系上限 8，民心增至 100 为止。战时关系升至 −2 或更高可立即停战，关系重置为 1，休战八天。","Standing caps at 8 and trust gains stop at 100. Reach −2 in war to end it at standing 1 with an eight-day truce.")));
+  if(!offers.length)box.append(line(L("各方每五日轮流递交。开战后每天及停战首日加议。","Each pair checks every five days, every day at war and on the first dawn of a truce.")));
+  for(const o of offers){
+    const d=envoyDetails(o.topic),h=rules.sources[o.pair],p=v.ports[o.zone],r=s.era.relations[o.pair];
+    const deadline=o.day+(d.state?2:1);
+    const card=div("socPanel envoyCard",line(heading(o),d.phase,L("清晨到期 D","Due at dawn D")+deadline),
+      node("strong",d.title),node("p",d.body),line(L("关系 ","Standing ")+r.standing,L("民心 ","Trust ")+p.trust,L("候诊 ","Waiting ")+p.patients,lifeGoods()[d.n]+" × "+p.stock[d.n]));
+    for(let j=0;j<2;j++){
+      const from=j?L("公账余额 ","Shared balance ")+v.ledger.gold:h==null?L("需双方通航且供港有余量","Both routes and a surplus required"):harborName(h)+" · "+v.ports[h].stock[d.n]+" → "+(v.ports[h].stock[d.n]-d.qty);
+      const moved=Math.min(8,r.standing+d.gain[j]),peace=r.war&&moved>=-2;
+      const terms=d.options[j]+" · "+from;
+      const summary=L("关系 ","Standing ")+r.standing+" → "+(peace?L("1 · 立即停战","1 · End war"):moved)+L(" · 民心 +"," · Trust +")+Math.max(0,Math.min(100-p.trust,j+1))+(j&&d.care?L(" · 救治 "," · Treat ")+Math.min(p.patients,d.care):"");
+      const unavailable=j?(v.ledger.gold<d.fee||p.cash>=1000000-d.fee):h==null;
+      card.append(action(terms+"\n"+summary,"sendEnvoy",{kind:"negotiate",serial:o.id,source:j?5:h},
+        [heading(o),d.title,terms,summary,L("立即执行？","Proceed now?")].join("\n"),unavailable));
+    }
+    card.append(line(L("供港至少留存 ","Donor must keep ")+lifeGoods()[d.n]+" × "+rules.floor[d.n]));
+    box.append(card);
+  }
+  box.append(node("h3",L("使团回执","Mission receipts")),line(L("已撤回或过期 ","Withdrawn or expired ")+(b?.lapsed||0)));
+  for(const a of [...(b?.recent||[])].reverse()){
+    const o=a.offer,d=envoyDetails(o.topic),j=+(a.source==null);
+    box.append(div("socPanel envoyCard envoyReceipt",line("D"+a.day,heading(o)),node("strong",d.title),
+      line(j?d.options[j]:harborName(a.source)+" → "+d.options[j],L("关系 ","Standing ")+a.before+" → "+a.after,
+        L("民心 +","Trust +")+a.trust,L("救治 ","Treated ")+a.treated),
+      ...(a.peace?[node("b",L("达成八日休战","Eight-day truce agreed"))]:[])));
+  }
+}
 function islandCouncil(v){
   const c=v.living.villages,s=c.society;
-  if(islandView.id!==v.id||!s||!(islandView.section===2&&islandView.number!=null)&&islandView.index>=(s?[5,s.heroes.length,c.residents.length,5,1,1,s.heroes.length,1,1,s.memorial?1:0,5,5,1,s.heroes.length,5,1,1,5,5,1][islandView.section]:1))islandView={id:v.id,section:0,index:0};
+  if(islandView.id!==v.id||!s||!(islandView.section===2&&islandView.number!=null)&&islandView.index>=(s?[5,s.heroes.length,c.residents.length,5,1,1,s.heroes.length,1,1,s.memorial?1:0,5,5,1,s.heroes.length,5,1,1,5,5,1,1][islandView.section]:1))islandView={id:v.id,section:0,index:0};
   if(islandView.section===2&&islandView.number!=null){
     const number=islandView.number;
     const next=s.memorial?s.memorial.ids.indexOf(number):number;
@@ -8167,6 +8238,7 @@ function islandCouncil(v){
     }
     box.append(card);
   }else if(section===5){
+    box.append(btn(L("双边使团","Bilateral missions")+" · "+(s.missions?.active.filter(Boolean).length||0)+" ↗",()=>view(20),"openEnvoys"));
     box.append(node("h3",L("海域势力","Coastal influence")),
       line(L("控制港口的势力为当地商会争取竞标优势。战时消耗铜矿，出港货船延迟 72 步。","Territorial control favors an affiliated bidder. War consumes ore and delays outbound freight by 72 ticks.")),
       div("eraTerritory",...era.control.map((group,k)=>btn(harborName(k)+" · "+(group==null?L("自治","Local"):parties[group]),()=>view(3,k),"eraFlag"))));
@@ -8377,6 +8449,8 @@ function islandCouncil(v){
     const choices=plans.map((_,n)=>n).filter(n=>Math.floor(n/6)===group&&!local.some(b=>b.craft===n));
     box.append(div("craftGrid shopPlans",...choices.map(card)));
     box.append(btn(L("返回商会与产业","Back to trade"),()=>view(0,k),"backTrade"));
+  }else if(section===20){
+    envoyPage(v,s,box,action,view,parties,line);
   }else if(section===19){
     neighborhoodPage(s,box,action,view,duties,reasons,line);
   }else if(section===10){
@@ -9975,7 +10049,7 @@ const eventHints=[
     ["已装过箱且仍有存货","At least one crate packed and still holding cargo"]
   ]
 ];
-const eventGroups=()=>[L("全部","All"),L("委托","Requests"),L("港口来信","Letters"),L("公议","Assembly"),L("商站","Posts"),L("灾情","Hazards"),L("回访","Finds"),L("货单","Freight"),L("邻里","Neighbors")];
+const eventGroups=()=>[L("全部","All"),L("委托","Requests"),L("港口来信","Letters"),L("公议","Assembly"),L("商站","Posts"),L("灾情","Hazards"),L("回访","Finds"),L("货单","Freight"),L("邻里","Neighbors"),L("使团","Missions")];
 function eventRows(v){
   const s=v.living?.villages?.society;
   if(!s)return [];
@@ -10033,6 +10107,11 @@ function eventRows(v){
     const q=s.questions?.open,d=neighborhoodQuestion(i);
     const when=q?.topic!==i?"":q.answer?wait(q.home,q.answer[1]+3):deadline(q.home,q.day+3);
     add(8,i,d.title,L("六日互助日记 · ","Six-day journal · ")+d.why,d.body+" · "+d.choices.join(" / ")+L(" · 提问 "," · Asked ")+(s.questions?.offered[i]||0),when,section(19));
+  });
+  if(game.villageInfo.envoys)envoyBook.forEach((_,i)=>{
+    const d=envoyDetails(i),pending=s.missions?.active.filter(o=>o?.topic===i)||[];
+    const when=pending.map(o=>deadline(o.zone,o.day+(d.state?2:1))).join(" / ");
+    add(9,i,d.title,d.phase+" · "+d.body,d.terms.join(" / ")+L(" · 发布 "," · Posted ")+(s.missions?.offered[i]||0),when,section(20));
   });
   return rows;
 }

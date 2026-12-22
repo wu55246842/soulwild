@@ -59,7 +59,7 @@ with tempfile.TemporaryDirectory(prefix="sw-trophy-") as tmp:
             store=people(final)["stores"][0]
             assert 0<store["made"]<=4 and store["revision"]==5 and store["mode"]==0
             assert not final["cloud"]["stats"]["calls"]
-        assert json.loads(save.read_bytes())["schema"]==41
+        assert json.loads(save.read_bytes())["schema"]==42
         with engine(exe,tmp,env) as call:
             call("Load",slot=1,backup=0)
             assert final["voyage"]==call()["voyage"]

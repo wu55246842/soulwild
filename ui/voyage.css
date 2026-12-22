@@ -1331,3 +1331,12 @@ body[data-font="1"] #almanac,body[data-font="2"] #almanac { font-size:var(--read
 #paper .questionCard .giveCounsel{background:#1f504c;color:#fff5dc;border:1px solid #639c8b}
 #paper .questionCard .giveCounsel:is(:hover,:focus-visible):enabled{background:#ffdd98;color:#0c302d}
 #paper .questionCard .giveCounsel:disabled{opacity:.64}
+
+.envoyCard{margin:.75em 0;overflow-wrap:anywhere;scroll-margin-top:106px;border-left:4px solid #e8b765}
+.envoyCard strong{font-size:1.18em;color:#ffe3ab}
+#paper .envoyCard p{margin:.48em 0;line-height:1.55}
+#paper .sendEnvoy{display:block;width:100%;margin:.42em 0;padding:.6em;text-align:left;white-space:pre-line;line-height:1.45;background:#1c514e;color:#fff8e8;border:1px solid #71a78c}
+#paper .sendEnvoy+.sendEnvoy{background:#363f63;border-color:#9093c0}
+#paper .sendEnvoy:disabled{opacity:.62}
+#paper .sendEnvoy:is(:hover,:focus-visible):enabled{background:#ffdd98;color:#0c302d}
+.envoyReceipt{border-left-color:#73c7ae}

@@ -7,6 +7,28 @@ fn choose(g: &mut Game, policy: u32, seed: u32, day: u32) -> u32 {
     let dice = hash(seed ^ day.wrapping_mul(1039));
     let r = json!(data(g).requests);
     let mut commands = 0;
+    let missions=json!(data(g).missions);
+    for (j,o) in missions["active"].as_array().unwrap().iter().enumerate(){
+        let Some(serial)=o["id"].as_u64() else{continue};
+        let s=data(g);
+        let r=&s.era.relations[j];
+        let v=g.voyage.as_ref().unwrap();
+        let info=s.envoy_info(&v.ports);
+        let h=info["sources"][j].as_u64();
+        let n=o["topic"].as_u64().unwrap() as usize;
+        let [_,_,item,qty,fee,aid,local,slots]:[u32;8]=serde_json::from_value(info["terms"][n].clone()).unwrap();
+        let p=&v.ports[r.zone];
+        let method=if policy==1{dice.wrapping_add(j as u32)%3}else if r.war>0&&r.standing+local as i32>=-2&&local>aid{
+            1
+        }else if h.is_some()&&(r.standing<0||p.stock[item as usize]<qty*4){
+            0
+        }else if v.ledger.gold>=fee+18&&(r.war>0||slots>0&&p.patients>1){
+            1
+        }else{continue};
+        if method==2||method==0&&h.is_none(){continue}
+        let source=if method==1{5}else{h.unwrap() as usize};
+        commands+=u32::from(order(g,Order::Negotiate{tick,serial:serial as u32,source}));
+    }
     let questions=json!(data(g).questions);
     let q=&questions["open"];
     if let Some(serial)=q["serial"].as_u64().filter(|_|q["answer"].is_null()){
@@ -387,7 +409,9 @@ fn policy_matrix() {
             forum.as_object_mut().unwrap().retain(|k,_|k!="open" && k!="log");
             let mut bag=json!(s.era.quest)["satchel"].clone();
             if let Some(row)=bag.as_object_mut(){row.remove("log");}
-            let summary = json!({"questions":questions,"satchel":bag,"forum":forum,"incidents":incidents,"reserve":reserve,"pieces":pieces,"topics":topics,"fallbacks":fallbacks,"letters":mail["serial"],"funded":mail["paid"],"supplied":mail["supplied"],"lapsed":mail["expired"],"declined":mail["declined"],"carrierPay":carrier_pay,"shops":s.guild.len(),"shifts":shifts,"wages":wages,"seed":seed,"difficulty":level,"policy":(["observe","random","planner"][policy as usize]),
+            let mut missions=json!(s.missions);
+            missions.as_object_mut().unwrap().remove("recent");
+            let summary = json!({"missions":missions,"questions":questions,"satchel":bag,"forum":forum,"incidents":incidents,"reserve":reserve,"pieces":pieces,"topics":topics,"fallbacks":fallbacks,"letters":mail["serial"],"funded":mail["paid"],"supplied":mail["supplied"],"lapsed":mail["expired"],"declined":mail["declined"],"carrierPay":carrier_pay,"shops":s.guild.len(),"shifts":shifts,"wages":wages,"seed":seed,"difficulty":level,"policy":(["observe","random","planner"][policy as usize]),
                 "days":days,"restarts":restarts,"actions":actions,"peak":peak,"alive":census(&g).living_count(),"history":s.citizens.len(),"archived":s.memorial.count,
                 "hungryPortDays":food,"exposedPortDays":exposed,"deliveries":s.delivered,"bosses":s.era.quest.bosses.iter().sum::<u32>(),"defaults":defaults,
                 "posted":r["serial"],"completed":completed,"awards":v.achievements(),"maxSave":largest,
@@ -809,4 +833,130 @@ fn neighbor_dialogues(){
         assert!(forks.iter().all(|x|*x==[1,1]),"{forks:?}");
         assert!(changed.iter().all(|&n|n>0),"{changed:?}");
     }
+}
+
+#[test]
+fn envoy_branches(){
+    let long=std::env::var("SW_MATRIX").as_deref()==Ok("long");
+    let days=if long{180}else{12};
+    let mut samples=vec![json!(null);24];
+    for seed in [741,19,49283]{
+        let mut g=world(seed);
+        assert!(order(&mut g,Order::Expand{tick:0,active:true}));
+        for day in 1..=days{
+            for _ in 0..DAY{g.step()}
+            g.speed=0;
+            let tick=g.tick;
+            let s=data(&g);
+            let v=g.voyage.as_ref().unwrap();
+            let book=json!(s.missions);
+            let rules=s.envoy_info(&v.ports);
+            for (j,o) in book["active"].as_array().unwrap().iter().enumerate(){
+                let Some(h)=rules["sources"][j].as_u64().map(|n|n as usize) else{continue};
+                let topic=o["topic"].as_u64().unwrap() as usize;
+                if !samples[topic].is_null(){continue}
+                let plan:[u32;8]=serde_json::from_value(rules["terms"][topic].clone()).unwrap();
+                let [phase,_,cargo,qty,fee,shipping,cash,slots]=plan;
+                if v.ledger.gold<fee{continue}
+                let n=cargo as usize;
+                let k=o["zone"].as_u64().unwrap() as usize;
+                let r=&s.era.relations[j];
+                let serial=o["id"].as_u64().unwrap() as u32;
+                let cmd=|source|Order::Negotiate{tick,serial,source};
+                let mut bad=g.clone();
+                assert!(!order(&mut bad,cmd(6)));
+                assert!(!order(&mut bad,cmd(k)));
+                assert!(!order(&mut bad,Order::Negotiate{tick:tick-1,serial,source:h}));
+                assert!(!order(&mut bad,Order::Negotiate{tick,serial:0,source:5}));
+                if r.war>0&&v.ledger.gold>=4{
+                    let mut summit=g.clone();
+                    assert!(order(&mut summit,Order::Summit{tick,pair:j}));
+                    assert!(!order(&mut summit,cmd(h)));
+                    assert!(json!(data(&reload(&summit)).missions)["active"][j].is_null());
+                }
+                let port=&mut bad.voyage.as_mut().unwrap().ports[h];
+                port.route=false;
+                assert!(!order(&mut bad,cmd(h)));
+                let w=bad.voyage.as_mut().unwrap();
+                w.ports[h].route=true;
+                w.ports[h].stock[n]=rules["floor"][n].as_u64().unwrap() as u32+qty-1;
+                w.ledger.gold=fee-1;
+                let before=json!(bad.voyage);
+                assert!(!order(&mut bad,cmd(h)));
+                assert!(!order(&mut bad,cmd(5)));
+                assert_eq!(before,json!(bad.voyage));
+                for mode in [0,1]{
+                    let mut bad=g.clone();
+                    assert!(order(&mut bad,Order::Govern{tick,mode}));
+                    assert!(!order(&mut bad,cmd(5)));
+                }
+                let mut paths=vec![];
+                for source in [h,5]{
+                    let local=source==5;
+                    let mut branch=g.clone();
+                    assert!(order(&mut branch,cmd(source)));
+                    assert!(!order(&mut branch,cmd(h)));
+                    assert!(!order(&mut branch,cmd(5)));
+                    let after=reload(&branch);
+                    let w=after.voyage.as_ref().unwrap();
+                    let result=data(&after);
+                    let b=json!(result.missions);
+                    let receipt=&b["recent"][0];
+                    let amount=if local{0}else{qty};
+                    let price=if local{fee}else{0};
+                    let care=if local{slots.min(v.ports[k].patients)}else{0};
+                    assert_eq!(w.ledger.gold+price,v.ledger.gold);
+                    assert_eq!(w.ports[k].cash,v.ports[k].cash+price);
+                    assert_eq!(w.ports[k].stock[n],v.ports[k].stock[n]+amount);
+                    assert_eq!(w.ports[h].stock[n]+amount,v.ports[h].stock[n]);
+                    assert_eq!(w.ports[k].patients+care,v.ports[k].patients);
+                    assert_eq!(receipt["treated"],care);
+                    assert_eq!(receipt["trust"],w.ports[k].trust.abs_diff(v.ports[k].trust));
+                    assert_eq!(receipt["offer"],*o);
+                    assert!(b["active"][j].is_null());
+                    let moved=(r.standing+if local{cash}else{shipping} as i32).min(8);
+                    let peace=phase==0&&moved>=-2;
+                    let rel=&result.era.relations[j];
+                    assert_eq!(rel.standing,if peace{1}else{moved});
+                    assert_eq!(rel.truce,if peace{8}else{r.truce});
+                    assert_eq!(rel.war,if peace{0}else{r.war});
+                    assert_eq!(s.era.control,result.era.control);
+                    paths.push(receipt.clone());
+                }
+                samples[topic]=json!({"seed":seed,"day":day,"terms":plan,"paths":paths});
+            }
+        }
+        let b=json!(data(&reload(&g)).missions);
+        println!("ENVOYS {}",json!({"seed":seed,"days":days,"offered":b["offered"],"expired":b["lapsed"],"samples":samples}));
+    }
+    assert!(samples.iter().any(|x|!x.is_null()));
+    if long{
+        assert!(samples.iter().all(|x|!x.is_null()),"{:?}",samples.iter().map(|x|x.is_null()).collect::<Vec<_>>());
+        assert!(samples.iter().any(|x|x["paths"][0]["peace"]!=x["paths"][1]["peace"]));
+    }
+}
+
+#[test]
+fn envoy_repeated_orders(){
+    let mut g=world(741);
+    for _ in 0..45{
+        for _ in 0..DAY{g.step()}
+        g.speed=0;
+        let tick=g.tick;
+        let offers=json!(data(&g).missions);
+        for (j,o) in offers["active"].as_array().unwrap().iter().enumerate(){
+            if let Some(id)=o["id"].as_u64(){
+                let ports=&g.voyage.as_ref().unwrap().ports;
+                let h=data(&g).envoy_info(ports)["sources"][j].as_u64().unwrap_or(5);
+                order(&mut g,Order::Negotiate{tick,serial:id as u32,source:h as usize});
+            }
+        }
+        g=reload(&g);
+    }
+    let b=json!(data(&g).missions);
+    assert_eq!(b["recent"].as_array().unwrap().len(),12);
+    let mut raw=json!(g);
+    let b=&mut raw["voyage"]["living"]["villages"]["society"]["missions"];
+    b["recent"][0]["after"]=json!(9);
+    assert!(storage::decode(&serde_json::to_vec(&raw).unwrap()).is_err());
 }
