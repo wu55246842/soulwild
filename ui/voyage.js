@@ -1058,8 +1058,8 @@ function draw() {
       node(
         "p",
         L(
-          "旅程与沙盒分开保存。读取旧旅程将升级至格式 27。需要回退时，请先退出并备份存档目录。",
-          "Campaigns and sandbox saves are separate. Loading older voyages upgrades them to format 27. Exit and back up your save folder first if you need to roll back.",
+          "旅程与沙盒分开保存。旧旅程会升级至格式 "+game.saveFormat+"。如需回退，请在首次读取前退出游戏并备份存档目录。",
+          "Campaigns and sandbox saves are separate. Older voyages upgrade to format "+game.saveFormat+". To keep a rollback copy, quit and back up your saves before loading.",
         ),
       ),
     );
@@ -1466,6 +1466,9 @@ function setup(slot) {
       status.textContent=L("预览暂不可用。仍可登船。","Preview unavailable. You can still embark.");
     }
   }
+  const rules=node("small","");
+  rules.className="startRules";
+  rules.role="status";
   function schedule(){
     clearTimeout(waiting);
     const key=++revision, d=draft(), err=validate(d);
@@ -1476,6 +1479,13 @@ function setup(slot) {
         d.society?L("群岛自治","Island society"):d.villages?L("村庄","Villages"):d.livelihoods?L("商队","Caravans"):d.expeditions?L("完整旅程","Full voyage"):L("简短剧情","Short story"),
         d.auto?L("自动决定","Automatic"):L("亲自决定","Guided"),d.delegate_letters?L("授权处理私信","Letters delegated"):L("本人处理私信","Personal letters")].join(" · ");
     }
+    const notes=[d.expeditions?L("完整旅程包括调查、救援、个人心愿和五岛值守。","Includes surveys, rescues, personal quests and island watch."):L("简短旅程只保留主线来信。","Only story letters are included.")];
+    if(d.society)notes.push(L("群岛自治开放 12 位旅人、家庭和产业。","Island society adds 12 travelers, families and industry."));
+    else if(d.villages)notes.push(L("可管理商队、居民与村庄建设。","Manage convoys, residents and village construction."));
+    if(d.expeditions&&d.auto)notes.push(d.delegate_letters?
+      L("已授权旅人签约、动用公款雇人、延期和派单。","Travelers may pledge, hire with shared gold, extend deadlines and dispatch orders."):
+      L("私信仍由你处理，旅人不会替你花公款雇人。","You handle letters. Travelers cannot hire with shared gold on your behalf."));
+    rules.textContent=notes.join(en?" ":"");
     embark.disabled=!!err || busy;
     status.textContent=err||L("正在规划首站…","Planning first stops…");
     if(!err)waiting=setTimeout(()=>preview(key,d),240);
@@ -1511,8 +1521,8 @@ function setup(slot) {
       [
         L("简短 · 主线来信", "Short · story letters"),
         L(
-          "完整 · 调查、救援、心愿与五岛值守",
-          "Full · surveys, rescues, quests & island watch",
+          "完整 · 群岛探索",
+          "Full · island adventures",
         ),
       ],
       +expeditions,
@@ -1532,7 +1542,7 @@ function setup(slot) {
       L("决定方式", "Decisions"),
       [
         L("主动 · 等我确认", "Guided · wait for me"),
-        L("旁观 · 旅人自动决定", "Watch · automatic decisions"),
+        L("旁观 · 旅人自动决定", "Watch · automatic"),
       ],
       +spectate,
       n=>{spectate=!!n;showOptions();changedWorld();},
@@ -1542,8 +1552,8 @@ function setup(slot) {
       [
         L("由我答复", "I will reply"),
         L(
-          "旅人可签约、花公款雇人、延期和派单",
-          "Allow pledges, hires with shared gold, extensions and dispatches",
+          "授权旅人使用公款",
+          "Delegate and allow shared spending",
         ),
       ],
       +delegateLetters,
@@ -1551,7 +1561,7 @@ function setup(slot) {
     ),
     field(L("完整旅程 · 调查方针","Full voyage · survey priority"),surveyPolicies(),surveyPriority,
       n=>{surveyPriority=n;changedWorld();}),
-    field(L("完整旅程 · 生计","Full voyage · Livelihoods"),[L("沿用原有经济","Classic economy"),L("商铺与商队","Shops and convoys"),L("商队、居民与村庄建设","Convoys, residents and village building"),L("群岛自治 · 12 位旅人、家庭与产业","Island society · 12 travelers, families and industry")],3,n=>{livelihoods=n>0;villages=n>=2;society=n===3;changedWorld();}),
+    field(L("完整旅程 · 生计","Full voyage · Livelihoods"),[L("沿用原有经济","Classic economy"),L("商铺与商队","Shops and convoys"),L("商队与村庄","Convoys and villages"),L("群岛自治","Island society")],3,n=>{livelihoods=n>0;villages=n>=2;society=n===3;changedWorld();}),
   );
   function showOptions(){
     options.children[3].hidden=!expeditions || !spectate;
@@ -1594,7 +1604,7 @@ function setup(slot) {
     div("titleActions",randomSeed,review,btn(L("返回存档","Back to saves"),()=>showDeck(4),"backToSlots")),
     node("h3",L("雾里的约定","Promises in the Mist")),explanation,choices,
     div("crewGrid",details,div("crewRoute",div("crewSeed",seedLabel,retry),chart,plan,conflict,compare,status)),
-    options,div("actions",embark,node("small",L("确认后才创建存档。外观留在本机。","Only Embark creates a save. Appearance stays on this device."))));
+    options,rules,div("actions",embark,node("small",L("确认后才创建存档。外观留在本机。","Only Embark creates a save. Appearance stays on this device."))));
   page.append(root);
   edit();schedule();
 }
@@ -3207,6 +3217,23 @@ function councilPanel(v, c) {
   panel.append(node("small",L("展开姓名查看依据。个人同分先看性格，再按结局顺序。","Expand a name for evidence. Personal ties favor temperament, then list order.")));
   page.append(panel);
 }
+function endingProgress(v,c) {
+  if(!c||!Number.isInteger(c.routes))return;
+  const title=v.ending==null ? L("结局条件","Ending requirements") : L("做决定时的群岛","Islands at the vote");
+  const list=div("endingChecklist",node("b",title));
+  const facts=[
+    L("通航港 ","Open routes ")+c.routes+"/3 · "+L("诊所 ","Clinics ")+c.clinics+"/1",
+    (c.treaty?L("已缔约","Pact signed"):L("未缔约","No pact"))+" · "+L("受援港 ","Ports helped ")+c.helped+"/3",
+    L("无需额外条件","Always available")
+  ];
+  c.available.forEach((ok,i)=>{
+    const state=v.ending===i?L("已选择","Chosen"):ok?L("可选","Open"):L("未达成","Locked");
+    const row=div("endingProgress",node("strong",endings[i][+en]),node("span",facts[i]),node("b",state));
+    row.dataset.available=String(ok);
+    list.append(row);
+  });
+  page.append(list);
+}
 function scene(v) {
   if(game.post?.active)return postPanel(v,game.post);
   if (game.watch) return watchCard(v, game.watch);
@@ -3269,7 +3296,7 @@ function scene(v) {
         "primary",
       ),
     );
-    if (game.council) councilPanel(v,game.council);
+    if (game.council) {endingProgress(v,game.council);councilPanel(v,game.council);}
     guildPanel(v);
     seasonReport(v);
     return;
@@ -3504,7 +3531,7 @@ function scene(v) {
     return;
   }
   page.append(node("p", line[1]));
-  if(e===24 && game.council) councilPanel(v,game.council);
+  if(e===24 && game.council){councilPanel(v,game.council);endingProgress(v,game.council);}
   if(game.post)postPanel(v,game.post);
   for(const m of v.mail??[])if(m.arrived!=null&&(m.event===e||postDue(m.event)===e||postDue(m.event)+1===e))page.append(postReceipt(m));
   if(game.rounds?.row?.event===e)roundsPanel(v,game.rounds);

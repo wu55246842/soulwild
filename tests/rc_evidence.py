@@ -1,10 +1,11 @@
-"""Reconcile the eight local evidence files against the exact engine, QA drivers and source tree.
+"""Reconcile the nine local evidence files against the exact engine, QA drivers and source tree.
 Does not sign, authorize release, launch a game, access user profiles or use online services.
 """
 import hashlib,json,subprocess,sys
 from package_audit import root,version,save_format,audit
 from upgrade_desktop import BASELINES,PATCH_30,PATCH_40
 from story_options import audit as check_options
+from rc_screen import validate as check_screen
 if not __debug__:raise RuntimeError("Enable assertions")
 def digest(name):return hashlib.sha256((root/"tests"/name).read_bytes()).hexdigest()
 def read(kind):
@@ -37,6 +38,7 @@ def verify():
     assert i["primaryUnchanged"] and i["temporaryWriteRejected"] and i["herbsAdded"]==4 and i["calls"]==0
     r=story["rollback"]
     assert r["attempts"]==3 and r["after"]==[3,3,2] and r["recovered"] and r["replayRejected"] and r["beforeGold"]-r["afterGold"]==5
+    check_screen(read("screen"),h,package["zipSha256"])
     budget=read("budget")
     assert budget["engine"]==h and budget["archive"]==package["zipSha256"]
     assert budget["script"]==digest("rc_budget.py") and budget["version"]==version and budget["saveFormat"]==save_format

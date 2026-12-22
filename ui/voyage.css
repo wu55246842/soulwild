@@ -930,6 +930,8 @@ body.contrast #paper :is(.dockVoice,.wordReceipt,.dockChoice) :is(small,b,strong
 #paper .crewConflict:not(:empty) { margin:8px 0; color:#ffcd89; }
 .crewOptions { margin-top:12px; border-top:1px solid #3d645e; padding-top:12px; gap:4px 12px; }
 .crewOptions label:nth-child(4) { grid-column:1/-1; }
+#paper .startRules {margin:.5em 0 .85em;padding:.65em .85em;border-left:3px solid #82d1b2;background:#193b39}
+@media(max-width:760px){.crewOptions {grid-template-columns:minmax(0,1fr)}}
 .departure .primary { min-width:115px; }
 @media(max-width:690px) {
   .crewGrid,.crewOptions { grid-template-columns:minmax(0,1fr); }
@@ -1314,3 +1316,10 @@ body[data-font="1"] #almanac,body[data-font="2"] #almanac { font-size:var(--read
 .billCard.activeBill {border-color:#eece8c;background:#1a4642}
 .billCard .billSupply:enabled {background:#286e58;color:#fff4da}
 .billCard .socTabs {grid-template-columns:repeat(auto-fit,minmax(min(100%,156px),1fr))}
+
+.endingChecklist{display:grid;gap:.38em;margin:1em 0;padding:.85em;color:#f4e6c8;background:#112e37;border:1px solid #527578;border-radius:10px;font-size:var(--reading);line-height:1.45}
+.endingProgress{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.6fr) auto;align-items:center;gap:.65em;padding:.48em 0;border-top:1px solid #36535a;overflow-wrap:anywhere}
+.endingProgress span{color:#d3e2df}
+.endingProgress b{color:#ffbf90}
+.endingProgress[data-available="true"] b{color:#95e5be}
+@media(max-width:720px){.endingProgress{grid-template-columns:1fr auto}.endingProgress span{grid-row:2;grid-column:1/-1}}

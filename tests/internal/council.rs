@@ -90,6 +90,7 @@ fn free_choice_legacy_and_frozen_review() {
     let c = read(&g);
     let mut v = g.voyage.take().unwrap();
     v.auto = false;
+    assert_eq!(c.available, [0, 1, 2].map(|i| v.allowed(i, &g)));
     let chosen = (0..3).find(|&i| i != c.pick && v.allowed(i, &g)).unwrap();
     assert!(v.resolve(&mut g, v.revision, chosen, "my-choice".into()));
     assert_eq!(v.ending, Some(chosen));
@@ -121,6 +122,10 @@ fn locked_endings_and_personal_bans_are_respected() {
     }
     let c = v.council(&g).unwrap();
     assert_eq!(c.available, [false, false, true]);
+    assert_eq!(c.routes, 0);
+    assert!(!c.treaty);
+    assert_eq!(c.helped as usize, v.helped_ports());
+    assert_eq!(c.clinics as usize, v.ports.iter().filter(|p| p.clinic).count());
     assert!(c.voices.iter().all(|x| x.choice == Some(2)));
     g.agents[0].persona.soul.push_str("，绝不探险");
     let declined = v.council(&g).unwrap();

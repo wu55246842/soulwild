@@ -24,6 +24,10 @@ pub struct Council {
     pub voices: [Voice; 3],
     pub pick: u8,
     pub available: [bool; 3],
+    pub routes: u8,
+    pub clinics: u8,
+    pub helped: u8,
+    pub treaty: bool,
     pub split: bool,
     pub queue: u32,
 }
@@ -183,6 +187,10 @@ impl Snapshot {
             pick: majority.map(|n| n as u8).or(first).unwrap_or(2),
             split: majority.is_none() && votes.iter().sum::<u8>() > 1,
             available: self.available(),
+            routes: self.routes,
+            clinics: self.clinics,
+            helped: self.helped,
+            treaty: self.treaty,
             queue: self.queue,
         }
     }

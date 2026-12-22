@@ -47,7 +47,7 @@ mark{background:#ffe08b}#results{max-width:1050px;padding-top:20px}#results a{di
 <p><button id="print">打印全册 / 另存 PDF</button></p></aside>
 <main><div id="results" hidden></div><article id="home"><div class="meta">SOULWILD　/　00　·　0.1.0 → 1.0</div><h1>灵野 · 风栖群岛 | Soulwild</h1>
 <p><a href="#ch54">1.0 RC 十三阶段计划与验收记录</a>　开发中。新旅程存档格式 40。</p>
-<p><strong>0.26.1 试玩版</strong>　按 G 打开<a href="#ch66">事件手册</a>，搜索 131 类事件的条件和期限。完整图鉴含 204 件物品。<a href="#ch68">商船货单</a>介绍搭船运送的 25 种货物、撤单和回执。<a href="#ch67">地标回访</a>介绍 21 处线索与返港货物。<a href="#ch65">工坊工具</a>说明 24 种工具的费用、效果与耐久。<a href="#ch64">岛上消息</a>收录七岛的 28 个事件和 56 条方案。按 O 查看<a href="#ch63">外岛常驻商站</a>。按 G 打开<a href="#ch62">物品图鉴</a>，查询库存、来源和用途。<a href="#ch61">远征补给包</a>收录 30 种单次战斗用品。<a href="#ch60">岛民公议</a>收录 24 项地方议题和 48 条三日方案。<a href="#ch59">港口预警</a>介绍结局后的自然灾害、战区封锁和救灾记录。<a href="#ch58">城镇储备</a>介绍 32 种设施和备品、生产保留量、自动发放与余援入库。<a href="#ch57">战利品工坊</a>介绍五种遗迹材料、25 件装备、换装与战术。<a href="#ch56">港口来信</a>介绍 16 封来信的触发条件、选择、两天后的回信与结算。新版本请先备份存档。</p>
+<p><strong>0.26.2 试玩版</strong>　按 G 打开<a href="#ch66">事件手册</a>，搜索 131 类事件的条件和期限。完整图鉴含 204 件物品。<a href="#ch68">商船货单</a>介绍搭船运送的 25 种货物、撤单和回执。<a href="#ch67">地标回访</a>介绍 21 处线索与返港货物。<a href="#ch65">工坊工具</a>说明 24 种工具的费用、效果与耐久。<a href="#ch64">岛上消息</a>收录七岛的 28 个事件和 56 条方案。按 O 查看<a href="#ch63">外岛常驻商站</a>。按 G 打开<a href="#ch62">物品图鉴</a>，查询库存、来源和用途。<a href="#ch61">远征补给包</a>收录 30 种单次战斗用品。<a href="#ch60">岛民公议</a>收录 24 项地方议题和 48 条三日方案。<a href="#ch59">港口预警</a>介绍结局后的自然灾害、战区封锁和救灾记录。<a href="#ch58">城镇储备</a>介绍 32 种设施和备品、生产保留量、自动发放与余援入库。<a href="#ch57">战利品工坊</a>介绍五种遗迹材料、25 件装备、换装与战术。<a href="#ch56">港口来信</a>介绍 16 封来信的触发条件、选择、两天后的回信与结算。新版本请先备份存档。</p>
 <p><strong>0.15.1 试玩版</strong>　<a href="#ch55">专职工坊</a>介绍 24 种岗位与建筑、轮班、薪酬和停工排查。首次游玩请先备份旧档。</p>
 <p><strong>0.14.0 试玩版</strong>　<a href="#ch53">外岛航图与旅人美术</a>介绍七条航线、21 处地标、稀有材料和装备。进入完整旅程后按 O。升级前请备份存档。</p>
 <p><strong>0.11.0 试玩版</strong>　<a href="#ch52">航行指南、五港供需与 Steam 本地集成</a>汇总本轮五项改动、长期对照、单次实测费用和平台验收边界。</p>
@@ -2474,14 +2474,16 @@ cargo test --release --offline --locked real_model -- --ignored
 </ol>
 <p>缺陷按严重度分级。P0 为丢档、密钥泄露、失控扣费、无法启动等，立即阻断候选版。P1 为卡主线、重复结算、关键选择与反馈矛盾等，修复复测前不放行。P2 为有绕行的非关键功能异常，P3 为轻微表现问题。每个问题附版本、最小步骤、预期、实际与复测结果。</p><footer><a href="#ch13">← 13　行为观测、费用与持续优化</a><a href="#ch15">15　Windows 桌面交付与发行验收 →</a></footer></article>
 <article id="ch15"><div class="meta">SOULWILD　/　15　·　0.1.0 → 1.0</div><h1>15　Windows 桌面交付与发行验收</h1>
-<p><strong>当前内部包 0.26.1-playtest，存档格式 40。</strong> 见<a href="#ch54">十三阶段记录</a>。当前仍缺少商业放行证据。本章早期版本的数据为当时的复核记录。</p>
+<p><strong>当前内部包 0.26.2-playtest，存档格式 40。</strong> 见<a href="#ch54">十三阶段记录</a>。当前仍缺少商业放行证据。本章早期版本的数据为当时的复核记录。</p>
 <p><strong>历史包 0.10.0-preview.5。</strong> 见<a href="#ch46">五港药船</a>。旅程存档升级为格式 16，升级前备份。未达到商业放行条件。上版 0.10.0-preview.4 见<a href="#ch45">岛间会诊</a>。</p>
 <p><strong>历史包 0.8.9。</strong> <a href="#ch37">核验记录</a>涵盖格式 15、四分支、空白现场表、旧版回退和季末港务。放行检查结果见 qa/review-089.json。R07、R11 保持未通过。<a href="#ch34">两起重启</a>的中断记录不能相加。当前仅提供独立解压版，禁止将旧版管理器用作本版升级器。</p>
 <p><strong>待验证。</strong> 面向未来 Steam 商业发行的内部工程门槛。此页不代表平台已批准、已上架或已完成合规审查。实际提交时须另外核对当时的平台资料与项目授权。本文不涉及定价和运营。</p>
-<p>0.26.1 的 R02、R03 和部分 R05 演练见 <code>qa/rc261-story.json</code>，另有 <code>qa/rc261-offline.json</code> 的连接抽样和 <code>qa/rc261-buildings.json</code> 的建造记录。历史对照见<a href="#ch35">0.8.7 R2 交付包复核</a>。</p>
+<p>0.26.2 的 R02、R03 和部分 R05 演练见 <code>qa/rc262-story.json</code>，另有 <code>qa/rc262-offline.json</code> 的连接抽样和 <code>qa/rc262-buildings.json</code> 的建造记录。历史对照见<a href="#ch35">0.8.7 R2 交付包复核</a>。</p>
 <h2>复核本地证据</h2>
-<p>在本地保留匹配的源代码、Rust 编译日志、目标程序、解压目录、ZIP 和发行测试环境。运行 <code>python -B tests/rc_evidence.py</code> 核对八份记录与本机构建的一致性，含<a href="#ch66">事件手册</a>里的分类与触发统计。检查不会重新运行所有游戏流程或批准发行。</p>
-<p>重测时先运行发行配置的长局矩阵并保存分段性能结果，再运行 <code>python -B tests/matrix_report.py --record</code> 和 <code>python -B tests/event_inventory.py --record</code>。完成本地试玩包组装后，依次运行 <code>tests/package_audit.py</code>、<code>tests/rc_windows.py</code>、<code>tests/rc_story.py</code>、<code>tests/buildings_live.py</code>、<code>tests/rc_offline.py</code>、<code>tests/rc_budget.py</code>，各使用 <code>python -B</code> 和 <code>--record</code> 参数。每次记录替换当前版本对应的证据，应在测试副本中操作，保留历史版本。Windows 升级测试还需要本机各旧版 ZIP。模拟 Steam 测试全程不得使用真实账号或上传凭据。</p>
+<p>在本地保留匹配的源代码、Rust 编译日志、目标程序、解压目录、ZIP 和发行测试环境。运行 <code>python -B tests/rc_evidence.py</code> 核对九份记录与本机构建的一致性，含<a href="#ch66">事件手册</a>里的分类与触发统计。检查不会重新运行所有游戏流程或批准发行。</p>
+<p>重测时先运行发行配置的长局矩阵并保存分段性能结果，再运行 <code>python -B tests/matrix_report.py --record</code> 和 <code>python -B tests/event_inventory.py --record</code>。完成本地试玩包组装后，依次运行 <code>tests/package_audit.py</code>、<code>tests/rc_windows.py</code>、<code>tests/rc_story.py</code>、<code>tests/buildings_live.py</code>、<code>tests/rc_offline.py</code>、<code>tests/rc_budget.py</code>、<code>tests/rc_screen.py</code>，各使用 <code>python -B</code> 和 <code>--record</code> 参数。每次记录替换当前版本对应的证据，应在测试副本中操作，保留历史版本。Windows 升级测试还需要本机各旧版 ZIP。模拟 Steam 测试全程不得使用真实账号或上传凭据。</p>
+<h2>浏览器通关复验</h2>
+<p><code>tests/rc_screen.py</code> 从同一份 ZIP 取 Engine.exe，每局用新的临时存档和浏览器上下文，从主菜单手动模式建档。以无头 Edge 点击 24 个主线选择、调查派遣和回报、求救与救治、值守和战斗。引擎用加速时钟，浏览器禁音。核对菜单格式和实际文件、存档中的选择、最后一幕的条件与可用按钮。两种语言分别跑 960×640 和 1280×800，在每种窗口用 100%、125%、150% 各通关一次。各语言覆盖三种结局，单局只选一个。截图保存在本机 <code>target/screen-*.png</code>。证据只记摘要，不含个人档案。该测试不覆盖真实玩家、实际显示器缩放、硬件音频或 Steam 客户端。</p>
 <h2>交付物边界</h2>
 <div class="table"><table>
 <thead>
@@ -8554,7 +8556,7 @@ python -B tests/steam_live.py dist/Soulwild-0.11.0-local.zip
 <p><strong>0.14.0 本地试玩</strong>　五港照常运作时，可以派一支勘探队逐一探访七座外岛。外岛有独立的登陆地图、物资和调查记录。回到母港后，玩家可以把带回的材料打造成三位主角的装备。</p>
 <h2>第一趟航行</h2>
 <ol>
-<li>退出游戏，先备份 <code>%LOCALAPPDATA%\Soulwild\saves</code>。当前 0.26.1 试玩包将旅程存档升级为格式 40，升级后，旧程序无法继续读取。也可以选择空槽新建完整旅程。</li>
+<li>退出游戏，先备份 <code>%LOCALAPPDATA%\Soulwild\saves</code>。当前 0.26.2 试玩包将旅程存档升级为格式 40，升级后，旧程序无法继续读取。也可以选择空槽新建完整旅程。</li>
 <li>按 <strong>O</strong> 或在航海日志点「外岛」。点「在地图上查看」可找到岛屿，点击主地图上的岛屿会重新打开航图。航行中可从<a href="#ch52">航行指南</a>查看进度。</li>
 <li>暂停后花 1 金派船去霜镜岛，点「继续时间」。如果世界正在等待你答复来信，先处理来信。勘探船随世界时间前进，抵达后会等你下令。潮窟行动期间先结束该行动。</li>
 <li>登陆后暂停。点击地图格或地标名自动寻路。建议先去 <strong>1 碎冰营地</strong> 休整，再去 <strong>3 极光镜塔</strong> 送回记录，最后到 <strong>2 回声冰峡</strong> 标记水道。每到一处要再选一次调查方式。三个地点都选免费调查即可凑齐 3 枚冰髓晶。</li>
@@ -9098,6 +9100,13 @@ python -B tests/steam_live.py dist/Soulwild-0.11.0-local.zip
 <li>用占位凭据和独立测试目录注入旧档漏记、请求中断、费用未知、接近 0.05 美元和自定义 1 次上限。每场景采样 7 次，游戏继续 3 步，新增请求均为零。没有连接供应商核账，预留金额不是供应商硬限额。</li>
 <li>发行配置 269 项通过，外部回放和本地模型两项跳过。Windows 内部包 <code>dist/Soulwild-0.26.1-playtest.zip</code> 为 70828143 字节，SHA-256 为 <code>dce13f00f7b95c8d758a971fcd3d5325d3eff9dc75bc1c0462c89a565bebf7ac</code>。八份 <code>qa/rc261-*.json</code> 一致。覆盖格式 23 至 40 共 18 个基准的三槽往返、WebView2、51 个主线选项、60 种建筑、131 类事件和 264 次模拟重载。54 次引擎连接采样只见本机。并行验收期间 595 人世界 40 次状态请求中位 22.37 ms、P95 37.27 ms，1080p 无头 Edge 的 150 帧短样本为 60 FPS。</li>
 <li>Node 26.7.0 默认设置下界面脚本输出成功后发生过一次 V8 原生崩溃。单工作线程 <code>node --v8-pool-size=1 tests/ui.cjs</code> 连续复查四次通过，尚未确定原因。实查另发现存档菜单仍提示格式 27，实际读写格式 40，计划下一补丁更正。本包仅供离线内测，未做独立设备、真人或真实平台验收。</li>
+</ul>
+<h2>0.26.2　结局进度与双语通关</h2>
+<ul>
+<li>菜单用引擎的最新存档格式替换固定的 27，核对临时目录中的真实旅程文件为格式 40。建档页的英文选项在 150% 字号曾被截短，改用短标题和可换行的说明，单独提示代办私信可能动用公款。测量六组选项文字宽度，验证授权说明随模式切换，检查预览后未创建新档。</li>
+<li>完整旅程的第 24 幕标明通航、诊所、盟约、受援港的进度。结局回顾读取当晚议事记录，后续自由生活不改写结果。旧档若未保留当晚记录，不根据现况倒推。</li>
+<li><a href="#ch15">浏览器通关复验</a>使用包内引擎和独立目录，加速时钟下用 Edge 从菜单到结局跑完简中和英语各六次。每局点击 24 项主线选择、6 次调查及回报、3 次救援、5 次值守和 2 场挑战。两种语言均见到三个结局，288 次主线选择全部与磁盘记录一致。48 张本机截图摘要见 <code>qa/rc262-screen.json</code>。浏览器静音，不算真人试玩或听测。</li>
+<li>Windows 内部包 <code>dist/Soulwild-0.26.2-playtest.zip</code> 为 70829015 字节，SHA-256 为 <code>ab7fafd99265ede8ee38b50bba19dafe5406ffc1a5aab8e1b6835136443d9efb</code>。269 项通过，外部回放和本地模型两项跳过。九份 <code>qa/rc262-*.json</code> 一致，18 个基准版本三槽往返、60 类建筑和 264 次模拟重载通过。58 次连接抽样只见本机，5 种异常费用恢复均无新增请求。并行验收期间 595 人时 40 次状态查询中位 27.48 ms、P95 43.40 ms，无头 Edge 1080p 的 150 帧样本为 60 FPS。未做独立设备和真实平台验收。</li>
 </ul><footer><a href="#ch53">← 53　外岛航图与旅人美术</a><a href="#ch55">55　专职工坊与薪酬 →</a></footer></article>
 <article id="ch55"><div class="meta">SOULWILD　/　55　·　0.1.0 → 1.0</div><h1>55　专职工坊与薪酬</h1>
 <p>进入「群岛生活」，在「群岛 → 商会与产业」选港口，打开「专职工坊」。在「世界管理」切换到管理模式，暂停时间。每港有六块永久地块，建成后可停业或复业，不能拆除。新地块与<a href="#ch49">村庄基础建筑</a>分开。每港只有一支专职施工队，须等本港上一座完工。</p>
@@ -11075,9 +11084,9 @@ python -B tests/steam_live.py dist/Soulwild-0.11.0-local.zip
 </table></div>
 <p>例如群岛 D1 的委托在 D7 清晨到期，D2 的来信在 D6 清晨到期。如果某座商站在当地 D4 收到消息，最晚在当地 D7 清晨之前处理。点击商站条目会转到对应岛屿。已有设站条件也需要等到该站满足事件要求，出现条件并不保证当日一定选中。</p>
 <h2>数量怎么核对</h2>
-<p>0.26.1 核对了 131 类动态事件。每个标题只计一次，换语言、换港口、再次发生、选不同方案均不增加数量。主线 24 个分支事件和 6 条关系故事另有验收记录。下一批内容仍按玩法与结果区分，标题唯一性只用于发现重名。</p>
+<p>0.26.2 核对了 131 类动态事件。每个标题只计一次，换语言、换港口、再次发生、选不同方案均不增加数量。主线 24 个分支事件和 6 条关系故事另有验收记录。下一批内容仍按玩法与结果区分，标题唯一性只用于发现重名。</p>
 <ul>
-<li>运行 <code>python -B tests/event_inventory.py</code> 比对本版本的中英文标题、规则表、委托需求、工作目标和模拟结果。每类都有唯一编号。检查结果保存在 <code>qa/rc261-events.json</code>，来自同一版的 <code>qa/rc261-matrix.json</code>。</li>
+<li>运行 <code>python -B tests/event_inventory.py</code> 比对本版本的中英文标题、规则表、委托需求、工作目标和模拟结果。每类都有唯一编号。检查结果保存在 <code>qa/rc262-events.json</code>，来自同一版的 <code>qa/rc262-matrix.json</code>。</li>
 <li>委托每 12 次发布会完整轮换一遍。统计只使用各局完整轮次的下界。来信、公议、灾情取九组 180 天模拟、540 天与 1800 天模拟的累计出现数。不同长度的局可能有重复的头几天。这些累计数不能当成独立样本或事件概率。</li>
 <li>货单取三个世界各 180 天的真实公布次数。两种付款方式从这些订单分别试跑，每种交付成功后停止重复验证。连续经营另记，不重复计算。</li>
 <li>回访的每一条均从真实首航分支验证一次，预置调查材料与船费，赠送测试设定仓位。此处只证明可触发，不能推断玩家选择频率。</li>

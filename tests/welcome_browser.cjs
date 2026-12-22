@@ -34,7 +34,9 @@ async function main(){
           await page.locator(".titleHarbor").waitFor();
           await check("menu");
           if(size===0)await page.screenshot({path:"target/rc-title-"+lang+"-"+width+".png"});
-          assert.match(await page.locator("#paper").innerText(),/27/);
+          const schema=await page.evaluate(()=>game.saveFormat);
+          assert.ok(Number.isInteger(schema));
+          assert.ok((await page.locator("#paper").innerText()).includes((lang==="zh"?"格式 ":"format ")+schema));
           await page.locator(".titlePlay").last().click();
           await page.locator(".startPresets").waitFor();
           const name=page.locator("#crew-name");
@@ -45,6 +47,22 @@ async function main(){
             const values=await page.locator(".crewOptions select").evaluateAll(nodes=>nodes.map(n=>Number(n.value)));
             assert.deepEqual(values.slice(0,3),settings);
             assert.equal(values[3],0);
+            const clipped=await page.locator(".crewOptions select:visible").evaluateAll(fields=>{
+              const ctx=document.createElement("canvas").getContext("2d");
+              return fields.flatMap(field=>{
+                const css=getComputedStyle(field);
+                ctx.font=css.fontSize+" "+css.fontFamily;
+                const width=field.clientWidth-parseFloat(css.paddingLeft)-parseFloat(css.paddingRight)-22;
+                return [...field.options].map(o=>o.text).filter(t=>ctx.measureText(t).width>width);
+              });
+            });
+            assert.deepEqual(clipped,[]);
+            if(n===2){
+              const rule=page.locator(".startRules"),letters=page.locator(".crewOptions select").nth(3);
+              assert.match(await rule.innerText(),/私信仍由你处理|You handle letters/);
+              await letters.selectOption("1");
+              assert.match(await rule.innerText(),/已授权旅人签约、动用公款雇人|Travelers may pledge, hire with shared gold/);
+            }else assert.doesNotMatch(await page.locator(".startRules").innerText(),/已授权旅人|Travelers may pledge/);
             await check("world creation "+n);
           }
           await page.locator(".rollSeed").click();

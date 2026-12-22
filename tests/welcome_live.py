@@ -15,8 +15,9 @@ with tempfile.TemporaryDirectory(prefix="sw-welcome-") as tmp:
         call("Begin",slot=1,seed=741,difficulty=1,roles=[0,1,2],auto=False,
             expeditions=True,delegate_letters=True,livelihoods=True,villages=True,society=True)
         first=call()
+        assert first["saveFormat"]==json.loads((Path(tmp)/"check.slot1.json").read_bytes())["schema"]
         for script in ("guide_browser","welcome_browser"):
-            subprocess.run(["node","tests/"+script+".cjs"],cwd=root,check=True,timeout=130)
+            subprocess.run(["node","--v8-pool-size=1","tests/"+script+".cjs"],cwd=root,check=True,timeout=130)
         assert not (Path(tmp)/"check.slot2.json").exists()
         assert call()["voyage"]==first["voyage"]
         assert not call()["cloud"]["stats"]["calls"]
