@@ -8112,6 +8112,87 @@ function rangerPage(v,s,box,action,view,line){
     box.append(div("socPanel rangerCard",heading(r),node("strong",d.title),line(x.choice?d.pay:d.cost),node("p",result)));
   }
 }
+const signalBook=[
+  ["镜礁合拢","Closing mirror reef","巨蟹把反光的礁片扣在腹前。","The crab locks mirrored plates over its belly."],
+  ["钳下暗流","Claw undertow","巨钳先搅沙，再横扫站不稳的前锋。","A claw stirs sand, then sweeps the unsteady front line."],
+  ["蜕壳回生","Second shell","旧甲剥落，新甲正从裂隙下长出。","Fresh shell grows under the seams of a peeling carapace."],
+  ["流沙陷足","Sinking sand","沙地向蟹足下沉，每走一步都得拔腿。","Sand sinks around the crab. Every step costs another tug."],
+  ["珊瑚堡垒","Coral citadel","两排珊瑚升起，巨蟹准备撞破围墙。","Two coral walls rise. The crab draws back to ram through."],
+  ["翼尖闪络","Wingtip arc","电弧沿着鳐翼跳向湿透的甲板。","Arcs leap from the ray's wings to the soaked deck."],
+  ["雷柱落海","Thunder column","三道细雷汇成一道，直指队伍中心。","Three forks converge over the center of the party."],
+  ["逆风悬翼","Upwind stall","鳐鱼迎风悬停，把众人拖入风眼。","The ray hangs in a headwind, pulling the crew into the eye."],
+  ["雨帘蓄电","Rain collector","雨水在鳐背聚成发亮的电池。","Rain pools in bright cells along the ray's spine."],
+  ["双重风眼","Twin vortices","两道旋风夹住了唯一的退路。","Opposing funnels close over the only escape route."],
+  ["铸铁闸门","Cast iron gate","巨像双臂合拢，露出一道窄缝。","The colossus folds both arms, leaving one narrow seam."],
+  ["熔铆飞溅","Molten rivets","赤红铆钉将松动的甲板重新钉牢。","Red-hot rivets hammer loose plates back into place."],
+  ["山腹回锤","Returning hammer","石壁回响，抡出的铁锤带着碎石折返。","A hammer ricochets off the cliff in a spray of shale."],
+  ["磁石拖网","Magnetic net","武器被矿脉吸住，双手越来越沉。","The vein draws steel toward it. Every blade grows heavy."],
+  ["重燃锻炉","Rekindled forge","胸腔里的炉火亮起，断裂的齿轮正在接合。","Fire lights the iron chest. Fractured gears begin to fuse."],
+  ["根须汲泉","Thirsting roots","树王的根贴地爬向泉眼，绊住每一双脚。","Roots trip the party as they race for the spring."],
+  ["花粉倒灌","Pollen surge","花苞一齐转向归巢的蜂群。","Every blossom turns into a swarm of returning bees."],
+  ["结茧藤索","Silken snare","藤索层层缠紧，枝条外又生出新芽。","Vines tighten in layers and new shoots burst through."],
+  ["倒刺齐发","Barbed volley","树冠收紧，累累荆刺蓄势待发。","The crown contracts, drawing back a hundred barbs."],
+  ["千芽再生","A thousand buds","整片林地的绿意从脚下涌向树心。","Sap from the entire grove rushes to the heartwood."],
+  ["逐月摆尾","Moon chase","蛇尾抽在月影上，浪头追着队伍转向。","A tail splits the moon's reflection. Waves turn after the party."],
+  ["银鳞折光","Silver refraction","鳞片把月光收束在受伤的蛇腹。","Silver scales focus moonlight on a wounded flank."],
+  ["吞星涡流","Starless whirlpool","星光从水面消失，巨蛇在水下张开巨口。","Starlight vanishes as the serpent opens its jaws below."],
+  ["盘潮束缚","Coiled tide","蛇身卷成潮轮，把队伍困在水心。","The serpent winds a ring of tide around the party."],
+  ["弦月断浪","Crescent breaker","巨蛇借弯月蓄力，鳞片竖成一道浪刃。","The serpent arches like a crescent, scales rising into a blade of surf."]
+];
+const giantNames=()=>[L("礁甲巨蟹","Reef crab"),L("风暴鳐","Storm ray"),L("铁脊巨像","Iron colossus"),L("荆棘树王","Briar king"),L("月潮巨蛇","Moon serpent")];
+const reactionNames=()=>[L("随战术","Use stance"),L("抢攻","Break"),L("掩护","Cover")];
+function moveInfo(i){
+  const [z,e,a,b]=signalBook[i],title=L(z,e),body=L(a,b);
+  const [round,armor,hit,drain,recover,bonus,exposure,guard,fatigue]=game.villageInfo.maneuvers[i];
+  const boss=giantNames()[Math.floor(i/5)],turn=L("第 ","Round ")+round+L(" 轮","");
+  const detail=(strike,resist,risk,tired,heal)=>[
+    strike?L("攻击 +","Strike +")+strike:"",
+    resist?L("敌护甲 +","Armor +")+resist:"",
+    risk?(risk>0?L("受伤 +","Harm +"):L("受伤 −","Harm −"))+Math.abs(risk):"",
+    tired?L("体力 −","Energy −")+tired:"",
+    heal?L("敌回复 +","Foe heals ")+heal:""
+  ].filter(Boolean).join(" · ");
+  const paths=[detail(Math.floor(bonus/2),armor,hit,drain,recover),detail(bonus,0,exposure,0,0),detail(0,armor,-guard,fatigue,recover)];
+  return {title,body,boss,turn,round,paths};
+}
+function showSignals(q,box,line,action){
+  const b=q.signals,o=b?.active,policy=b?.policy||0,p=q.party,names=reactionNames();
+  const response=[0,2,1][q.stance];
+  const actual=[L("均衡","Balanced"),...names.slice(1)];
+  const controls=d=>{
+    const chosen=o?o.choice:policy;
+    const list=div("signalButtons");
+    names.forEach((name,choice)=>{
+      const r=choice||response;
+      const text=name+(choice?"":" · "+actual[r])+(d?"\n"+d.paths[r]:"");
+      const confirmText=(o?d.boss+" · "+d.title:L("今后遇到首领时","In future boss fights"))+"\n"+text;
+      const button=action((choice===chosen?"✓ ":"")+text,"setCounter",{kind:"counter",choice,serial:o?.id||0,expected:chosen},confirmText,choice===chosen);
+      button.dataset.chosen=String(chosen===choice);
+      list.append(button);
+    });
+    return list;
+  };
+  if(o){
+    const d=moveInfo(o.topic);
+    box.append(div("socPanel bossTell",line(d.boss,L("当前轮数 ","Round ")+p.round+" / "+d.round),
+      node("strong",d.title+" · "+d.turn),node("p",d.body),controls(d),
+      line(L("仅本场。抢攻消除变招护甲和回血，掩护减少反击。受伤和体力按每人计，首领存活才反击。","This fight only. Break cancels special armor and healing. Cover cuts the counter. Harm and energy are per ally if the boss survives."))));
+  }else if(!p){
+    box.append(div("socPanel signalPlan",node("strong",L("首领变招 · 出发前安排","Boss tactics · Standing order")),
+      line(L("随战术会按均衡、守护、强攻分别使用均衡、掩护、抢攻。出发后仍可暂停调整本场指令。","Use stance maps Balanced to balanced, Guard to cover and Assault to break. Pause before the marked round to override it.")),controls(null)));
+  }
+  if(b?.recent.length){
+    const history=node("details","");history.className="signalHistory";
+    const rows=[...b.recent].reverse();
+    history.append(node("summary",L("变招战报","Special moves")+" · "+moveInfo(rows[0].topic).title+" · "+actual[rows[0].choice]));
+    for(const x of rows){
+      const d=moveInfo(x.topic);
+      history.append(div("socPanel signalRow",line("D"+x.day,d.boss,d.turn),node("strong",d.title+" · "+actual[x.choice]),
+        line(L("造成伤害 ","Damage dealt ")+x.damage,L("全队受伤 ","Party harm ")+x.harm,L("额外体力消耗 ","Extra energy spent ")+x.drain,L("敌额外回复 ","Extra recovery ")+x.healed)));
+    }
+    box.append(history);
+  }
+}
 function islandCouncil(v){
   const c=v.living.villages,s=c.society;
   if(islandView.id!==v.id||!s||!(islandView.section===2&&islandView.number!=null)&&islandView.index>=(s?[5,s.heroes.length,c.residents.length,5,1,1,s.heroes.length,1,1,s.memorial?1:0,5,5,1,s.heroes.length,5,1,1,5,5,1,1,1,1][islandView.section]:1))islandView={id:v.id,section:0,index:0};
@@ -8134,7 +8215,7 @@ function islandCouncil(v){
       if(!await command({action:"Enterprise",instance:v.id,generation,order:{...data,tick}}))await poll();
       if(game.voyage?.id===v.id)draw();
     },cls);
-    const guidance=["counsel","suggest","protect","invite","school","mediate","wish","raid_plan","strategy","aid_team","back","summit"];
+    const guidance=["counsel","suggest","protect","invite","school","mediate","wish","raid_plan","strategy","counter","aid_team","back","summit"];
     const denied=data.kind!=="govern"&&(c.mode===0||c.mode===1&&!guidance.includes(data.kind));
     b.disabled=locked||disabled||denied;
     if(denied)b.title=L("请在世界管理切换权限","Switch permissions under World");
@@ -8478,10 +8559,11 @@ function islandCouncil(v){
   }else if(section===6){
     const total=arr=>arr.reduce((n,x)=>n+x,0);
     const stances=[L("均衡","Balanced"),L("守护","Guard"),L("强攻","Assault")];
-    const giants=[L("礁甲巨蟹","Reef crab"),L("风暴鳐","Storm ray"),L("铁脊巨像","Iron colossus"),L("荆棘树王","Briar king"),L("月潮巨蛇","Moon serpent")];
+    const giants=giantNames();
     const skills=[L("每三轮举盾","Periodic shield"),L("第三轮雷击","Third-round thunder"),L("持续减伤","Iron armor"),L("每轮复原","Regeneration"),L("半血狂暴","Enrage at half HP")];
     const crew=m=>div("socTabs",...m.map(i=>btn(islanderName(i)+" · "+s.heroes[i].agent.hp+" HP · "+L("装备 ","Gear ")+s.heroes[i].brain.gear,()=>view(1,i),"eraFighter")));
     const p=q.party,academy=q.academy;
+    if(game.villageInfo?.maneuvers)showSignals(q,box,line,action);
     box.append(node("h3",L("遗迹远征","Ruin expeditions")),
       line("D"+era.day,L("攻克 ","Cleared ")+total(q.cleared),L("首领 ","Bosses ")+total(q.bosses),L("撤退 ","Retreats ")+q.retreats),
       line(L("每攻克两处遗迹，就会挑战下一位世界首领。队伍自动集结，消耗当地 3 粮。","Every two clears unlock a world boss. Crews form automatically and use three local rations.")));
@@ -9071,6 +9153,24 @@ function drawRuinFight(now,w,h){
   rect(ctx,x-10*k,bar+k,20*k*Math.min(1,p.hp/p.max_hp),k,p.boss?"#ff6559":"#ffc667");
   for(let n=-1;n<=1;n++)rect(ctx,x+5*n*k,bar+k,1,k,"#40324d");
   if(p.boss)sprite(ctx,["f.h.f","fffff",".fff."],pal,Math.round(x-2.5*k),bar-3*k,k);
+  const tell=p.boss&&game.voyage.living.villages.society.era.quest.signals?.active;
+  if(tell){
+    const rows=[
+      ["..ff..ff..",".f..ff..f.","f..f..f..f",".ff....ff.","..ffffff.."],
+      ["....ff....","...ff.....","..ffffff..",".....ff...","....ff...."],
+      ["...ffff...","..f....f..","..f.ww.f..","..f....f..","...ffff..."],
+      ["..f....f..","..ff..ff..","....ff....","...ffff...",".....f...."],
+      ["....fff...","...ff.....","..ff......","...ff.....","....fff..."]
+    ][p.k];
+    const blink=game.villageInfo?.maneuvers?.[tell.topic][0]===p.round+1;
+    const j=active&&blink?Math.floor(t/270)%2:0;
+    const y0=bar-(7+j)*k;
+    for(const side of [-1,1]){
+      const x0=x+(side*10-5)*k;
+      rect(ctx,x0-k,y0-k,12*k,7*k,"#201d35");
+      sprite(ctx,rows,{f:blink?"#ffac55":hue,w:"#fff"},Math.round(x0),Math.round(y0),k);
+    }
+  }
   if(p.round&&active&&p.next-game.tick<=12&&p.next>=game.tick){
     const step=1-(p.next-game.tick)/12;
     for(let n=0;n<7;n++){
@@ -9318,7 +9418,10 @@ function voyageGuide(v){
   };
   if(game.grotto?.active)add(L("远征进行中","Expedition active"),L("先结束潮窟行动，再参与议事。","Finish the expedition before council actions."),L("返回潮窟","Caves"),()=>showDeck(7));
   else if(v.waiting)add(L("船队等待你的决定","Your crew awaits a choice"),L("查看选项、消耗和影响。","Review options, costs and consequences."),L("作出选择","Choose"),()=>showDeck(0));
-  if(raid)add(harborName(raid.k)+L(" · 交战中"," · In battle"),L("敌方生命 ","Enemy HP ")+raid.hp+" / "+raid.max_hp,L("远征","Raids"),()=>openCouncil(v,6),raid.k,"ruin");
+  if(q?.signals?.active&&game.villageInfo?.maneuvers){
+    const d=moveInfo(q.signals.active.topic);
+    add(d.boss+" · "+d.title,d.turn+" · "+d.body,L("应对","Respond"),()=>openCouncil(v,6),raid.k,"ruin");
+  }else if(raid)add(harborName(raid.k)+L(" · 交战中"," · In battle"),L("敌方生命 ","Enemy HP ")+raid.hp+" / "+raid.max_hp,L("远征","Raids"),()=>openCouncil(v,6),raid.k,"ruin");
   if(war)add(harborName(war.zone)+L(" · 封锁"," · Blockade"),L("剩余天数 ","Days remaining ")+war.war,L("外交","Diplomacy"),()=>openCouncil(v,5),war.zone);
   if(s){
     const needs=s.era.market.flatMap((row,k)=>row.map((m,n)=>({k,n,days:m.streak||0})))
@@ -10213,7 +10316,7 @@ const eventHints=[
     ["已装过箱且仍有存货","At least one crate packed and still holding cargo"]
   ]
 ];
-const eventGroups=()=>[L("全部","All"),L("委托","Requests"),L("港口来信","Letters"),L("公议","Assembly"),L("商站","Posts"),L("灾情","Hazards"),L("回访","Finds"),L("货单","Freight"),L("邻里","Neighbors"),L("使团","Missions"),L("学堂","School"),L("巡护","Patrol")];
+const eventGroups=()=>[L("全部","All"),L("委托","Requests"),L("港口来信","Letters"),L("公议","Assembly"),L("商站","Posts"),L("灾情","Hazards"),L("回访","Finds"),L("货单","Freight"),L("邻里","Neighbors"),L("使团","Missions"),L("学堂","School"),L("巡护","Patrol"),L("首领","Bosses")];
 function eventRows(v){
   const s=v.living?.villages?.society;
   if(!s)return [];
@@ -10288,6 +10391,10 @@ function eventRows(v){
     const end=x&&(x.report.calendar+d.days)*360;
     const when=o?.topic===i?deadline(o.home,o.day+1):x&&v.living.habitats[x.report.home].care?.[d.resource]?.[1]===end&&x.report.day+d.days>s.era.day?wait(x.report.home,x.report.day+d.days):"";
     add(11,i,d.title,d.condition+" · "+d.body,d.cost+" · "+d.local+" / "+d.pay+" · "+d.care,when,section(22));
+  });
+  if(game.villageInfo.maneuvers)signalBook.forEach((_,i)=>{
+    const d=moveInfo(i),b=s.era.quest.signals;
+    add(12,i,d.title,d.boss+" · "+d.turn+" · "+d.body,L("抢攻 ","Break ")+d.paths[1]+L(" / 掩护 "," / Cover ")+d.paths[2],b?.active?.topic===i?d.turn:"",section(6));
   });
   return rows;
 }

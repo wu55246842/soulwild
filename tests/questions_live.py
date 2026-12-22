@@ -44,7 +44,7 @@ with tempfile.TemporaryDirectory(prefix="sw-questions-") as tmp:
         q=people(call())["questions"]["open"]
         assert q["day"]==6 and q["serial"]==1
     original=save.read_bytes()
-    assert json.loads(original)["schema"]==44
+    assert json.loads(original)["schema"]==45
     for m,lang in enumerate(("zh","en")):
         save.write_bytes(original)
         with engine(exe,tmp,env) as call:

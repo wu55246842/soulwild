@@ -316,6 +316,7 @@ impl Society {
         self.memorial.moves=0;
         self.history.clear();
         self.era.quest.party = None;
+        self.era.quest.reset_signal();
         self.incidents.clear_routes();
         self.rangers.end_season();
         self.era.market = Default::default();
@@ -689,6 +690,8 @@ impl Voyage {
                 if ok {self.living.as_mut().unwrap().towns[port].quote(&mut self.ports[port]);}
                 ok
             }
+            Order::Counter{tick,serial,choice,expected} if tick==t && g.schema>=45 =>
+                s.era.quest.counter(serial,choice,expected),
             Order::Tend{tick,serial,choice} if tick==t && g.schema>=44 =>{
                 let Some(k)=s.tend(serial,choice,&mut l.habitats,&mut self.ports,&mut self.ledger,t)else{return false};
                 l.towns[k].quote(&mut self.ports[k]);

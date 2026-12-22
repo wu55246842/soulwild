@@ -5,6 +5,8 @@ use super::*;
 mod armory;
 #[path="satchel.rs"]
 mod satchel;
+#[path="signals.rs"]
+mod signals;
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub(super) struct Team {
     members: [usize; 3],
@@ -29,6 +31,8 @@ pub(super) struct Quest {
     armory:armory::Armory,
     #[serde(default,skip_serializing_if="satchel::Satchel::empty")]
     satchel:satchel::Satchel,
+    #[serde(default,skip_serializing_if="signals::Signals::empty")]
+    signals:signals::Signals,
     pub(super) party: Option<Team>,
     pub(super) stance: usize,
     pub(super) cleared: [u32; 5],
@@ -49,6 +53,7 @@ impl Quest {
             m.iter().all(|&i| i < heroes.len()) && m[0] != m[1] && m[1] != m[2] && m[0] != m[2]
         };
         self.academy.valid(heroes)
+            && self.signals.valid(self,day,g)
             && self.satchel.valid(self,day,g.schema)
             && self.armory.valid(self,heroes.len(),g.schema)
             && (!self.academy.rest || self.party.is_none())
@@ -71,7 +76,7 @@ impl Quest {
                     && p.k < 5
                     && p.round <= 12
                     && (!p.rescued || (self.academy.saves > 0 && p.round > 0))
-                    && p.last_hit < if p.spent.is_some() {224} else {200}
+                    && p.last_hit < if p.spent.is_some() {242} else {218}
                     && p.started <= g.tick
                     && g.tick - p.started <= 3 * DAY
                     && p.next <= g.tick + 45
@@ -167,6 +172,7 @@ impl Society {
             } else {
                 58 + 8 * k as u32
             };
+            if boss && g.schema>=45{q.signals.announce(k,q.bosses[k],g.map.seed);}
             q.party = Some(Team {
                 members,
                 k,
@@ -213,6 +219,7 @@ impl Society {
         }
         if !moving && t - team.started < 3 * DAY {
             team.round += 1;
+            let response=q.signals.exchange(&team,q.stance);
             let mut skill = q.academy.effects(m, &self.heroes, team.round);
             let power = m
                 .iter()
@@ -236,7 +243,10 @@ impl Society {
             // A retreat unlocks the telegraph for everyone. This memory resets on victory.
             let intel = if team.boss { q.scouting[k] } else { 0 };
             let extra=q.armory.apply(&team,&self.heroes,q.stance,intel,storm);
-            skill.attack+=extra.attack;
+            // Special armor reduces the hit but is not a shield. Shell salt and
+            // shield gear trigger only on actual shell/colossus shield rounds.
+            let defense=shield+response.armor;
+            skill.attack+=extra.attack+response.strike;
             skill.pierce+=extra.pierce;
             skill.guard+=extra.guard;
             skill.heal+=extra.heal;
@@ -244,10 +254,12 @@ impl Society {
                 + skill.attack
                 + intel * 7
                 + hash(g.map.seed ^ day ^ team.round) % 6)
-                .saturating_sub(shield.saturating_sub(skill.pierce));
+                .saturating_sub(defense.saturating_sub(skill.pierce));
             let (extra,block,dose)=q.satchel.resolve(&mut team,&mut self.heroes,day,q.stance,intel,storm,shield,damage);
             let damage=damage+extra;
             let mut prevented=0;
+            let actual=damage.min(team.hp);
+            let (mut harm_total,mut drain,mut healed)=(0,0,0);
             team.last_hit = damage;
             team.hp = team.hp.saturating_sub(damage);
             let heal = m.iter().any(|&i| matches!(self.heroes[i].purpose, 5 | 8));
@@ -282,7 +294,9 @@ impl Society {
                         hit += 4;
                     }
                 }
-                hit += [-3, 0, 3][difficulty as usize] - skill.guard;
+                hit += [-3, 0, 3][difficulty as usize] - skill.guard + response.impact;
+                healed=response.recover.min(team.max_hp-team.hp);
+                team.hp+=healed;
                 for i in m {
                     let h = &mut self.heroes[i];
                     let harm =
@@ -292,7 +306,11 @@ impl Society {
                     let risk=(h.agent.hp-1).max(0);
                     prevented+=(harm.min(risk)-after.min(risk)) as u32;
                     h.agent.hp = (h.agent.hp - after).max(1);
+                    harm_total+=after.min(risk) as u32;
                     h.agent.energy = (h.agent.energy - 3).max(0);
+                    let fatigue=h.agent.energy.min(response.fatigue);
+                    drain+=fatigue as u32;
+                    h.agent.energy-=fatigue;
                 }
                 if skill.heal > 0 {
                     let patient = *m.iter().min_by_key(|&&i| self.heroes[i].agent.hp).unwrap();
@@ -301,6 +319,7 @@ impl Society {
                 }
             }
             q.satchel.finish(&mut team,dose,prevented);
+            q.signals.finish(&team,q.stance,day,actual,harm_total,drain,healed);
             team.next = t + 45;
             if team.hp > 0
                 && team.round < 12
@@ -311,6 +330,7 @@ impl Society {
                 return;
             }
         }
+        q.signals.clear();
         let won = team.hp == 0;
         let result = if !won {
             q.retreats += 1;
@@ -505,6 +525,7 @@ impl Society {
                     q.log.push((self.era.day, p.k, 3, m, round));
                     q.ready = self.era.day + 2;
                     a.recalled += 1;
+                    q.signals.clear();
                     q.party = None;
                 } else {
                     if p.rescued

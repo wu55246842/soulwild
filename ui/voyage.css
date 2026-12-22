@@ -1359,3 +1359,12 @@ body[data-font="1"] #almanac,body[data-font="2"] #almanac { font-size:var(--read
 #paper .choosePatrol:disabled{opacity:.6}
 #paper .choosePatrol:is(:hover,:focus-visible):enabled{background:#ffdd98;color:#0c302d}
 .islandCouncil .openRangers,.patrolStatus{background:#204e42;color:#c3f8b5;margin:.32em;padding:.5em}
+
+.bossTell,.signalPlan,.signalHistory{scroll-margin-top:110px;margin:.56em 0;overflow-wrap:anywhere;border-left:4px solid #dca661}
+.bossTell strong,.signalPlan strong,.signalHistory summary{font-size:1.07em;color:#ffdfa7}
+.signalHistory summary{cursor:pointer;padding:.5em}
+#paper .bossTell p{margin:.4em 0;line-height:1.4}
+.signalButtons{display:flex;gap:.4em;flex-wrap:wrap;margin:.4em 0}
+#paper .setCounter{white-space:pre-line;line-height:1.32;font-size:1em;flex:1 1 9.4em;padding:.45em;min-width:0;border:1px solid #7aada6;background:#294c52;color:#faf4df}
+#paper .setCounter[data-chosen=true]{opacity:1;background:#633a29;border-color:#e8a856;color:#ffe3ac}
+#paper .setCounter:is(:hover,:focus-visible):enabled{background:#ffdd98;color:#0c302d}

@@ -37,6 +37,12 @@ def report():
             assert len(bag["made"])==len(bag["used"])==30
             assert all(0<=m-u<=3 for m,u in zip(bag["made"],bag["used"]))
             assert 0<sum(bag["made"])<=bag["revision"]
+        book=row["signals"]
+        assert 0<book["serial"]==sum(book["seen"])<=row["days"]//2
+        assert len(book["seen"])==len(book["resolved"])==25
+        assert all(len(a)==3 and sum(a)<=b for a,b in zip(book["resolved"],book["seen"]))
+        assert sum(map(sum,book["resolved"]))>0
+        if row["policy"]=="observe":assert not any(sum(a[1:]) for a in book["resolved"])
         patrol=row["rangers"]
         assert len(patrol["offered"])==len(patrol["settled"])==24
         assert 0<patrol["serial"]==sum(patrol["offered"])<=row["days"]//3
@@ -112,6 +118,24 @@ def report():
         family,age,other=sample["rule"]
         assert family==i//6 and o["topic"]==i and age<=o["age"]<=age+1<=17 and other//6!=family
         assert sample["paths"]==[dict(craft=n,job=n//6,bonus=min(8,18-o["age"]),fee=j+2) for j,n in enumerate([i,other])]
+    paired=[json.loads(x.split("PAIRED ",1)[1]) for x in log.splitlines() if "PAIRED {" in x]
+    assert [x["seed"] for x in paired]==[741,19,49283,1303,8177,6119]
+    for x in paired:
+        a,b=x["pair"]
+        assert x["days"]==360 and not a["patrol"] and b["patrol"] and a["paid"]==0<b["paid"]<=120
+        for r in x["pair"]:assert 0<=r["placed"]<=r["graduated"]<=120 and r["hungryPortDays"]<=36 and r["deliveries"]>=300
+    counters=[json.loads(x.split("COUNTERS ",1)[1]) for x in log.splitlines() if "COUNTERS {" in x]
+    assert [b["seed"] for b in counters]==[741,19,49283]
+    for b in counters:
+        assert b["days"]==210 and len(b["seen"])==len(b["samples"])==25
+        assert all(n>=sum(a) for n,a in zip(b["seen"],b["resolved"],strict=True))
+    for i,s in enumerate(counters[-1]["samples"]):
+        turn,armor,hit,drain,heal,strike,risk,guard,rest=s["rule"]
+        a,b,c=s["paths"]
+        assert turn in (2,3) and [x["choice"] for x in s["paths"]]==[0,1,2]
+        assert len({(x["topic"],x["id"],x["day"]) for x in s["paths"]})==1 and a["topic"]==i
+        assert b["damage"]>c["damage"] and b["harm"]>c["harm"] and b["healed"]==b["drain"]==0
+        assert a["drain"]<=3*drain and c["drain"]<=3*rest and max(a["healed"],c["healed"])<=heal
     patrols=[json.loads(x.split("RANGERS ",1)[1]) for x in log.splitlines() if "RANGERS {" in x]
     assert [b["seed"] for b in patrols]==[741,19,49283]
     for b in patrols:
@@ -255,10 +279,10 @@ def report():
     for f in sorted([*root.glob("src/*.rs"),*root.glob("ui/*"),*root.glob("tests/internal/*.rs"),
                      root/"tests/matrix_report.py",root/"tests/benchmark.py",root/"tests/performance_live.py",root/"tests/performance_browser.cjs",root/"Cargo.lock",root/"Cargo.toml"]):
         h.update(f.relative_to(root).as_posix().encode()+b"\0"+f.read_bytes()+b"\0")
-    out={"source":h.hexdigest(),"rangerForks":patrols,"schoolForks":pupils,"envoyForks":envoys,"neighborForks":forks,"returnBranches":finds,"freightForks":freight,"freightService":service,"wallClockSoak":False,"hardwareCertification":False,
+    out={"source":h.hexdigest(),"pairedPatrol":paired,"counterForks":counters,"rangerForks":patrols,"schoolForks":pupils,"envoyForks":envoys,"neighborForks":forks,"returnBranches":finds,"freightForks":freight,"freightService":service,"wallClockSoak":False,"hardwareCertification":False,
         "localNews":{"simulatedBuyers":paths[0],"realMarketsWithSurveyAndBudgetFixture":markets},
         "outpostsWithSurveyAndBudgetFixture":posts[0],"loadouts":trial,"publicWorks":works,"shopTools":kits,"trades":trades,"capacity":samples,"networkModelCalls":0,"unit":"360 steps per simulated day","runs":matrix,"extended":endurance,"generations":generations,"client":perf}
-    dst=root/"knowledge_base/qa/rc300-matrix.json"
+    dst=root/"knowledge_base/qa/rc310-matrix.json"
     blob=json.dumps(out,indent=2)+"\n"
     if "--record" in sys.argv:
         dst.write_bytes(blob.encode())

@@ -3,11 +3,25 @@ use super::*;
 use std::time::Instant;
 
 fn choose(g: &mut Game, policy: u32, seed: u32, day: u32) -> u32 {
+    choose_with_patrol(g,policy,seed,day,true)
+}
+fn choose_with_patrol(g:&mut Game,policy:u32,seed:u32,day:u32,patrol:bool)->u32{
     let tick = g.tick;
     let dice = hash(seed ^ day.wrapping_mul(1039));
     let r = json!(data(g).requests);
     let mut commands = 0;
-    let reports=json!(data(g).rangers);
+    if data(g).era.quest.party.is_none()&&day%4==1{
+        let state=json!(data(g).era.quest);
+        let expected=state["signals"]["policy"].as_u64().unwrap_or(0) as usize;
+        let choice=if policy==1{dice.rotate_right(11) as usize%3}else{
+           let hurt=data(g).heroes.iter().filter(|h|h.agent.hp<60).count();
+           if hurt>=3{2}else{1}
+        };
+        if choice!=expected{
+            commands+=u32::from(order(g,Order::Counter{tick,serial:0,choice,expected}));
+        }
+    }
+    let reports=if patrol{json!(data(g).rangers)}else{json!(null)};
     let notice=&reports["open"];
     if let Some(id)=notice["id"].as_u64(){
         let i=notice["topic"].as_u64().unwrap() as usize;
@@ -450,6 +464,9 @@ fn policy_matrix() {
                 "hungryPortDays":food,"exposedPortDays":exposed,"deliveries":s.delivered,"bosses":s.era.quest.bosses.iter().sum::<u32>(),"defaults":defaults,
                 "posted":r["serial"],"completed":completed,"awards":v.achievements(),"maxSave":largest,
                 "stepLoopUs":durations.iter().sum::<u64>(),"dayP95Us":durations[(days as usize*95+99)/100-1],"fingerprint":format!("{checksum:016x}")});
+            let mut signals=json!(s.era.quest)["signals"].clone();
+            if let Some(x)=signals.as_object_mut(){x.remove("recent");}
+            summary["signals"]=signals;
             summary["schoolhouse"]=json!(s.schoolhouse);
             summary["rangers"]=json!(s.rangers);
             summary["rangers"].as_object_mut().unwrap().remove("recent");
@@ -1251,4 +1268,124 @@ fn ranger_paths(){
  }
  assert!(cases.iter().any(|x|!x.is_null()));
  if long{assert!(cases.iter().all(|x|!x.is_null()),"{:?}",cases.iter().enumerate().filter(|(_,x)|x.is_null()).map(|(i,_)|i).collect::<Vec<_>>());}
+}
+
+#[test]
+fn counter_live_forks(){
+ let long=std::env::var("SW_MATRIX").as_deref()==Ok("long");
+ let mut cases=vec![json!(null);25];
+ for (seed,difficulty) in [(741,1),(19,2),(49283,0)]{
+   let mut g=world(seed);
+   g.voyage.as_mut().unwrap().difficulty=difficulty;
+   let days=if long{210}else{22};
+   for _ in 0..days*DAY{
+     let prev=data(&g).era.quest.party.is_none();
+     let snapshot_before=(prev&&g.tick%60==59).then(||g.clone());
+     g.step();
+     if !prev||data(&g).era.quest.party.is_none(){continue}
+     let quest=json!(data(&g).era.quest);
+     let signal=&quest["signals"]["active"];
+     if signal.is_null(){continue}
+     let i=signal["topic"].as_u64().unwrap() as usize;
+     if !cases[i].is_null(){continue}
+     let serial=signal["id"].as_u64().unwrap() as u32;
+     let tick=g.tick;
+     let rule=data(&g).maneuvers()[i];
+     let mut paths=vec![];
+     if i>=5 && i/5!=2 && rule[1]>0{
+         let mut before=snapshot_before.as_ref().unwrap().clone();
+         before.speed=0;
+         let prior=before.tick;
+         let stock=data(&before).armory_info();
+         if stock["stock"][0].as_u64().unwrap()>0{
+             assert!(order(&mut before,Order::Pack{tick:prior,item:1,revision:0,craft:true}));
+             for _ in 0..3*DAY{
+                 before.step();
+                 if data(&before).era.quest.party.is_none(){break}
+             }
+             let q=json!(data(&reload(&before)).era.quest);
+             assert_eq!(q["satchel"]["armed"],1,"special armor should not consume shell salt");
+         }
+     }
+     let mut snapshot=reload(&g);
+     snapshot.speed=0;
+     let cmd=|choice|Order::Counter{tick,choice,serial,expected:0};
+     let mut bad=snapshot.clone();
+     let mut fake=json!(snapshot);
+     fake["voyage"]["living"]["villages"]["society"]["era"]["quest"]["signals"]["active"]["topic"]=json!((i+1)%25);
+     assert!(storage::decode(&serde_json::to_vec(&fake).unwrap()).is_err());
+     assert!(!order(&mut bad,cmd(3)));
+     assert!(!order(&mut bad,Order::Counter{tick:tick-1,choice:2,serial,expected:0}));
+     assert!(!order(&mut bad,Order::Counter{tick,choice:1,serial:serial+1,expected:0}));
+     assert!(!order(&mut bad,Order::Counter{tick,choice:1,serial:0,expected:0}));
+     assert!(order(&mut bad,Order::Govern{tick,mode:0}));
+     assert!(!order(&mut bad,cmd(2)));
+     assert!(order(&mut bad,Order::Govern{tick,mode:1}));
+     assert!(order(&mut bad,cmd(1)));
+     assert!(order(&mut bad,Order::AidTeam{tick,started:tick,round:0,retreat:true}));
+     assert!(json!(data(&reload(&bad)).era.quest)["signals"]["active"].is_null());
+     for choice in 0..3{
+       let mut test=snapshot.clone();
+       if choice>0{assert!(order(&mut test,cmd(choice)));}
+       assert!(!order(&mut test,cmd(choice)));
+       test=reload(&test);
+       for _ in 0..3*DAY{
+         test.step();
+         let q=&data(&test).era.quest;
+         if q.party.is_none()||test.tick%15==tick%15{
+           let b=json!(q);
+           if b["signals"]["active"].is_null(){break}
+         }
+       }
+       let log=json!(data(&reload(&test)).era.quest)["signals"]["recent"].clone();
+       let Some(x)=log.as_array().unwrap().iter().find(|x|x["id"]==serial) else{break};
+       assert_eq!(x["choice"],choice);
+       assert_eq!(x["topic"],i);
+       let now=test.tick;
+       assert!(!order(&mut test,Order::Counter{tick:now,serial,choice:2,expected:choice}));
+       if choice==1{
+         let mut corrupt=json!(test);
+         let log=corrupt.pointer_mut("/voyage/living/villages/society/era/quest/signals/recent").unwrap().as_array_mut().unwrap();
+         log.last_mut().unwrap()["healed"]=json!(2);
+         assert!(storage::decode(&serde_json::to_vec(&corrupt).unwrap()).is_err());
+       }
+       paths.push(x.clone());
+     }
+     if paths.len()==3&&paths[1]["damage"].as_u64().unwrap()>paths[2]["damage"].as_u64().unwrap()
+       &&paths[1]["harm"].as_u64().unwrap()>paths[2]["harm"].as_u64().unwrap(){
+         cases[i]=json!({"seed":seed,"rule":rule,"tick":tick,"paths":paths});
+     }
+   }
+   let b=json!(data(&reload(&g)).era.quest);
+   println!("COUNTERS {}",json!({"days":days,"seed":seed,"seen":b["signals"]["seen"],"resolved":b["signals"]["resolved"],"samples":cases}));
+   if !long{break}
+ }
+ assert!(cases.iter().any(|o|!o.is_null()));
+ if long{assert!(cases.iter().all(|o|!o.is_null()),"{:?}",cases.iter().enumerate().filter(|(_,o)|o.is_null()).map(|(i,_)|i).collect::<Vec<_>>());}
+}
+
+#[test]
+fn counter_patrol_pair(){
+    if std::env::var("SW_MATRIX").as_deref()!=Ok("long"){return}
+    for seed in [741,19,49283,1303,8177,6119]{
+        let mut pair=vec![];
+        for patrol in [false,true]{
+            let mut g=world(seed);
+            assert!(order(&mut g,Order::Expand{tick:0,active:true}));
+            for d in 1..=360{
+                for _ in 0..DAY{g.step()}
+                g.speed=0;
+                choose_with_patrol(&mut g,2,seed,d,patrol);
+            }
+            let game=reload(&g);
+            let s=data(&game);
+            let school=json!(s.schoolhouse);
+            let bills=json!(s.rangers)["settled"].as_array().unwrap().iter().map(|r|r[0].as_u64().unwrap()+r[1].as_u64().unwrap()).sum::<u64>();
+            let v=game.voyage.as_ref().unwrap();
+            let hunger=v.living.as_ref().unwrap().towns.iter().map(|t|u64::from(t.hungry)).sum::<u64>();
+            assert_eq!(bills>0,patrol);
+            pair.push(json!({"patrol":patrol,"paid":bills,"graduated":school["graduated"],"placed":school["placed"],"deliveries":s.delivered,"hungryPortDays":hunger}));
+        }
+        println!("PAIRED {}",json!({"seed":seed,"days":360,"pair":pair}));
+    }
 }

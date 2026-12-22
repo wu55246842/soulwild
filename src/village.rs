@@ -707,6 +707,7 @@ impl Voyage {
         };
         Some(
             serde_json::json!({"cost":COST,"limit":LIMIT,"offers":offers,
+            "maneuvers":c.society.as_ref().map(|s|s.maneuvers()),
             "rangers":c.society.as_ref().map(|s|s.ranger_terms()),
             "courses":c.society.as_ref().map(|s|s.courses(c)),
             "envoys":c.society.as_ref().map(|s|s.envoy_info(&self.ports)),
@@ -735,7 +736,7 @@ impl Voyage {
     pub(super) fn village_order(&mut self, g: &Game, order: Order) -> bool {
         if matches!(
             order,
-            Order::Tend { .. } | Order::Scholarship { .. } | Order::Negotiate { .. } | Order::Counsel { .. } | Order::Waybill { .. } | Order::Pack { .. } | Order::Vote { .. } | Order::Reserve { .. } | Order::Equip { .. } | Order::Reply { .. } | Order::Fit { .. } | Order::Guild { .. } | Order::Suggest { .. } | Order::PublicWork { .. }
+            Order::Counter { .. } | Order::Tend { .. } | Order::Scholarship { .. } | Order::Negotiate { .. } | Order::Counsel { .. } | Order::Waybill { .. } | Order::Pack { .. } | Order::Vote { .. } | Order::Reserve { .. } | Order::Equip { .. } | Order::Reply { .. } | Order::Fit { .. } | Order::Guild { .. } | Order::Suggest { .. } | Order::PublicWork { .. }
                 | Order::School { .. }
                 | Order::Will { .. }
                 | Order::Compact { .. }

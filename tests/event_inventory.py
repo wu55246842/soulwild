@@ -86,7 +86,12 @@ def load_data(m):
     assert sites==[x["rule"] for x in m["rangerForks"][-1]["samples"]]
     assert {(season,kind) for season,kind,*_ in sites}=={(s,k) for s in range(4) for k in range(1,7)}
     patrols=table([x[:2] for x in book],sites,sums(b["offered"] for b in m["rangerForks"]),24)
-    categories={"patrol":patrols,"school":pupils,"envoys":missions,"neighbors":questions,"freight":bills,"finds":finds,"work":work,"letters":letters,"forum":motions,"posts":petitions,"hazards":disasters}
+    book=json.loads("["+section(ui,"const signalBook=[","\n];")+"]")
+    moves=rules("signals","MOVES")
+    assert all(len({row[j] for row in book})==25 for j in range(4))
+    assert moves==[x["rule"] for x in m["counterForks"][-1]["samples"]]
+    signals=table([x[:2] for x in book],moves,sums(b["seen"] for b in m["counterForks"]),25)
+    categories={"boss":signals,"patrol":patrols,"school":pupils,"envoys":missions,"neighbors":questions,"freight":bills,"finds":finds,"work":work,"letters":letters,"forum":motions,"posts":petitions,"hazards":disasters}
     items=[x for group in categories.values() for x in group]
     for lang in ("zh","en"):
         labels=[a[lang].casefold().strip() for a in items]
@@ -94,7 +99,7 @@ def load_data(m):
         assert all(labels) and not duplicates,(lang,duplicates)
         assert all(bool(re.search("[一-鿿]",s))==(lang=="zh") for s in labels)
     return dict(source=m["source"],target=300,distinct=len(items),workCountsAreLowerBounds=True,
-                patrolsForkedFromNaturalHabitats=True,schoolForksFollowedToAdulthood=True,envoysForkedFromLiveOffers=True,freightTrialsForkedFromPublicOffers=True,postSurveysAndBudgetPreloaded=True,returnVisitsForkedWithSuppliesGoldAndPortCapacityFixture=True,groups=categories)
+                bossTellsForkedFromLiveRaids=True,patrolsForkedFromNaturalHabitats=True,schoolForksFollowedToAdulthood=True,envoysForkedFromLiveOffers=True,freightTrialsForkedFromPublicOffers=True,postSurveysAndBudgetPreloaded=True,returnVisitsForkedWithSuppliesGoldAndPortCapacityFixture=True,groups=categories)
 
 def verify():
     tag=version.replace(".","").lstrip("0")

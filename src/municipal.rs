@@ -16,6 +16,7 @@ impl Villages {
                         | Order::Wish { .. }
                         | Order::RaidPlan { .. }
                         | Order::Strategy { .. }
+                        | Order::Counter { .. }
                         | Order::AidTeam { .. }
                         | Order::Back { .. }
                         | Order::Summit { .. }
