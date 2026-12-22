@@ -47,7 +47,7 @@ with tempfile.TemporaryDirectory(prefix="sw-rangers-") as tmp:
         _,kind,_,n,qty,gain,fee,resource,days,mode=sample["villageInfo"]["rangers"][o["topic"]]
         k=o["home"]
     original=save.read_bytes()
-    assert json.loads(original)["schema"]==45
+    assert json.loads(original)["schema"]==46
     for m,lang in enumerate(("zh","en")):
         save.write_bytes(original)
         with engine(exe,tmp,env) as call:

@@ -565,6 +565,11 @@ impl Agent {
                 }
             }
         }
+        let b=&self.bag;
+        let rested=self.energy>=if self.mind.nature=="谨慎"{38}else{25}||b.food>0;
+        let revisit=if !local && rested && b.ore+b.wood+b.herb+b.food+b.relic<19{
+            voyage.and_then(|v|v.echo_target(self,map,tick))
+        }else{None};
         let find = |k: &str| {
             map.sites
                 .iter()
@@ -659,6 +664,12 @@ impl Agent {
             } else {
                 "回访缺药村庄"
             };
+        }
+        if let Some(id)=revisit.filter(|_|follow_up.is_none()){
+            self.reason="履行旧日邀约".into();
+            self.path=map.path(self.pos,map.sites[id].pos);
+            self.dest=Some(id);
+            return;
         }
         let (id, s) = follow_up
             .or_else(|| find(kind))

@@ -707,6 +707,7 @@ impl Voyage {
         };
         Some(
             serde_json::json!({"cost":COST,"limit":LIMIT,"offers":offers,
+            "echoes":c.society.as_ref().map(|_|l.echoes.info(g)),
             "maneuvers":c.society.as_ref().map(|s|s.maneuvers()),
             "rangers":c.society.as_ref().map(|s|s.ranger_terms()),
             "courses":c.society.as_ref().map(|s|s.courses(c)),

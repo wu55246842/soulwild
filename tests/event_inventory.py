@@ -91,7 +91,13 @@ def load_data(m):
     assert all(len({row[j] for row in book})==25 for j in range(4))
     assert moves==[x["rule"] for x in m["counterForks"][-1]["samples"]]
     signals=table([x[:2] for x in book],moves,sums(b["seen"] for b in m["counterForks"]),25)
-    categories={"boss":signals,"patrol":patrols,"school":pupils,"envoys":missions,"neighbors":questions,"freight":bills,"finds":finds,"work":work,"letters":letters,"forum":motions,"posts":petitions,"hazards":disasters}
+    letters_after=json.loads("["+section(ui,"const echoBook=[","\n];")+"]")
+    visits=rules("echoes","RETURNS")
+    assert all(len({row[j] for row in letters_after})==51 for j in range(4))
+    assert visits==[x["rule"] for x in m["echoSamples"]]
+    assert len({tuple(r[:2]) for r in visits})==51 and len({tuple(r[2:]) for r in visits})==51
+    after=table([x[:2] for x in letters_after],visits,[sum(x["topics"].count(i) for x in m["echoRoutes"]) for i in range(51)],51)
+    categories={"echoes":after,"boss":signals,"patrol":patrols,"school":pupils,"envoys":missions,"neighbors":questions,"freight":bills,"finds":finds,"work":work,"letters":letters,"forum":motions,"posts":petitions,"hazards":disasters}
     items=[x for group in categories.values() for x in group]
     for lang in ("zh","en"):
         labels=[a[lang].casefold().strip() for a in items]
@@ -99,7 +105,7 @@ def load_data(m):
         assert all(labels) and not duplicates,(lang,duplicates)
         assert all(bool(re.search("[一-鿿]",s))==(lang=="zh") for s in labels)
     return dict(source=m["source"],target=300,distinct=len(items),workCountsAreLowerBounds=True,
-                bossTellsForkedFromLiveRaids=True,patrolsForkedFromNaturalHabitats=True,schoolForksFollowedToAdulthood=True,envoysForkedFromLiveOffers=True,freightTrialsForkedFromPublicOffers=True,postSurveysAndBudgetPreloaded=True,returnVisitsForkedWithSuppliesGoldAndPortCapacityFixture=True,groups=categories)
+                echoesFromFourRoutesWithSupplyFixtureAndSeparateWitnessRuns=True,bossTellsForkedFromLiveRaids=True,patrolsForkedFromNaturalHabitats=True,schoolForksFollowedToAdulthood=True,envoysForkedFromLiveOffers=True,freightTrialsForkedFromPublicOffers=True,postSurveysAndBudgetPreloaded=True,returnVisitsForkedWithSuppliesGoldAndPortCapacityFixture=True,groups=categories)
 
 def verify():
     tag=version.replace(".","").lstrip("0")

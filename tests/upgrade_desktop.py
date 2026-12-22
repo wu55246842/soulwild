@@ -14,7 +14,8 @@ BASELINES={
     28: ("0.15.0-playtest", "90dbcfdbc51bf3a829e43ed6e70c77d1604f844bb6f5bb3b96f4fd9bf5117c94"),
     29: ("0.15.1-playtest", "30977044e1cce2935acb29bfaebb2b38783e9c0c42f6ee5aefcbac1a80cf877e"),
 }
-SCHEMA=45
+SCHEMA=46
+BASELINES[45]=("0.31.0-playtest","509de547adbce7fd5be2a2173847aa6ee6d805cd22cf1aa3d222c15d6ee594f0")
 BASELINES[44]=("0.30.0-playtest","2f8bddfffdd767703db52a1940c2363cdcdc2396c4e897da3e1197c1957135fd")
 BASELINES[43]=("0.29.0-playtest","9f812d2afd807b8f4e15cc82ebf8cc3a8d4c2e2252cea78ddefa440e4e273c25")
 BASELINES[42]=("0.28.0-playtest","050d6a2d1533136b11e34ffa73493b89126284476a560ede4f1a500ffce697fc")
@@ -37,7 +38,7 @@ assert len(selected)<=1
 prior=int(selected[0][3:]) if selected else 23
 version,digest=PATCH_30 if prior==30 else BASELINES[prior]
 old=root/f"dist/Soulwild-{version}.zip"
-new=Path(sys.argv[1]) if len(sys.argv)>1 and not sys.argv[1].startswith("--") else root/"dist/Soulwild-0.31.0-playtest.zip"
+new=Path(sys.argv[1]) if len(sys.argv)>1 and not sys.argv[1].startswith("--") else root/"dist/Soulwild-0.32.0-playtest.zip"
 
 def extract(archive,dest):
     dest.mkdir()

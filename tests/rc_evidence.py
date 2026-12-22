@@ -1,4 +1,4 @@
-"""Reconcile the nine local evidence files against the exact engine, QA drivers and source tree.
+"""Reconcile the ten local evidence files against the exact engine, QA drivers and source tree.
 Does not sign, authorize release, launch a game, access user profiles or use online services.
 """
 import hashlib,json,subprocess,sys
@@ -60,5 +60,6 @@ def verify():
     assert len(built)==60 and set(built)=={(f,n) for f,limit in (("cost",4),("guild",24),("reserves",32)) for n in range(limit)}
     subprocess.run([sys.executable,"-B","tests/matrix_report.py","--check"],cwd=root,check=True)
     subprocess.run([sys.executable,"-B","tests/event_inventory.py"],cwd=root,check=True)
+    subprocess.run([sys.executable,"-B","tests/rc_field.py"],cwd=root,check=True)
     print("PASS",version,"ZIP, desktop, story and recovery, offline samples, 60 builds and simulated runs agree")
 if __name__=="__main__":verify()

@@ -508,6 +508,9 @@ impl Voyage {
                 let aftermath=std::array::from_fn(|k|l.habitats[k].aftermath(t));
                 villages.dawn(&mut l.towns, self, t, g.map.seed, aftermath, &mut l.habitats);
             }
+            if g.schema>=46 && l.villages.as_ref().is_some_and(|c|c.autonomous()){
+                l.echoes.dawn(self,t);
+            }
             l.kin(self, g);
             l.correspond(self, t);
             for i in 0..3 {

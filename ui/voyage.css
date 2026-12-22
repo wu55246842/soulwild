@@ -1368,3 +1368,12 @@ body[data-font="1"] #almanac,body[data-font="2"] #almanac { font-size:var(--read
 #paper .setCounter{white-space:pre-line;line-height:1.32;font-size:1em;flex:1 1 9.4em;padding:.45em;min-width:0;border:1px solid #7aada6;background:#294c52;color:#faf4df}
 #paper .setCounter[data-chosen=true]{opacity:1;background:#633a29;border-color:#e8a856;color:#ffe3ac}
 #paper .setCounter:is(:hover,:focus-visible):enabled{background:#ffdd98;color:#0c302d}
+
+.echoCard,.echoReceipt{scroll-margin-top:110px;overflow-wrap:anywhere;border-left:4px solid #daab6b;margin:.5em 0}
+.echoCard strong,.echoReceipt strong{color:#ffe0a2;font-size:1.07em}
+#paper .echoCard p{margin:.4em 0;line-height:1.4}
+#paper .echoCard button{white-space:pre-line;min-width:0;line-height:1.35;padding:.48em;font-size:1em;margin:.35em 0}
+#paper .echoCard :is(.sendEcho,.inviteEcho){display:block;width:100%;background:#234c4b;border:1px solid #8dbeb5;color:#ffedc9}
+#paper .echoCard .inviteEcho{background:#313f65;border-color:#8c9ecd}
+#paper .echoCard button:enabled:is(:hover,:focus-visible){background:#ffdd98;color:#0c302d}
+#paper .openEchoes{background:#52422f;color:#ffdc9c;margin:.32em;padding:.5em}

@@ -8193,9 +8193,107 @@ function showSignals(q,box,line,action){
     box.append(history);
   }
 }
+const echoBook=[
+  ["第四只空碗","The Fourth Bowl","桐伯留下你们借粮时用的碗。今天来了第四个没带钱的孩子，他悄悄把碗放上柜台。","Tong saved the bowls from your first meal. A fourth penniless child has arrived. He quietly sets one on the counter."],
+  ["一人高的货垛","A Stack Too High","那夜卸下的木箱成了新学徒的练习场。最上面一只摇摇欲坠，缺一架踏梯。","Apprentices practise on the crates you unloaded. The top crate wobbles. They need a step stool."],
+  ["绿太阳药袋","A Green Sun Pouch","当年那句承诺被孩子画在药袋上。林医师想装一袋同样的药，送给新来的病友。","The child drew your promise on a medicine pouch. Dr Lin would like to fill another for a new patient."],
+  ["跑腿人的早饭","Breakfast for Runners","替领队传信的几家人还在轮流跑腿。最早出门的那一户，已经三天没吃上热饭。","The families you recruited still take turns carrying messages. The first shift has missed three hot breakfasts."],
+  ["补丁底下的潮线","Under the Patch","渔船那块补板下渗出盐花。阿汐要换一排铆钉，或重新削一块贴合船腹的木料。","Salt blooms under the patch on the skiff. Xi can replace the rivets or shape a new plank to fit the hull."],
+  ["仓鼠的捷径","A Shortcut for Mice","中转仓的粮袋漏出一道细线。堵上墙脚的小洞，或先补足今天要发的份额。","A trail of grain leads out of the depot. Plug the gap under the wall or make up today’s ration."],
+  ["钟影歪了半寸","A Crooked Shadow","澄把那幅拓片铺在桌上，钟影歪了半寸。她想钉平旧纸，再对一次遗迹里的刻痕。","Cheng spreads out your rubbing. The shadow is a finger off. A mounting board or a fresh look at the ruins could settle it."],
+  ["赶船人的晚餐","Last Ferry Supper","你们那次赶上了交货船。替你们多撑一篙的摆渡人，现在专门给误船的人留饭。","You made the delivery. The ferryman who waited for you now keeps supper warm for those who miss the boat."],
+  ["狼径边的果篓","Baskets on the Wolf Trail","引路的干粮招来一群饿鸟。护林人打算把食物移到山道另一侧，免得鸟群暴露幼崽。","Birds found the bait you laid. The ranger wants food across the ridge to draw them away from the pups."],
+  ["护卫的夹板","A Guard’s Splint","受雇守林的护卫摔伤手腕。他只想快点拆掉这副歪夹板，回家抱一抱女儿。","A guard you hired broke his wrist. He longs to trade the crooked splint for a chance to hold his daughter."],
+  ["账清后的铜秤","An Honest Scale","旧账已清，桐伯终于拆开那台年久失准的秤。新秤砣还差一小块铜。","With your account settled, Tong dares to open the faulty scales. The new weight needs a little copper."],
+  ["担保人的木匣","The Guarantor’s Box","借铜的凭据被海雾泡软。担保人想换只干燥的箱子，或铸块不会褪色的铜牌。","Mist has soaked the note for the copper loan. The guarantor wants a dry box or a metal token that will last."],
+  ["药船的空抽屉","The Empty Drawer","第一艘快船带来的药用完了。护士还留着原先的空抽屉，等你带回同一种药草。","The medicine that sailed first has run out. A nurse has kept its drawer empty for the same herb."],
+  ["灯芯的铜座","A Socket for the Wick","先到的灯芯照亮了风暴夜。守灯人卸下烧弯的底座，想铸一只备用。","The wick that arrived first lit the storm night. The keeper shows you the warped socket and asks for a spare."],
+  ["圆桌上的鱼汤","Chowder for the Table","当夜争过船位的人又坐到一起。这回他们说好，谁也不能空着肚子谈条件。","Those who argued over the boat meet again. This time they agree that nobody should bargain on an empty stomach."],
+  ["第二条船的桨","The Other Oar","双船分运后，老渔船只剩一支桨。阿汐想补好它，或请人替船主赶一次鱼汛。","After the split run the skiff has one oar left. Xi needs wood or someone to fish in its place."],
+  ["瓶中名单的背面","Beneath the Names","搜救时捡到的纸干透了，背面浮出一幅石阶图。给搜索队带口粮，或亲自去看看。","The recovered list dried to reveal a sketch of stone steps. Feed the searchers or follow the steps yourself."],
+  ["避难所的窗台","The Shelter Sill","留下来的病人把窗台改成小药架。最下层空着，孩子们想放几罐止咳的果浆。","Those who stayed turned the sill into a dispensary. The children want cough syrup made with fruit for the empty shelf."],
+  ["货单上多的一行","One More Line","那批材料的货单末尾，有人添了一行小字。「下次请给矿工留两根支柱。」","Someone pencilled a line below the materials you took. “Please save two pit props for the miners next time.”"],
+  ["接驳船的饭铃","Dinner Bell at the Pier","你接回的商船如今夜夜靠岸。一听到饭铃，夜班伙计就跑向空荡荡的灶台。","Ever since you led the traders in, ships call nightly. The bell sends the night shift running to an empty stove."],
+  ["第一名护生","First on the Roster","第一位结业的护理员要独自上岛。她的药箱还缺一个隔层，干叶与湿根混在一起。","Your first nursing graduate leaves alone. Her case needs a divider to keep the dry leaves apart from wet roots."],
+  ["药圃里的酸果","Sour Fruit in the Beds","扩建的药圃结出一片酸果。林医师得先把果子收净，才能腾出地种下一茬药。","Sour fruit covers the new beds. Dr Lin must clear the crop before planting the next round of medicine."],
+  ["甲板的吃水线","A Loaded Waterline","重建的小船载足人时偏向左侧。船匠打算加压舱铜，或用满筐渔获试一试配重。","The rebuilt boat lists to port when full. The shipwright can fit copper ballast or test the load with a catch."],
+  ["拆船留下的钉眼","Old Nail Holes","拆来的甲板把粮仓垫高了，雨水却顺着钉眼往里钻。仓管想再铺一层新板。","The salvaged deck raised the granary floor. Rain seeps through old nail holes. The warden wants a second layer."],
+  ["同行人的午歇","An Escort’s Lunch","上次并肩护送的两人把午歇让给了伤员。他们约好下趟带上干粮和草药。","The pair on your escort gave their lunch break to an injured passenger. They plan to carry food and herbs next time."],
+  ["另签的工伤条款","Fine Print at the Mine","另签的商单没写清运矿受伤算谁的。工匠请你带药来，或下矿看看那处弯道。","Your separate contract says nothing about injuries hauling ore. Bring medicine or inspect the bend inside the mine."],
+  ["斧柄上的血迹","Blood on the Handle","护送回来的木料里夹着一把染血的斧子。有人还在用裂开的斧柄，需要包扎和替换木。","A bloodied axe came back with the convoy. Someone still swings a split handle. Bring dressings or cut a replacement."],
+  ["山洞外的守夜人","Watch by the Den","保住的狼穴附近出现陌生脚印。守夜人需要口粮，也想知道遗迹的地道是否通向这里。","Strange prints circle the protected den. Feed the watch or see if a passage from the ruins opens here."],
+  ["暗礁上的浮铃","A Bell on the Reef","公布暗礁后，盲眼的老船长问能否装一只铜铃。先捞出缠在浮标上的旧网也好。","After the warning went out, a blind skipper asked for a bell. Even clearing old nets from the buoy would help."],
+  ["探灯照不到的角落","A Lantern Blind Spot","上一次探测漏掉了石阶深处的阴影。澄需要搭个小台子，或请你再走一遍遗迹。","The survey missed a shadow deep in the stairwell. Cheng needs a platform or another walk through the ruins."],
+  ["账册里的第七筐","The Seventh Basket","赎出的六筐铜都有签名。第七只空筐是矿工的饭篮，没人记得把它送下井。","Each of the six redeemed copper baskets is signed. The seventh is an empty lunch basket that never went below."],
+  ["废件上的绿锈","Green on the Scrap","清理废件的工人被锈刺扎破手指。小满想备好一盆洗伤口的药汤。","A worker sorting the salvage pricked a finger on a rusty barb. The clinic needs a basin of herbal wash."],
+  ["回家路上的晕船贴","Homeward Remedy","返乡的人把空床让给下一家。新来的小孩怕晕船，家属想给他备些吃的和药贴。","A family going home gave up its bunks. The next child fears seasickness. His kin ask for a snack or a herbal patch."],
+  ["星图下的石凳","Seats Under the Stars","航海课越办越热闹，学生只能站着听。送些木头做长凳，或找找旧观星台的座位。","Your navigation class now has standing room only. Bring wood for benches or find seats at the old observatory."],
+  ["果林里的禁猎牌","An Orchard Truce","狼群离去后，孩子们在禁猎牌下捡果子。护林人想趁果熟先摘净外围，免得狼再回来。","Children gather fruit below the hunting ban. Clear the outer trees or feed the families before the pack returns."],
+  ["门外那道抓痕","Claws Outside the Gate","大门守住了，石墙背后却传来幼兽的叫声。备些伤药，或穿过遗迹找另一扇门。","The gate held. A cub cries behind the wall. Bring salve or search the ruins for another entrance."],
+  ["救援船的矮栏杆","A Rail for Small Hands","扩建后第一批上船的小乘客够不着栏杆。阿汐在甲板下方画了一道新的墨线。","The smallest passengers on the new rescue boat cannot reach the rail. Xi marks a second line lower down."],
+  ["第五座灯的回声","The Fifth Lamp Hums","联修的五座灯里，只有第五座在起风时嗡嗡响。新铜箍能把松动的灯罩固定住。","Only the fifth of the repaired lamps hums in the wind. A copper band could steady its loose hood."],
+  ["潮湿的巡诊箱","The Damp Case","轮班船靠岸才发现，底层药包全湿了。下一班医师已在岸上等着接箱。","The visiting doctors find the bottom packets soaked. The next shift waits on shore for a dry supply."],
+  ["候诊者的陪护席","Beside the Waiting Room","重伤者集中救治后，家人们挤满走廊。分一锅粥，或给坐了一宿的人采些舒筋草。","Families crowd the corridor after the transfer of critical patients. Cook porridge or gather herbs for aching backs."],
+  ["第四条潮线","The Fourth Tide Mark","复测的水线被浪磨平。澄想换上木尺，趁下一轮退潮到祭坛比对刻度。","Waves erased the line from your second reading. Cheng needs a wooden gauge or eyes at the altar at low tide."],
+  ["买图人的沉锤","The Buyer’s Plummet","买图的渔人说，标出的深水区竟能摸到底。借他一枚铜坠，或抛两次鱼线核实。","A fisher who bought your chart touched bottom in deep water. Lend a copper weight or test it with two casts."],
+  ["盟约下的第一锅粥","The Treaty Kitchen","互助条约让两岸的救援队坐到同一张桌旁。锅里还缺一把米，或一条新鲜的鱼。","The treaty has brought both rescue crews to one table. The cook could use rice or fresh fish for the pot."],
+  ["远洋船底的藤壶","Barnacles on the Fleet","新船队第一次返港，船底全是藤壶。造把铜刮刀，或出海钓鱼替清理船底的人顶班。","The fleet returns crusted with barnacles. Supply a copper scraper or take a fishing shift for the cleaners."],
+  ["罗盘指向的药圃","The Compass Garden","新领队循着旧罗盘找到一座荒废的药圃。学徒想带些药苗回去，顺便认一认石碑。","The guide’s inherited compass led to a deserted garden. Send herbs for the pupils or help read its stone tablet."],
+  ["师傅的绳架","The Apprentice’s Reel","接过笔记的工匠在教孩子们收救援索。绳架缺一根铜轴，两块硬木也能替代。","The artisan who took the notebook teaches children to wind the rescue line. The reel needs a metal axle or hardwood."],
+  ["闸门的第三颗销","A Third Gate Pin","关上的水闸经住了大潮。工匠发现两枚销钉受力不匀，想再补一枚。","The closed gate survived high water. Its two pins bear unequal loads. A third pin should even them out."],
+  ["断航后的晚市","Market After the Breach","拆闸后东南航线停了，晚市上再没见过鱼。摊主请你从岸边带些吃的回来。","With the southeast passage shut after the breach, fish vanished from the evening market. Bring food from shore."],
+  ["守灯人的交班椅","The Keeper’s Chair","选择守灯后，老守夜人终于肯交班了。新来的小伙子想给他做把能看海的摇椅。","Since you chose to keep the lights, the old watchman is ready to retire. His successor wants to build him a chair facing the sea."],
+  ["盟约港的小印章","A Stamp for Each Port","盟约港的孩子们用果汁在药箱上按手印。每到一岛添一个，五个印子就是一次团聚。","Children at the allied port stamp medicine crates with fruit juice. Five prints, one per island, mark a reunion."],
+  ["下一张空白海图","Another Blank Chart","再出发前，澄把一张白纸塞进你的行囊。她说，带足口粮，从上次没走完的台阶开始。","Before you set sail again, Cheng slips a blank sheet into your pack. “Take food. Begin at the steps we never finished.”"]
+];
+function echoInfo(i){
+  const [event,c,k,who,item,qty,task,count,trust]=game.villageInfo.echoes.rules[i];
+  const [z,e,a,b]=echoBook[i],[chapter,,...choices]=story(event);
+  const job=[L("采果","Gather fruit"),L("伐木","Cut wood"),L("采药","Gather herbs"),L("采矿","Mine"),L("钓鱼","Fish"),L("探险","Explore ruins")][task];
+  return {title:L(z,e),body:L(a,b),k,item,qty,count,who,
+    origin:"#"+event+" "+chapter+" › "+choices[c].split(" · ")[0],
+    supply:lifeGoods()[item]+" ×"+qty+" → "+harborName(k),
+    work:travelerName(who)+" · "+job+" ×"+count+" · "+harborName(k),
+    site:["food","wood","herb","ore","fish","ruin"][task],
+    reward:L("经验 +1 · 信任至多 +","XP +1 · Trust up to +")+trust};
+}
+function echoDue(x){
+  return L("截止清晨 D","Due at dawn D")+(1+x.started/360+game.villageInfo.echoes.days);
+}
+function echoPage(v,box,action,line){
+  const list=v.living.echoes?.entries||[],x=list.at(-1),info=game.villageInfo.echoes;
+  const status=[L("等候答复","Open"),L("已应邀","In progress"),L("已调货","Shipped"),L("已赴约","Fulfilled"),L("已过期","Expired"),L("已谢绝","Declined")];
+  box.append(node("h3",L("旧日邀约","After the voyage")+" · "+list.length+" / 24"),
+    line(L("结局后按日志顺序来信，每封保留六天。答复需要管理权限。","After the ending, letters follow your journal in order. Managers have six days to answer each.")));
+  if(x?.status<=1){
+    const d=echoInfo(x.topic),key={kind:"revisit",topic:x.topic,expected:x.status};
+    const have=v.ledger[["food","wood","herb","ore"][d.item]],stock=v.ports[d.k].stock[d.item];
+    const card=div("socPanel echoCard",line(d.origin),node("strong",d.title),node("p",d.body),
+      line(echoDue(x),status[x.status],x.actions.length+" / "+d.count));
+    const [allowed,site]=info.eligible;
+    const note=L("正常消耗体力与物资，遗迹有受伤风险。休息、紧急任务和手动指令优先。","Normal travel and work costs apply. Ruins can cause injuries. Rest, urgent work and manual orders take priority.");
+    if(!x.status){
+      const supply=L("调货 ","Ship ")+d.supply+"\n"+L("公仓 ","Stores ")+have+" · "+L("港存 ","Port ")+stock+"/80";
+      card.append(action(supply,"sendEcho",{...key,choice:0},d.title+"\n"+supply,have<d.qty||stock+d.qty>80),
+        action(d.work+"\n"+d.reward,"inviteEcho",{...key,choice:1},d.work+"\n"+note,!allowed||!site));
+      if(have<d.qty||stock+d.qty>80)card.append(line(have<d.qty?L("公仓不足","Insufficient stores"):L("港口空间不足","Port at capacity")));
+    }else card.append(line(d.work,d.reward));
+    if(!allowed||!site)card.append(line(!allowed?L("旅人指令禁止这项工作。","Traveler instructions forbid this task."):L("岛上缺少相应地点。","Site unavailable.")));
+    card.append(line(note),action(x.status?L("撤回邀约","Withdraw"):L("婉拒","Decline"),"passEcho",{...key,choice:2},L("结束本次邀约？已完成的工作不会撤销。","Close this letter? Work already done will stand.")));
+    box.append(card);
+  }else box.append(line(!list.length?L("等候航季结局后的首个清晨。","Wait for the first dawn after the ending."):list.length===24?L("本季旧信已读完。","All letters read this season."):L("下封信明晨送到。","Next letter at dawn.")));
+  for(const r of list.slice().reverse()){
+    if(r.status<2)continue;
+    const d=echoInfo(r.topic);
+    const receipt=div("socPanel echoReceipt",node("strong",d.title+" · "+status[r.status]),line(d.origin),
+      line("D"+(1+Math.floor(r.end/360)),r.status===2?d.supply:d.work+" · "+r.actions.length+"/"+d.count));
+    if(r.status===3)receipt.append(line(L("信任 +","Trust +")+r.trust,L("经验 +1","XP +1")));
+    box.append(receipt);
+  }
+}
 function islandCouncil(v){
   const c=v.living.villages,s=c.society;
-  if(islandView.id!==v.id||!s||!(islandView.section===2&&islandView.number!=null)&&islandView.index>=(s?[5,s.heroes.length,c.residents.length,5,1,1,s.heroes.length,1,1,s.memorial?1:0,5,5,1,s.heroes.length,5,1,1,5,5,1,1,1,1][islandView.section]:1))islandView={id:v.id,section:0,index:0};
+  if(islandView.id!==v.id||!s||!(islandView.section===2&&islandView.number!=null)&&islandView.index>=(s?[5,s.heroes.length,c.residents.length,5,1,1,s.heroes.length,1,1,s.memorial?1:0,5,5,1,s.heroes.length,5,1,1,5,5,1,1,1,1,1][islandView.section]:1))islandView={id:v.id,section:0,index:0};
   if(islandView.section===2&&islandView.number!=null){
     const number=islandView.number;
     const next=s.memorial?s.memorial.ids.indexOf(number):number;
@@ -8534,6 +8632,7 @@ function islandCouncil(v){
       L("可以保护生态、邀请移居、资助学习、调解、调整心愿、资助商队、和谈及调整远征战术与救援。","Protect habitats, invite settlers, sponsor studies or trade, mediate, guide wishes, broker peace, set raid policy and rescue teams."),
       L("另可扩建街区、安排工程和遗产、调整政令、训练、救助商会、签约或支援战局。","Also manage urban growth, construction, wills, mandates, training, business aid, treaties and wartime support.")
     ];
+    if(game.villageInfo.echoes)box.append(btn((v.living.echoes?.entries.at(-1)?.status<=1?"● ":"")+L("旧日邀约","After the voyage")+" ↗",()=>view(23),"openEchoes"));
     if(game.villageInfo.rangers)box.append(btn((s.rangers?.open?"● ":"")+L("荒野巡护","Wildlife patrol")+" ↗",()=>view(22),"openRangers"));
     const threats=game.villageInfo.warnings?.length||0;
     box.append(btn((threats?"⚠ "+threats+" · ":"")+L("港口预警与灾后记录","Warnings and impact log")+" ↗",()=>view(15),"openWarnings"),
@@ -8691,6 +8790,8 @@ function islandCouncil(v){
     const choices=plans.map((_,n)=>n).filter(n=>Math.floor(n/6)===group&&!local.some(b=>b.craft===n));
     box.append(div("craftGrid shopPlans",...choices.map(card)));
     box.append(btn(L("返回商会与产业","Back to trade"),()=>view(0,k),"backTrade"));
+  }else if(section===23){
+    echoPage(v,box,action,line);
   }else if(section===22){
     rangerPage(v,s,box,action,view,line);
   }else if(section===21){
@@ -9418,6 +9519,11 @@ function voyageGuide(v){
   };
   if(game.grotto?.active)add(L("远征进行中","Expedition active"),L("先结束潮窟行动，再参与议事。","Finish the expedition before council actions."),L("返回潮窟","Caves"),()=>showDeck(7));
   else if(v.waiting)add(L("船队等待你的决定","Your crew awaits a choice"),L("查看选项、消耗和影响。","Review options, costs and consequences."),L("作出选择","Choose"),()=>showDeck(0));
+  const visit=v.living?.echoes?.entries.at(-1);
+  if(visit?.status<=1&&game.villageInfo?.echoes){
+    const d=echoInfo(visit.topic);
+    add(d.title,echoDue(visit)+" · "+d.work,L("读信","Read letter"),()=>openCouncil(v,23),d.k,d.site);
+  }
   if(q?.signals?.active&&game.villageInfo?.maneuvers){
     const d=moveInfo(q.signals.active.topic);
     add(d.boss+" · "+d.title,d.turn+" · "+d.body,L("应对","Respond"),()=>openCouncil(v,6),raid.k,"ruin");
@@ -10316,7 +10422,7 @@ const eventHints=[
     ["已装过箱且仍有存货","At least one crate packed and still holding cargo"]
   ]
 ];
-const eventGroups=()=>[L("全部","All"),L("委托","Requests"),L("港口来信","Letters"),L("公议","Assembly"),L("商站","Posts"),L("灾情","Hazards"),L("回访","Finds"),L("货单","Freight"),L("邻里","Neighbors"),L("使团","Missions"),L("学堂","School"),L("巡护","Patrol"),L("首领","Bosses")];
+const eventGroups=()=>[L("全部","All"),L("委托","Requests"),L("港口来信","Letters"),L("公议","Assembly"),L("商站","Posts"),L("灾情","Hazards"),L("回访","Finds"),L("货单","Freight"),L("邻里","Neighbors"),L("使团","Missions"),L("学堂","School"),L("巡护","Patrol"),L("首领","Bosses"),L("旧日邀约","After the voyage")];
 function eventRows(v){
   const s=v.living?.villages?.society;
   if(!s)return [];
@@ -10395,6 +10501,10 @@ function eventRows(v){
   if(game.villageInfo.maneuvers)signalBook.forEach((_,i)=>{
     const d=moveInfo(i),b=s.era.quest.signals;
     add(12,i,d.title,d.boss+" · "+d.turn+" · "+d.body,L("抢攻 ","Break ")+d.paths[1]+L(" / 掩护 "," / Cover ")+d.paths[2],b?.active?.topic===i?d.turn:"",section(6));
+  });
+  if(game.villageInfo.echoes)echoBook.forEach((_,i)=>{
+    const d=echoInfo(i),x=v.living.echoes?.entries.at(-1);
+    add(13,i,d.title,d.origin+" · "+d.body,d.supply+" / "+d.work+" · "+d.reward,x?.topic===i&&x.status<=1?echoDue(x):"",section(23));
   });
   return rows;
 }

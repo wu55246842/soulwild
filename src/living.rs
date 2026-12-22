@@ -12,6 +12,8 @@ use serde_json::json;
 mod commerce;
 #[path = "reflection.rs"]
 mod reflection;
+#[path="echoes.rs"]
+mod echoes;
 #[path = "ecology.rs"]
 mod ecology;
 #[path = "village.rs"]
@@ -158,6 +160,8 @@ struct Entry {
 }
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Living {
+    #[serde(default,skip_serializing_if="echoes::Echoes::empty")]
+    echoes:echoes::Echoes,
     #[serde(default)]
     journals: [reflection::Journal; 3],
     #[serde(default)]
@@ -336,6 +340,7 @@ impl Voyage {
             return;
         }
         let mut l = Living {
+            echoes:Default::default(),
             journals: Default::default(),
             habitats: Default::default(),
             born: g.tick,
@@ -455,6 +460,7 @@ impl Voyage {
             p.stall
                 .map_or_else(|| "未开店".to_string(), |k| format!("在第{}港开店", k + 1))
         );
+        s.push_str(&l.echoes.recall(i));
         if let Some((owner, other, port, shared)) = l.inherited {
             if i == owner || i == other {
                 s.push_str(&format!(
@@ -493,6 +499,7 @@ pub enum Order {
     Reserve {tick:u64,port:usize,site:usize,revision:u32,mode:u8},
     Fit { tick:u64, port:usize, craft:usize, revision:u32, batches:u32 },
     Guild { tick:u64, port:usize, craft:usize, revision:u32, open:bool },
+    Revisit {tick:u64, topic:usize,choice:usize,expected:usize},
     Counter {tick:u64, serial:u32, choice:usize, expected:usize},
     Tend {tick:u64,serial:u32,choice:usize},
     Scholarship {tick:u64,serial:u32,choice:usize},
@@ -575,6 +582,9 @@ impl Voyage {
             return false;
         }
         if self.living.as_ref().and_then(|l|l.villages.as_ref()).is_some_and(|c|!c.permits(&order)) {return false}
+        if let Order::Revisit{tick,topic,choice,expected}=order{
+            return tick==g.tick&&g.schema>=46&&self.accept_echo(g,topic,choice,expected)
+        }
         if let Order::Protect { tick, port } = order {
             return tick == g.tick && self.sanctuary(port,tick);
         }
@@ -690,7 +700,7 @@ impl Voyage {
 impl Living {
     pub fn valid(&self, v: &Voyage, g: &Game) -> bool {
         let valid_pair = |i: usize, j: usize, k: usize| i < 3 && j < 3 && i != j && k < 5;
-        if !self.journals_valid(g.tick)
+        if !self.echoes.valid(v,g)||!self.journals_valid(g.tick)
             || !self.habitats.iter().all(|h| h.valid(g.tick)&&h.care_valid(g))
             || g.schema < 19
             || v.harbors.is_none()

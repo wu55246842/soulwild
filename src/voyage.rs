@@ -1471,6 +1471,7 @@ impl Voyage {
         }
         self.route_wages(i, a, before.1.gold, shared_before);
         self.life_action(i,s,a,&before.1);
+        self.log_echo(i,s,a,t);
         if s.kind == "village" {
             self.observe_herbs(
                 i,

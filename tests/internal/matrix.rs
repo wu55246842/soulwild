@@ -10,15 +10,31 @@ fn choose_with_patrol(g:&mut Game,policy:u32,seed:u32,day:u32,patrol:bool)->u32{
     let dice = hash(seed ^ day.wrapping_mul(1039));
     let r = json!(data(g).requests);
     let mut commands = 0;
-    if data(g).era.quest.party.is_none()&&day%4==1{
-        let state=json!(data(g).era.quest);
-        let expected=state["signals"]["policy"].as_u64().unwrap_or(0) as usize;
-        let choice=if policy==1{dice.rotate_right(11) as usize%3}else{
-           let hurt=data(g).heroes.iter().filter(|h|h.agent.hp<60).count();
-           if hurt>=3{2}else{1}
+    if data(g).era.quest.party.is_none() && day % 4 == 1 {
+        let state = json!(data(g).era.quest);
+        let expected = state["signals"]["policy"].as_u64().unwrap_or(0) as usize;
+        let choice = if policy == 1 {
+            dice.rotate_right(11) as usize % 3
+        } else {
+            let hurt = data(g).heroes.iter().filter(|h| h.agent.hp < 60).count();
+            let recent = state["signals"]["recent"].as_array().and_then(|rows|rows.last());
+            if hurt >= 3 || recent.is_some_and(|x| x["harm"].as_u64().unwrap() >= 85) {2} else {1}
         };
-        if choice!=expected{
-            commands+=u32::from(order(g,Order::Counter{tick,serial:0,choice,expected}));
+        if choice != expected {
+            commands += u32::from(order(g, Order::Counter{tick,serial:0,choice,expected}));
+        }
+    } else if policy == 2 && data(g).era.quest.party.is_some() {
+        let state = json!(data(g).era.quest);
+        let tell = &state["signals"]["active"];
+        if let Some(id) = tell["id"].as_u64() {
+            let expected = tell["choice"].as_u64().unwrap() as usize;
+            let rule = data(g).maneuvers()[tell["topic"].as_u64().unwrap() as usize];
+            let low = state["party"]["members"].as_array().unwrap().iter()
+                .any(|i| data(g).heroes[i.as_u64().unwrap() as usize].agent.hp < 54);
+            let choice = if low || rule[2] >= 6 && rule[4] < 10 {2} else {1};
+            if expected != choice {
+                commands += u32::from(order(g, Order::Counter{tick, serial:id as u32, choice, expected}));
+            }
         }
     }
     let reports=if patrol{json!(data(g).rangers)}else{json!(null)};
@@ -1388,4 +1404,49 @@ fn counter_patrol_pair(){
         }
         println!("PAIRED {}",json!({"seed":seed,"days":360,"pair":pair}));
     }
+}
+
+#[test]
+fn counter_outcomes() {
+    let long = std::env::var("SW_MATRIX").as_deref() == Ok("long");
+    let mut topics = [0;25];
+    for (seed,difficulty) in [(741,1),(19,2),(49283,0)] {
+        let mut g=world(seed);
+        g.voyage.as_mut().unwrap().difficulty=difficulty;
+        let mut contests=vec![];
+        for _ in 0..(if long {210} else {22})*DAY {
+            let free=data(&g).era.quest.party.is_none();
+            g.step();
+            if !free || data(&g).era.quest.party.is_none() {continue}
+            let q=json!(data(&g).era.quest);
+            let entry=&q["signals"]["active"];
+            if entry.is_null(){continue}
+            let topic=entry["topic"].as_u64().unwrap() as usize;
+            let serial=entry["id"].as_u64().unwrap() as u32;
+            let before=data(&g).era.quest.bosses[topic/5];
+            let tick=g.tick;
+            let members:Vec<usize>=serde_json::from_value(q["party"]["members"].clone()).unwrap();
+            let mut paths=vec![];
+            topics[topic]+=1;
+            for choice in 0..3{
+                let mut b=g.clone();
+                b.speed=0;
+                if choice!=0{
+                    assert!(order(&mut b,Order::Counter{tick,serial,choice,expected:0}));
+                }
+                while data(&b).era.quest.party.is_some(){
+                    assert!(b.tick<tick+3*DAY);
+                    b.step();
+                }
+                let s=data(&b);
+                let hp:Vec<_>=members.iter().map(|&i|s.heroes[i].agent.hp).collect();
+                let won=s.era.quest.bosses[topic/5]>before;
+                paths.push(json!([won,hp,b.tick-tick]));
+            }
+            contests.push(json!([topic,paths]));
+        }
+        assert!(!contests.is_empty());
+        println!("COUNTERPAIRS {}",json!({"seed":seed,"difficulty":difficulty,"contests":contests}));
+    }
+    if long {assert!(topics.iter().all(|&n|n>0));}
 }
