@@ -353,6 +353,10 @@ def report():
     assert sorted(map(int,trades))==[0,6,12,16,18,20]
     assert [sum(r[j] for r in trades.values()) for j in range(8)]==samples[-1]["days"]
     long,career,coverage=campaign_checks(log)
+    [pilot]=[json.loads(x.split("PILOT ",1)[1]) for x in log.splitlines() if "PILOT [[" in x]
+    assert len(pilot)==72 and {(i,p) for i,p,*_ in pilot}=={(i,p) for i in range(18) for p in range(4)}
+    assert all(0<direct<=par and 0<=waits<par for i,p,par,direct,waits in pilot)
+    assert any(row[-1] for row in pilot) and any(row[2]>row[3] for row in pilot)
     dock=[json.loads(x.split("DOCK ",1)[1]) for x in log.splitlines() if "DOCK {" in x]
     assert len(dock)==12 and {(r["seed"],r["plan"]) for r in dock}=={(s,p) for s in (741,19,49283) for p in range(4)}
     for r in dock:
@@ -372,9 +376,9 @@ def report():
         h.update(f.relative_to(root).as_posix().encode()+b"\0"+f.read_bytes()+b"\0")
     out={"source":h.hexdigest(),"portNetworks":networks,"echoRoutes":echoes,"echoSamples":echo_cases,"counterOutcomes":duels,"pairedPatrol":paired,"counterForks":counters,"rangerForks":patrols,"schoolForks":pupils,"envoyForks":envoys,"neighborForks":forks,"returnBranches":finds,"freightForks":freight,"freightService":service,"wallClockSoak":False,"hardwareCertification":False,
         "localNews":{"simulatedBuyers":paths[0],"realMarketsWithSurveyAndBudgetFixture":markets},
-        "drydock":dock,"fullCampaigns":long,"career":career,"earnedVia":coverage,
+        "pilotage":pilot,"drydock":dock,"fullCampaigns":long,"career":career,"earnedVia":coverage,
         "outpostsWithSurveyAndBudgetFixture":posts[0],"loadouts":trial,"publicWorks":works,"shopTools":kits,"trades":trades,"capacity":samples,"networkModelCalls":0,"unit":"360 steps per simulated day","runs":matrix,"extended":endurance,"generations":generations,"client":perf}
-    dst=root/"knowledge_base/qa/rc350-matrix.json"
+    dst=root/"knowledge_base/qa/rc360-matrix.json"
     blob=json.dumps(out,indent=2)+"\n"
     if "--record" in sys.argv:
         dst.write_bytes(blob.encode())

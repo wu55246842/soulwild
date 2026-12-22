@@ -40,7 +40,7 @@ def files_for(package):
                 configs=itertools.product(("zh-CN","en"),("960x640","1280x720","1280x800","1920x1080"),("100%","125%","150%"))
                 ids=[[f"V{i:02}",*row] for i,row in enumerate(configs,1)]
                 idx=header.index("three_chapters")
-                header[idx:idx]="authority 600_people housing families school guild supplies bankruptcy drydock dock_escrow market_orders reserve_usage worker_tools volunteer_memory warning boss_orders enemy_receipt diplomacy war_help wildlife_patrol missions requests assembly outpost field_guide after_voyage port_legacy carry_site achievements pinned_goal save_hold budget_guard".split()
+                header[idx:idx]="authority 600_people housing families school guild supplies bankruptcy drydock dock_escrow pilot_controls pilot_replay market_orders reserve_usage worker_tools volunteer_memory warning boss_orders enemy_receipt diplomacy war_help wildlife_patrol missions requests assembly outpost field_guide after_voyage port_legacy carry_site achievements pinned_goal save_hold budget_guard".split()
             tags=[] if name=="playtest-template.csv" else [engine,archive]
             if tags:header.extend(["engine","archive"])
             meta["columns"][name]=header
@@ -51,6 +51,8 @@ def files_for(package):
             out["frames.py" if name=="frames_090.py" else name]=text.encode()
     meta["columns"]["defects.csv"]="id severity state case owner steps expected actual impact action evidence retest_version retest_evidence engine archive".split()
     out["defects.csv"]=encode([meta["columns"]["defects.csv"]])
+    clock=dict(meta,columns=dict(sessions=meta["columns"]["sessions.csv"]))
+    out["clock.html"]=(TESTS/"field_clock.html").read_bytes().replace(b"__BUILD__",json.dumps(clock).encode())
     out["BUILD.json"]=(json.dumps(meta,indent=2)+"\n").encode()
     return out
 
@@ -107,6 +109,7 @@ def exercise(blob,files,engine):
             p=subprocess.run([sys.executable,"-B",name,*args],cwd=tmp,capture_output=True,timeout=12)
             assert bool(p.returncode)==fail,p.stderr[-450:]
             if not fail:return json.loads(p.stdout)
+        clocked,exited=json.loads(subprocess.check_output(["node","--v8-pool-size=1",str(TESTS/"field_clock.cjs")],cwd=tmp,timeout=12))
         verify_soak(run,folder,files)
         blank=run()
         assert len(blank["missing"])==36 and not (blank["observations"]["observed"] or blank["releaseApproved"])
@@ -152,9 +155,10 @@ def exercise(blob,files,engine):
                 file.write_bytes(encode(grid))
                 assert run()["deviceRecords"]==1
             elif name=="sessions.csv":
-                for k,v in dict(start_version=version,device="A",seed="741",ending="2",chapter1_minutes="50",
-                                chapter2_minutes="90",chapter3_minutes="100",idle_minutes="0",
-                                interruptions_minutes="0",evidence="QA0").items():setval(k,v)
+                grid[1]=exited
+                file.write_bytes(encode(grid))
+                assert run()["completedSessions"]==0
+                grid[1]=clocked
                 file.write_bytes(encode(grid))
                 assert run()["inTargetDuration"]==1
                 setval("evidence","QA1")
@@ -215,7 +219,7 @@ def verify(record=False):
     blob=bundle(files)
     blank=exercise(blob,files,package["files"]["Engine.exe"])
     report=dict(blank=blank,kit=sha(blob),files={k:sha(v) for k,v in files.items()},
-        scripts={n:sha((TESTS/n).read_bytes()) for n in ("rc_field.py","field_notes.md","field_review.py","field_export.cjs","field_soak.py")},
+        scripts={n:sha((TESTS/n).read_bytes()) for n in ("rc_field.py","field_notes.md","field_review.py","field_export.cjs","field_soak.py","field_clock.html","field_clock.cjs")},
         syntheticSelfTest=True,humanParticipants=0,wallClockSoak=False,releaseApproved=False)
     target=DIR/f"rc{TAG}-field.json"
     if record:

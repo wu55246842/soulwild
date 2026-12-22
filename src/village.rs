@@ -711,6 +711,7 @@ impl Voyage {
         Some(
             serde_json::json!({"cost":COST,"limit":LIMIT,"offers":offers,
             "stationPlans":c.society.as_ref().map(|_|legacy_ports::Network::plans()),
+            "pilotage":c.society.as_ref().filter(|_|g.schema>=49).map(|_|l.pilotage.info(self)),
             "echoes":c.society.as_ref().map(|_|l.echoes.info(g)),
             "maneuvers":c.society.as_ref().map(|s|s.maneuvers()),
             "rangers":c.society.as_ref().map(|s|s.ranger_terms()),

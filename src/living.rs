@@ -14,6 +14,8 @@ mod commerce;
 mod reflection;
 #[path="echoes.rs"]
 mod echoes;
+#[path="pilotage.rs"]
+mod pilotage;
 #[path="legacy_ports.rs"]
 mod legacy_ports;
 #[path = "ecology.rs"]
@@ -162,6 +164,8 @@ struct Entry {
 }
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Living {
+    #[serde(default,skip_serializing_if="pilotage::Logbook::empty")]
+    pilotage:pilotage::Logbook,
     #[serde(default,skip_serializing_if="echoes::Echoes::empty")]
     echoes:echoes::Echoes,
     #[serde(default,skip_serializing_if="legacy_ports::Network::empty")]
@@ -344,6 +348,7 @@ impl Voyage {
             return;
         }
         let mut l = Living {
+            pilotage:Default::default(),
             echoes:Default::default(),
             network:Default::default(),
             journals: Default::default(),
@@ -518,6 +523,7 @@ pub enum Order {
     Govern { tick:u64, mode:u8 },
     Expand { tick:u64, active:bool },
     Protect { tick:u64, port:usize },
+    Pilot {tick:u64, chart:usize, revision:u32, action:u8},
     Drydock { tick:u64, revision:u32, plan:u8, firm:usize },
     Restructure { tick:u64, firm:usize },
     School { tick:u64, student:usize, trade:usize },
@@ -589,6 +595,9 @@ impl Voyage {
             return false;
         }
         if self.living.as_ref().and_then(|l|l.villages.as_ref()).is_some_and(|c|!c.permits(&order)) {return false}
+        if let Order::Pilot{tick,chart,revision,action}=order{
+            return tick==g.tick&&g.schema>=49&&self.may_settle()&&self.steer_chart(chart,revision,action)
+        }
         if let Order::Station{tick,port,kind_id,revision}=order{
             return tick==g.tick&&g.schema>=47&&self.station_order(tick,port,kind_id,revision)
         }
@@ -711,7 +720,7 @@ impl Voyage {
 impl Living {
     pub fn valid(&self, v: &Voyage, g: &Game) -> bool {
         let valid_pair = |i: usize, j: usize, k: usize| i < 3 && j < 3 && i != j && k < 5;
-        if !self.network.valid(v,g)||!self.echoes.valid(v,g)||!self.journals_valid(g.tick)
+        if !self.pilotage.valid(v,g)||!self.network.valid(v,g)||!self.echoes.valid(v,g)||!self.journals_valid(g.tick)
             || !self.habitats.iter().all(|h| h.valid(g.tick)&&h.care_valid(g))
             || g.schema < 19
             || v.harbors.is_none()

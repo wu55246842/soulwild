@@ -118,7 +118,7 @@ with tempfile.TemporaryDirectory(prefix="sw-local-news-") as tmp:
             assert sum(map(sum,post(after)["petitions"]["paid"]))==1
             assert not after["cloud"]["stats"]["calls"]
             ui("receipt")
-        assert json.loads(save.read_bytes())["schema"]==48
+        assert json.loads(save.read_bytes())["schema"]==49
         with engine(exe,tmp,env) as call:
             call("Load",slot=1,backup=0)
             assert post(call())==post(after)

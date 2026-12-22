@@ -9,10 +9,10 @@ from steam_package import scripts,ids
 
 def test():
     if not __debug__:raise RuntimeError("Enable assertions")
-    archive=Path(sys.argv[1]) if len(sys.argv)>1 else root/"dist/Soulwild-0.35.0-playtest.zip"
+    archive=Path(sys.argv[1]) if len(sys.argv)>1 else root/"dist/Soulwild-0.36.0-playtest.zip"
     stage=archive.parent/archive.stem
     manifest=json.loads((stage/"review.json").read_text())
-    assert manifest["version"]=="0.35.0" and manifest["saveFormat"]==48 and manifest["previewOnly"] is True
+    assert manifest["version"]=="0.36.0" and manifest["saveFormat"]==49 and manifest["previewOnly"] is True
     guide=(stage/"content/PLAY.txt").read_text(encoding="utf8")
     assert f'格式 {manifest["saveFormat"]}。' in guide
     assert f'Save format {manifest["saveFormat"]}.' in guide

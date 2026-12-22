@@ -44,7 +44,7 @@ with tempfile.TemporaryDirectory(prefix="sw-signals-") as tmp:
         o=raids(s)["signals"]["active"]
         assert o["choice"]==2 and o["id"]==1
     original=save.read_bytes()
-    assert json.loads(original)["schema"]==48
+    assert json.loads(original)["schema"]==49
     results=[]
     for choice,lang in [(1,"zh"),(2,"en")]:
         save.write_bytes(original)

@@ -89,7 +89,7 @@ with tempfile.TemporaryDirectory(prefix="sw-post-") as tmp:
             assert b["food"]+b["meals"]==4+b["harvest"] and b["raw"]+3*b["packed"]==b["mined"]
             assert not after["cloud"]["stats"]["calls"]
             ui("sent")
-        assert json.loads(save.read_bytes())["schema"]==48
+        assert json.loads(save.read_bytes())["schema"]==49
         with engine(exe,tmp,env) as call:
             call("Load",slot=1,backup=0)
             assert chart(call())==chart(after)

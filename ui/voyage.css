@@ -1415,3 +1415,37 @@ body[data-font="1"] #almanac,body[data-font="2"] #almanac { font-size:var(--read
 #paper .slip .activeSlip {color:#9ad8fc}
 #paper .slip .lostSlip {color:#ffaf94}
 body.contrast #paper .slip strong {color:white}
+
+#paper .pilotLink {background:#204c5b;color:#ffdf91;border-color:#407a8a;white-space:normal}
+.pilotBook {display:grid;gap:12px;min-width:0}
+.pilotPlay {display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:center}
+.pilotArea {padding:6px;background:#103041;border:2px solid #61938f;box-shadow:inset 0 0 0 3px #183a47;border-radius:8px}
+.pilotArea canvas {display:block;width:100%;height:auto;image-rendering:pixelated;cursor:pointer}
+.pilotTitle,.pilotActions,.pilotTides,.pilotList {display:flex;align-items:center;gap:6px;justify-content:space-between}
+.pilotTitle {color:#ffda86;text-align:center;font-size:var(--reading,17px);letter-spacing:.02em}
+.pilotTitle button {min-width:43px}
+.pilotPanel,.pilotNotes {display:grid;gap:7px;min-width:0}
+.pilotPanel strong {color:#ffdf91;font-size:max(18px,var(--reading,17px))}
+#paper .pilotPanel :is(small,button,strong), #paper .pilotTitle button {line-height:1.22;overflow-wrap:anywhere}
+.pilotControls {display:grid;grid-template-columns:repeat(3,1fr);gap:4px;grid-template-areas:". north ." "west wait east" ". south ."}
+#paper .pilotControls button, #paper .pilotActions button {min-height:36px;padding:4px 7px;min-width:0;margin:0;white-space:normal}
+#paper .pilotControls button:not(:disabled) {background:#286166;color:#fff3ce}
+#paper .pilotControls button:enabled:hover {background:#397c81}
+.helm0 {grid-area:north}.helm1 {grid-area:east}.helm2 {grid-area:south}.helm3 {grid-area:west}.helm4 {grid-area:wait}
+.pilotActions button {flex:1}
+.pilotTides span {flex:1;font-size:.9em;background:#203e49;padding:2px;text-align:center;border-radius:4px}
+.pilotTides span:first-child {color:#ffda86;border:1px solid currentColor}
+.pilotList {flex-wrap:wrap;justify-content:start}
+.pilotNotes {border-top:1px solid #4f807a;padding-top:10px}
+.pilotArea:focus-visible {outline:3px solid #ffda86}
+body.contrast .pilotArea,body.contrast .pilotTides span {border:2px solid #fff}
+@media(max-width:700px){.pilotPlay{grid-template-columns:1fr}.pilotArea{max-width:358px}.pilotTitle{overflow-wrap:anywhere}}
+
+#journal:has(.pilotBook) .journalHead {padding:5px 24px 1px}
+#journal:has(.pilotBook) .journalHead small {display:none}
+#journal:has(.pilotBook) #paper {padding-top:6px}
+#journal:has(.pilotBook) #tabs {padding-block:4px;gap:5px}
+#paper .pilotTitle button {padding-block:2px}
+#paper .pilotPlay button {padding-block:3px}
+.pilotBook {gap:6px}
+.pilotPanel {gap:5px}

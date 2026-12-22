@@ -990,7 +990,7 @@ function draw() {
   if (!v && (tab < 4 || tab>=7)) tab = 4;
   if(v&&tab>=7&&tab<11&&!game.grotto)tab=0;
   if(game.grotto?.active && tab<3)tab=7;
-  $("caption").textContent = tab === 6 ? L("启航", "Set sail") : tab===7?L("潮窟远征","Tide caves"):tab===8?L("五港生计","Livelihoods"):tab===9?L("村庄与居民","Village life"):tab===10?L("群岛议事厅","Island council"):tab===14?L("事件手册","Event guide"):tab===13?L("物品图鉴","Field guide"):tab===12?L("外岛航图","Outer chart"):tab===11?L("航行指南","Voyage guide"):tabs()[tab];
+  $("caption").textContent = tab === 6 ? L("启航", "Set sail") : tab===7?L("潮窟远征","Tide caves"):tab===8?L("五港生计","Livelihoods"):tab===9?L("村庄与居民","Village life"):tab===10?L("群岛议事厅","Island council"):tab===15?L("引航图","Pilot charts"):tab===14?L("事件手册","Event guide"):tab===13?L("物品图鉴","Field guide"):tab===12?L("外岛航图","Outer chart"):tab===11?L("航行指南","Voyage guide"):tabs()[tab];
   $("tabs").replaceChildren(
     ...tabs()
       .map((s, i) => btn(s, () => showDeck(i), i === tab ? "on" : ""))
@@ -1010,10 +1010,14 @@ function draw() {
     if(v.living?.villages)$("tabs").append(btn(L("群岛","Council"),()=>showDeck(10),tab===10?"on":"councilTab"));
   }
   if(v){
-    $("tabs").append(btn(L("指南 · G","Guide · G"),()=>showDeck(11),tab===11||tab===13||tab===14?"on":"guideTab"));
+    $("tabs").append(btn(L("指南 · G","Guide · G"),()=>showDeck(11),tab===11||tab===13||tab===14||tab===15?"on":"guideTab"));
     if(game.outer&&v.frontier){
       $("tabs").append(btn(L("外岛 · O","Isles · O")+(v.frontier.trip?.phase==="ashore"?" ✦":""),()=>openOuter(),tab===12?"on":"outerTab"));
       if(tab===12)return outerBook(v);
+    }
+    if(tab===15){
+      $("caption").textContent=L("引航图 · 点亮浮标 → 驶入灯塔","Pilot · Light buoys → Lighthouse");
+      return pilotPage(v);
     }
     if(tab===14)return eventPage(v);
     if(tab===13)return inventoryPage(v);
@@ -3252,6 +3256,7 @@ function scene(v) {
         : code(e) + "　/　" + chapters[Math.floor((e - 1) / 8)][+en],
     ),
   );
+  if(game.villageInfo?.pilotage?.charts.length&&[2,4,7,10,13,15,18,21,23,25].includes(e))page.append(pilotLink(v));
   if (e === 25) {
     const legacyPanel=game.villageInfo?.stationPlans&&v.living?.villages?.society;
     if(legacyPanel)nextChapter(v);
@@ -6249,6 +6254,7 @@ function journalUpdate() {
       tab===8 && [Math.floor(game.tick/15),game.generation,game.speed,v.event],
       tab===9 && [Math.floor(game.tick/60),game.generation,game.speed],
       tab===12 && [game.tick,game.generation,game.speed,v.frontier?.revision],
+      tab===15 && [game.generation,game.speed,game.villageInfo?.pilotage?.revision],
       (tab===13||tab===14) && [Math.floor(game.tick/20),game.generation,game.speed],
       tab===11 && [Math.floor(game.tick/12),game.generation,game.speed,game.achievements],
       tab===10 && [Math.floor(game.tick/30),game.generation,game.speed],
@@ -9435,6 +9441,167 @@ function drawRuinFight(now,w,h){
   }
 }
 
+const pilotTitles=[
+  ["苇湾初灯","Reedbank light"],["浅滩药箱","Shallows clinic"],["旧船归路","The wreck's way home"],
+  ["双钟礁","Twin bells"],["穿林支流","Timber creek"],["矿车渡口","Copper crossing"],
+  ["商队急流","Trader's race"],["白帆转角","The white sail"],["折桅湾","Broken mast bay"],
+  ["绕道还愿","A promise kept"],["狼迹岬","Wolftrack point"],["回声窄门","Echo narrows"],
+  ["林哨水闸","Watchman's lock"],["工匠夜渡","Night ferry"],["浮桥药船","Pontoon rescue"],
+  ["祭坛潮尺","Shrine tide gauge"],["三灯议港","Three lights"],["领航的继承人","The pilot's heir"]
+];
+let pilotView={id:null,chart:0},pilotBusy=false;
+const pilotLit=(b,n)=>Math.floor(b.lights/2**n)%2===1;
+function pilotPaint(canvas,c,track){
+  const ctx=canvas.getContext("2d"),b=c.boat,grid=c.board;
+  const pal={d:"#10283a",t:"#247981",s:"#54bdbb",w:"#fff5cf",f:"#f7b24d",r:"#e66247",b:"#995335",
+    g:"#4f765e",l:"#a2cc79",q:"#9f9178",h:"#38ebcc",p:"#ffdf6d",a:"#8de3da"};
+  canvas.width=336;canvas.height=288;
+  ctx.imageSmoothingEnabled=false;
+  const next=(c.phase+b.turn+1)%4;
+  for(let i=0;i<42;i++){
+    const x=i%7*48,y=Math.floor(i/7)*48,t=grid[i];
+    const patch=(u,v,w,h,col)=>rect(ctx,x+u,y+v,w,h,col);
+    const stamp=rows=>sprite(ctx,rows,pal,x+24-Math.floor(rows[0].length*1.5),y+24-Math.floor(rows.length*1.5),3);
+    patch(0,0,48,48,"#134058");patch(1,1,46,46,["#1a576f","#1a5a70","#1b6075"][(i*19+i%7)%3]);
+    for(let j=0;j<4;j++){
+      const u=4+(i*19+j*23)%32,v=4+(i*13+j*11)%37;
+      patch(u,v,6,2,"#317d90");patch(u+6,v-2,3,2,"#317d90");
+    }
+    if(t==="#"){
+      patch(3,10,42,30,"#58b5ab");patch(10,4,28,41,"#58b5ab");
+      stamp([".....ddd.......","...ddlllddd....","..dlggggllld...","..dggdddgggdd..",".dgddqqqddglld.","dddqqwwqqqddgd.","dqqwwqqbbqqdgd.","dqqqbbqddbbqd..",".dbbbdddbbddd..","..dddddddddd...","..aassssaaaaa.."]);
+    }else if(t==="~"){
+      patch(1,1,46,46,next<2?"#967048":"#21888c");
+      for(const offset of [10,21,32])sprite(ctx,["..aa....aa...","aa..aaaa..aa."],pal,x+5,y+offset,3);
+      if(next<2){patch(4,37,40,5,"#704f3b");patch(5,5,38,4,"#c89b63");}
+    }else if(t==="H"){
+      stamp(["....rrr.....","...rrrrr....","..ddddddd...","..dwpppwd...","..dwwwwwd...","...drrrd....","...dwwwd....","...drrrd....","..dwwwwwd...","..dwwdddwwd.",".ddqqqqqqdd.","dggggggggggd","aaaaaaaaaaaa"]);
+    }else if(t==="B"){
+      const on=pilotLit(b,i);
+      stamp(on?["....p....",".p..w..p.","..ppwpp..","..pwwwp..","..ppwpp..","...dhd...","...dhd...","..dwwwd..",".dhhhhhd.","ddddddddd","..aaaaa.."]:
+        ["....d....","...dfd...","..dfffd..","..dfffd..","...drd...","...drd...","..dwwwd..",".drrrrrd.","ddddddddd","..aaaaa.."]);
+    }else if(t==="R"&&!b.rescued){
+      stamp(["....ddd....","..ddwwwdd..",".drwwwrrrd.",".drrdddrwd.","dwwd...dwwd","dwwd...dwwd",".dwrdddrrd.",".drrrwwwrd.","..ddwwwdd..","....ddd...."]);
+    }else if(t==="K"&&!b.key){
+      stamp(["..dddd.....",".dppppd....","dppddppdddd","dpd..dppppd","dppddpppppd",".dppppddpdd","..dddd.dp.d"]);
+    }else if(t==="L"){
+      for(const u of [4,36]){patch(u,6,8,37,"#513836");patch(u,6,8,6,"#f7c17a");}
+      if(!b.key)for(let u=10;u<=35;u+=6)patch(u,14,5,20,"#c08155");
+    }else if("^>v<".includes(t)){
+      ctx.save();ctx.translate(x+24,y+24);ctx.rotate("^>v<".indexOf(t)*Math.PI/2);
+      sprite(ctx,["....w....","...www...","..wwwww..",".www.www.","wwww.wwww","...www...","...www...","...www..."],pal,-13,-12,3);ctx.restore();
+    }else if(t==="S"){patch(10,22,28,4,"#68a5ac");patch(22,10,4,28,"#68a5ac");}
+    if(c.moves.includes(i)&&b.pos!==i){
+      for(const u of [3,36])for(const v of [3,36]){
+        patch(u,v===3?3:42,9,3,"#fff6bb");patch(u===3?3:42,v,3,9,"#fff6bb");
+      }
+    }
+  }
+  let pos=grid.indexOf("S");
+  for(const a of track){
+    if(grid[pos]===".")rect(ctx,pos%7*48+21,Math.floor(pos/7)*48+21,6,6,"#86d4d1");
+    pos+=[-7,1,7,-1,0][a];
+  }
+  const x=b.pos%7*48,y=Math.floor(b.pos/7)*48;
+  ctx.fillStyle="#09203099";ctx.fillRect(x+1,y+1,46,46);
+  sprite(ctx,["......drrrr..",".....wd......","....wwd.w....","...wwwd.ww...","..wwwwd.www..",".wwwwwd.wwww.","wwwwwwd......","......d......","dfffffffffffd",".dbbbbbbbbbd.","..ddddddddd..","..aaaaaaaaa.."],pal,x+5,y+5,3);
+  ctx.lineWidth=3;ctx.strokeStyle="#ffd063";ctx.strokeRect(x+2,y+2,44,44);
+}
+function pilotLink(v){
+  const charts=game.villageInfo?.pilotage?.charts;
+  if(!charts?.length)return null;
+  const book=v.living.pilotage,clear=book?.medals.filter(Boolean).length||0;
+  return btn(L("引航图","Pilot charts")+" · "+clear+"/"+charts.length+" ↗",()=>{
+    const current=charts.findIndex((c,i)=>c.boat.turn&&!c.boat.home);
+    const free=charts.findIndex((_,i)=>!book?.medals[i]);
+    pilotView={id:v.id,chart:current>=0?current:free>=0?free:charts.length-1};
+    showDeck(15);
+  },"pilotLink");
+}
+function pilotPage(v){
+  const info=game.villageInfo?.pilotage,list=info?.charts;
+  if(!list?.length)return showDeck(11);
+  if(pilotView.id!==v.id||pilotView.chart>=list.length)pilotView={id:v.id,chart:0};
+  const i=pilotView.chart,c=list[i],b=c.boat,book=v.living.pilotage,medal=book?.medals[i]||0;
+  const track=book?.tracks[i]||[],mode=v.living.villages.mode;
+  const jump=n=>{pilotView.chart=n;draw();journal.scrollTop=0;page.querySelector(".pilotArea")?.focus({preventScroll:true})};
+  const change=(label,n)=>{
+    const el=btn(label,()=>jump(n),"pilotNav");
+    el.disabled=n<0||n>=list.length;
+    return el;
+  };
+  const current=game.generation,tick=game.tick,chart=i,revision=info.revision;
+  const frozen=game.speed||game.grotto?.active||mode!==2;
+  const handle=async action=>{
+    if(frozen||pilotBusy||tab!==15||chart!==pilotView.chart||!journal.open)return;
+    if(action===6&&!b.home&&!confirm(L("清空本次路线？已获奖励保留。","Clear this route? Keep all earned rewards.")))return;
+    pilotBusy=true;
+    const top=journal.scrollTop;
+    try{
+      const ok=await command({action:"Enterprise",instance:v.id,generation:current,order:{kind:"pilot",chart,tick,revision,action}});
+      if(!ok)await poll();
+      if(game.voyage?.id===v.id&&journal.open&&tab===15&&chart===pilotView.chart){
+        draw();journal.scrollTop=top;
+        page.querySelector(".pilotArea")?.focus({preventScroll:true});
+      }
+    }finally{pilotBusy=false;}
+  };
+  const controls=div("pilotControls");
+  const names=["↑","→","↓","←",L("等潮","Wait"),L("撤回","Undo"),b.home?L("再试","Replay"):L("重置","Reset")];
+  const buttons=names.map((label,a)=>{
+    const el=btn(label,()=>handle(a),"helm helm"+a);
+    el.disabled=!!frozen||(a<5?c.moves[a]==null:!track.length||a===5&&b.home);
+    el.setAttribute("aria-label",a<4?[L("向北","North"),L("向东","East"),L("向南","South"),L("向西","West")][a]:label);
+    return el;
+  });
+  controls.append(...[0,1,2,3,4].map(a=>buttons[a]));
+  const canvas=node("canvas","");
+  pilotPaint(canvas,c,track);
+  canvas.onclick=e=>{
+    const rect=canvas.getBoundingClientRect();
+    const x=Math.floor((e.clientX-rect.left)*7/rect.width),y=Math.floor((e.clientY-rect.top)*6/rect.height);
+    if(x<0||x>6||y<0||y>5)return;
+    const n=c.moves.indexOf(x+y*7);
+    if(n>=0)buttons[n].click();
+  };
+  const area=div("pilotArea",canvas);
+  area.tabIndex=0;
+  const high=(b.turn+c.phase+1)%4>=2;
+  const marks=[...c.board].flatMap((x,n)=>x==="B"?[n]:[]);
+  const lit=marks.filter(n=>pilotLit(b,n)).length;
+  const status=node("strong",b.home?L("已回港","Home")+" · "+"★".repeat(!b.rescued?1:b.turn<=c.par?3:2):
+    !c.moves.some(n=>n!=null)?L("搁浅，请撤回","Stranded · Undo"):
+    high?L("下一步涨潮","Next · High tide"):L("下一步落潮","Next · Low tide"));
+  status.setAttribute("aria-live","polite");
+  const stats=node("small",L("航标 ","Lights ")+lit+"/"+marks.length+" · "+(b.rescued?L("已救援","Rescued"):L("待救援","SOS"))+
+    (c.board.includes("K")?(b.key?L(" · 已开闸"," · Open"):L(" · 锁闸"," · Locked")):""));
+  canvas.setAttribute("aria-label",L("船位 ","Boat ")+(b.pos%7+1)+","+(Math.floor(b.pos/7)+1)+" · "+stats.textContent);
+  const next=Array.from({length:4},(_,j)=>node("span",(j+1)+" "+((b.turn+c.phase+j+1)%4>=2?L("涨","High"):L("落","Low"))));
+  const panel=div("pilotPanel",status,stats,node("small",L("步数 ","Turns ")+b.turn+"/"+c.limit+" · "+L("三星 ","★★★ ")+c.par),
+    div("pilotTides",...next),controls,div("pilotActions",buttons[5],buttons[6]));
+  if(game.grotto?.active)panel.prepend(btn(L("返回潮窟","Resume cave"),()=>showDeck(7)));
+  else if(mode!==2)panel.prepend(btn(L("切换至管理模式 ↗","Switch to Manage ↗"),()=>openCouncil(v,7)));
+  else if(game.speed)panel.prepend(btn(L("暂停并引航","Pause to steer"),()=>command({action:"Speed",value:0}),"pilotPause"));
+  else if(b.home&&i+1<list.length)panel.append(btn(L("下一图 →","Next chart →"),()=>jump(i+1),"pilotNext"));
+  const title=div("pilotTitle",change("‹",i-1),node("b",(i+1)+"/"+list.length+" · "+pilotTitles[i][+en]),change("›",i+1));
+  const help=div("pilotNotes",node("small",L("点选亮角水格或按方向键移动。点亮全部浮标才能进灯塔。救生圈多一星，救人并在三星步数内返港得满星。","Click a marked square or use arrows. Light every buoy to enter the lighthouse. Pick up the life ring for two stars and beat or match par with it for three.")),
+    node("small",L("浪纹格仅在涨潮时可进入或停留。按 W 等一回合，Z 撤回。箭头强制下一步方向。取金钥匙开闸。","Waves require high tide on arrival or when waiting. W waits one turn. Z undoes. Currents force your next move. A gold key opens gates.")),
+    node("small",code(c.event)+" · "+story(c.event)[0]+" · "+harborName(c.port)+" · "+L("最高 ","Best ")+medal+"/3 · "+L("每颗新星加 1 信任和 1 ","Each new star adds 1 trust and 1 ")+lifeGoods()[i%3]+L("，达到上限则不再增加。"," up to the caps.")),
+    node("small",L("每章前六次决定各解锁一张图。决定会影响起潮和受益港。","Your first six choices each chapter unlock charts and set their tide and beneficiary.")));
+  const wrap=div("pilotBook",title,div("pilotPlay",area,panel),help,
+    div("pilotList",...list.map((_,n)=>btn((n+1)+" · "+(book?.medals[n]||0)+"★",()=>jump(n),i===n?"on":"pilotPick"))),
+    div("actions",btn(L("返回航程","Back to story"),()=>showDeck(0),"pilotBack"),btn(L("指南","Guide"),()=>showDeck(11))));
+  const wasFocused=page.contains?.(document.activeElement);
+  page.replaceChildren(wrap);
+  if(wasFocused||!journal.contains(document.activeElement))area.focus({preventScroll:true});
+}
+journal.addEventListener?.("keydown",e=>{
+  if(tab!==15||!journal.open||e.altKey||e.ctrlKey||e.metaKey||e.repeat||game?.saveHold||!page.querySelector(".pilotBook"))return;
+  const action=["arrowup","arrowright","arrowdown","arrowleft","w","z"].indexOf(e.key.toLowerCase());
+  if(action<0)return;
+  e.preventDefault();
+  page.querySelector(".helm"+action)?.click();
+});
 function firstVoyageHelp(v,s){
   if(pref("learn."+v.id,"1")==="0")return [btn(L("重新显示入门指南","Show getting started"),()=>{keep("learn."+v.id,"1");draw()},"learnReset")];
   const list=div("learnSteps",node("b",L("入门指南","Getting started")));
@@ -9869,6 +10036,7 @@ function voyageGuide(v){
   page.replaceChildren(div("islandCouncil",
     ...(goals.target?[goals.target]:[]),
     btn(L("物品图鉴","Field guide")+" ↗",()=>openStock(v),"stockLink"),
+    ...(game.villageInfo?.pilotage?.charts.length?[pilotLink(v)]:[]),
     ...(s?[btn(L("事件手册","Event guide")+" ↗",()=>showDeck(14),"eventLink")]:[]),
     node("h3",L("当前要事","Priorities")),...calls,
     ...firstVoyageHelp(v,s),
