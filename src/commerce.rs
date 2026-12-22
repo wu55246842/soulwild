@@ -193,7 +193,7 @@ impl Living {
             .rev()
             .find(|p| !p.shared && p.partner == i && p.deliveries > 0);
         let mut best = None;
-        let mut best_score = 0;
+        let mut deliberation = reflection::Deliberation::default();
         let regional = self.villages.as_ref().is_some_and(|c| c.autonomous());
         for from in 0..5 {
             let src = &v.ports[from];
@@ -274,8 +274,11 @@ impl Living {
                         + if shop { 6 } else { 0 }
                         + if helper.is_some() { 3 } else { 0 }
                         - if v.passage(to, g.tick) { 4 } else { 0 };
-                    if score > best_score {
-                        best_score = score;
+                    let candidate = self.journals[i].assess(
+                        reflection::Lane { from, to, good: n }, profit, score,
+                        &a.mind.nature, g.tick, &v.people[i].trust,
+                    );
+                    if deliberation.consider(candidate) {
                         best = Some((
                             from,
                             to,
@@ -304,6 +307,7 @@ impl Living {
             let other = r.owner;
             self.record(g.tick, i, 11, Some(other), to, qty as i32);
         }
+        deliberation.commit(&mut self.journals[i], g.tick);
         let paid = v.ports[from].quote[good] * qty;
         v.ports[from].stock[good] -= qty;
         v.ports[from].cash += paid;
@@ -399,6 +403,9 @@ impl Living {
             l.progress = (l.progress + 1).min(2);
         }
         let margin = l.last;
+        self.journals[i].settle(
+            reflection::Lane { from: c.from, to: k, good: n }, margin, c.storms > 0,
+        );
         if let Some(j) = c.helper {
             if v.people[j].trust[i] < 60
                 && !self
@@ -496,6 +503,7 @@ impl Voyage {
                 villages.dawn(&mut l.towns, self, t, g.map.seed);
             }
             l.kin(self, g);
+            l.correspond(self, t);
             for i in 0..3 {
                 l.open(self, g, i);
             }

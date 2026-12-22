@@ -1109,3 +1109,10 @@ body[data-font="1"] #almanac,body[data-font="2"] #almanac { font-size:var(--read
 #journal:has(.outerBook) #tabs {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
 #journal:has(.outerBook) #tabs button {padding:5px 2px;font-size:12px}
 @media(max-width:570px){#journal:has(.outerBook) #tabs {grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+.routeBook{display:grid;gap:10px}
+.routeBook h3{margin:0}
+.routeRecord{display:grid;grid-template-columns:108px 1.4fr 1fr;gap:16px;background:#102e32;border:1px solid #396759;border-radius:9px;padding:14px;overflow-wrap:anywhere}
+.routeAuthor{display:grid;align-content:start;gap:4px;border-right:1px solid #396759;padding-right:8px;color:#e1c38b}
+.routeRecord strong{color:#87dfc1}
+@media(max-width:690px){.routeRecord{grid-template-columns:1fr;gap:8px}.routeAuthor{display:flex;flex-wrap:wrap;gap:10px;border-right:0}}

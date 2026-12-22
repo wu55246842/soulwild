@@ -28,10 +28,12 @@ with tempfile.TemporaryDirectory(prefix="sw-restored-") as tmp:
         call("Load",slot=1,backup=0)
         now=call()
         chart=now["voyage"].pop("frontier")
+        journals=now["voyage"]["living"].pop("journals")
+        assert len(journals)==3 and all(not j["lessons"] for j in journals)
         assert not chart["trip"] and not any(chart["rare"])
         assert before["voyage"]==now["voyage"]
         assert before["sites"]==now["sites"] and before["tick"]==now["tick"]
         call("Outer",instance=now["voyage"]["id"],generation=now["generation"],revision=0,order={"kind":"sail","island":0})
         call("Speed",value=3)
         wait(call,lambda s:s["voyage"]["frontier"]["trip"]["phase"]=="ashore")
-        print("PASS actual 0.11.0 archive to schema 23, unchanged in-flight convoy and successful survey launch")
+        print("PASS actual 0.11.0 archive to schema 24, unchanged in-flight convoy and successful survey launch")

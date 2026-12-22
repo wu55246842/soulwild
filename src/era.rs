@@ -31,6 +31,8 @@ pub(super) struct Resolve {
     pub(super) last_chat: u32,
     chat: Option<(usize, usize, usize)>,
     talks: u32,
+    #[serde(default)]
+    insight: Insight,
     changes: u32,
     losses: u32,
     pub(super) gear: u32,
@@ -77,6 +79,31 @@ impl Era {
         self.relations.iter().any(|r| r.war > 0 && r.zone == k)
     }
 }
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+struct Insight {
+    // Only firsthand sales can corroborate a peer's market assessment.
+    reports: [Option<(usize, bool, u32)>; 5],
+    credit: [i8; 9],
+    checked: u32,
+    correct: u32,
+    decision: u8,
+    last_check: Option<(usize, usize, bool, u32)>,
+}
+impl Insight {
+    fn valid(&self, i: usize, len: usize, day: u32) -> bool {
+        self.decision <= 4
+            && self.correct <= self.checked
+            && self.credit.iter().all(|v| v.unsigned_abs() <= 4)
+            && self
+                .reports
+                .iter()
+                .flatten()
+                .all(|&(j, _, d)| j < len && i != j && d <= day)
+            && self
+                .last_check
+                .map_or(true, |(j, k, _, d)| j < len && i != j && k < 5 && d <= day)
+    }
+}
 impl Resolve {
     pub(super) fn reconsider(&mut self) {
         self.goal = 0;
@@ -98,6 +125,19 @@ impl Resolve {
             0
         };
         self.memory[k] = (self.memory[k] + change).clamp(-20, 20);
+        if kind == 0 {
+            if let Some((peer, positive, heard)) = self.insight.reports[k].take() {
+                if day.saturating_sub(heard) < 5 {
+                    let match_sale = (value > 0) == positive;
+                    let credit = &mut self.insight.credit[peer];
+                    *credit = (*credit + if match_sale { 1 } else { -1 }).clamp(-4, 4);
+                    self.insight.checked = self.insight.checked.saturating_add(1);
+                    self.insight.correct =
+                        self.insight.correct.saturating_add(u32::from(match_sale));
+                    self.insight.last_check = Some((peer, k, match_sale, day));
+                }
+            }
+        }
         if change < 0 {
             self.losses += 1;
         }
@@ -127,9 +167,24 @@ impl Resolve {
                     1
                 },
             ));
-            person.memory[k] = (person.memory[k] + signal.signum() * 2).clamp(-20, 20);
-            if signal > 0 && person.stage == 0 {
-                person.focus = k;
+            let belief = &mut person.insight;
+            if signal == 0 {
+                belief.decision = 0;
+                continue;
+            }
+            belief.reports[k] = Some((peer, signal > 0, day));
+            let weight = (2 + i32::from(belief.credit[peer])).clamp(0, 4);
+            if weight == 0 {
+                belief.decision = 1;
+            } else if person.memory[k] * signal.signum() <= -10 && weight <= 2 {
+                belief.decision = 2;
+            } else {
+                person.memory[k] = (person.memory[k] + signal.signum() * weight).clamp(-20, 20);
+                belief.decision = 3;
+                if signal > 0 && person.stage == 0 {
+                    person.focus = k;
+                    belief.decision = 4;
+                }
             }
         }
     }
@@ -516,7 +571,8 @@ impl Society {
         }
         self.heroes.iter().enumerate().all(|(i, h)| {
             let b = &h.brain;
-            b.ambition < 4
+            b.insight.valid(i, self.heroes.len(), e.day)
+                && b.ambition < 4
                 && b.honors <= e.day
                 && b.goal <= 600_000_000
                 && b.progress <= 600_000_000
@@ -534,5 +590,33 @@ impl Society {
                 && b.gear == (b.xp / 4).min(6)
                 && b.xp <= 6 * b.battles
         })
+    }
+}
+
+#[cfg(test)]
+mod reflection_tests {
+    use super::*;
+    #[test]
+    fn peers_can_be_wrong_and_recover() {
+        let mut a = Resolve::default();
+        let mut b = Resolve::default();
+        b.focus = 3;
+        b.memory[3] = 8;
+        for d in 1..=2 {
+            a.talk(&mut b, 0, 1, d);
+            a.record(d, 3, 0, 0);
+        }
+        assert_eq!(a.insight.credit[1], -2);
+        a.talk(&mut b, 0, 1, 3);
+        assert_eq!(a.insight.decision, 1);
+        a.record(3, 3, 0, 1);
+        assert_eq!(a.insight.credit[1], -1);
+        a.record(3, 3, 0, 1);
+        assert_eq!(a.insight.checked, 3);
+        a.talk(&mut b, 0, 1, 4);
+        a.record(9, 3, 0, 1);
+        assert_eq!(a.insight.checked, 3);
+        assert!(a.insight.valid(0, 2, 9));
+        assert!(!a.insight.valid(0, 1, 9));
     }
 }

@@ -107,6 +107,7 @@ impl View {
             }
             if regional {
                 observation.push_str(&v.briefing());
+                observation.push_str(&v.trade_reflection(i, g.tick));
             }
             if !regional {
                 observation.push_str(&v.recall(i));

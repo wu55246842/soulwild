@@ -10,6 +10,8 @@ use serde_json::json;
 
 #[path = "commerce.rs"]
 mod commerce;
+#[path = "reflection.rs"]
+mod reflection;
 #[path = "village.rs"]
 mod village;
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
@@ -154,6 +156,8 @@ struct Entry {
 }
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Living {
+    #[serde(default)]
+    journals: [reflection::Journal; 3],
     born: u64,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     villages: Option<village::Villages>,
@@ -328,6 +332,7 @@ impl Voyage {
             return;
         }
         let mut l = Living {
+            journals: Default::default(),
             born: g.tick,
             villages: None,
             people: std::array::from_fn(|_| Life::new()),
@@ -621,6 +626,7 @@ impl Voyage {
         let Some(l) = self.living.as_mut() else {
             return;
         };
+        l.inherit_journals(prior);
         if let Some(villages) = &prior.villages {
             l.villages = Some(villages.next_season(&mut l.towns, g));
             // Resolve sealed orders before the seasonal map and personal purses reset.
@@ -648,7 +654,8 @@ impl Voyage {
 impl Living {
     pub fn valid(&self, v: &Voyage, g: &Game) -> bool {
         let valid_pair = |i: usize, j: usize, k: usize| i < 3 && j < 3 && i != j && k < 5;
-        if g.schema < 19
+        if !self.journals_valid(g.tick)
+            || g.schema < 19
             || v.harbors.is_none()
             || v.callings.is_none()
             || self.born > g.tick

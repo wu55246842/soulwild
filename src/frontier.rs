@@ -594,7 +594,7 @@ mod tests {
         old["schema"] = 22.into();
         old["voyage"].as_object_mut().unwrap().remove("frontier");
         g = storage::decode(&serde_json::to_vec(&old).unwrap()).unwrap();
-        assert_eq!(g.schema, 23);
+        assert_eq!(g.schema, storage::LATEST);
         assert_eq!(chart(&g).rare, [0; 3]);
         g.speed = 1;
         assert!(!order(&mut g, Order::Sail { island: 0 }));

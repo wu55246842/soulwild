@@ -1635,7 +1635,7 @@
         const state = !c.active
           ? "API 未启用"
           : c.exhausted
-            ? "预算已用尽"
+            ? (s.unpriced ? L("费用未知，已暂停请求","Cost unknown · requests paused") : "预算已用尽")
             : s.calls >= c.limit
               ? "次数已用尽"
               : !g.speed

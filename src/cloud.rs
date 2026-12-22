@@ -106,7 +106,7 @@ impl Cloud {
         self.key = None;
     }
     pub fn exhausted(&self) -> bool {
-        self.router && self.stats.usd + (self.stats.unpriced + 1) as f64 * RESERVE > BUDGET
+        self.router && (self.stats.unpriced > 0 || self.stats.usd + RESERVE > BUDGET)
     }
     pub fn next(&self, now: Instant) -> Option<usize> {
         if !self.active() || self.exhausted() || now < self.retry || self.stats.calls >= self.limit
@@ -130,7 +130,7 @@ impl Cloud {
                 "provider":{"sort":"price","max_price":{"prompt":0.20,"completion":0.40,"request":0}},
                 "response_format":{"type":"json_object"},
                 "messages":[
-                    {"role":"system","content":format!("你扮演群岛上的旅人。根据愿望、性格和实时岛况，选行动和接下来优先前往的岛号。性格限{}，行动限{}。探险优先已开放遗迹，助人优先赠药少的村庄，修灯优先熄灭的塔。考虑上次结果和缺货，选择通航岛。必须给出抵达后的第二步next，when限safe(安全)、food(有粮)、herb(有药)、need(当地缺货或有病患)。有可协作人员才附helper，为一人建议目的岛。只输出JSON，例如{{\"nature\":\"好奇\",\"aim\":\"采药\",\"island\":2,\"next\":{{\"aim\":\"助人\",\"island\":1,\"when\":\"herb\"}},\"helper\":{{\"id\":4,\"island\":1}}}}。",TRAITS.join("、"),AIMS.join("、"))},
+                    {"role":"system","content":format!("你扮演群岛上的旅人。根据愿望、性格和实时岛况，选行动和接下来优先前往的岛号。性格限{}，行动限{}。探险优先已开放遗迹，助人优先赠药少的村庄，修灯优先熄灭的塔。权衡本人经历、同伴信用、风暴风险和缺货，优先通航岛。必须给出抵达后的第二步next，when限safe(安全)、food(有粮)、herb(有药)、need(当地缺货或有病患)。有可协作人员才附helper，为一人建议目的岛。只输出JSON，例如{{\"nature\":\"好奇\",\"aim\":\"采药\",\"island\":2,\"next\":{{\"aim\":\"助人\",\"island\":1,\"when\":\"herb\"}},\"helper\":{{\"id\":4,\"island\":1}}}}。",TRAITS.join("、"),AIMS.join("、"))},
                     {"role":"user","content":obs}
                 ]
             }));
@@ -306,6 +306,17 @@ mod tests {
         assert!(!serde_json::to_string(&c.stats)
             .unwrap()
             .contains("placeholder"));
+    }
+    #[test]
+    fn missing_cost_blocks_more_router_calls() {
+        let mut c = Cloud::new(3);
+        let key = ["sk-or-", "unit-test"].concat();
+        assert!(c.configure(key.clone(), 90));
+        drop(c.request(0, String::new()));
+        c.finish(Err("Timeout".into()), Instant::now(), false);
+        assert_eq!(c.stats.unpriced, 1);
+        assert!(c.configure(key, 90));
+        assert!(c.next(Instant::now() + PERIOD).is_none());
     }
     #[test]
     fn cloud_failures_stop_billing() {

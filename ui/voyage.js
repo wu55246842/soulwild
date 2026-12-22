@@ -6791,6 +6791,33 @@ function lifeCard(v,i){
     node("small",L("遇风暴 ","Storm trips ")+l.storm_trips+L(" · 途中等待 "," · Transit waits ")+l.delayed+L(" 步"," steps")));
   return card;
 }
+function tradeJournal(v){
+  const signed=n=>(n>0?"+":"")+n;
+  const lane=r=>harborName(r.from)+" → "+harborName(r.to)+" · "+lifeGoods()[r.good];
+  const note=t=>node("small",t);
+  const book=div("routeBook",node("h3",L("商路手记","Trade journals")));
+  book.append(note(L("比较不参考经验的原计划与出航选择。口信两天后失效，只有亲自运过同一种货，才能核验消息。","Compare the initial quote with the chosen route. Reports expire after two days. Only shipping the same cargo on that route verifies one.")));
+  v.living.journals.forEach((j,i)=>{
+    const c=j.choice,t=j.tip;
+    const row=div("routeRecord",div("routeAuthor",node("b",travelerName(i)),note(L("改变计划 ","Replans ")+j.changed),note(L("发出 / 收到 ","Sent / heard ")+j.sent+" / "+j.heard)));
+    const why=div("lifeLines");
+    if(c){
+      const changed=lane(c.lane)!==lane(c.baseline);
+      why.append(node("strong",lane(c.lane)),note(L("预计净额 ","Forecast ")+signed(c.margin)+L(" 金 · "," gold · ")+(c.result==null?L("在途","At sea"):L("实际 ","Settled ")+signed(c.result)+L(" 金"," gold"))));
+      if(changed)why.append(note(L("原计划 ","Original plan ")+lane(c.baseline)));
+      why.append(note(L("经验分 ","Experience ")+signed(c.personal)+(c.peer==null?"":" · "+travelerName(c.peer)+L(" 的建议 "," report ")+signed(c.shared))));
+    }else why.append(note(L("等待第一次派船。","Waiting for the first shipment.")));
+    if(t){
+      const remaining=t.tick+720-game.tick;
+      const state=remaining<=0?L("已过期","Expired"):v.people[i].trust[t.peer]<0?L("缺乏信任","Distrusted"):L("剩余 ","Valid for ")+remaining+L(" 步"," ticks");
+      why.append(note(travelerName(t.peer)+" · "+lane(t.lane)+(t.positive?L(" 曾盈利"," paid off"):L(" 未盈利"," broke even or lost money"))+" · "+state));
+    }
+    const facts=div("lifeLines",note(L("口信核验吻合 ","Reports confirmed ")+j.correct+"/"+j.checked));
+    for(const m of j.lessons.slice(0,2))facts.append(note(lane(m.lane)+" ×"+m.count+L(" · 上次 "," · Last ")+signed(m.last)+(m.rough?L(" · 风暴"," · Storm"):"")));
+    row.append(why,facts);book.append(row);
+  });
+  return book;
+}
 function lifeLedger(v){
   const l=v.living;
   const panel=div("lifeLedger",node("b",L("五港供需","Port markets")),
@@ -6899,6 +6926,7 @@ function lifeBook(v){
   panel.append(node("small",L("完成三次与志向相同的目标，旅人获得额外经验，家乡信任 +3。开店需存款 12 金，付 6 金，每天租金 1 金，低于 3 金会歇业。",
     "Meet a matching goal three times for bonus XP and +3 hometown trust. Shops need 12 gold in savings, cost 6 to open and 1 daily, and close below 3.")),
     div("lifeCards",...[0,1,2].map(i=>lifeCard(v,i))),lifeFunding(v));
+  if(l.journals)panel.append(tradeJournal(v));
   if(l.pacts.length||l.inherited)panel.append(lifeContracts(v));
   const fleet=div("lifeLines",node("b",L("在途商队","Convoys in transit")+" · "+l.convoys.length));
   for(const c of l.convoys){
@@ -7216,6 +7244,14 @@ function islandCouncil(v){
     if(brain.chat){
       const [peer,k,tone]=brain.chat;
       card.append(btn(islanderName(peer)+"  “"+harborName(k)+[L("最近收不下货，换一港吧。"," has few buyers. Try another port."),L("还没摸清行情，去看看？"," is an unknown market. Shall we look?"),L("最近生意不错，去试试吧。"," paid well. Try selling there.")][tone]+"”",()=>view(1,peer),"eraTalk"));
+    }
+    if(brain.insight){
+      const m=brain.insight;
+      if(brain.chat)card.append(line(L("听完后 ","Response ")+[L("没有明确行情","No signal"),L("消息曾失准，保留判断","Past reports unreliable"),L("与亲历冲突，保留原计划","Conflicts with experience"),L("更新港口印象","Updated port memory"),L("改去推荐港口","Targeted the recommended port")][m.decision],L("核验吻合 ","Confirmed ")+m.correct+"/"+m.checked));
+      if(m.last_check){
+        const [peer,k,match,day]=m.last_check;
+        card.append(line(L("第 ","Day ")+day+L(" 天核验 "," · Checked ")+harborName(k),islanderName(peer)+(match?L(" 消息吻合"," was right"):L(" 行情有变"," reported a different outcome")),L("消息信用 ","Source rating ")+m.credit[peer]));
+      }
     }
     if(!locked&&!away){
       const change=div("lifePickers");
