@@ -5157,7 +5157,9 @@ function caveForge(v,c){
         b.dataset.tool=q.tool;
         recipes.append(div("recipe",div("forgedItem",toolIcon(q.tool,k.rare),b),
           node("small",L("主线 · ","Story · ")+storyGear(q.tool)),
-          node("small",L("潮窟 · ","Caves · ")+toolEffect(q)),node("small",L("消耗 ","Cost ")+cargo(q.cost)),node("small",reason)));
+          node("small",L("潮窟 · ","Caves · ")+toolEffect(q)),
+          node("small",L("深潮 · ","Elite · ")+gearArt(q.tool,k.rare)[0]+" · "+linkDescription(gearArt(q.tool,k.rare)[1])),
+          node("small",L("消耗 ","Cost ")+cargo(q.cost)),node("small",reason)));
       }
     };
     const owner=c.runs[k.run].team[0];
@@ -5187,6 +5189,12 @@ function caveLoadout(v,c,camp){
     const applied=b.triggered||b.tool==="lantern";
     camp.append(node("b",toolName(q.tool)+" · "+toolEffect(q)+(applied?L(" · 已生效"," · Applied"):L(" · 待触发"," · Ready"))));
   }
+}
+function gearArt(tool,rare){
+  const n=rare?3:2;
+  if(tool==="plate")return [L("鳞盾反冲","Scale bash"),[n,7,0,0,0]];
+  if(tool==="line")return [L("鲸索回援","Reel in"),[2,2,n,0,0]];
+  return [L("潮火齐明","Flare"),[n+1,1,0,2,0]];
 }
 function linkDescription(stats){
   const labels=[L("攻击","Hit"),L("格挡","Block"),L("治疗","Heal"),L("蓄力","Charge"),L("取珠","Pearls")];
@@ -5230,6 +5238,10 @@ function caveTurn(v,c,camp){
        "Strike normally deals 2. Brace blocks 4, counters for 1 and charges up. Spend 2 charges to hit for 6 and block 1. A finishing blow prevents retaliation.")));
   }
   if(b.bell){
+    if(b.tool){
+      const [title,stats]=gearArt(b.tool,b.rare);
+      camp.append(node("small",title+" · "+linkDescription(stats)+(b.invoked?L(" · 已用"," · Spent"):L(" · 每战一次"," · Once per battle"))));
+    }
     const state=b.linked?L("已用","Spent"):b.used.every(Boolean)?L("就绪","Ready"):
       L("双方各用一次职业技后解锁","Use both profession skills to unlock");
     camp.append(node("small",L("同心合击 · ","Twin strike · ")+state+" · "+linkDescription(c.link)));
@@ -5240,7 +5252,7 @@ function caveTurn(v,c,camp){
   });
   const actions=div("caveActions");
   for(const m of c.moves){
-    const label=m.id===7?L("同心合击","Twin strike"):b.exposed&&m.id===2?L("破绽直击","Exploit opening"):m.id>=5?travelerName(c.runs.at(-1).team[m.id-5])+" · "+diveSkill(b.roles[m.id-5])[0]:[L("高路","Ridge"),L("潜入潮池","Dive"),L("直击","Strike"),L("格挡","Brace"),L("破甲","Shatter")][m.id];
+    const label=m.id===8?gearArt(b.tool,b.rare)[0]:m.id===7?L("同心合击","Twin strike"):b.exposed&&m.id===2?L("破绽直击","Exploit opening"):m.id>=5?travelerName(c.runs.at(-1).team[m.id-5])+" · "+diveSkill(b.roles[m.id-5])[0]:[L("高路","Ridge"),L("潜入潮池","Dive"),L("直击","Strike"),L("格挡","Brace"),L("破甲","Shatter")][m.id];
     const effect=b.depth<3?L(" · 潮珠 "," · Pearls ")+m.pearls:L(" · 守卫 "," · Guardian ")+m.foe+L(" · 蓄力 "," · Charge ")+m.charge;
     const action=caveAction(v,label+L(" · 耐力 "," · Stamina ")+m.life+effect+(m.end==="lost"?L(" · 败退"," · Defeat"):""),
       {kind:"move",choice:m.id,turn:b.turn},"caveMove");

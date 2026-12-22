@@ -5,6 +5,7 @@ pub(super) struct Board {
     pub bell: bool,
     pub hazard: bool,
     pub linked: bool,
+    pub invoked: bool,
     pub tool: Option<Tool>,
     pub rare: bool,
     pub triggered: bool,
@@ -39,6 +40,7 @@ impl Board {
             bell: false,
             hazard: false,
             linked: false,
+            invoked: false,
             tool: None,
             rare: false,
             triggered: false,
@@ -148,6 +150,24 @@ impl Board {
                 self.used[slot] = true;
                 effect
             }
+            8 if self.bell && !self.invoked => {
+                let Some(tool) = self.tool else {
+                    return false;
+                };
+                self.invoked = true;
+                let bonus = u8::from(self.rare);
+                match tool {
+                    Tool::Plate => (2 + bonus, 7),
+                    Tool::Line => {
+                        self.life = (self.life + 2 + bonus).min(10);
+                        (2, 2)
+                    }
+                    Tool::Lantern => {
+                        self.charge = 2;
+                        (3 + bonus, 1)
+                    }
+                }
+            }
             7 if self.bell && self.used == [true, true] && !self.linked => {
                 self.linked = true;
                 let [damage, guard, heal, charge, pearls] = self.link();
@@ -213,7 +233,7 @@ impl Board {
         true
     }
     pub fn options(&self) -> Vec<Value> {
-        (0..=7).filter_map(|m|{
+        (0..=8).filter_map(|m|{
             let mut b=self.clone();
             b.advance(m).then(||json!({"id":m,"life":b.life,"pearls":b.pearls,"foe":b.foe,"charge":b.charge,"end":b.end()}))
         }).collect()

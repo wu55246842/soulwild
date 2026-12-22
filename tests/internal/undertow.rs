@@ -148,3 +148,30 @@ fn link_needs_both_skills_once_and_is_symmetric() {
         }
     }
 }
+
+#[test]
+fn gear_actions_do_not_spend_passive_charges() {
+    for tool in [Tool::Plate, Tool::Line, Tool::Lantern] {
+        for rare in [false, true] {
+            let mut b = arena(741, 2, [0, 3]);
+            assert!(!b.advance(8));
+            b.tool = Some(tool);
+            b.rare = rare;
+            b.life = 5;
+            b.threat = 1;
+            let foe = b.foe;
+            let n = 2 + u8::from(rare);
+            let mut normal = b.clone();
+            normal.bell = false;
+            assert!(!normal.advance(8));
+            assert!(b.advance(8));
+            assert!(b.invoked && !b.triggered);
+            assert!(!b.advance(8));
+            match tool {
+                Tool::Plate => assert_eq!((b.life, b.foe), (5, foe - n)),
+                Tool::Line => assert_eq!((b.life, b.foe), (5 + n, foe - 2)),
+                Tool::Lantern => assert_eq!((b.charge, b.foe), (2, foe - 1 - n)),
+            }
+        }
+    }
+}
