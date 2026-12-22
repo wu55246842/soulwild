@@ -279,6 +279,8 @@ mod departure_tests;
 struct Departure {
     #[serde(default)]
     livelihoods: bool,
+    #[serde(default)]
+    villages: bool,
     roles: Option<[usize; 3]>,
     #[serde(default)]
     expeditions: bool,
@@ -308,6 +310,7 @@ impl Departure {
         let Self {
             roles,
             livelihoods,
+            villages,
             expeditions,
             delegate_letters,
             survey_priority,
@@ -340,7 +343,10 @@ impl Departure {
                 ..Default::default()
             });
             v.rescues = Some(vec![]);
-            if livelihoods {v.start_living(&g);}
+            if livelihoods {
+                v.start_living(&g);
+                if villages {v.start_villages(&g);}
+            }
         }
         g.voyage = Some(v);
         g.schema = storage::LATEST;
@@ -667,6 +673,7 @@ async fn handle(
                 "onDuty":(0..g.agents.len()).map(|i| s.locked(i)).collect::<Vec<_>>(),
                 "bans":g.agents.iter().map(Agent::bans).collect::<Vec<_>>(),
                 "prices":g.voyage.as_ref().map(|v|v.ports.iter().map(|p|p.prices()).collect::<Vec<_>>())});
+            state["villageInfo"]=g.voyage.as_ref().and_then(|v|v.village_info(g)).unwrap_or_default();
             state["merchantAllowed"]=json!(g.agents.iter().map(|a|Mind::allowed_goals(&a.persona).contains(&"赚钱")).collect::<Vec<_>>());
             state["recoveryOffers"] = g.voyage.as_ref().and_then(|v|v.recovery_offers(g)).unwrap_or_default();
             state["grotto"] = g.voyage.as_ref().and_then(|v|v.grotto_info(g)).unwrap_or_default();

@@ -1,0 +1,657 @@
+//! Stable resident IDs are indices into an append-only census. No personal names
+//! or gameplay effects are generated in the client save.
+use super::*;
+use crate::{voyage::Port, world::hash};
+
+// Wood, ore, days. New construction uses local materials, never shared funds.
+const COST: [(u32, u32, u64); 4] = [(4, 1, 2), (3, 1, 2), (3, 2, 3), (5, 2, 3)];
+const LIMIT: [usize; 4] = [3, 1, 1, 1];
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+struct Resident {
+    home: usize,
+    origin: usize,
+    job: usize,
+    experience: u32,
+    since: u64,
+    moves: u32,
+    friend: Option<usize>,
+    rapport: u8,
+    clients: [u8; 3],
+}
+impl Resident {
+    fn new(k: usize, job: usize, t: u64) -> Self {
+        Self {
+            home: k,
+            origin: k,
+            job,
+            experience: 0,
+            since: t,
+            moves: 0,
+            friend: None,
+            rapport: 0,
+            clients: [0; 3],
+        }
+    }
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+struct SiteWork {
+    plan: usize,
+    start: u64,
+    ready: u64,
+    guided: bool,
+}
+
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+struct District {
+    built: [usize; 4],
+    site: Option<SiteWork>,
+    sent: u32,
+    received: u32,
+    arrivals: u32,
+    exits: u32,
+    newcomers: u32,
+}
+impl District {
+    fn beds(&self) -> u32 {
+        12 + 4 * self.built[0] as u32
+    }
+    fn start(&mut self, p: &mut Port, t: u64, plan: usize, guided: bool) -> bool {
+        if plan >= 4 || self.site.is_some() || self.built[plan] >= LIMIT[plan] {
+            return false;
+        }
+        let (wood, ore, days) = COST[plan];
+        if p.stock[1] < wood || p.stock[3] < ore {
+            return false;
+        }
+        p.stock[1] -= wood;
+        p.stock[3] -= ore;
+        p.spent[1] += u64::from(wood);
+        p.spent[3] += u64::from(ore);
+        self.site = Some(SiteWork {
+            plan,
+            start: t,
+            ready: t.div_ceil(360) * 360 + days * 360,
+            guided,
+        });
+        true
+    }
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+struct Story {
+    tick: u64,
+    kind: u8,
+    port: usize,
+    detail: usize,
+    person: Option<usize>,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub(super) struct Villages {
+    born: u64,
+    residents: Vec<Resident>,
+    districts: [District; 5],
+    stories: Vec<Story>,
+}
+impl Villages {
+    fn new(towns: &[Town; 5], t: u64, seed: u32) -> Self {
+        let mut residents = Vec::new();
+        let mut districts: [District; 5] = Default::default();
+        for (k, town) in towns.iter().enumerate() {
+            // A village upgraded from the head-count model retains its occupied homes.
+            districts[k].built[0] = town.residents.saturating_sub(12).div_ceil(4) as usize;
+            for j in 0..town.residents {
+                let job = ((j + hash(seed ^ k as u32) % 4) % 4) as usize;
+                residents.push(Resident::new(k, job, t));
+            }
+        }
+        Self {
+            born: t,
+            residents,
+            districts,
+            stories: vec![],
+        }
+    }
+    pub(super) fn next_season(&self, towns: &mut [Town; 5]) -> Self {
+        let mut next = self.clone();
+        next.born = 0;
+        next.stories.clear();
+        for (k, d) in next.districts.iter_mut().enumerate() {
+            towns[k].residents = 0;
+            *d = District {
+                built: d.built,
+                ..Default::default()
+            };
+        }
+        for r in &mut next.residents {
+            towns[r.home].residents += 1;
+            r.since = 0;
+            r.moves = 0;
+        }
+        next
+    }
+    fn record(&mut self, tick: u64, kind: u8, port: usize, detail: usize, person: Option<usize>) {
+        if self.stories.len() == 48 {
+            self.stories.remove(0);
+        }
+        self.stories.push(Story {
+            tick,
+            kind,
+            port,
+            detail,
+            person,
+        });
+    }
+    fn start(&mut self, k: usize, port: &mut Port, t: u64, plan: usize, guided: bool) -> bool {
+        if !self.districts[k].start(port, t, plan, guided) {
+            return false;
+        }
+        self.record(t, if guided { 1 } else { 0 }, k, plan, None);
+        true
+    }
+    pub(super) fn delivery(&mut self, i: usize, k: usize, good: usize, t: u64) {
+        let Some((n, r)) = self
+            .residents
+            .iter_mut()
+            .enumerate()
+            .filter(|(_, r)| r.home == k && r.job == good)
+            .max_by_key(|(_, r)| (r.clients[i], r.experience))
+        else {
+            return;
+        };
+        r.clients[i] = (r.clients[i] + 1).min(10);
+        if r.clients[i] == 3 {
+            self.record(t, 8, k, i, Some(n));
+        }
+    }
+    pub(super) fn contacts(&self, i: usize, k: usize) -> i32 {
+        self.residents
+            .iter()
+            .filter(|r| r.home == k && r.clients[i] >= 3)
+            .count()
+            .min(3) as i32
+            * 2
+    }
+    pub(super) fn work(&mut self, k: usize, p: &mut Port, t: u64) -> [u32; 4] {
+        if self.districts[k]
+            .site
+            .as_ref()
+            .is_some_and(|s| s.ready <= t)
+        {
+            let plan = self.districts[k].site.take().unwrap().plan;
+            self.districts[k].built[plan] += 1;
+            p.goodwill(2);
+            self.record(t, 2, k, plan, None);
+        }
+        let mut labor = [0u32; 4];
+        for r in self.residents.iter_mut().filter(|r| r.home == k) {
+            r.experience = r.experience.saturating_add(1);
+            labor[r.job] += 1 + u32::from(r.experience >= 10);
+        }
+        let b = self.districts[k].built;
+        // Fishing and medicine are staple occupations. Extra output requires
+        // a worker, even when a field or herb garden has already been built.
+        let mut out = labor.map(|n| (n / 4).min(3));
+        if labor[0] > 0 {
+            out[0] += 1 + 2 * b[1] as u32;
+        }
+        if labor[2] > 0 {
+            out[2] += 2 * b[2] as u32;
+        }
+        out
+    }
+    fn socialize(&mut self, t: u64) {
+        for i in 0..self.residents.len() {
+            let r = &self.residents[i];
+            if let Some(j) = r.friend {
+                if i > j || r.home != self.residents[j].home {
+                    continue;
+                }
+                let n = (r.rapport + 1).min(10);
+                let k = r.home;
+                self.residents[i].rapport = n;
+                self.residents[j].rapport = n;
+                if n == 3 {
+                    self.record(t, 3, k, j, Some(i));
+                }
+                if n >= 3 && self.residents[i].job == self.residents[j].job {
+                    let (student, master) =
+                        if self.residents[i].experience < self.residents[j].experience {
+                            (i, j)
+                        } else {
+                            (j, i)
+                        };
+                    if self.residents[master].experience >= 10
+                        && self.residents[student].experience < 10
+                    {
+                        self.residents[student].experience += 1;
+                        if self.residents[student].experience == 10 {
+                            self.record(t, 12, k, master, Some(student));
+                        }
+                    }
+                }
+            } else {
+                // Apprentices prefer an experienced colleague. If none is available
+                // a neighbor from another occupation can still become a friend.
+                let k = r.home;
+                let other = self
+                    .residents
+                    .iter()
+                    .enumerate()
+                    .filter(|(j, b)| *j != i && b.home == k && b.friend.is_none())
+                    .max_by_key(|(_, b)| (b.job == r.job, b.experience))
+                    .map(|(j, _)| j);
+                if let Some(j) = other {
+                    self.residents[i].friend = Some(j);
+                    self.residents[j].friend = Some(i);
+                    self.residents[i].rapport = 1;
+                    self.residents[j].rapport = 1;
+                }
+            }
+        }
+    }
+    fn relief(&mut self, towns: &mut [Town; 5], ports: &mut [Port; 5], t: u64) {
+        // Each hall sends at most one parcel per dawn. One unit leaves the
+        // sender's stock and reaches the other port, never a second ledger.
+        for k in 0..5 {
+            if self.districts[k].built[3] == 0 || !ports[k].route {
+                continue;
+            }
+            for (i, r) in self.residents.iter().enumerate() {
+                if r.home != k || r.rapport < 3 {
+                    continue;
+                }
+                let Some(j) = r.friend else {
+                    continue;
+                };
+                let h = self.residents[j].home;
+                if h == k || !ports[h].route {
+                    continue;
+                }
+                let good = if ports[h].stock[0] < 12 && ports[k].stock[0] >= 18 {
+                    0
+                } else if (ports[h].patients >= 3 || ports[h].stock[2] < 8)
+                    && ports[k].stock[2] >= 10
+                {
+                    2
+                } else if ports[h].stock[1] < 7 && ports[k].stock[1] >= 12 {
+                    1
+                } else if ports[h].stock[3] < 5 && ports[k].stock[3] >= 9 {
+                    3
+                } else {
+                    continue;
+                };
+                ports[k].stock[good] -= 1;
+                ports[h].stock[good] += 1;
+                if good == 2 && ports[h].patients > 0 {
+                    ports[h].stock[2] -= 1;
+                    ports[h].spent[2] += 1;
+                    towns[h].consumed[2] += 1;
+                    ports[h].treat(1);
+                }
+                self.districts[k].sent += 1;
+                self.districts[h].received += 1;
+                self.record(t, [6, 14, 7, 15][good], k, h, Some(i));
+                break;
+            }
+        }
+    }
+    fn workers(&self, k: usize, job: usize) -> usize {
+        self.residents
+            .iter()
+            .filter(|r| r.home == k && r.job == job)
+            .count()
+    }
+    fn can_move(
+        &self,
+        r: &Resident,
+        h: usize,
+        towns: &[Town; 5],
+        ports: &[Port; 5],
+        t: u64,
+    ) -> bool {
+        let k = r.home;
+        h != k
+            && t >= r.since + 3 * 360
+            && towns[k].residents > 6
+            && ports[k].route
+            && ports[h].route
+            && towns[h].residents < self.districts[h].beds()
+            && ports[h].stock[0] >= 6
+            && towns[h].health >= 40
+            && self.workers(k, r.job) > 1
+    }
+    // Shared between the preview and the write path. The engine chooses
+    // a specific reason to display when a resident declines.
+    fn refusal(&self, r: &Resident, k: usize, towns: &[Town; 5], ports: &[Port; 5], t: u64) -> u8 {
+        if k == r.home {
+            return 1;
+        }
+        if t < r.since + 1080 {
+            return 2;
+        }
+        if !ports[k].route || !ports[r.home].route {
+            return 3;
+        }
+        if towns[k].residents >= self.districts[k].beds() {
+            return 4;
+        }
+        if ports[k].stock[0] < 6 || towns[k].health < 40 {
+            return 5;
+        }
+        if !self.can_move(r, k, towns, ports, t) {
+            return 6;
+        }
+        let friend = r.friend.map(|j| self.residents[j].home);
+        if r.rapport >= 3
+            && friend == Some(r.home)
+            && self.workers(k, r.job) >= self.workers(r.home, r.job)
+            && towns[k].health < towns[r.home].health + 15
+        {
+            return 7;
+        }
+        if towns[k].health < towns[r.home].health - 10 && friend != Some(k) {
+            return 8;
+        }
+        0
+    }
+    fn relocate(&mut self, i: usize, h: usize, towns: &mut [Town; 5], t: u64, why: u8) {
+        let r = &mut self.residents[i];
+        let k = r.home;
+        r.home = h;
+        r.moves += 1;
+        r.since = t;
+        towns[k].residents -= 1;
+        towns[h].residents += 1;
+        self.districts[k].exits += 1;
+        self.districts[h].arrivals += 1;
+        self.record(t, why, h, k, Some(i));
+    }
+    fn migrate(&mut self, towns: &mut [Town; 5], ports: &mut [Port; 5], t: u64, seed: u32) {
+        let day = t / 360;
+        // One voluntary crossing per day; the rotating start avoids a fixed
+        // preference for the first name in the census.
+        let len = self.residents.len();
+        let start = hash(seed ^ day as u32) as usize % len;
+        let mut best = None;
+        let mut score = 0;
+        for offset in 0..len {
+            let i = (start + offset) % len;
+            let r = &self.residents[i];
+            let k = r.home;
+            let close = r
+                .friend
+                .filter(|_| r.rapport >= 3)
+                .map(|j| self.residents[j].home);
+            for h in 0..5 {
+                if !self.can_move(r, h, towns, ports, t) {
+                    continue;
+                }
+                let gain = towns[h].health - towns[k].health;
+                let jobs = self.workers(k, r.job) as i32 - self.workers(h, r.job) as i32;
+                let reunion = close == Some(h);
+                // A scarce local good can pay better even with the same headcount.
+                let demand = towns[h].bids[r.job] as i32 - towns[k].bids[r.job] as i32;
+                let shortage = ports[h].stock[r.job] < [16, 9, 9, 6][r.job]
+                    && ports[k].stock[r.job] >= ports[h].stock[r.job] + 5
+                    && demand > 0
+                    && self.workers(h, r.job) < 6;
+                // Do not chase tiny price fluctuations every three days.
+                let placement = shortage && (r.moves == 0 || t >= r.since + 3600);
+                let why = if reunion {
+                    9
+                } else if gain >= 22 {
+                    4
+                } else if placement {
+                    13
+                } else if jobs >= 2 {
+                    10
+                } else {
+                    continue;
+                };
+                let value = gain
+                    + jobs * 7
+                    + if placement { 12 + demand * 5 } else { 0 }
+                    + if reunion {
+                        65
+                    } else if close == Some(k) {
+                        -10
+                    } else {
+                        0
+                    };
+                if value > score {
+                    score = value;
+                    best = Some((i, h, why));
+                }
+            }
+        }
+        if let Some((i, h, why)) = best {
+            self.relocate(i, h, towns, t, why);
+        }
+        // External settlement is separate from internal moves. Each new
+        // resident needs a free bed, food, an open route and a job.
+        if day % 2 != 0 || self.residents.len() >= 100 {
+            return;
+        }
+        let Some(k) = (0..5)
+            .filter(|&k| {
+                towns[k].health >= 60
+                    && ports[k].route
+                    && ports[k].stock[0] >= 12
+                    && towns[k].residents < self.districts[k].beds()
+            })
+            .min_by_key(|&k| (towns[k].residents, std::cmp::Reverse(towns[k].health)))
+        else {
+            return;
+        };
+        let job = (0..4)
+            .min_by_key(|&j| (self.workers(k, j), ports[k].stock[j]))
+            .unwrap();
+        ports[k].stock[0] -= 2;
+        ports[k].spent[0] += 2;
+        towns[k].consumed[0] += 2;
+        self.districts[k].newcomers += 1;
+        towns[k].residents += 1;
+        let i = self.residents.len();
+        self.residents.push(Resident::new(k, job, t));
+        self.record(t, 5, k, job, Some(i));
+    }
+    pub(super) fn dawn(&mut self, towns: &mut [Town; 5], v: &mut Voyage, t: u64, seed: u32) {
+        self.socialize(t);
+        self.relief(towns, &mut v.ports, t);
+        self.migrate(towns, &mut v.ports, t, seed);
+        for (k, p) in v.ports.iter_mut().enumerate() {
+            let town = &mut towns[k];
+            let d = &self.districts[k];
+            if d.site.is_some() || t < self.born + 360 {
+                continue;
+            }
+            let crowded = town.residents >= d.beds().saturating_sub(1);
+            let priority = if p.stock[0] < 16 || town.consumed[0] < 1 + town.residents / 8 {
+                1
+            } else if p.stock[2] < 8 || p.patients > 2 {
+                2
+            } else if crowded && d.built[0] < 3 {
+                0
+            } else {
+                3
+            };
+            for plan in [priority, 1, 2, 3, 0] {
+                if plan == 0 && !crowded {
+                    continue;
+                }
+                let (wood, ore, _) = COST[plan];
+                if p.stock[1] >= wood + 2
+                    && p.stock[3] >= ore + 1
+                    && self.start(k, p, t, plan, false)
+                {
+                    break;
+                }
+            }
+        }
+    }
+    pub(super) fn valid(&self, l: &Living, t: u64) -> bool {
+        let count = self.residents.len();
+        if self.born < l.born
+            || self.born > t
+            || !(30..=120).contains(&count)
+            || self.stories.len() > 48
+        {
+            return false;
+        }
+        let mut heads = [0; 5];
+        let mut moves = 0u64;
+        for (i, r) in self.residents.iter().enumerate() {
+            if r.home >= 5
+                || r.origin >= 5
+                || r.job >= 4
+                || r.since < self.born
+                || r.since > t
+                || r.moves > 100_000_000
+                || r.rapport > 10
+                || r.clients.iter().any(|&n| n > 10)
+                || r.friend.is_some() != (r.rapport > 0)
+                || r.friend.is_some_and(|j| {
+                    j == i
+                        || !self
+                            .residents
+                            .get(j)
+                            .is_some_and(|b| b.friend == Some(i) && b.rapport == r.rapport)
+                })
+            {
+                return false;
+            }
+            heads[r.home] += 1;
+            moves += u64::from(r.moves);
+        }
+        let mut net = 0i64;
+        let mut total = 0u64;
+        let mut settled = 0u64;
+        for (k, d) in self.districts.iter().enumerate() {
+            if d.built.iter().zip(LIMIT).any(|(&b, n)| b > n)
+                || heads[k] != l.towns[k].residents
+                || heads[k] > d.beds()
+                || [d.exits, d.arrivals, d.sent, d.received, d.newcomers]
+                    .iter()
+                    .any(|&x| x > 100_000_000)
+                || d.site.as_ref().is_some_and(|s| {
+                    s.plan >= 4
+                        || d.built[s.plan] >= LIMIT[s.plan]
+                        || s.start < self.born
+                        || s.start > t
+                        || s.ready != s.start.div_ceil(360) * 360 + COST[s.plan].2 * 360
+                        || s.ready <= t
+                })
+            {
+                return false;
+            }
+            net += i64::from(d.sent) - i64::from(d.received);
+            total += u64::from(d.exits);
+            settled += u64::from(d.newcomers);
+        }
+        moves == total
+            && total
+                == self
+                    .districts
+                    .iter()
+                    .map(|d| u64::from(d.arrivals))
+                    .sum::<u64>()
+            && net == 0
+            && settled + 30 <= count as u64
+            && !self.stories.windows(2).any(|s| s[0].tick > s[1].tick)
+            && self.stories.iter().all(|s| {
+                s.tick >= self.born
+                    && s.tick <= t
+                    && s.port < 5
+                    && s.person.map_or(true, |i| i < count)
+                    && (s.kind >= 3) == s.person.is_some()
+                    && match s.kind {
+                        0..=2 | 5 => s.detail < 4,
+                        3 | 12 => s.detail < count && s.person != Some(s.detail),
+                        4 | 6 | 7 | 9..=11 | 13..=15 => s.detail < 5 && s.detail != s.port,
+                        8 => s.detail < 3,
+                        _ => false,
+                    }
+            })
+    }
+}
+
+impl Voyage {
+    pub fn village_info(&self, g: &Game) -> Option<serde_json::Value> {
+        let l = self.living.as_ref()?;
+        let c = l.villages.as_ref()?;
+        let offers: Vec<[u8; 5]> = if g.speed == 0 {
+            c.residents
+                .iter()
+                .map(|r| std::array::from_fn(|k| c.refusal(r, k, &l.towns, &self.ports, g.tick)))
+                .collect()
+        } else {
+            vec![]
+        };
+        Some(
+            serde_json::json!({"cost":COST,"limit":LIMIT,"offers":offers,
+            "beds":c.districts.iter().map(|d|d.beds()).collect::<Vec<_>>()}),
+        )
+    }
+    pub fn start_villages(&mut self, g: &Game) -> bool {
+        let Some(l) = self.living.as_mut() else {
+            return false;
+        };
+        if l.villages.is_some() {
+            return false;
+        }
+        l.villages = Some(Villages::new(&l.towns, g.tick, g.map.seed));
+        true
+    }
+    pub(super) fn village_order(&mut self, g: &Game, order: Order) -> bool {
+        if let Order::Organize { tick } = order {
+            return tick == g.tick && self.start_villages(g);
+        }
+        let Some(l) = self.living.as_mut() else {
+            return false;
+        };
+        let Some(c) = l.villages.as_mut() else {
+            return false;
+        };
+        match order {
+            Order::Construct {
+                tick,
+                port: k,
+                plan,
+            } if k < 5 && tick == g.tick => {
+                if !c.start(k, &mut self.ports[k], tick, plan, true) {
+                    return false;
+                }
+                l.towns[k].quote(&mut self.ports[k]);
+                true
+            }
+            Order::Invite {
+                tick,
+                port: k,
+                resident: i,
+            } if k < 5 && tick == g.tick => {
+                let Some(r) = c.residents.get(i) else {
+                    return false;
+                };
+                if self.ledger.gold < 2 || c.refusal(r, k, &l.towns, &self.ports, tick) != 0 {
+                    return false;
+                }
+                let from = r.home;
+                self.ledger.gold -= 2;
+                self.ports[from].cash += 2;
+                c.relocate(i, k, &mut l.towns, tick, 11);
+                for h in [from, k] {
+                    l.towns[h].quote(&mut self.ports[h]);
+                }
+                true
+            }
+            _ => false,
+        }
+    }
+}
+
+#[cfg(test)]
+#[path = "../tests/internal/village.rs"]
+mod tests;

@@ -549,7 +549,7 @@
           <div id="portStatus"></div>
           <div id="portStock"></div>
           <div class="row">
-            <button id="portPrev">←</button><button id="portMarket"></button><button id="portNext">→</button>
+            <button id="portPrev">←</button><button id="portMarket"></button><button id="villageOpen" hidden></button><button id="portNext">→</button>
           </div>
         </div>
         <div id="tip" hidden class="floating"></div>
@@ -1087,6 +1087,8 @@
         ctx.fillRect(x-r,y-r,r*2,r*2);
       }
       function drawVillage(x,y,k,island,night,now) {
+        const district=game.voyage?.living?.villages?.districts[island-1];
+        if(district) villageSprites(ctx,district,x,y,k,night);
         const roof = ["#cd5635","#238982","#4975a1","#b67534","#a95a73"][island-1] ?? "#cd5635";
         const rows = [
           ".............b.......",
@@ -1230,7 +1232,7 @@
             Math.round(y - rows.length * k + 6),
             k,
           );
-          if (major && (scale >= 18 || village)) labels.push([x, y + (scale >= 18 ? 27 : 19), tr(s.name)]);
+          if (major && (scale >= 18 || village)) labels.push([x, y + (scale >= 18 ? 27 : 19), tr(s.name)+(village&&game.voyage?.living?.villages&&scale>=18?" · "+game.voyage.living.towns[s.island-1].residents:"")]);
           if (s.kind === "village" && game.voyage?.works) {
             if (watchRisk(game.voyage, s.island - 1)) {
               const end = game.voyage.alerts[s.island - 1].closed + 720;

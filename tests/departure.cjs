@@ -142,6 +142,7 @@ async function run(lang,slot){
   await Promise.all([button.onclick(),button.onclick()]);
   assert.equal(attempts,2);
   assert.equal(begin.delegate_letters,false);
+  assert.ok(begin.livelihoods && begin.villages);
   assert.equal(begin.personas[0].name,zh?"云帆":"Skye");
   assert.deepEqual(begin.roles,[3,1,2]);
   assert.equal(store.get("sw.look."+slot+".0"),"3,0,0,4");
@@ -151,6 +152,7 @@ async function run(lang,slot){
   assert.deepEqual(saved.agents.map(a=>a.persona),begin.personas);
   assert.deepEqual((await get("/map")).tiles,active.tiles);
   assert.equal(saved.voyage.callings[0].role,3);
+  assert.equal(saved.voyage.living.villages.residents.length,60);
   assert.equal(saved.tick,0);
   await post({action:"Auto",instance:saved.voyage.id,value:true});
   let moved;

@@ -5,7 +5,7 @@ const FLOOR: [u32; 4] = [9, 5, 5, 4];
 const NEED: [u32; 4] = [22, 13, 12, 10];
 
 impl Town {
-    fn day(&mut self, p: &mut Port, k: usize, t: u64) {
+    fn day(&mut self, p: &mut Port, k: usize, t: u64, work: Option<[u32; 4]>) {
         // Farms, sawmills, apothecaries and mines use regional specialities.
         let specialty = [0, 2, 3, 1, (t / 360) as usize % 4][k];
         let hands = u32::from(self.residents >= 14) + u32::from(self.health >= 65);
@@ -27,6 +27,7 @@ impl Town {
             if self.nursery && n == 2 {
                 made += 3;
             }
+            made += work.map_or(0, |extra| extra[n]);
             made = made.min(70_u32.saturating_sub(p.stock[n]));
             self.output[n] = made;
             p.stock[n] += made;
@@ -66,15 +67,15 @@ impl Town {
                 5
             })
         .clamp(0, 100);
-        if self.health >= 65 {
+        if work.is_none() && self.health >= 65 {
             self.residents = (self.residents + 1).min(24);
         }
-        if self.health <= 35 {
+        if work.is_none() && self.health <= 35 {
             self.residents = self.residents.saturating_sub(1).max(6);
         }
         self.quote(p);
     }
-    fn quote(&mut self, p: &mut Port) {
+    pub(super) fn quote(&mut self, p: &mut Port) {
         p.reprice();
         for n in 0..4 {
             let shortage = u32::from(p.stock[n] < NEED[n] / 2);
@@ -240,6 +241,7 @@ impl Living {
                         (Goal::Build, 1 | 3) | (Goal::Heal, 2) | (Goal::Supply | Goal::Fish, 0)
                     );
                     let score = profit * 3
+                        + self.villages.as_ref().map_or(0, |c| c.contacts(i, to))
                         + if mercy { 18 } else { 0 }
                         + if aim { 5 } else { 0 }
                         + if agreement.is_some() { 26 } else { 0 }
@@ -372,6 +374,9 @@ impl Living {
                 v.people[j].trust[i] += 1;
             }
         }
+        if let Some(villages) = &mut self.villages {
+            villages.delivery(i, k, n, g.tick);
+        }
         self.record(g.tick, i, 5, c.helper, k, margin);
     }
     pub(super) fn kin(&mut self, v: &mut Voyage, g: &mut Game) {
@@ -446,7 +451,11 @@ impl Voyage {
         l.sail(self, g);
         if t % 360 == 0 {
             for (k, p) in self.ports.iter_mut().enumerate() {
-                l.towns[k].day(p, k, t);
+                let work = l.villages.as_mut().map(|villages| villages.work(k, p, t));
+                l.towns[k].day(p, k, t, work);
+            }
+            if let Some(villages) = &mut l.villages {
+                villages.dawn(&mut l.towns, self, t, g.map.seed);
             }
             l.kin(self, g);
             for i in 0..3 {

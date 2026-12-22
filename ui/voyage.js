@@ -862,10 +862,10 @@ $("sound").onclick = () => {
 function draw() {
   const v = game.voyage;
   if (tab === "" || !journal.open) return;
-  if (!v && (tab < 4 || tab===7 || tab===8)) tab = 4;
-  if(v&&(tab===7||tab===8)&&!game.grotto)tab=0;
+  if (!v && (tab < 4 || tab>=7)) tab = 4;
+  if(v&&tab>=7&&!game.grotto)tab=0;
   if(game.grotto?.active && tab<3)tab=7;
-  $("caption").textContent = tab === 6 ? L("启航", "Set sail") : tab===7?L("潮窟远征","Tide caves"):tab===8?L("五港生计","Livelihoods"):tabs()[tab];
+  $("caption").textContent = tab === 6 ? L("启航", "Set sail") : tab===7?L("潮窟远征","Tide caves"):tab===8?L("五港生计","Livelihoods"):tab===9?L("村庄与居民","Village life"):tabs()[tab];
   $("tabs").replaceChildren(
     ...tabs()
       .map((s, i) => btn(s, () => showDeck(i), i === tab ? "on" : ""))
@@ -881,6 +881,11 @@ function draw() {
   if(v&&game.grotto){
     $("tabs").append(btn(L("潮窟","Caves"),()=>showDeck(7),tab===7?"on":""));
     $("tabs").append(btn(L("生计","Livelihoods"),()=>showDeck(8),tab===8?"on":"lifeTab"));
+    if(v.living)$("tabs").append(btn(L("村庄","Villages"),()=>showDeck(9),tab===9?"on":"villageTab"));
+    if(tab===9){
+      page.replaceChildren();
+      return v.living?villageBook(v):showDeck(8);
+    }
     if(tab===8){
       page.replaceChildren();
       return lifeBook(v);
@@ -893,8 +898,8 @@ function draw() {
   page.replaceChildren();
   if (tab === 4) {
     banner(0);
-    page.append(node("small",L("旅程读档会写入格式 19，旧版无法读取。请先退出并备份存档目录，或在空槽开始。",
-      "Loading a voyage upgrades it to format 19. Older builds cannot open it. Exit and back up your saves first, or use an empty slot.")));
+    page.append(node("small",L("旅程读档会写入格式 20，旧版无法读取。请先退出并备份存档目录，或在空槽开始。",
+      "Loading a voyage upgrades it to format 20. Older builds cannot open it. Exit and back up your saves first, or use an empty slot.")));
     page.append(
       node("h3", L("风栖群岛", "Windrest Isles")),
       node(
@@ -1159,7 +1164,7 @@ function setup(slot) {
   draw();
   journal.scrollTop=0;
   let active=0,revision=0,waiting,world=null,busy=false;
-  let livelihoods=true;
+  let livelihoods=true,villages=true;
   let mode=1,expeditions=true,surveyPriority=1,delegateLetters=false,spectate=false;
   const party=[0,1,2], outfits=savedLooks(slot), snapshots=[null,null,null];
   const people=party.map((role,i)=>({
@@ -1269,7 +1274,7 @@ function setup(slot) {
       customize);
   }
   function draft(){
-    return {slot,roles:party.slice(),expeditions,livelihoods:expeditions&&livelihoods,delegate_letters:expeditions&&delegateLetters,
+    return {slot,roles:party.slice(),expeditions,livelihoods:expeditions&&livelihoods,villages:expeditions&&livelihoods&&villages,delegate_letters:expeditions&&delegateLetters,
       survey_priority:expeditions?surveyPriority:0,difficulty:mode,auto:spectate,seed:Number(seed.value),
       personas:people.map(p=>({name:p.name.trim(),soul:p.soul.trim(),prompt:p.prompt.trim()}))};
   }
@@ -1377,7 +1382,7 @@ function setup(slot) {
     ),
     field(L("完整旅程 · 调查方针","Full voyage · survey priority"),surveyPolicies(),surveyPriority,
       n=>{surveyPriority=n;changedWorld();}),
-    field(L("完整旅程 · 生计","Full voyage · Livelihoods"),[L("沿用原有经济","Classic economy"),L("自主开店、雇佣与跨岛经营","Shops, hiring and trade convoys")],+livelihoods,n=>{livelihoods=!!n;changedWorld();}),
+    field(L("完整旅程 · 生计","Full voyage · Livelihoods"),[L("沿用原有经济","Classic economy"),L("商铺与商队","Shops and convoys"),L("商队、居民与村庄建设","Convoys, residents and village building")],livelihoods?1+Number(villages):0,n=>{livelihoods=n>0;villages=n===2;changedWorld();}),
   );
   function showOptions(){
     options.children[3].hidden=!expeditions || !spectate;
@@ -5985,6 +5990,7 @@ function journalUpdate() {
       game.rounds ? [game.generation,game.rounds] : null,
       tab===7 && [game.grotto,game.generation,game.speed,v.ledger.food],
       tab===8 && [Math.floor(game.tick/15),game.generation,game.speed,v.event],
+      tab===9 && [Math.floor(game.tick/60),game.generation,game.speed],
       game.council,
       game.crossingTalk, v.word,
       v.storm_log, e===7 && [v.ports[1].stock[2],v.ports[0].stock[1]],
@@ -6170,7 +6176,7 @@ function journalUpdate() {
     );
     if (journal.open && tab === 0) draw();
     if (journal.open && tab === 1) draw();
-    if (journal.open && (tab === 2||tab===7||tab===8)) draw();
+    if (journal.open && (tab === 2||tab>=7)) draw();
     const notice =
       v.id +
       "-" +
@@ -6587,6 +6593,10 @@ function updatePortCard() {
     [p.route?L("通航","Open"):L("绕行 +3 金","Detour +3 gold"), p.clinic?L("诊所","Clinic"):L("临时救护","First aid"),
      L("候诊 ","Queue ")+p.patients].join(" · ") :
     L("村庄获赠药草 ","Herbs received ")+(town.level??0);
+  $("villageOpen").hidden=!game.voyage?.living;
+  $("villageOpen").textContent=L("村庄","Village");
+  const census=game.voyage?.living?.villages;
+  if(census)$("portStatus").textContent+=L(" · 居民 "," · Residents ")+game.voyage.living.towns[inspected].residents+"/"+game.villageInfo.beds[inspected];
   $("portStock").textContent = p ?
     L("口粮 ","Food ")+p.stock[0]+L(" · 药草 "," · Herbs ")+p.stock[2]+L(" · 信任 "," · Trust ")+p.trust :
     L("开启三章航程后可交易","Start a campaign to trade");
@@ -6606,6 +6616,12 @@ $("ports").onclick=()=>inspected<0 ? inspectPort(0) : closePort();
 $("portClose").onclick=closePort;
 $("portPrev").onclick=()=>inspectPort((inspected+4)%5);
 $("portNext").onclick=()=>inspectPort((inspected+1)%5);
+$("villageOpen").onclick=()=>{
+  if(inspected<0||!game.voyage?.living)return;
+  villageFocus={id:game.voyage.id,k:inspected,person:null};
+  closePort();
+  return showDeck(9);
+};
 $("portMarket").onclick=()=>{
   if (inspected<0) return;
   if (!game.voyage) return setFollow(true);
@@ -6627,7 +6643,7 @@ document.addEventListener?.("keydown", (event) => {
     event.metaKey ||
     document.querySelector("dialog[open]") ||
     (event.target.closest("button,input,select,textarea") &&
-      !(inspected>=0 && ["ports","portPrev","portNext","portMarket","portClose"].includes(event.target.id)
+      !(inspected>=0 && ["ports","portPrev","portNext","portMarket","portClose","villageOpen"].includes(event.target.id)
         && ["ArrowLeft","ArrowRight","p","P"].includes(event.key)))
   )
     return;
@@ -6830,4 +6846,133 @@ function lifeBook(v){
     log.append(node("small","#"+e.tick+" · "+who+" · "+events[e.kind]+" "+value+" · "+harborName(e.port)));
   }
   panel.append(log);
+}
+
+let villageFocus={id:null,k:0,person:null};
+function villagerName(i){
+  const first=["林","苏","白","唐","余","周","顾","沈","江","陆","秦","云"];
+  const last=["禾","舟","清","岚","宁","桥","秋","川","柳","灯"];
+  const n=Math.floor(i/10),m=i%10;
+  return L(first[n]+last[m],["He","Zhou","Qing","Lan","Ning","Qiao","Qiu","Chuan","Liu","Deng"][m]+" "+
+    ["Lin","Su","Bai","Tang","Yu","Zhou","Gu","Shen","Jiang","Lu","Qin","Yun"][n]);
+}
+function villageSprites(c,d,x,y,k,night){
+  const ink="#302f36",warm=night?"#ffef98":"#426579";
+  const put=(dx,dy,rows,roof)=>sprite(c,rows,{b:ink,r:roof,w:"#ffe1a4",l:warm,s:"#8c553a",g:"#75b961",a:"#ace281",f:"#f8c66a"},
+    Math.round(x+dx*k),Math.round(y+dy*k),k);
+  for(let i=0;i<d.built[0];i++)put(-15+i*6,-13-i%2*4,["...b...","..brb..",".brrrb.","brrrrrb","bwwwwwb","blwswlb","bbbbbbb"],["#dc7044","#ca9352","#51a3a1"][i]);
+  if(d.built[1])put(-16,-5,[".f.f.f.","fafafaf","ggggggg","sssssss"],ink);
+  if(d.built[2])put(10,-4,[".r..r.r","agaagag","ggggggg","bsssssb"],"#eea5bb");
+  if(d.built[3])put(8,-13,["...brrr.","...b....","..brb...",".brrrb..","brrrrrb.","bwwwwwb.","blwlwlb.","bwwswwb.","bbbbbbb."],"#4ab1a0");
+  if(d.site)put(10,-9,[".s...s.","sssssss",".s..ss.",".s.s.s.","sssssss",".s...s."],ink);
+}
+function villagePortrait(id,job){
+  const pic=node("canvas",""); pic.width=36;pic.height=36;pic.className="settlerFace";
+  const hats=[["...gggg..","..gggggg.",".yyyyyyyy"],["..aaaa...","..aaaaa..","..aaaaaa."],["...g.gg..","..gggggg.","..awwwaa."],["...bbb...","..bbybb..",".bbbybbb."]];
+  sprite(pic.getContext("2d"),[...hats[job],"..assssa.","..sbsbss.","..sssssa.","...wssw..","..rrwwrr.",".rrryyrrr","..rrwwrr."],
+    {b:"#25313c",a:["#714638","#302932","#825030","#b2b7a7"][id%4],w:"#f7e2b6",y:"#f5bc52",g:"#71b577",
+      s:["#ffc78f","#edaf80","#b87b5e"][Math.floor(id/4)%3],r:["#e4923d","#cd6a4e","#449c92","#6f93b9"][job]},4,3,3);
+  return pic;
+}
+function villageBook(v){
+  const l=v.living,c=l.villages,info=game.villageInfo;
+  if(villageFocus.id!==v.id)villageFocus={id:v.id,k:0,person:null};
+  const tick=game.tick,generation=game.generation,locked=game.grotto.active||game.speed!==0;
+  function act(label,cls,order,message,disabled=false){
+    const b=btn(label,async()=>{
+      if(b.disabled||!confirm(message))return;
+      b.disabled=true;
+      if(!await command({action:"Enterprise",instance:v.id,generation,order:{tick,...order}}))await poll();
+      if(game.voyage?.id===v.id)draw();
+    },cls);
+    b.disabled=disabled||locked;
+    return b;
+  }
+  const box=div("villageBook");page.append(box);
+  if(game.grotto.active)box.append(node("small",L("结束远征后可安排村务。","Finish the expedition to manage villages.")));
+  else if(game.speed)box.append(btn(L("暂停后安排建设与搬迁","Pause to build or invite"),async()=>{
+    await command({action:"Speed",value:0});draw();
+  },"villagePause"));
+  if(!c){
+    box.append(node("h3",L("五港户籍","Port census")),
+      node("small",L("保留各港现有人口。启用后村民将工作、建造、交友和迁居，工程会使用港口库存。","Keep existing populations. Residents will work, build with port stocks, make friends and move.")),
+      act(L("启用村庄生活","Enable village life"),"villageEnable",{kind:"organize"},
+        L("将现有人口登记为居民？此旅程无法再关闭。","Register all current residents? Permanent for this voyage.")));
+    return;
+  }
+  const jobs=[L("渔农","Fisher"),L("木匠","Carpenter"),L("药师","Herbalist"),L("矿工","Miner")];
+  const plans=[L("民居","Homes"),L("梯田","Terraces"),L("药圃","Herb garden"),L("会馆","Guildhall")];
+  const effects=[L("增加 4 个床位","Adds 4 beds"),L("有渔农时每天多产 2 粮","Fishers produce 2 extra food daily"),
+    L("有药师时每天多产 2 药","Herbalists grow 2 extra herbs daily"),L("每天可向异港好友寄 1 份短缺物资","Send one needed supply to a friend overseas each day")];
+  const k=villageFocus.k,d=c.districts[k],town=l.towns[k],p=v.ports[k];
+  const residents=c.residents,here=residents.map((r,i)=>r.home===k?i:-1).filter(i=>i>=0);
+  if(!here.includes(villageFocus.person))villageFocus.person=here[0];
+  const person=villageFocus.person,r=residents[person];
+  function focus(h,i=null){villageFocus={id:v.id,k:h,person:i};draw();}
+  const totalFriends=residents.filter(q=>q.rapport>=3).length/2;
+  box.append(div("villageTop",node("h3",L("群岛村庄","Island villages")),
+    node("b",residents.length+L(" 名居民 · "," residents · ")+totalFriends+L(" 对好友"," friendships"))),
+    div("villagePorts",...l.towns.map((a,h)=>btn(harborName(h)+"  "+a.residents+"/"+info.beds[h],()=>focus(h),k===h?"on":"chooseVillage"))));
+  const header=div("villageHero");
+  const panorama=node("canvas",""); panorama.width=180;panorama.height=100;panorama.className="villageScene";
+  const art=panorama.getContext("2d");
+  rect(art,0,0,180,100,"#78bdc9");rect(art,0,58,180,42,"#348790");
+  rect(art,137,12,19,19,"#ffde8c");rect(art,10,71,160,15,"#efc680");rect(art,5,64,170,15,"#7ba354");
+  for(let j=0;j<6;j++)rect(art,11+j*29,89+j%2*5,12,2,"#8cccd2");
+  villageSprites(art,d,90,73,4,false);
+  sprite(art,[".....b......",".....brrr...","....brb.....","...brrrb....","..brrrrrb...","..bwwwwwb...","..blwlwlb...","bbbbbbbbbbb.","brrrrrrrrrb.","bwwlwwllwwb.","bwlwwddwlwb.","bbbbbbbbbbb."],
+    {b:"#433734",w:"#ffe6ab",r:"#c55b38",l:"#306379",d:"#a86142"},62,15,5);
+  header.append(panorama,div("lifeLines",node("strong",harborName(k)+" · "+L("繁荣 ","Prosperity ")+town.health+"/100"),
+    node("small",jobs.map((job,n)=>job+" "+here.filter(i=>residents[i].job===n).length).join(" · ")),
+    node("small",L("定居 ","Settled ")+d.newcomers+L(" · 迁入 "," · In ")+d.arrivals+L(" · 迁出 "," · Out ")+d.exits+
+      L(" · 寄出 "," · Sent ")+d.sent+L(" · 收到 "," · Received ")+d.received),
+    node("small",lifeGoods().map((name,n)=>name+" "+p.stock[n]).join(" · "))));
+  box.append(header);
+  if(d.site){
+    const s=d.site;
+    const progress=node("progress",""); progress.max=s.ready-s.start;progress.value=tick-s.start;
+    box.append(div("villageProject",node("b",plans[s.plan]+(s.guided?L(" · 玩家安排"," · Commissioned"):L(" · 村民自建"," · Local initiative"))),
+      progress,node("small",effects[s.plan]+" · "+(s.ready-tick)+L(" 步后完工"," ticks left"))));
+  }else box.append(node("small",L("清晨村民会自动开工，也可暂停指定工程。材料从本港扣除，完工后生效。","Locals build at dawn. Pause to start a project using this port’s stock. Benefits begin on completion.")));
+  box.append(div("villagePlans",...plans.map((name,n)=>{
+    const [wood,ore,days]=info.cost[n],full=d.built[n]>=info.limit[n],short=p.stock[1]<wood||p.stock[3]<ore;
+    const cost=wood+L(" 木 · "," wood · ")+ore+L(" 铜 · "," ore · ")+days+L(" 整天"," full days");
+    const b=act(full?L("已建成","Built"):d.site?L("施工中","Busy"):short?L("缺少材料","Need supplies"):L("开工","Build"),"startVillage",
+      {kind:"construct",port:k,plan:n},harborName(k)+" · "+name+"\n"+cost+"\n"+L("立即扣除本港材料，开工后无法撤销。","Use local materials now? Construction cannot be undone."),full||!!d.site||short);
+    return div("villagePlan",node("b",name+" "+d.built[n]+"/"+info.limit[n]),node("small",effects[n]),node("small",cost),b);
+  })));
+  const detail=div("settlerInfo",div("lifeHead",villagePortrait(person,r.job),
+    div("lifeLines",node("b",villagerName(person)+" · "+jobs[r.job]),node("small",(r.experience>=10?L("熟练","Skilled"):L("学徒","Apprentice"))+
+      L(" · 经验 "," · XP ")+r.experience+L(" · 家乡 "," · Hometown ")+harborName(r.origin)+L(" · 搬迁 "," · Moves ")+r.moves))));
+  if(r.friend!=null){
+    const f=residents[r.friend];
+    detail.append(btn((r.rapport>=3?L("好友 ","Friend "):L("相识 ","Met "))+villagerName(r.friend)+" · "+harborName(f.home)+" · "+r.rapport+"/10 ↗",()=>focus(f.home,r.friend),"visitFriend"));
+  }else detail.append(node("small",L("还没有熟识的邻居","Getting to know the neighbors")));
+  const contacts=r.clients.map((n,i)=>n?travelerName(i)+" "+n+"/10"+(n>=3?" ★":""):"").filter(Boolean);
+  detail.append(node("small",L("商队往来 ","Trade contacts ")+(contacts.join(" · ")||"—")));
+  if(!locked){
+    const reasons=["",L("已在本港","Already here"),L("住满三日再考虑","Needs three days here"),L("封航","Route closed"),L("床位已满","No beds"),
+      L("粮食或繁荣不足","Low food or prosperity"),L("家乡缺人","Needed at home"),L("舍不得好友","Staying with a friend"),L("更愿留在家乡","Prefers home")];
+    const choices=info.offers[person];
+    detail.append(node("small",L("邀请搬家 · 公账 ","Invite to move · Shared gold ")+v.ledger.gold+L(" · 成行付 2 金"," · Fare 2")),
+      div("moveChoices",...choices.map((reason,h)=>h===k?null:act(harborName(h)+" · "+(reasons[reason]||(v.ledger.gold<2?L("资金不足","Low funds"):L("愿意前往","Willing"))),"moveResident",
+        {kind:"invite",port:h,resident:person},villagerName(person)+" → "+harborName(h)+"\n"+L("从公账付给出发港 2 金，立即搬迁？","Pay the departure port 2 shared gold and move now?"),!!reason||v.ledger.gold<2)).filter(Boolean)));
+  }
+  box.append(node("h4",L("居民名册","Resident directory")),div("villageSocial",div("settlerList",...here.map(i=>{
+    const b=btn(villagerName(i)+" · "+jobs[residents[i].job],()=>focus(k,i),i===person?"on":"chooseResident");
+    return b;
+  })),detail));
+  const events=[L("村民开工","Locals started"),L("指定开工","Commissioned"),L("完工","Finished"),L("结为好友","Became friends"),
+    L("迁往更兴旺的港口","Moved for prosperity"),L("新居民定居","New arrival"),L("寄粮","Sent food"),L("寄药","Sent herbs"),
+    L("结识商队","Trade contact"),L("好友团聚","Reunited"),L("迁居求职","Moved for work"),L("受邀搬迁","Invited to move"),
+    L("师友指点出师","Learned a trade"),L("迁居补缺","Moved to meet demand"),L("寄木材","Sent wood"),L("寄铜矿","Sent ore")];
+  const logs=div("villageLog",node("b",L("群岛纪事 · 最近 48 条","Island news · Latest 48")));
+  for(const e of [...c.stories].reverse()){
+    const a=e.kind,n=e.detail;
+    const other=a<3?plans[n]:a===3||a===12?villagerName(n):a===5?jobs[n]:a===8?travelerName(n):harborName(n);
+    const place=harborName(e.port),pair=[4,9,10,11,13].includes(a)?other+" → "+place:[6,7,14,15].includes(a)?place+" → "+other:place+" · "+other;
+    const b=btn("#"+e.tick+" · "+events[a]+" · "+(e.person==null?"":villagerName(e.person)+" · ")+pair,()=>e.person==null?focus(e.port):focus(residents[e.person].home,e.person),"villageEvent");
+    logs.append(b);
+  }
+  box.append(logs);
 }

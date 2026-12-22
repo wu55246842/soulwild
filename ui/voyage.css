@@ -1008,3 +1008,28 @@ body[data-font="1"] #almanac,body[data-font="2"] #almanac { font-size:var(--read
 .lifeStock b {color:#ffe1aa;font-size:14px}
 .lifeBook small {line-height:1.5;color:#c5dfd8}
 @media(max-width:630px){.lifeTown {grid-template-columns:repeat(4,1fr)}.lifeTown .lifeLines {grid-column:1/-1}}
+
+.villageBook,.villagePlan,.villageProject,.settlerInfo,.villageLog,.settlerList {display:grid;gap:9px;min-width:0;align-content:start}
+.villageBook {gap:14px;line-height:1.45;overflow-wrap:anywhere}
+.villageTop,.villageHero {display:flex;align-items:center;flex-wrap:wrap;gap:14px}
+.villageTop {justify-content:space-between}
+.villageBook h3,.villageBook h4 {margin:0;color:#ffe1a3}
+.villageBook small {line-height:1.5;color:#c2ddd8}
+.villageBook button {white-space:normal;height:auto;max-width:100%;padding:8px;line-height:1.4}
+.villagePorts,.villagePlans,.moveChoices,.villageSocial {display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,114px),1fr))}
+.villageHero,.villagePlan,.villageProject,.settlerInfo {border:1px solid #88beab59;border-radius:8px;background:#123638;padding:12px}
+.villageHero .lifeLines {flex:1 1 210px}
+.villageScene,.settlerFace {image-rendering:pixelated;border-radius:5px}
+.villageScene {width:min(100%,180px);height:auto}
+.settlerFace {width:54px;height:54px;background:#2d5450}
+.villagePlans {grid-template-columns:repeat(4,minmax(0,1fr))}
+.villagePlan {grid-template-rows:auto 1fr auto auto;background:#243e38}
+.villagePlan b,.villageProject b,.villageTop b,.villageHero strong {color:#ffd598}
+.villageProject progress {width:100%;accent-color:#f9c471}
+.villageSocial {grid-template-columns:minmax(160px,1fr) minmax(0,2fr);align-items:start}
+.moveChoices {grid-template-columns:repeat(2,minmax(0,1fr))}
+.villageBook .on,.villageBook .startVillage:enabled,.villageBook .moveResident:enabled {background:#28725b;color:#fff5d6}
+.villageBook button:disabled {opacity:.74}
+.settlerList,.villageLog {max-height:300px;overflow:auto;scrollbar-gutter:stable;gap:5px}
+.villageEvent {text-align:left;font-size:14px;background:#17393a}
+@media(max-width:760px){.villagePlans {grid-template-columns:repeat(2,minmax(0,1fr))}.villageSocial{grid-template-columns:1fr}.settlerList{max-height:140px;grid-template-columns:repeat(2,minmax(0,1fr))}}

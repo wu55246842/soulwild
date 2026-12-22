@@ -1,9 +1,10 @@
 """Watch a complete, unfunded voyage for 60 game days in a temporary profile."""
-import os, tempfile
+import os, tempfile, sys
 from forge_live import engine, root, wait
 
 
 def main():
+    villages = '--villages' in sys.argv
     exe = root/"target/release/soulwild.exe"
     with tempfile.TemporaryDirectory(prefix="sw-observer-") as folder:
         env = {k:v for k,v in os.environ.items() if k in ("SYSTEMROOT","WINDIR","PATH")}
@@ -12,7 +13,7 @@ def main():
         samples = {}
         with engine(exe, folder, env) as call:
             call("Begin", slot=1, seed=741, difficulty=1, roles=[0,1,2], auto=True,
-                 expeditions=True, delegate_letters=True, livelihoods=True)
+                 expeditions=True, delegate_letters=True, livelihoods=True, villages=villages)
             call("Speed", value=8)
 
             def observe(x):
@@ -37,6 +38,18 @@ def main():
             last = call()["voyage"]
             l = last["living"]
             assert not l["pacts"]
+            if villages:
+                census = l["villages"]
+                people = census["residents"]
+                districts = census["districts"]
+                assert 60 < len(people) <= 100
+                assert len(people) == sum(t["residents"] for t in l["towns"])
+                assert sum(d["newcomers"] for d in districts) == len(people)-60
+                assert sum(d["arrivals"] for d in districts) == sum(r["moves"] for r in people)
+                assert sum(d["received"] for d in districts) == sum(d["sent"] for d in districts)
+                print("census", len(people), "buildings", sum(sum(d["built"]) for d in districts),
+                      "friendships", sum(r["rapport"]>=3 for r in people)//2,
+                      "moves", sum(r["moves"] for r in people), "parcels",sum(d["sent"] for d in districts))
             assert all(p["trips"] and p["openings"] and sum(p["honors"]) for p in l["people"])
             assert sum(p["paid"] for p in l["people"]) == sum(p["wages"] for p in l["people"]) > 0
             print("residents", [t["residents"] for t in l["towns"]],

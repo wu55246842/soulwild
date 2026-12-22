@@ -10,6 +10,8 @@ use serde_json::json;
 
 #[path = "commerce.rs"]
 mod commerce;
+#[path = "village.rs"]
+mod village;
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 enum Goal {
@@ -151,6 +153,8 @@ struct Entry {
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Living {
     born: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    villages: Option<village::Villages>,
     people: [Life; 3],
     towns: [Town; 5],
     convoys: Vec<Convoy>,
@@ -323,6 +327,7 @@ impl Voyage {
         }
         let mut l = Living {
             born: g.tick,
+            villages: None,
             people: std::array::from_fn(|_| Life::new()),
             towns: std::array::from_fn(|k| Town {
                 residents: 12,
@@ -471,6 +476,19 @@ impl Voyage {
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Order {
     Enable,
+    Organize {
+        tick: u64,
+    },
+    Construct {
+        tick: u64,
+        port: usize,
+        plan: usize,
+    },
+    Invite {
+        tick: u64,
+        port: usize,
+        resident: usize,
+    },
     Back {
         event: u8,
         tick: u64,
@@ -489,6 +507,12 @@ impl Voyage {
             || self.harbors.is_none()
         {
             return false;
+        }
+        if !matches!(order, Order::Back { .. } | Order::Enable) {
+            if g.schema < 20 {
+                return false;
+            }
+            return self.village_order(g, order);
         }
         let Order::Back {
             event,
@@ -563,6 +587,9 @@ impl Voyage {
         let Some(l) = self.living.as_mut() else {
             return;
         };
+        if let Some(villages) = &prior.villages {
+            l.villages = Some(villages.next_season(&mut l.towns));
+        }
         if let Some(p) = prior.pacts.iter().rev().find(|p| p.deliveries > 0) {
             let (i, j, k) = (p.owner, p.partner, p.port);
             l.inherited = Some((i, j, k, p.shared));
@@ -585,6 +612,10 @@ impl Living {
             || v.harbors.is_none()
             || v.callings.is_none()
             || self.born > g.tick
+            || self
+                .villages
+                .as_ref()
+                .is_some_and(|c| g.schema < 20 || !c.valid(self, g.tick))
             || self.pacts.len() > 3
             || self.pacts.iter().filter(|p| p.household.is_some()).count() > 1
             || self.journal.len() > 36
@@ -607,8 +638,12 @@ impl Living {
                 !(6..=24).contains(&t.residents)
                     || !(0..=100).contains(&t.health)
                     || t.bids.iter().any(|b| !(1..=16).contains(b))
-                    || t.output.iter().any(|x| *x > 8)
-                    || t.consumed.iter().any(|x| *x > 6)
+                    || t.output
+                        .iter()
+                        .any(|x| *x > if self.villages.is_some() { 18 } else { 8 })
+                    || t.consumed
+                        .iter()
+                        .any(|x| *x > if self.villages.is_some() { 16 } else { 6 })
             })
         {
             return false;
