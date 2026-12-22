@@ -712,6 +712,7 @@ impl Voyage {
             "reserves":c.society.as_ref().map(|s|s.reserve_plans()),
             "armory":c.society.as_ref().map(|s|s.armory_info()),
             "dispatch":c.society.as_ref().and_then(|s|s.dispatch_offer(&self.ports,&l.towns,c)),
+            "toolPlans":c.society.as_ref().map(|s|s.tool_plans()),
             "guild":c.society.as_ref().map(|s|s.blueprints()),
             "beds":c.districts.iter().map(|d|d.beds()).collect::<Vec<_>>()}),
         )
@@ -729,7 +730,7 @@ impl Voyage {
     pub(super) fn village_order(&mut self, g: &Game, order: Order) -> bool {
         if matches!(
             order,
-            Order::Pack { .. } | Order::Vote { .. } | Order::Reserve { .. } | Order::Equip { .. } | Order::Reply { .. } | Order::Guild { .. } | Order::Suggest { .. } | Order::PublicWork { .. }
+            Order::Pack { .. } | Order::Vote { .. } | Order::Reserve { .. } | Order::Equip { .. } | Order::Reply { .. } | Order::Fit { .. } | Order::Guild { .. } | Order::Suggest { .. } | Order::PublicWork { .. }
                 | Order::School { .. }
                 | Order::Will { .. }
                 | Order::Compact { .. }

@@ -120,6 +120,15 @@ def report():
         assert x["group"]==n and x["days"]==180 and len(x["built"])==len(x["used"])==8
         assert all(0<b<=5 and 0<=u<=180*b for b,u in zip(x["built"],x["used"]))
         assert x["hungryPortDays"]<=18 and x["alive"]>=500 and 0<=x["relief"]<=sum(x["used"])
+    kits=[json.loads(x.split("KITS ",1)[1]) for x in log.splitlines() if "KITS {" in x]
+    assert [k["seed"] for k in kits]==[741,19,49283,741]
+    maximum=[2,1,1,5,10,2,2,1,1,3,1,2,2,1,10,2,1,1,2,1,1,1,1,1]
+    for group,k in enumerate(kits):
+        assert k["group"]==group and k["days"]==180 and k["alive"]>=500 and k["hungryPortDays"]<=18
+        assert all(len(k[name])==6 for name in ("built","crafted","used","gain"))
+        for i,(plots,made,used,gain) in enumerate(zip(k["built"],k["crafted"],k["used"],k["gain"])):
+            assert 0<plots<=5 and 0<used<=6*made<=used+6*plots
+            assert used<=gain<=used*maximum[6*group+i]
     samples=[json.loads(x.split("CAPACITY ",1)[1]) for x in log.splitlines() if "CAPACITY {" in x]
     assert [x["day"] for x in samples]==list(range(30,181,30))
     measured=next(r for r in matrix if r["seed"]==741 and r["policy"]=="planner")
@@ -135,8 +144,8 @@ def report():
         h.update(f.relative_to(root).as_posix().encode()+b"\0"+f.read_bytes()+b"\0")
     out={"source":h.hexdigest(),"wallClockSoak":False,"hardwareCertification":False,
         "localNews":{"simulatedBuyers":paths[0],"realMarketsWithSurveyAndBudgetFixture":markets},
-        "outpostsWithSurveyAndBudgetFixture":posts[0],"loadouts":trial,"publicWorks":works,"trades":trades,"capacity":samples,"networkModelCalls":0,"unit":"360 steps per simulated day","runs":matrix,"extended":endurance,"generations":generations,"client":perf}
-    dst=root/"knowledge_base/qa/rc230-matrix.json"
+        "outpostsWithSurveyAndBudgetFixture":posts[0],"loadouts":trial,"publicWorks":works,"shopTools":kits,"trades":trades,"capacity":samples,"networkModelCalls":0,"unit":"360 steps per simulated day","runs":matrix,"extended":endurance,"generations":generations,"client":perf}
+    dst=root/"knowledge_base/qa/rc240-matrix.json"
     blob=json.dumps(out,indent=2)+"\n"
     if "--record" in sys.argv:
         dst.write_bytes(blob.encode())

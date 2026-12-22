@@ -646,6 +646,11 @@ impl Voyage {
                 if ok {self.living.as_mut().unwrap().towns[port].quote(&mut self.ports[port]);}
                 ok
             }
+            Order::Fit {tick,port,craft,revision,batches} if tick==t && g.schema>=38 && port<5 => {
+                let ok=s.fit_order(port,craft,revision,batches,&mut self.ports[port]);
+                if ok {self.living.as_mut().unwrap().towns[port].quote(&mut self.ports[port]);}
+                ok
+            }
             Order::Guild {tick,port,craft,revision,open} if tick==t && g.schema>=28 && port<5 => {
                 let ok=s.guild_order(port,craft,revision,open,&mut self.ports[port]);
                 if ok {self.living.as_mut().unwrap().towns[port].quote(&mut self.ports[port]);}

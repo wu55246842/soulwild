@@ -7459,6 +7459,44 @@ const tradeNames=[
   ["斧具铺","制斧师","Axe forge","Axe smith","木材不足 8 时提供利斧，回收 2 木材","Recover 2 wood below 8 with new axes"],
   ["铜蒸房","蒸馏师","Copper still","Distiller","药草不足 6 时蒸馏回收 2 药草","Recover 2 herbs below 6 through distillation"]
 ];
+const benchBook=[
+  ["双层熏架","Double smoke rack","多熏 2 粮","Smoke 2 extra food"],
+  ["浮绳网","Float net","多收 1 粮","Harvest 1 extra food"],
+  ["隔潮粮舱","Sealed grain hold","可加运 1 粮","Carry 1 more food"],
+  ["蓄热砂锅","Firepot","多恢复 5 繁荣。有候诊者或人口达 48 时，开工线提高至 84","Add 5 more prosperity. Work below 84 with a patient or 48 residents"],
+  ["行军蒸笼","Trail steamer","多补 10 体力，上限 100","Restore up to 10 more energy, capped at 100"],
+  ["分席盘","Serving tray","多增 2 信任","Add 2 more trust"],
+  ["联动锯","Gang saw","多锯 2 木材","Saw 2 more wood"],
+  ["束排钩","Raft hook","可加运 1 木材","Carry 1 more wood"],
+  ["可拆船模","Hull jig","修航时重复使用 1 木材","Reuse the timber when reopening a route"],
+  ["升梁绞盘","Beam winch","多恢复 3 繁荣","Add 3 more prosperity"],
+  ["双床担架","Tandem litter","多救治 1 人","Treat 1 more patient"],
+  ["皮影灯","Shadow lantern","多增 2 信任","Add 2 more trust"],
+  ["分苗板","Dibbling board","多育 2 药草","Grow 2 more herbs"],
+  ["冷藏药篮","Cool hamper","可加运 1 药草","Carry 1 more herb"],
+  ["牵引床","Traction bed","多恢复 10 生命，上限 100","Restore up to 10 more HP, capped at 100"],
+  ["循环水轮","Bath wheel","多恢复 2 繁荣，最高 100","Add up to 2 more prosperity, capped at 100"],
+  ["分诊屏","Triage screen","多救治 1 人","Treat 1 more patient"],
+  ["凝香盏","Incense cup","多增 1 信任","Add 1 more trust"],
+  ["脚踏风箱","Treadle bellows","多炼 2 铜矿","Refine 2 more ore"],
+  ["配重吊臂","Counterweighted boom","可加运 1 铜矿","Carry 1 more ore"],
+  ["测角镜","Sextant","多取 1 情报，可达 3","Gain 1 more intel, up to 3"],
+  ["双腔模","Twin mold","多产 1 批待售特产","Make 1 more export batch"],
+  ["定角磨架","Honing guide","多回收 1 木材","Recover 1 more wood"],
+  ["回流冷管","Reflux coil","多回收 1 药草","Recover 1 more herb"]
+];
+function toolSpec(n,b){
+  const [zh,enName,zhEffect,enEffect]=benchBook[n];
+  const [w,m,_,life]=game.villageInfo.toolPlans[n];
+  const tool=b?.tool,left=tool?tool.batches*life-tool.used:0;
+  const goods=lifeGoods(),cost=goods[1]+" ×"+w+" · "+goods[3]+" ×"+m;
+  const cargo=[2,7,13,19].includes(n);
+  const culture=[5,11,17].indexOf(n);
+  const cultureGain=[7,5,2][culture],limit=[0,5,8][culture];
+  const detail=L(zhEffect,enEffect)+(culture>=0?L("。若港口信任已达标，转为改善邻里关系。最低单向信任低于 ",". If port trust is met, help neighbors instead. Lowest trust below ")+limit+" → +"+cultureGain:"")+
+    ([13,23].includes(n)?L("。按诊疗需要备药，目标为 14 加每 4 位居民 1 份、每位候诊者 3 份，最多计 5 人"," Use a clinic target of 14 plus 1 per 4 residents and 3 per waiting patient, up to 5 patients"):"")+(cargo?L("，仅在余料和对岸缺口都够时多扣 1 件。"," · One extra unit of stock if surplus and need allow."):"");
+  return {w,m,life,left,tool,cost,title:L(zh,enName),detail};
+}
 function tradeLabel(n){
   const a=tradeNames[n];
   return [L(a[0],a[2]),L(a[1],a[3]),L(a[4],a[5])];
@@ -8186,7 +8224,8 @@ function islandCouncil(v){
       div("socPanel",line(L("港款 ","Port gold ")+p.cash,L("周转金下限 18","Keep 18 gold"),L("存粮安全线 ","Food target ")+target),
       line(...goods.map((x,i)=>x+" "+p.stock[i]+L("（留 "," (keep ")+reserves[i]+L("）",")"))),
       line(L("港款不足时，营业中且无欠款的商会可用贸易盈余代付，每家保留 60 金。","When port cash runs low, debt-free trading firms can cover wages from profits. Each keeps 60 gold.")),
-      line(L("每日清晨优先续聘上次工人，每人限一班。只在实际完工时扣 1 原料并付 1 金，同一人连做五班后每班 2 金。","At dawn, offer the previous worker first refusal. One shift per person. A completed shift costs 1 input and pays 1 gold, rising to 2 after five shifts by the same worker."))),
+      line(L("专用工具每件可生效六次，无额外收益不磨损。工具耗尽后正常开工，可手动重做。","A tool lasts six effective uses. No bonus means no wear. Shifts continue after wear-out. Refit manually.")),
+      line(L("每日清晨优先续聘上次工人，每人限一班。通常完工时扣 1 原料并付 1 金，运输和修航工具会改变耗料，同一人连做五班后每班 2 金。","At dawn, offer the previous worker first refusal. One shift per person. A shift costs 1 input unless a transport or hull tool changes it. Pay is 1 gold, rising to 2 after five shifts by the same worker."))),
       line(L("每港可建六座，逐座开工，建成后可暂停，不能拆除。需本港经验至少 3 的在业成年人。","Six permanent plots per port. Build one at a time. Suspend finished shops as needed. Hire working local adults with at least 3 XP.")));
     const card=n=>{
       const [w,m,d,raw,job]=plans[n],b=local.find(x=>x.craft===n);
@@ -8194,12 +8233,23 @@ function islandCouncil(v){
       const panel=div("socPanel craftCard",div("shopHead",shopPicture(n,b?.status),div("shopTitle",node("strong",name),node("b",role))),line(effect),
         line(L("合格","Eligible ")+jobs[job]+" ×"+ready[job],goods[raw]+" −1"));
       panel.dataset.craft=n;
+      const spec=toolSpec(n,b);
+      const {w:wood,m:ore,life,left,tool,cost:price,title,detail}=spec;
+      const fit=div("shopKit",line(title,left>0?L("余次 ","Uses ")+left+"/"+life:price),line(detail));
+      if(tool?.used)fit.append(line(L("累计额外收益 ","Total bonus ")+tool.gain,L("最近 D","Last D")+tool.last+" +"+tool.extra));
+      if(b?.open&&b.status&&!left){
+        const poor=p.stock[1]<wood+5||p.stock[3]<ore+4;
+        fit.append(action(poor?L("需保留 5 木 4 铜","Keep 5 wood, 4 ore"):L("制作并安装","Make & fit"),"fitKit",
+          {kind:"fit",port:k,craft:n,revision:b.revision,batches:tool?.batches||0},
+          harborName(k)+" · "+name+" · "+title+"\n"+price+"\n"+detail+"\n"+L("使用港仓物资制作？仅在额外生效时消耗，最多 6 次。","Use port stock? Six charges, spent only on a real bonus."),poor));
+      }
+      panel.append(fit);
       const data={kind:"guild",port:k,craft:n,revision:b?.revision||0,open:!b?.open};
       if(b){
         panel.append(line(labels[b.status],b.status===0?"D"+(b.start+d):L("班次 ","Shifts ")+b.shifts,L("已付 ","Paid ")+b.wages));
         if(b.worker!=null){
           const i=s.memorial?s.memorial.ids.indexOf(b.worker):b.worker;
-          const who=[4,14].includes(n)?islanderName(b.target):harborName(b.target);
+          const who=b.audience?b.audience.map(registryName).join(" → "):[4,14].includes(n)?islanderName(b.target):harborName(b.target);
           const cover=(b.backed||[]).reduce((sum,x)=>sum+x,0);
           panel.append(div("paySplit",line(L("港付 ","Port ")+(b.wages-cover),L("商会代付 ","Carrier ")+cover),
             line(L("上班次付款方 ","Last payer ")+(b.sponsor==null?harborName(k):firms[b.sponsor]))),
@@ -8721,7 +8771,7 @@ function stockRows(v,port){
   const list=(ns,count)=>ns.map(k=>harborName(k)+" ×"+count(k)).join(" · ");
   const portLink=(k,i)=>()=>buyFromGuide(k,i);
   const jump=(section,index,attr,id,group=0)=>async()=>{
-    islandView={id:game.voyage.id,section,index,group};
+    islandView={id:game.voyage.id,section,index,group,tradeGroup:section===11?group:0};
     await showDeck(10);
     const item=page.querySelector("[data-"+attr+"='"+id+"']");
     if(item){
@@ -8802,6 +8852,15 @@ function stockRows(v,port){
           storyGear(tool),open,()=>toolIcon(tool,!!forged[0]?.rare));
     }
   }
+  if(s)benchBook.forEach((_,n)=>{
+    const shops=(s.guild||[]).filter(b=>b.craft===n&&ports.includes(b.k));
+    const ready=shops.filter(b=>toolSpec(n,b).left>0);
+    const k=ready[0]?.k??shops[0]?.k??ports[0];
+    const {title,detail,cost,life}=toolSpec(n);
+    const uses=ready.map(b=>harborName(b.k)+" "+toolSpec(n,b).left+"/"+life).join(" · ");
+    add(9,"kit"+n,title,ready.length,tradeLabel(n)[0]+" · "+cost,
+      detail+" · "+(uses||life+L(" 次"," uses")),jump(11,k,"craft",n,Math.floor(n/6)),()=>shopPicture(n,ready.length?5:0));
+  });
   return rows;
 }
 let stockView=null;
@@ -8839,11 +8898,11 @@ function inventoryPage(v){
   });
   where.value=String(state.port);
   const latest=()=>game.voyage?.id===state.id?game.voyage:null;
-  const groups=[L("全部","All"),L("商贸","Trade"),L("储备","Stores"),L("战利品","Shards"),L("装备","Trophies"),L("补给","Supplies"),L("外岛","Isles"),L("潮窟","Caves"),L("行装","Gear")];
+  const groups=[L("全部","All"),L("商贸","Trade"),L("储备","Stores"),L("战利品","Shards"),L("装备","Trophies"),L("补给","Supplies"),L("外岛","Isles"),L("潮窟","Caves"),L("行装","Gear"),L("工坊工具","Shop tools")];
   const size=8;
   const panel=div("islandCouncil itemLedger",
     div("stockTools",btn(L("← 指南","← Guide"),()=>showDeck(11),"stockBack"),search,where,hold),filters,
-    node("small",L("港口筛选只影响商贸和城镇储备的现货数，不含在途货物。其余物品显示全队持有量，含已佩戴装备。","Port selection only changes trade and public stock. Shipments are excluded. Other counts cover the whole party, including equipped gear.")),
+    node("small",L("港口筛选只影响商贸、城镇储备和可用工坊工具的数量，不含在途货物。其余物品显示全队持有量，含已佩戴装备。","Port selection affects trade, public stock and usable shop tools. Shipments are excluded. Other counts cover the whole party, including equipped gear.")),
     div("stockHeader",prev,holdings,more),list);
   panel.dataset.lang=lang;
   panel.ledgerState=state;

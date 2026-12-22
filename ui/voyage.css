@@ -1292,3 +1292,8 @@ body[data-font="1"] #almanac,body[data-font="2"] #almanac { font-size:var(--read
 .petitionChoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:9px}
 .petitionChoices .socPanel{display:flex;flex-direction:column;justify-content:space-between}
 .petitionChoices button{white-space:normal;overflow-wrap:anywhere}
+
+.shopKit{display:grid;gap:4px;padding:8px 10px;background:#0c292bd6;border-left:3px solid #64cbb1;border-radius:4px}
+.shopKit small:first-child{color:#f5d694;font-weight:bold}
+.shopKit .fitKit:enabled{color:#102c30;background:#f3ce82}
+.itemLedger .inventoryRow canvas.shopArt{height:auto;max-width:100%}

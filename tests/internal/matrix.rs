@@ -672,3 +672,58 @@ fn alternate_loadouts() {
         assert!(hits.iter().all(|&n| n > 0));
     }
 }
+
+// Four independent campaigns. Normal inventories, real workshops and tooling orders.
+// First project varies by port so every craft can compete for virgin plots.
+#[test]
+fn specialist_tools(){
+    let long=std::env::var("SW_MATRIX").as_deref()==Ok("long");
+    let days=if long {180} else {12};
+    for (group,seed) in [741,19,49283,741].into_iter().enumerate(){
+        let mut g=world(seed);
+        assert!(order(&mut g,Order::Expand{tick:0,active:true}));
+        let mut next=[0usize;5];
+        let mut crafted=[0u32;6];
+        let mut used=[0u32;6];
+        let mut gain=[0u32;6];
+        let mut built=[0u32;6];
+        for day in 0..days {
+            g.speed=0;
+            let tick=g.tick;
+            for (port,n) in next.iter_mut().enumerate(){
+                if *n==6{continue}
+                let slot=(*n+port)%6;
+                let craft=group*6+slot;
+                if order(&mut g,Order::Guild{tick,port,craft,revision:0,open:true}){
+                    built[slot]+=1;
+                    *n+=1;
+                }
+            }
+            let guild=json!(data(&g).guild);
+            for b in guild.as_array().unwrap(){
+                let craft=b["craft"].as_u64().unwrap() as usize;
+                let port=b["k"].as_u64().unwrap() as usize;
+                let batches=b["tool"]["batches"].as_u64().unwrap_or(0) as u32;
+                if b["status"]==0 || b["tool"]["used"].as_u64().unwrap_or(0)<u64::from(6*batches){continue}
+                let cmd=||Order::Fit{tick,port,craft,revision:1,batches};
+                if order(&mut g,cmd()){
+                    assert!(!order(&mut g,cmd()));
+                    crafted[craft%6]+=1;
+                }
+            }
+            for _ in 0..DAY {g.step()}
+            if (day+1)%15==0 || day+1==days{g=reload(&g)}
+        }
+        let mut fitted=[0u32;6];
+        for b in json!(data(&g).guild).as_array().unwrap(){
+            let slot=b["craft"].as_u64().unwrap() as usize%6;
+            fitted[slot]+=b["tool"]["batches"].as_u64().unwrap_or(0) as u32;
+            used[slot]+=b["tool"]["used"].as_u64().unwrap_or(0) as u32;
+            gain[slot]+=b["tool"]["gain"].as_u64().unwrap_or(0) as u32;
+        }
+        let hunger=g.voyage.as_ref().unwrap().living.as_ref().unwrap().towns.iter().map(|t|t.hungry).sum::<u32>();
+        assert_eq!(fitted,crafted);
+        println!("KITS {}",json!({"group":group,"seed":seed,"days":days,"built":built,"crafted":crafted,"used":used,"gain":gain,"hungryPortDays":hunger,"alive":census(&g).living_count()}));
+        if long{assert!(hunger<=18 && census(&g).living_count()>=500);}
+    }
+}

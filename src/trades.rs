@@ -3,6 +3,70 @@
 use super::*;
 const COUNT: usize = 24;
 const MAX_SHOPS: usize = 6;
+// A fitted tool wears only when it makes a measurable difference.
+const LIFE: u32 = 6;
+const BASE: [u32; COUNT] = [
+    5, 2, 1, 12, 20, 5, 4, 1, 1, 5, 1, 3, 3, 1, 20, 3, 2, 1, 3, 1, 1, 1, 2, 2,
+];
+const EXTRA: [u32; COUNT] = [
+    2, 1, 1, 5, 10, 2, 2, 1, 1, 3, 1, 2, 2, 1, 10, 2, 1, 1, 2, 1, 1, 1, 1, 1,
+];
+fn clinic_target(t: &Town, p: &Port) -> u32 {
+    // Cover one trading cycle plus a surge of waiting patients.
+    14 + t.residents / 4 + 3 * p.patients.min(5)
+}
+fn price(n: usize) -> [u32; 2] {
+    [
+        1 + u32::from(n / 6 == 1 || n % 6 == 2),
+        1 + u32::from(n / 6 == 3 || n % 6 == 0),
+    ]
+}
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+struct Tool {
+    batches: u32,
+    used: u32,
+    gain: u32,
+    last: u32,
+    extra: u32,
+}
+impl Tool {
+    fn left(&self) -> u32 {
+        (self.batches * LIFE).saturating_sub(self.used)
+    }
+    fn valid(&self, b: &Shop, schema: u32) -> bool {
+        if schema < 38
+            || b.status == 0
+            || self.batches == 0
+            || self.batches > 1 + b.shifts / LIFE
+            || self.used > b.shifts
+            || self.used > self.batches * LIFE
+            || self.used < (self.batches - 1) * LIFE
+            || self.last > b.last
+            || self.gain < self.used
+            || self.gain > self.used * EXTRA[b.craft]
+            || self.extra > EXTRA[b.craft]
+            || self.gain < self.extra + self.used.saturating_sub(1)
+            || self.gain > self.extra + self.used.saturating_sub(1) * EXTRA[b.craft]
+            || (self.used == 0) != (self.last == 0)
+            || (self.last == 0) != (self.extra == 0)
+        {
+            return false;
+        }
+        if self.used > 0
+            && (self.last < b.ready() + self.used - 1
+                || self.used == b.shifts && self.last != b.last)
+        {
+            return false;
+        }
+        let actual = if b.craft == 8 {
+            1
+        } else {
+            b.amount.saturating_sub(BASE[b.craft])
+        };
+        self.last != b.last || self.last == 0 || self.extra == actual
+    }
+}
+
 const INPUT: [usize; COUNT] = [
     1, 2, 0, 0, 0, 0, 3, 1, 1, 1, 1, 1, 0, 2, 2, 2, 2, 2, 1, 3, 3, 3, 3, 3,
 ];
@@ -40,6 +104,11 @@ pub(super) struct Shop {
     // Receiver of most recent actual output and its magnitude.
     target: usize,
     amount: u32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    tool: Option<Tool>,
+    // Stable resident numbers for the last neighborhood performance.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    audience: Option<[u32; 2]>,
 }
 fn no_backing(x: &[u32; 3]) -> bool {
     *x == [0; 3]
@@ -62,6 +131,8 @@ impl Shop {
             streak: 0,
             target: 0,
             amount: 0,
+            tool: None,
+            audience: None,
         }
     }
     fn ready(&self) -> u32 {
@@ -76,6 +147,44 @@ impl Society {
                 [w, m, d, INPUT[n] as u32, (n / 6) as u32]
             })
             .collect()
+    }
+    pub(in crate::living::village) fn tool_plans(&self) -> Vec<[u32; 4]> {
+        (0..COUNT)
+            .map(|n| {
+                let [w, m] = price(n);
+                [w, m, EXTRA[n], LIFE]
+            })
+            .collect()
+    }
+    pub(super) fn fit_order(
+        &mut self,
+        k: usize,
+        n: usize,
+        revision: u32,
+        batches: u32,
+        p: &mut Port,
+    ) -> bool {
+        let Some(b) = self.guild.iter_mut().find(|b| b.k == k && b.craft == n) else {
+            return false;
+        };
+        if b.ready() > self.era.day
+            || !b.open
+            || b.revision != revision
+            || b.tool.as_ref().map_or(0, |a| a.batches) != batches
+            || b.tool.as_ref().is_some_and(|a| a.left() != 0)
+        {
+            return false;
+        }
+        let [w, m] = price(n);
+        if p.stock[1] < floor(0, 1) + w || p.stock[3] < floor(0, 3) + m {
+            return false;
+        }
+        for (i, qty) in [(1, w), (3, m)] {
+            p.stock[i] -= qty;
+            p.spent[i] += u64::from(qty);
+        }
+        b.tool.get_or_insert_with(Tool::default).batches += 1;
+        true
     }
     pub(super) fn guild_order(
         &mut self,
@@ -156,7 +265,23 @@ impl Society {
                         4 | 14 => self.heroes.len().max(1),
                         _ => 5,
                     }
-                || b.amount > 20
+                || b.tool.as_ref().is_some_and(|a| !a.valid(b, schema))
+                || b.audience.is_some_and(|[x, y]| {
+                    x == y
+                        || x >= end
+                        || y >= end
+                        || !matches!(b.craft, 5 | 11 | 17)
+                        || !b
+                            .tool
+                            .as_ref()
+                            .is_some_and(|a| a.used > 0 && a.last == b.last)
+                })
+                || b.amount
+                    > BASE[b.craft]
+                        + b.tool
+                            .as_ref()
+                            .filter(|a| a.last == b.last && b.craft != 8)
+                            .map_or(0, |a| a.extra)
                 || b.status == 5 && b.last != d
             {
                 return false;
@@ -174,10 +299,6 @@ impl Society {
             } else if b.last < b.ready() + b.shifts - 1
                 || b.streak == 0
                 || b.amount == 0
-                || b.amount
-                    > [
-                        5, 2, 1, 12, 20, 5, 4, 1, 1, 5, 1, 3, 3, 1, 20, 3, 2, 1, 3, 1, 1, 1, 2, 2,
-                    ][b.craft]
                 || match b.craft {
                     4 | 14 => self.heroes.get(b.target).map_or(true, |h| h.home != k),
                     2 | 7 | 13 | 19 => b.target == k,
@@ -270,7 +391,11 @@ impl Society {
                 b.status = 3;
                 continue;
             }
-            let Some((target, amount)) = self.apply_shift(k, n, towns, ports) else {
+            let boost = b.tool.as_ref().is_some_and(|a| a.left() > 0);
+            let mut audience = None;
+            let Some((target, amount)) =
+                self.apply_shift(k, n, towns, ports, boost, c, &mut audience)
+            else {
                 b.status = 4;
                 continue;
             };
@@ -284,8 +409,31 @@ impl Society {
             } else {
                 p.cash -= wage;
             }
-            p.stock[raw] -= 1;
-            p.spent[raw] += 1;
+            // Ferries carry a second unit only if both ports need it. A
+            // drydock with a jig reuses its timber instead of consuming it.
+            let cargo = matches!(n, 2 | 7 | 13 | 19);
+            let input = if cargo {
+                amount
+            } else {
+                u32::from(n != 8 || !boost)
+            };
+            p.stock[raw] -= input;
+            p.spent[raw] += u64::from(input);
+            let extra = if n == 8 && boost {
+                1
+            } else {
+                amount.saturating_sub(BASE[n])
+            };
+            if extra > 0 {
+                let a = b
+                    .tool
+                    .as_mut()
+                    .expect("extra output requires a fitted tool");
+                a.gain += extra;
+                a.used += 1;
+                a.last = d;
+                a.extra = extra;
+            }
             self.citizens[i].purse += wage;
             self.era.deposited += wage;
             b.status = 5;
@@ -295,6 +443,7 @@ impl Society {
             b.shifts += 1;
             b.last = d;
             b.target = target;
+            b.audience = audience;
             b.amount = amount;
         }
         self.guild = shops;
@@ -305,7 +454,11 @@ impl Society {
         n: usize,
         towns: &mut [Town; 5],
         ports: &mut [Port; 5],
+        boost: bool,
+        c: &Villages,
+        audience: &mut Option<[u32; 2]>,
     ) -> Option<(usize, u32)> {
+        let bonus = if boost { EXTRA[n] } else { 0 };
         let day = self.era.day;
         let t = &mut towns[k];
         let p = &mut ports[k];
@@ -323,27 +476,42 @@ impl Society {
                 if p.stock[out] >= threshold {
                     return None;
                 }
+                let gain = gain + bonus;
                 p.stock[out] += gain;
                 Some((k, gain))
             }
-            // Donate one unit from local reserves to the port with the greatest deficit.
+            // Deliver one or two units to the port with the greatest deficit.
             2 | 7 | 13 | 19 => {
                 if !p.route || self.era.blockaded(k) {
                     return None;
                 }
                 let raw = n / 6;
-                let deficit =
-                    |j: usize| floor(towns[j].residents, raw).saturating_sub(ports[j].stock[raw]);
+                // Fitted medicine baskets anticipate clinic demand without
+                // drawing the sender below its own treatment target.
+                let goal = |j: usize| {
+                    if n == 13 && boost {
+                        clinic_target(&towns[j], &ports[j])
+                    } else {
+                        floor(towns[j].residents, raw)
+                    }
+                };
+                let deficit = |j: usize| goal(j).saturating_sub(ports[j].stock[raw]);
+                let spare = ports[k].stock[raw].saturating_sub(goal(k));
+                if spare == 0 {
+                    return None;
+                }
                 let h = (0..5)
                     .filter(|&h| {
                         h != k && ports[h].route && !self.era.blockaded(h) && deficit(h) > 0
                     })
                     .max_by_key(|&h| deficit(h))?;
-                ports[h].stock[raw] += 1;
-                Some((h, 1))
+                let load = (1 + bonus).min(deficit(h)).min(spare);
+                ports[h].stock[raw] += load;
+                Some((h, load))
             }
             3 | 9 | 15 => {
                 let limit = match n {
+                    3 if boost && (p.patients > 0 || t.residents >= 48) => 84,
                     3 => 65,
                     9 => 85,
                     _ => 95,
@@ -351,11 +519,7 @@ impl Society {
                 if t.health >= limit {
                     return None;
                 }
-                let gain = (100 - t.health).min(match n {
-                    3 => 12,
-                    9 => 5,
-                    _ => 3,
-                });
+                let gain = (100 - t.health).min((BASE[n] + bonus) as i32);
                 t.health += gain;
                 Some((k, gain as u32))
             }
@@ -374,51 +538,74 @@ impl Society {
                 if *stat >= 80 {
                     return None;
                 }
-                *stat += 20;
-                Some((i, 20))
+                let gain = (20 + bonus).min((100 - *stat) as u32);
+                *stat += gain as i32;
+                Some((i, gain))
             }
             5 | 11 | 17 => {
-                if p.trust
-                    >= match n {
-                        5 => 0,
-                        11 => 30,
-                        _ => 60,
-                    }
-                    || day % [2, 3, 5][n / 6] != 0
-                {
+                if day % [2, 3, 5][n / 6] != 0 {
                     return None;
                 }
-                let gain = match n {
-                    5 => 5,
-                    11 => 3,
-                    _ => 1,
+                let limit = match n {
+                    5 => 0,
+                    11 => 30,
+                    _ => 60,
                 };
-                p.goodwill(gain);
-                Some((k, gain as u32))
+                let gain = BASE[n] + bonus;
+                if p.trust < limit {
+                    p.goodwill(gain as i32);
+                } else if boost {
+                    // A reconciliatory meal, a children's show or a ritual for
+                    // estranged neighbors improves one side of a real tie.
+                    let pair = self
+                        .ties
+                        .iter_mut()
+                        .filter(|e| {
+                            let a = &c.residents[e.a];
+                            let b = &c.residents[e.b];
+                            !a.dead
+                                && !b.dead
+                                && a.home == k
+                                && b.home == k
+                                && match n {
+                                    5 => e.trust[0].min(e.trust[1]) < 0,
+                                    11 => e.trust[0].min(e.trust[1]) < 5,
+                                    _ => e.trust[0].min(e.trust[1]) < 8,
+                                }
+                        })
+                        .min_by_key(|e| e.trust[0].min(e.trust[1]))?;
+                    let idx = usize::from(pair.trust[0] > pair.trust[1]);
+                    pair.trust[idx] += gain as i16;
+                    let ids = [self.memorial.number(pair.a), self.memorial.number(pair.b)];
+                    *audience = Some([ids[idx], ids[1 - idx]]);
+                } else {
+                    return None;
+                }
+                Some((k, gain))
             }
             8 if !p.route && !self.era.blockaded(k) => {
                 p.route = true;
                 Some((k, 1))
             }
-            10 if p.patients >= 3 => Some((k, p.treat(1))),
-            16 if p.patients > 0 => Some((k, p.treat(2))),
+            10 if p.patients >= 3 => Some((k, p.treat(1 + bonus))),
+            16 if p.patients > 0 => Some((k, p.treat(2 + bonus))),
             20 if self.era.quest.scouting[k] < 2 && self.era.quest.party.is_none() => {
-                self.era.quest.scouting[k] += 1;
-                Some((k, 1))
+                self.era.quest.scouting[k] += 1 + bonus;
+                Some((k, 1 + bonus))
             }
             21 if self.offices[k].intermediate < 2 => {
                 let o = &mut self.offices[k];
-                o.made += 1;
-                o.intermediate += 1;
-                Some((k, 1))
+                o.made += 1 + bonus;
+                o.intermediate += 1 + bonus;
+                Some((k, 1 + bonus))
             }
             22 if p.stock[1] < 8 => {
-                p.stock[1] += 2;
-                Some((k, 2))
+                p.stock[1] += 2 + bonus;
+                Some((k, 2 + bonus))
             }
-            23 if p.stock[2] < 6 => {
-                p.stock[2] += 2;
-                Some((k, 2))
+            23 if p.stock[2] < if boost { clinic_target(t, p) } else { 6 } => {
+                p.stock[2] += 2 + bonus;
+                Some((k, 2 + bonus))
             }
             _ => None,
         }
@@ -431,86 +618,123 @@ mod tests {
     use super::*;
     #[test]
     fn each_trade_has_demand_a_named_payee_one_input_and_a_real_output() {
-        for n in 0..COUNT {
-            let mut g = world(741);
-            let v = g.voyage.as_mut().unwrap();
-            let l = v.living.as_mut().unwrap();
-            let c = l.villages.as_mut().unwrap();
-            let mut s = c.society.take().unwrap();
-            let h = &mut s.heroes[0];
-            h.home = 0;
-            h.agent.energy = 20;
-            h.agent.hp = 20;
-            let p = &mut v.ports[0];
-            let (w, m, _) = plan(n);
-            p.stock = [40, 40, 40, 40, 0];
-            p.cash = 100;
-            assert!(s.guild_order(0, n, 0, true, p));
-            assert_eq!(p.stock, [40, 40 - w, 40, 40 - m, 0]);
-            assert!(!s.guild_order(0, n, 0, true, p));
-            assert!(!s.guild_order(0, (n + 1) % COUNT, 0, true, p));
-            assert!(!s.guild_order(0, n, 1, false, p));
-            p.route = n != 8;
-            p.trust = -10;
-            p.patients = 4;
-            let output = match n {
-                0 | 1 => Some(0),
-                6 | 22 => Some(1),
-                12 | 23 => Some(2),
-                18 => Some(3),
-                _ => None,
-            };
-            if let Some(out) = output {
-                p.stock[out] = 1;
+        for fitted in [false, true] {
+            let version = if fitted { 38 } else { 28 };
+            for n in 0..COUNT {
+                let mut g = world(741);
+                let v = g.voyage.as_mut().unwrap();
+                let l = v.living.as_mut().unwrap();
+                let c = l.villages.as_mut().unwrap();
+                let mut s = c.society.take().unwrap();
+                let h = &mut s.heroes[0];
+                h.home = 0;
+                h.agent.energy = 20;
+                h.agent.hp = 20;
+                let p = &mut v.ports[0];
+                let (w, m, _) = plan(n);
+                p.stock = [40, 40, 40, 40, 0];
+                p.cash = 100;
+                assert!(s.guild_order(0, n, 0, true, p));
+                assert_eq!(p.stock, [40, 40 - w, 40, 40 - m, 0]);
+                assert!(!s.guild_order(0, n, 0, true, p));
+                assert!(!s.guild_order(0, (n + 1) % COUNT, 0, true, p));
+                assert!(!s.guild_order(0, n, 1, false, p));
+                assert!(!s.fit_order(0, n, 1, 0, p));
+                s.era.day = 30;
+                if fitted {
+                    let before = p.stock;
+                    assert!(!s.fit_order(0, n, 2, 0, p));
+                    assert!(s.fit_order(0, n, 1, 0, p));
+                    assert!(!s.fit_order(0, n, 1, 0, p));
+                    assert!(!s.fit_order(0, n, 1, 1, p));
+                    let [w, m] = price(n);
+                    assert_eq!(p.stock, [40, before[1] - w, 40, before[3] - m, 0]);
+                }
+                p.route = n != 8;
+                p.trust = -10;
+                p.patients = 4;
+                let output = match n {
+                    0 | 1 => Some(0),
+                    6 | 22 => Some(1),
+                    12 | 23 => Some(2),
+                    18 => Some(3),
+                    _ => None,
+                };
+                if let Some(out) = output {
+                    p.stock[out] = 1;
+                }
+                let raw = INPUT[n];
+                let before = p.stock[raw];
+                let spent = p.spent[raw];
+                v.ports[1].route = true;
+                v.ports[1].stock = [0; 5];
+                l.towns[0].health = 50;
+                let r = &mut c.residents[0];
+                r.job = n / 6;
+                r.experience = 32;
+                r.age = 32;
+                s.era.day = 30;
+                s.shifts(c, &mut l.towns, &mut v.ports);
+                let b = &s.guild[0];
+                assert_eq!(
+                    (b.status, b.worker, b.wages, b.shifts),
+                    (5, Some(0), 1, 1),
+                    "trade {n}"
+                );
+                assert_eq!(s.citizens[0].purse, 1);
+                let p = &v.ports[0];
+                assert_eq!(p.cash, 99);
+                let mut debit = 1u32;
+                if fitted {
+                    let a = b.tool.as_ref().unwrap();
+                    assert_eq!(
+                        (a.used, a.last, a.gain, a.left()),
+                        (1, 30, EXTRA[n], LIFE - 1),
+                        "tool {n}"
+                    );
+                    if matches!(n, 2 | 7 | 13 | 19) {
+                        debit = 2
+                    }
+                    if n == 8 {
+                        debit = 0
+                    }
+                    assert_eq!(b.amount, BASE[n] + if n == 8 { 0 } else { EXTRA[n] });
+                } else {
+                    assert_eq!(b.amount, BASE[n]);
+                }
+                assert_eq!(p.stock[raw], before - debit);
+                assert_eq!(p.spent[raw], spent + u64::from(debit));
+                match n {
+                    0 | 1 | 6 | 12 | 18 | 22 | 23 => {
+                        assert_eq!(p.stock[output.unwrap()], 1 + b.amount)
+                    }
+                    2 | 7 | 13 | 19 => assert_eq!(v.ports[1].stock[raw], b.amount),
+                    3 | 9 | 15 => assert_eq!(l.towns[0].health, 50 + b.amount as i32),
+                    4 => assert_eq!(s.heroes[0].agent.energy, 20 + b.amount as i32),
+                    14 => assert_eq!(s.heroes[0].agent.hp, 20 + b.amount as i32),
+                    5 | 11 | 17 => assert_eq!(p.trust, -10 + b.amount as i32),
+                    8 => assert!(p.route),
+                    10 | 16 => assert_eq!(p.patients, 4 - b.amount),
+                    20 => assert_eq!(s.era.quest.scouting[0], b.amount),
+                    21 => assert_eq!(
+                        (s.offices[0].made, s.offices[0].intermediate),
+                        (b.amount, b.amount)
+                    ),
+                    _ => unreachable!(),
+                }
+                assert!(s.valid_shops(c, version));
+                assert!(!s.valid_shops(c, version - 1));
+                assert!(s.guild_order(0, n, 1, false, &mut v.ports[0]));
+                assert!(!s.guild_order(0, n, 1, true, &mut v.ports[0]));
+                s.era.day += 1;
+                s.shifts(c, &mut l.towns, &mut v.ports);
+                assert_eq!(v.ports[0].cash, 99);
+                assert!(s.valid_shops(c, version));
+                assert!(s.guild_order(0, n, 2, true, &mut v.ports[0]));
+                assert!(s.valid_shops(c, version));
+                s.guild[0].wages = 2;
+                assert!(!s.valid_shops(c, version));
             }
-            let raw = INPUT[n];
-            let before = p.stock[raw];
-            let spent = p.spent[raw];
-            v.ports[1].route = true;
-            v.ports[1].stock = [0; 5];
-            l.towns[0].health = 50;
-            let r = &mut c.residents[0];
-            r.job = n / 6;
-            r.experience = 32;
-            r.age = 32;
-            s.era.day = 30;
-            s.shifts(c, &mut l.towns, &mut v.ports);
-            let b = &s.guild[0];
-            assert_eq!(
-                (b.status, b.worker, b.wages, b.shifts),
-                (5, Some(0), 1, 1),
-                "trade {n}"
-            );
-            assert_eq!(s.citizens[0].purse, 1);
-            let p = &v.ports[0];
-            assert_eq!(p.cash, 99);
-            assert_eq!(p.stock[raw], before - 1);
-            assert_eq!(p.spent[raw], spent + 1);
-            match n {
-                0 | 1 | 6 | 12 | 18 | 22 | 23 => assert_eq!(p.stock[output.unwrap()], 1 + b.amount),
-                2 | 7 | 13 | 19 => assert_eq!(v.ports[1].stock[raw], 1),
-                3 | 9 | 15 => assert_eq!(l.towns[0].health, 50 + b.amount as i32),
-                4 => assert_eq!(s.heroes[0].agent.energy, 40),
-                14 => assert_eq!(s.heroes[0].agent.hp, 40),
-                5 | 11 | 17 => assert_eq!(p.trust, -10 + b.amount as i32),
-                8 => assert!(p.route),
-                10 | 16 => assert_eq!(p.patients, 4 - b.amount),
-                20 => assert_eq!(s.era.quest.scouting[0], 1),
-                21 => assert_eq!((s.offices[0].made, s.offices[0].intermediate), (1, 1)),
-                _ => unreachable!(),
-            }
-            assert!(s.valid_shops(c, 28));
-            assert!(!s.valid_shops(c, 27));
-            assert!(s.guild_order(0, n, 1, false, &mut v.ports[0]));
-            assert!(!s.guild_order(0, n, 1, true, &mut v.ports[0]));
-            s.era.day += 1;
-            s.shifts(c, &mut l.towns, &mut v.ports);
-            assert_eq!(v.ports[0].cash, 99);
-            assert!(s.valid_shops(c, 28));
-            assert!(s.guild_order(0, n, 2, true, &mut v.ports[0]));
-            assert!(s.valid_shops(c, 28));
-            s.guild[0].wages = 2;
-            assert!(!s.valid_shops(c, 28));
         }
     }
     #[test]
@@ -659,4 +883,99 @@ fn one_occupational_visit_for_both_care_systems() {
     assert_eq!(v.ports[0].served, 1);
     assert_eq!(s.guild[0].shifts, 1);
     assert_eq!(v.ports[0].stock[2], 7);
+}
+
+#[cfg(test)]
+#[test]
+fn fit_saves_charges_at_low_demand_and_refitting_cannot_replay() {
+    let mut g = super::tests::world(741);
+    let v = g.voyage.as_mut().unwrap();
+    let l = v.living.as_mut().unwrap();
+    let c = l.villages.as_mut().unwrap();
+    let mut s = c.society.take().unwrap();
+    let p = &mut v.ports[0];
+    p.stock = [30; 5];
+    assert!(s.guild_order(0, 16, 0, true, p));
+    let r = &mut c.residents[0];
+    r.job = 2;
+    r.experience = 10;
+    r.age = 32;
+    s.era.day = 3;
+    p.stock[3] = 4;
+    let prior = p.spent;
+    assert!(!s.fit_order(0, 16, 1, 0, p));
+    assert_eq!(prior, p.spent);
+    p.stock[3] = 12;
+    assert!(s.fit_order(0, 16, 1, 0, p));
+    for d in 3..=11 {
+        s.era.day = d;
+        let cases = match d {
+            3 => 0,
+            4 => 2,
+            _ => 3,
+        };
+        v.ports[0].patients = cases;
+        s.shifts(c, &mut l.towns, &mut v.ports);
+        let a = s.guild[0].tool.as_ref().unwrap();
+        let used = d.saturating_sub(4).min(LIFE);
+        assert_eq!(a.used, used);
+        assert_eq!(a.gain, used);
+        assert_eq!(v.ports[0].patients, u32::from(d == 11));
+        assert!(s.valid_shops(c, 38));
+    }
+    assert!(!s.fit_order(0, 16, 1, 0, &mut v.ports[0]));
+    assert!(s.fit_order(0, 16, 1, 1, &mut v.ports[0]));
+    assert!(!s.fit_order(0, 16, 1, 1, &mut v.ports[0]));
+    assert!(s.valid_shops(c, 38));
+    for (used, gain, batches, last) in [
+        (0, 0, 2, 0),
+        (6, 7, 2, 10),
+        (7, 7, 2, 100),
+        (6, 6, u32::MAX, 10),
+    ] {
+        let a = s.guild[0].tool.as_mut().unwrap();
+        (a.used, a.gain, a.batches, a.last) = (used, gain, batches, last);
+        assert!(!s.valid_shops(c, 38));
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn fitted_cultural_shops_mend_one_direction_and_name_the_pair() {
+    for n in [5, 11, 17] {
+        let mut g = super::tests::world(741);
+        let v = g.voyage.as_mut().unwrap();
+        let l = v.living.as_mut().unwrap();
+        let c = l.villages.as_mut().unwrap();
+        let mut s = c.society.take().unwrap();
+        let p = &mut v.ports[0];
+        p.trust = 95;
+        p.stock = [40; 5];
+        assert!(s.guild_order(0, n, 0, true, p));
+        s.era.day = 30;
+        assert!(s.fit_order(0, n, 1, 0, p));
+        for r in &mut c.residents[..3] {
+            r.home = 0;
+            r.age = 23;
+            r.job = n / 6;
+            r.experience = 4
+        }
+        let pair = |b, trust| Tie {
+            a: 0,
+            b,
+            trust,
+            meetings: 2,
+            last: 2,
+            peace: 0,
+        };
+        s.ties = vec![pair(1, [0, 1]), pair(2, [2, -5])];
+        s.shifts(c, &mut l.towns, &mut v.ports);
+        assert_eq!(s.guild[0].audience, Some([2, 0]));
+        assert_eq!(s.ties[0].trust, [0, 1]);
+        assert_eq!(s.ties[1].trust, [2, -5 + (BASE[n] + EXTRA[n]) as i16]);
+        assert_eq!(v.ports[0].trust, 95);
+        assert!(s.valid_shops(c, 38));
+        s.guild[0].audience = Some([0, 0]);
+        assert!(!s.valid_shops(c, 38));
+    }
 }
