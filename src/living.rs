@@ -476,6 +476,25 @@ impl Voyage {
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Order {
     Enable,
+    CharterSociety {
+        tick: u64,
+    },
+    Mandate {
+        tick: u64,
+        port: usize,
+        policy: usize,
+    },
+    Wish {
+        tick: u64,
+        agent: usize,
+        aim: usize,
+        nature: usize,
+    },
+    Mediate {
+        tick: u64,
+        a: usize,
+        b: usize,
+    },
     Organize {
         tick: u64,
     },
@@ -588,7 +607,7 @@ impl Voyage {
             return;
         };
         if let Some(villages) = &prior.villages {
-            l.villages = Some(villages.next_season(&mut l.towns));
+            l.villages = Some(villages.next_season(&mut l.towns, g));
         }
         if let Some(p) = prior.pacts.iter().rev().find(|p| p.deliveries > 0) {
             let (i, j, k) = (p.owner, p.partner, p.port);
@@ -615,7 +634,7 @@ impl Living {
             || self
                 .villages
                 .as_ref()
-                .is_some_and(|c| g.schema < 20 || !c.valid(self, g.tick))
+                .is_some_and(|c| g.schema < 20 || !c.valid(self, g))
             || self.pacts.len() > 3
             || self.pacts.iter().filter(|p| p.household.is_some()).count() > 1
             || self.journal.len() > 36

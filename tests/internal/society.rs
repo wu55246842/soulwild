@@ -1,0 +1,295 @@
+use super::*;
+use crate::{calling::Calling, storage};
+fn world(seed: u32) -> Game {
+    let mut g = Game::new(seed);
+    g.schema = storage::LATEST;
+    let mut v = Voyage::new("society".into(), true, 1);
+    v.callings = Some([0, 1, 2].map(Calling::new));
+    v.harbors = Some(Default::default());
+    v.start_living(&g);
+    assert!(v.start_villages(&g));
+    assert!(v.start_society(&g));
+    g.voyage = Some(v);
+    g.speed = 0;
+    g
+}
+fn census(g: &Game) -> &Villages {
+    g.voyage
+        .as_ref()
+        .unwrap()
+        .living
+        .as_ref()
+        .unwrap()
+        .villages
+        .as_ref()
+        .unwrap()
+}
+fn data(g: &Game) -> &Society {
+    census(g).society.as_ref().unwrap()
+}
+fn reload(g: &Game) -> Game {
+    storage::decode(&serde_json::to_vec(g).unwrap()).unwrap()
+}
+fn order(g: &mut Game, order: Order) -> bool {
+    let mut v = g.voyage.take().unwrap();
+    let ok = v.enterprise(g, order);
+    g.voyage = Some(v);
+    ok
+}
+#[test]
+fn sixty_days() {
+    for seed in [741, 19, 49283] {
+        let mut g = world(seed);
+        for day in 1..=60 {
+            for _ in 0..360 {
+                g.step();
+            }
+            let c = census(&g);
+            let s = data(&g);
+            assert!(s.valid_people(c, g.tick), "people {day}");
+            assert!(s.valid_trade(g.tick), "trade {day}");
+            assert!(s.valid_heroes(&g), "heroes {day}");
+            assert!(g.voyage.as_ref().unwrap().valid(&g), "voyage {day}");
+            if (day == 3 || day == 16) && seed == 741 {
+                let mut a = reload(&g);
+                let mut b = g.clone();
+                for _ in 0..720 {
+                    a.step();
+                    b.step();
+                }
+                let x = json!(data(&a));
+                let y = json!(data(&b));
+                for (key, val) in x.as_object().unwrap() {
+                    assert!(val == &y[key], "diverged: {key} on day {day}");
+                }
+            }
+        }
+        let g = reload(&g);
+        let s = data(&g);
+        let n = s.citizens.len();
+        let married = s.citizens.iter().filter(|a| a.married).count() / 2;
+        let cities = s.offices.iter().filter(|o| o.town).count();
+        let friends = s
+            .ties
+            .iter()
+            .filter(|p| p.trust.iter().all(|&n| n >= 5))
+            .count();
+        let revenue = s.offices.iter().map(|o| o.taxes).sum::<u32>();
+        println!("society seed={seed} residents={n} married={married} births={} friends={friends} disputes={} cities={cities} ballots={:?} taxes={revenue} freight={} wins={:?} production={:?}",s.births,s.debates,s.parties,s.delivered,s.companies.clone().map(|b|b.wins),s.offices.clone().map(|o|o.processed));
+        println!(
+            "activity {:?} service {:?}",
+            s.heroes
+                .iter()
+                .map(|h| h.agent.decisions)
+                .collect::<Vec<_>>(),
+            s.heroes
+                .iter()
+                .map(|h| h.service.iter().sum::<u32>())
+                .collect::<Vec<_>>()
+        );
+        assert_eq!(g.voyage.as_ref().unwrap().event, 25);
+        assert!(
+            s.heroes.len() == 9
+                && s.heroes
+                    .iter()
+                    .all(|h| h.agent.decisions > 20 && !h.diary.is_empty())
+        );
+        assert!(married > 0 && s.births > 0 && friends > 10 && s.debates > 0);
+        assert!(cities > 0 && revenue > 0 && s.delivered > 20);
+        assert!(s.companies.iter().all(|b| b.wins > 0 && b.losses > 0));
+        println!(
+            "routes {:?} repairs {:?} raw {:?}",
+            g.voyage.as_ref().unwrap().ports.clone().map(|p| p.route),
+            s.offices.clone().map(|o| o.repairs),
+            g.voyage.as_ref().unwrap().ports.clone().map(|p| p.stock)
+        );
+        assert!(s.offices.iter().all(|o| o.processed > 5));
+    }
+}
+
+#[test]
+fn branch_wishes() {
+    let mut a = world(741);
+    let mut b = a.clone();
+    assert!(order(
+        &mut a,
+        Order::Wish {
+            tick: 0,
+            agent: 0,
+            aim: 7,
+            nature: 4
+        }
+    ));
+    assert!(!order(
+        &mut a,
+        Order::Wish {
+            tick: 0,
+            agent: 0,
+            aim: 7,
+            nature: 4
+        }
+    ));
+    for _ in 0..60 {
+        a.step();
+        b.step();
+    }
+    assert_ne!(
+        data(&a).heroes[0].agent.visited,
+        data(&b).heroes[0].agent.visited
+    );
+    assert_eq!(data(&reload(&a)).heroes[0].purpose, 7);
+}
+
+#[test]
+fn elections_transfers_and_cooling_off() {
+    let mut g = world(741);
+    for _ in 0..30 * DAY {
+        g.step();
+    }
+    let t = g.tick;
+    let s = data(&g);
+    let k = s.offices.iter().position(|o| o.town).unwrap();
+    let policy = (s.offices[k].policy + 1) % 3;
+    let tie = s
+        .ties
+        .iter()
+        .find(|e| e.trust.iter().any(|&n| n <= -4))
+        .unwrap();
+    let (a, b) = (tie.a, tie.b);
+    g.voyage.as_mut().unwrap().ledger.gold = 5;
+    let issue = |tick| Order::Mandate {
+        tick,
+        port: k,
+        policy,
+    };
+    let offer = || Order::Mediate { tick: t, a, b };
+    assert!(!order(&mut g, issue(t - 1)));
+    assert!(order(&mut g, issue(t)));
+    assert!(!order(&mut g, issue(t)));
+    assert!(order(&mut g, offer()));
+    assert!(!order(&mut g, offer()));
+    assert_eq!(g.voyage.as_ref().unwrap().ledger.gold, 0);
+    let mut g = reload(&g);
+    for _ in 0..5 * DAY - 1 {
+        g.step();
+    }
+    assert_eq!(data(&g).offices[k].policy, policy);
+    assert!(data(&g).offices[k].mandate.is_some());
+    g.step();
+    let o = &data(&g).offices[k];
+    assert_eq!(o.policy, o.leader);
+    assert!(o.mandate.is_none());
+    assert_eq!(o.grants, 3);
+    assert!(data(&g)
+        .ties
+        .iter()
+        .find(|e| e.a == a && e.b == b)
+        .unwrap()
+        .trust
+        .iter()
+        .all(|&n| n > 0));
+    reload(&g);
+}
+#[test]
+fn no_unearned_goods_or_family() {
+    let mut g = world(19);
+    for _ in 0..30 * DAY {
+        g.step();
+    }
+    let s = data(&g);
+    let (child, p) = s
+        .citizens
+        .iter()
+        .enumerate()
+        .find(|(_, a)| a.parents.is_some())
+        .unwrap();
+    let [a, b] = p.parents.unwrap();
+    assert!(s.related(a, child) && s.related(b, child));
+    let original = json!(g);
+    for (path, bad) in [
+        (format!("citizens/{child}/parents"), json!([a, child])),
+        (format!("citizens/{a}/partner"), json!(a)),
+        (format!("citizens/{b}/willing"), json!(false)),
+        ("escrow".into(), json!(999)),
+        ("offices/0/received".into(), json!(8888)),
+        ("companies/1/funds".into(), json!(1)),
+        ("heroes/2/agent/pos".into(), json!(N)),
+        ("heroes/2/agent/dest".into(), json!(N)),
+        ("ties/0/b".into(), json!(999)),
+        ("offices/2/governor".into(), json!(100)),
+    ] {
+        let mut x = original.clone();
+        *x.pointer_mut(&format!("/voyage/living/villages/society/{path}"))
+            .unwrap() = bad;
+        assert!(
+            storage::decode(&serde_json::to_vec(&x).unwrap()).is_err(),
+            "{path}"
+        );
+    }
+}
+#[test]
+fn auction_delay_and_exactly_once_payment() {
+    let mut g = world(19);
+    for _ in 0..DAY {
+        g.step();
+    }
+    let mut v = g.voyage.take().unwrap();
+    let s = v
+        .living
+        .as_mut()
+        .unwrap()
+        .villages
+        .as_mut()
+        .unwrap()
+        .society
+        .as_mut()
+        .unwrap();
+    assert!(s.fleet.len() >= 3);
+    let cash = s.companies.iter().map(|b| b.funds).sum::<u32>();
+    let hold = s.escrow;
+    assert!(hold > 0);
+    let count = s.fleet.len() as u32;
+    s.arrive(&mut v.ports, 600, true);
+    assert_eq!(hold, s.escrow);
+    assert_eq!(s.delivered, 0);
+    s.arrive(&mut v.ports, 660, false);
+    s.arrive(&mut v.ports, 670, false);
+    assert_eq!(s.delivered, count);
+    assert_eq!(s.escrow, 0);
+    assert_eq!(
+        s.companies.iter().map(|b| b.funds).sum::<u32>(),
+        cash + hold
+    );
+    assert!(s.valid_trade(670));
+}
+
+#[test]
+fn apprentices_are_adults_and_households_require_consent() {
+    let mut g = world(19);
+    let mut v = g.voyage.take().unwrap();
+    let mut l = v.living.take().unwrap();
+    let c = l.villages.as_mut().unwrap();
+    let mut s = c.society.take().unwrap();
+    for a in &mut s.citizens {
+        a.willing = false;
+    }
+    for day in 1..20 {
+        s.community(c, &mut l.towns, &mut v.ports, day * DAY, 19);
+    }
+    assert!(s.citizens.iter().all(|a| a.partner.is_none()));
+    assert_eq!(s.births, 0);
+    let mut adult = Resident::new(0, 0, 0);
+    adult.experience = 11;
+    adult.rapport = 9;
+    adult.friend = Some(1);
+    let mut young = Resident::new(0, 0, 0);
+    young.child = Some(14);
+    young.rapport = 9;
+    young.friend = Some(0);
+    c.residents = vec![adult, young];
+    c.socialize(20 * DAY);
+    assert_eq!(c.residents[1].experience, 0);
+    c.residents[1].child = None;
+    c.socialize(21 * DAY);
+    assert_eq!(c.residents[1].experience, 1);
+}

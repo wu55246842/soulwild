@@ -23,7 +23,7 @@ def main():
             assert len(initial["voyage"]["living"]["villages"]["residents"]) == 60
         raw = save.read_bytes()
         old = json.loads(raw)
-        assert old["schema"] == 20
+        assert old["schema"] == 21
         old["schema"] = 19
         del old["voyage"]["living"]["villages"]
         save.write_bytes(json.dumps(old).encode())
@@ -118,7 +118,7 @@ def main():
         with engine(exe, folder, env) as call:
             call("Load",slot=1,backup=0)
             assert call()["voyage"]==new
-        print("PASS village register, 19 to 20, construction, relocation, friends, inheritance and reload")
+        print("PASS village register, 19 to 21, construction, relocation, friends, inheritance and reload")
 
 
 if __name__=="__main__":

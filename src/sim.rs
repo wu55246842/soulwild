@@ -210,7 +210,7 @@ impl Mind {
         m
     }
 }
-#[derive(Serialize, Deserialize, Default, Clone)]
+#[derive(Serialize, Deserialize, Default, Clone, Debug)]
 pub struct Bag {
     pub gold: u32,
     pub wood: u32,
@@ -221,7 +221,7 @@ pub struct Bag {
     pub renown: u32,
     pub hunts: u32,
 }
-#[derive(Serialize, Deserialize, Clone)]
+#[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct Entry {
     pub tick: u64,
     pub text: String,
@@ -236,7 +236,7 @@ pub struct Activity {
     pub change: [i64; 9],
 }
 
-#[derive(Serialize, Deserialize, Clone)]
+#[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct Agent {
     #[serde(default)]
     pub feelings: crate::feelings::Feelings,
@@ -833,7 +833,7 @@ impl Agent {
         }
         true
     }
-    fn step(
+    pub(crate) fn step(
         &mut self,
         map: &mut Map,
         tick: u64,
@@ -1007,6 +1007,7 @@ impl Game {
         if let Some(mut v) = voyage {
             v.courier(self, storm);
             v.advance(self);
+            v.society_step(self,storm);
             v.exchange_notes(self);
             self.voyage = Some(v);
         }

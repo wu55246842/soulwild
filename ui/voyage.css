@@ -1033,3 +1033,21 @@ body[data-font="1"] #almanac,body[data-font="2"] #almanac { font-size:var(--read
 .settlerList,.villageLog {max-height:300px;overflow:auto;scrollbar-gutter:stable;gap:5px}
 .villageEvent {text-align:left;font-size:14px;background:#17393a}
 @media(max-width:760px){.villagePlans {grid-template-columns:repeat(2,minmax(0,1fr))}.villageSocial{grid-template-columns:1fr}.settlerList{max-height:140px;grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.islandCouncil,.socPanel,.socMetric {display:grid;align-content:start;gap:10px;min-width:0}
+.islandCouncil {gap:15px;line-height:1.5;overflow-wrap:anywhere}
+.islandCouncil h3 {margin:0;color:#ffe2a6}
+.islandCouncil small {color:#c6e2d7;line-height:1.5}
+.socSummary,.socPipeline,.socTabs {display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,100px),1fr))}
+.socSummary {grid-template-columns:repeat(6,minmax(0,1fr))}
+.socPipeline {grid-template-columns:repeat(3,minmax(0,1fr))}
+.socMetric,.socPanel {padding:13px;border:1px solid #8fdabb50;background:#123638;border-radius:9px}
+.socMetric {gap:0;background:#223d3b;padding:10px}
+.socMetric b,.socPanel strong {color:#ffd188;font-size:19px}
+.socMetric b {font-size:23px}
+.socPanel .lifeHead {flex-wrap:wrap}
+.islandCouncil button {min-width:0;max-width:100%;height:auto;white-space:normal;line-height:1.35;padding:9px}
+.islandCouncil .on,.socWish,.socMandate:enabled,.socEnable,.socMediate {background:#286e58;color:#fff0c7}
+.socTie {display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-top:1px solid #35615a;padding-top:8px}
+.socStory {text-align:left;background:#193b39}
+@media(max-width:760px){.socSummary {grid-template-columns:repeat(3,minmax(0,1fr))}.socPipeline {grid-template-columns:1fr}}

@@ -1,6 +1,8 @@
 //! Stable resident IDs are indices into an append-only census. No personal names
 //! or gameplay effects are generated in the client save.
 use super::*;
+#[path = "society.rs"]
+mod society;
 use crate::{voyage::Port, world::hash};
 
 // Wood, ore, days. New construction uses local materials, never shared funds.
@@ -18,6 +20,8 @@ struct Resident {
     friend: Option<usize>,
     rapport: u8,
     clients: [u8; 3],
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    child: Option<u32>,
 }
 impl Resident {
     fn new(k: usize, job: usize, t: u64) -> Self {
@@ -31,6 +35,7 @@ impl Resident {
             friend: None,
             rapport: 0,
             clients: [0; 3],
+            child: None,
         }
     }
 }
@@ -94,6 +99,8 @@ pub(super) struct Villages {
     residents: Vec<Resident>,
     districts: [District; 5],
     stories: Vec<Story>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    society: Option<society::Society>,
 }
 impl Villages {
     fn new(towns: &[Town; 5], t: u64, seed: u32) -> Self {
@@ -112,11 +119,15 @@ impl Villages {
             residents,
             districts,
             stories: vec![],
+            society: None,
         }
     }
-    pub(super) fn next_season(&self, towns: &mut [Town; 5]) -> Self {
+    pub(super) fn next_season(&self, towns: &mut [Town; 5], g: &Game) -> Self {
         let mut next = self.clone();
         next.born = 0;
+        if let Some(s) = &mut next.society {
+            s.inherit(g);
+        }
         next.stories.clear();
         for (k, d) in next.districts.iter_mut().enumerate() {
             towns[k].residents = 0;
@@ -156,7 +167,7 @@ impl Villages {
             .residents
             .iter_mut()
             .enumerate()
-            .filter(|(_, r)| r.home == k && r.job == good)
+            .filter(|(_, r)| r.child.is_none() && r.home == k && r.job == good)
             .max_by_key(|(_, r)| (r.clients[i], r.experience))
         else {
             return;
@@ -186,7 +197,11 @@ impl Villages {
             self.record(t, 2, k, plan, None);
         }
         let mut labor = [0u32; 4];
-        for r in self.residents.iter_mut().filter(|r| r.home == k) {
+        for r in self
+            .residents
+            .iter_mut()
+            .filter(|r| r.home == k && r.child.is_none())
+        {
             r.experience = r.experience.saturating_add(1);
             labor[r.job] += 1 + u32::from(r.experience >= 10);
         }
@@ -216,7 +231,11 @@ impl Villages {
                 if n == 3 {
                     self.record(t, 3, k, j, Some(i));
                 }
-                if n >= 3 && self.residents[i].job == self.residents[j].job {
+                if n >= 3
+                    && self.residents[i].child.is_none()
+                    && self.residents[j].child.is_none()
+                    && self.residents[i].job == self.residents[j].job
+                {
                     let (student, master) =
                         if self.residents[i].experience < self.residents[j].experience {
                             (i, j)
@@ -240,7 +259,12 @@ impl Villages {
                     .residents
                     .iter()
                     .enumerate()
-                    .filter(|(j, b)| *j != i && b.home == k && b.friend.is_none())
+                    .filter(|(j, b)| {
+                        *j != i
+                            && b.home == k
+                            && b.friend.is_none()
+                            && r.child.is_none() == b.child.is_none()
+                    })
                     .max_by_key(|(_, b)| (b.job == r.job, b.experience))
                     .map(|(j, _)| j);
                 if let Some(j) = other {
@@ -260,7 +284,7 @@ impl Villages {
                 continue;
             }
             for (i, r) in self.residents.iter().enumerate() {
-                if r.home != k || r.rapport < 3 {
+                if r.home != k || r.rapport < 3 || r.child.is_some() {
                     continue;
                 }
                 let Some(j) = r.friend else {
@@ -301,19 +325,15 @@ impl Villages {
     fn workers(&self, k: usize, job: usize) -> usize {
         self.residents
             .iter()
-            .filter(|r| r.home == k && r.job == job)
+            .filter(|r| r.child.is_none() && r.home == k && r.job == job)
             .count()
     }
-    fn can_move(
-        &self,
-        r: &Resident,
-        h: usize,
-        towns: &[Town; 5],
-        ports: &[Port; 5],
-        t: u64,
-    ) -> bool {
+    fn can_move(&self, i: usize, h: usize, towns: &[Town; 5], ports: &[Port; 5], t: u64) -> bool {
+        let r = &self.residents[i];
         let k = r.home;
         h != k
+            && r.child.is_none()
+            && !self.society.as_ref().is_some_and(|s| s.settled(i))
             && t >= r.since + 3 * 360
             && towns[k].residents > 6
             && ports[k].route
@@ -325,9 +345,13 @@ impl Villages {
     }
     // Shared between the preview and the write path. The engine chooses
     // a specific reason to display when a resident declines.
-    fn refusal(&self, r: &Resident, k: usize, towns: &[Town; 5], ports: &[Port; 5], t: u64) -> u8 {
+    fn refusal(&self, i: usize, k: usize, towns: &[Town; 5], ports: &[Port; 5], t: u64) -> u8 {
+        let r = &self.residents[i];
         if k == r.home {
             return 1;
+        }
+        if r.child.is_some() || self.society.as_ref().is_some_and(|s| s.settled(i)) {
+            return 9;
         }
         if t < r.since + 1080 {
             return 2;
@@ -341,7 +365,7 @@ impl Villages {
         if ports[k].stock[0] < 6 || towns[k].health < 40 {
             return 5;
         }
-        if !self.can_move(r, k, towns, ports, t) {
+        if !self.can_move(i, k, towns, ports, t) {
             return 6;
         }
         let friend = r.friend.map(|j| self.residents[j].home);
@@ -386,7 +410,7 @@ impl Villages {
                 .filter(|_| r.rapport >= 3)
                 .map(|j| self.residents[j].home);
             for h in 0..5 {
-                if !self.can_move(r, h, towns, ports, t) {
+                if !self.can_move(i, h, towns, ports, t) {
                     continue;
                 }
                 let gain = towns[h].health - towns[k].health;
@@ -432,7 +456,7 @@ impl Villages {
         }
         // External settlement is separate from internal moves. Each new
         // resident needs a free bed, food, an open route and a job.
-        if day % 2 != 0 || self.residents.len() >= 100 {
+        if day % 2 != 0 || self.residents.len() >= if self.society.is_some() { 90 } else { 100 } {
             return;
         }
         let Some(k) = (0..5)
@@ -462,6 +486,10 @@ impl Villages {
         self.socialize(t);
         self.relief(towns, &mut v.ports, t);
         self.migrate(towns, &mut v.ports, t, seed);
+        if let Some(mut society) = self.society.take() {
+            society.dawn(self, towns, v, t, seed);
+            self.society = Some(society);
+        }
         for (k, p) in v.ports.iter_mut().enumerate() {
             let town = &mut towns[k];
             let d = &self.districts[k];
@@ -492,7 +520,8 @@ impl Villages {
             }
         }
     }
-    pub(super) fn valid(&self, l: &Living, t: u64) -> bool {
+    pub(super) fn valid(&self, l: &Living, g: &Game) -> bool {
+        let t = g.tick;
         let count = self.residents.len();
         if self.born < l.born
             || self.born > t
@@ -551,7 +580,10 @@ impl Villages {
             total += u64::from(d.exits);
             settled += u64::from(d.newcomers);
         }
-        moves == total
+        self.society.as_ref().map_or_else(
+            || self.residents.iter().all(|r| r.child.is_none()),
+            |s| g.schema >= 21 && s.valid(self, g),
+        ) && moves == total
             && total
                 == self
                     .districts
@@ -585,7 +617,10 @@ impl Voyage {
         let offers: Vec<[u8; 5]> = if g.speed == 0 {
             c.residents
                 .iter()
-                .map(|r| std::array::from_fn(|k| c.refusal(r, k, &l.towns, &self.ports, g.tick)))
+                .enumerate()
+                .map(|(i, _)| {
+                    std::array::from_fn(|k| c.refusal(i, k, &l.towns, &self.ports, g.tick))
+                })
                 .collect()
         } else {
             vec![]
@@ -606,6 +641,15 @@ impl Voyage {
         true
     }
     pub(super) fn village_order(&mut self, g: &Game, order: Order) -> bool {
+        if matches!(
+            order,
+            Order::CharterSociety { .. }
+                | Order::Mandate { .. }
+                | Order::Wish { .. }
+                | Order::Mediate { .. }
+        ) {
+            return g.schema >= 21 && self.society_order(g, order);
+        }
         if let Order::Organize { tick } = order {
             return tick == g.tick && self.start_villages(g);
         }
@@ -635,7 +679,7 @@ impl Voyage {
                 let Some(r) = c.residents.get(i) else {
                     return false;
                 };
-                if self.ledger.gold < 2 || c.refusal(r, k, &l.towns, &self.ports, tick) != 0 {
+                if self.ledger.gold < 2 || c.refusal(i, k, &l.towns, &self.ports, tick) != 0 {
                     return false;
                 }
                 let from = r.home;

@@ -281,6 +281,8 @@ struct Departure {
     livelihoods: bool,
     #[serde(default)]
     villages: bool,
+    #[serde(default)]
+    society: bool,
     roles: Option<[usize; 3]>,
     #[serde(default)]
     expeditions: bool,
@@ -311,6 +313,7 @@ impl Departure {
             roles,
             livelihoods,
             villages,
+            society,
             expeditions,
             delegate_letters,
             survey_priority,
@@ -346,6 +349,7 @@ impl Departure {
             if livelihoods {
                 v.start_living(&g);
                 if villages {v.start_villages(&g);}
+                if villages && society {v.start_society(&g);}
             }
         }
         g.voyage = Some(v);

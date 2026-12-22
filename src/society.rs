@@ -1,0 +1,426 @@
+//! Shared island economy, government and households. Day boundaries run once in
+//! Villages::dawn. Explorers and ships use the world clock between dawns.
+use super::*;
+use crate::{
+    feelings::Cause,
+    sim::{Agent, Persona, AIMS, TRAITS},
+    world::distance,
+};
+#[cfg(test)]
+use serde_json::json;
+#[path = "community.rs"]
+mod community;
+#[path = "industry.rs"]
+mod industry;
+#[path = "islanders.rs"]
+mod islanders;
+
+const DAY: u64 = 360;
+#[derive(Clone, Debug, Serialize, Deserialize)]
+struct Office {
+    town: bool,
+    leader: usize,
+    governor: Option<usize>,
+    votes: [u32; 3],
+    policy: usize, // 0 clinic, 1 trade, 2 housing
+    mandate: Option<(usize, u64)>,
+    ballot: u64,
+    treasury: u32,
+    taxes: u32,
+    grants: u32,
+    spent: u32,
+    intermediate: u32,
+    imported: u32,
+    made: u32,
+    processed: u32,
+    exported: u32,
+    received: u32,
+    used: u32,
+    goods: u32,
+    stalled: u32,
+    closed_days: u32,
+    repairs: u32,
+}
+impl Office {
+    fn new(k: usize) -> Self {
+        Self {
+            town: false,
+            governor: None,
+            leader: k % 3,
+            votes: [0; 3],
+            policy: k % 3,
+            mandate: None,
+            ballot: 0,
+            treasury: 0,
+            taxes: 0,
+            grants: 0,
+            spent: 0,
+            intermediate: 0,
+            imported: 0,
+            made: 0,
+            processed: 0,
+            exported: 0,
+            received: 0,
+            used: 0,
+            goods: 0,
+            stalled: 0,
+            closed_days: 0,
+            repairs: 0,
+        }
+    }
+    fn rate(&self) -> u32 {
+        if !self.town {
+            0
+        } else {
+            [20, 10, 30][self.policy]
+        }
+    }
+}
+#[derive(Clone, Debug, Serialize, Deserialize)]
+struct Company {
+    funds: u32,
+    wins: u32,
+    losses: u32,
+    purchases: u32,
+    sales: u32,
+    taxes: u32,
+    reputation: [u8; 5],
+}
+#[derive(Clone, Debug, Serialize, Deserialize)]
+struct Freight {
+    from: usize,
+    firm: usize,
+    ask: u32,
+    bid: u32,
+    start: u64,
+    eta: u64,
+}
+#[derive(Clone, Debug, Serialize, Deserialize)]
+struct Chronicle {
+    tick: u64,
+    kind: u8,
+    k: usize,
+    a: usize,
+    b: usize,
+    value: u32,
+}
+#[derive(Clone, Debug, Serialize, Deserialize)]
+struct Adventurer {
+    agent: Agent,
+    party: usize,
+    home: usize,
+    purpose: usize,
+    motive: usize,
+    earnings: u32,
+    donated: u32,
+    aid: u32,
+    service: [u32; 5],
+    bonds: [i16; 12],
+    diary: Vec<(u64, usize, usize, u32)>,
+}
+#[derive(Clone, Debug, Serialize, Deserialize)]
+struct Citizen {
+    party: usize,
+    willing: bool,
+    parenting: bool,
+    partner: Option<usize>,
+    married: bool,
+    days: u32,
+    parents: Option<[usize; 2]>,
+    dependents: u32,
+    care: u32,
+}
+#[derive(Clone, Debug, Serialize, Deserialize)]
+struct Tie {
+    a: usize,
+    b: usize,
+    trust: [i16; 2],
+    meetings: u32,
+    last: u64,
+    peace: u64,
+}
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub(super) struct Society {
+    born: u64,
+    parties: [u32; 3],
+    offices: [Office; 5],
+    companies: [Company; 3],
+    fleet: Vec<Freight>,
+    heroes: Vec<Adventurer>,
+    citizens: Vec<Citizen>,
+    ties: Vec<Tie>,
+    history: Vec<Chronicle>,
+    delivered: u32,
+    escrow: u32,
+    births: u32,
+    debates: u32,
+    mediations: u32,
+}
+impl Society {
+    fn new(c: &Villages, g: &Game) -> Self {
+        let mut s = Self {
+            born: g.tick,
+            parties: [0; 3],
+            offices: std::array::from_fn(Office::new),
+            companies: std::array::from_fn(|_| Company {
+                funds: 60,
+                wins: 0,
+                losses: 0,
+                purchases: 0,
+                sales: 0,
+                taxes: 0,
+                reputation: [0; 5],
+            }),
+            fleet: vec![],
+            heroes: vec![],
+            citizens: vec![],
+            ties: vec![],
+            history: vec![],
+            delivered: 0,
+            escrow: 0,
+            births: 0,
+            debates: 0,
+            mediations: 0,
+        };
+        s.enroll(c, g.map.seed);
+        s
+    }
+    fn note(&mut self, tick: u64, kind: u8, k: usize, a: usize, b: usize, value: u32) {
+        if self.history.len() >= 72 {
+            self.history.remove(0);
+        }
+        self.history.push(Chronicle {
+            tick,
+            kind,
+            k,
+            a,
+            b,
+            value,
+        });
+    }
+    pub(super) fn inherit(&mut self, g: &Game) {
+        self.born = 0;
+        self.history.clear();
+        for o in &mut self.offices {
+            o.mandate = None;
+            o.policy = o.leader;
+            o.ballot = 0;
+            o.closed_days = 0;
+        }
+        for f in &mut self.fleet {
+            f.eta = (120 + 24 * f.from as u64).min(f.eta.saturating_sub(f.start));
+            f.start = 0;
+        }
+        for tie in &mut self.ties {
+            tie.last = 0;
+            tie.peace = 0;
+        }
+        for h in &mut self.heroes {
+            let a = &mut h.agent;
+            a.cancel();
+            a.pos = g.map.landmark(h.home as u8 + 1, "village").pos;
+            a.history = vec![a.pos];
+            a.visited.clear();
+            a.log.clear();
+            a.feelings = Default::default();
+            a.last_action = None;
+            a.queued = None;
+            a.priority = None;
+            a.next_thought = 0;
+            a.hp = 100;
+            a.energy = 100;
+            h.diary.clear();
+        }
+    }
+    pub(super) fn dawn(
+        &mut self,
+        c: &mut Villages,
+        towns: &mut [Town; 5],
+        v: &mut Voyage,
+        t: u64,
+        seed: u32,
+    ) {
+        self.enroll(c, seed);
+        self.community(c, towns, &mut v.ports, t, seed);
+        if v.event == 25 {
+            for (k, p) in v.ports.iter_mut().enumerate() {
+                let o = &mut self.offices[k];
+                if p.route {
+                    o.closed_days = 0;
+                    continue;
+                }
+                o.closed_days += 1;
+                // A blockaded port cannot import building materials. After
+                // a week a local salvage crew can use rations to recover the pier.
+                let salvage = p.stock[1] < 3 || p.stock[3] < 1;
+                let ready = if salvage {
+                    o.closed_days >= 7 && p.stock[0] >= 14 && c.workers(k, 1) > 0
+                } else {
+                    o.closed_days >= 3
+                };
+                if ready && p.cash >= 8 {
+                    if salvage {
+                        p.stock[0] -= 6;
+                        p.spent[0] += 6;
+                    } else {
+                        p.stock[1] -= 3;
+                        p.stock[3] -= 1;
+                        p.spent[1] += 3;
+                        p.spent[3] += 1;
+                    }
+                    p.cash -= 8;
+                    let i = self
+                        .heroes
+                        .iter()
+                        .enumerate()
+                        .max_by_key(|(_, h)| h.service[k] + u32::from(h.home == k) * 5)
+                        .unwrap()
+                        .0;
+                    let h = &mut self.heroes[i];
+                    h.agent.bag.gold += 8;
+                    h.earnings += 8;
+                    h.service[k] += 3;
+                    p.route = true;
+                    o.closed_days = 0;
+                    o.repairs += 1;
+                    self.note(t, 15, k, i, usize::from(salvage), 8);
+                }
+            }
+        }
+        self.govern(c, towns, &mut v.ports, t);
+        self.produce(c, towns, &mut v.ports, t);
+    }
+    pub(super) fn valid(&self, c: &Villages, g: &Game) -> bool {
+        self.born >= c.born
+            && self.born <= g.tick
+            && self.history.len() <= 72
+            && self.history.windows(2).all(|w| w[0].tick <= w[1].tick)
+            && self.history.iter().all(|e| {
+                e.tick >= self.born
+                    && e.tick <= g.tick
+                    && e.k < 5
+                    && match e.kind {
+                        0..=2 => e.a < 3 && e.b < 5,
+                        3..=9 => {
+                            e.a < self.citizens.len()
+                                && e.b < self.citizens.len()
+                                && (e.kind != 7 || (e.value as usize) < self.citizens.len())
+                        }
+                        10..=12 => e.a < 3 && e.b < 3,
+                        13..=14 => e.a < self.heroes.len() && e.b < 10 && e.value < 5,
+                        15 => e.a < self.heroes.len(),
+                        _ => false,
+                    }
+            })
+            && self.valid_people(c, g.tick)
+            && self.valid_trade(g.tick)
+            && self.valid_heroes(g)
+    }
+}
+impl Voyage {
+    pub fn start_society(&mut self, g: &Game) -> bool {
+        let Some(c) = self.living.as_mut().and_then(|l| l.villages.as_mut()) else {
+            return false;
+        };
+        if c.society.is_some() {
+            return false;
+        }
+        let mut s = Society::new(c, g);
+        s.recruit(g);
+        c.society = Some(s);
+        true
+    }
+    pub fn society_step(&mut self, g: &mut Game, storm: bool) {
+        let Some(s) = self
+            .living
+            .as_mut()
+            .and_then(|l| l.villages.as_mut())
+            .and_then(|c| c.society.as_mut())
+        else {
+            return;
+        };
+        s.recruit(g);
+        for o in &mut s.offices {
+            if o.mandate.is_some_and(|(_, end)| end <= g.tick) {
+                o.mandate = None;
+                o.policy = o.leader;
+            }
+        }
+        s.arrive(&mut self.ports, g.tick, storm);
+        s.explore(g, &mut self.ports, storm);
+    }
+    pub(super) fn society_order(&mut self, g: &Game, order: Order) -> bool {
+        let t = g.tick;
+        if let Order::CharterSociety { tick } = order {
+            return tick == t && self.start_society(g);
+        }
+        let Some(c) = self.living.as_mut().and_then(|l| l.villages.as_mut()) else {
+            return false;
+        };
+        let Some(s) = c.society.as_mut() else {
+            return false;
+        };
+        match order {
+            Order::Mandate { tick, port, policy } if tick == t && port < 5 && policy < 3 => {
+                let o = &mut s.offices[port];
+                if !o.town || o.mandate.is_some() || self.ledger.gold < 3 || o.policy == policy {
+                    return false;
+                }
+                self.ledger.gold -= 3;
+                o.treasury += 3;
+                o.grants += 3;
+                o.policy = policy;
+                o.mandate = Some((policy, t + 5 * DAY));
+                let leader = o.leader;
+                s.note(t, 12, port, leader, policy, 3);
+                true
+            }
+            Order::Wish {
+                tick,
+                agent,
+                aim,
+                nature,
+            } if tick == t && aim < AIMS.len() && nature < TRAITS.len() => {
+                let Some(h) = s.heroes.get_mut(agent) else {
+                    return false;
+                };
+                if h.purpose == aim && h.agent.persona.soul == TRAITS[nature] {
+                    return false;
+                }
+                h.purpose = aim;
+                h.motive = 0;
+                h.agent.change(
+                    Persona {
+                        name: h.agent.persona.name.clone(),
+                        soul: TRAITS[nature].into(),
+                        prompt: AIMS[aim].into(),
+                    },
+                    t,
+                );
+                let home = h.home;
+                s.note(t, 14, home, agent, aim, nature as u32);
+                true
+            }
+            Order::Mediate { tick, a, b } if tick == t && a < b && b < c.residents.len() => {
+                let Some(tie) = s.ties.iter_mut().find(|e| e.a == a && e.b == b) else {
+                    return false;
+                };
+                if tie.trust.iter().all(|&n| n > -4) || self.ledger.gold < 2 || tie.peace > t {
+                    return false;
+                }
+                self.ledger.gold -= 2;
+                let k = c.residents[a].home;
+                self.ports[k].cash += 2;
+                tie.trust = [1, 1];
+                tie.peace = t + 7 * DAY;
+                s.mediations += 1;
+                s.note(t, 9, k, a, b, 2);
+                true
+            }
+            _ => false,
+        }
+    }
+}
+#[cfg(test)]
+#[path = "../tests/internal/society.rs"]
+mod tests;

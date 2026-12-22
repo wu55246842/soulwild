@@ -865,7 +865,7 @@ function draw() {
   if (!v && (tab < 4 || tab>=7)) tab = 4;
   if(v&&tab>=7&&!game.grotto)tab=0;
   if(game.grotto?.active && tab<3)tab=7;
-  $("caption").textContent = tab === 6 ? L("启航", "Set sail") : tab===7?L("潮窟远征","Tide caves"):tab===8?L("五港生计","Livelihoods"):tab===9?L("村庄与居民","Village life"):tabs()[tab];
+  $("caption").textContent = tab === 6 ? L("启航", "Set sail") : tab===7?L("潮窟远征","Tide caves"):tab===8?L("五港生计","Livelihoods"):tab===9?L("村庄与居民","Village life"):tab===10?L("群岛议事厅","Island council"):tabs()[tab];
   $("tabs").replaceChildren(
     ...tabs()
       .map((s, i) => btn(s, () => showDeck(i), i === tab ? "on" : ""))
@@ -882,6 +882,11 @@ function draw() {
     $("tabs").append(btn(L("潮窟","Caves"),()=>showDeck(7),tab===7?"on":""));
     $("tabs").append(btn(L("生计","Livelihoods"),()=>showDeck(8),tab===8?"on":"lifeTab"));
     if(v.living)$("tabs").append(btn(L("村庄","Villages"),()=>showDeck(9),tab===9?"on":"villageTab"));
+    if(v.living?.villages)$("tabs").append(btn(L("群岛","Council"),()=>showDeck(10),tab===10?"on":"councilTab"));
+    if(tab===10){
+      page.replaceChildren();
+      return v.living?.villages?islandCouncil(v):showDeck(9);
+    }
     if(tab===9){
       page.replaceChildren();
       return v.living?villageBook(v):showDeck(8);
@@ -898,8 +903,8 @@ function draw() {
   page.replaceChildren();
   if (tab === 4) {
     banner(0);
-    page.append(node("small",L("旅程读档会写入格式 20，旧版无法读取。请先退出并备份存档目录，或在空槽开始。",
-      "Loading a voyage upgrades it to format 20. Older builds cannot open it. Exit and back up your saves first, or use an empty slot.")));
+    page.append(node("small",L("旅程读档会写入格式 21，旧版无法读取。请先退出并备份存档目录，或在空槽开始。",
+      "Loading a voyage upgrades it to format 21. Older builds cannot open it. Exit and back up your saves first, or use an empty slot.")));
     page.append(
       node("h3", L("风栖群岛", "Windrest Isles")),
       node(
@@ -1164,7 +1169,7 @@ function setup(slot) {
   draw();
   journal.scrollTop=0;
   let active=0,revision=0,waiting,world=null,busy=false;
-  let livelihoods=true,villages=true;
+  let livelihoods=true,villages=true,society=true;
   let mode=1,expeditions=true,surveyPriority=1,delegateLetters=false,spectate=false;
   const party=[0,1,2], outfits=savedLooks(slot), snapshots=[null,null,null];
   const people=party.map((role,i)=>({
@@ -1274,7 +1279,7 @@ function setup(slot) {
       customize);
   }
   function draft(){
-    return {slot,roles:party.slice(),expeditions,livelihoods:expeditions&&livelihoods,villages:expeditions&&livelihoods&&villages,delegate_letters:expeditions&&delegateLetters,
+    return {slot,roles:party.slice(),expeditions,livelihoods:expeditions&&livelihoods,villages:expeditions&&livelihoods&&villages,society:expeditions&&villages&&society,delegate_letters:expeditions&&delegateLetters,
       survey_priority:expeditions?surveyPriority:0,difficulty:mode,auto:spectate,seed:Number(seed.value),
       personas:people.map(p=>({name:p.name.trim(),soul:p.soul.trim(),prompt:p.prompt.trim()}))};
   }
@@ -1382,7 +1387,7 @@ function setup(slot) {
     ),
     field(L("完整旅程 · 调查方针","Full voyage · survey priority"),surveyPolicies(),surveyPriority,
       n=>{surveyPriority=n;changedWorld();}),
-    field(L("完整旅程 · 生计","Full voyage · Livelihoods"),[L("沿用原有经济","Classic economy"),L("商铺与商队","Shops and convoys"),L("商队、居民与村庄建设","Convoys, residents and village building")],livelihoods?1+Number(villages):0,n=>{livelihoods=n>0;villages=n===2;changedWorld();}),
+    field(L("完整旅程 · 生计","Full voyage · Livelihoods"),[L("沿用原有经济","Classic economy"),L("商铺与商队","Shops and convoys"),L("商队、居民与村庄建设","Convoys, residents and village building"),L("群岛自治 · 12 位旅人、家庭与产业","Island society · 12 travelers, families and industry")],3,n=>{livelihoods=n>0;villages=n>=2;society=n===3;changedWorld();}),
   );
   function showOptions(){
     options.children[3].hidden=!expeditions || !spectate;
@@ -5991,6 +5996,7 @@ function journalUpdate() {
       tab===7 && [game.grotto,game.generation,game.speed,v.ledger.food],
       tab===8 && [Math.floor(game.tick/15),game.generation,game.speed,v.event],
       tab===9 && [Math.floor(game.tick/60),game.generation,game.speed],
+      tab===10 && [Math.floor(game.tick/30),game.generation,game.speed],
       game.council,
       game.crossingTalk, v.word,
       v.storm_log, e===7 && [v.ports[1].stock[2],v.ports[0].stock[1]],
@@ -6911,7 +6917,7 @@ function villageBook(v){
   function focus(h,i=null){villageFocus={id:v.id,k:h,person:i};draw();}
   const totalFriends=residents.filter(q=>q.rapport>=3).length/2;
   box.append(div("villageTop",node("h3",L("群岛村庄","Island villages")),
-    node("b",residents.length+L(" 名居民 · "," residents · ")+totalFriends+L(" 对好友"," friendships"))),
+    node("b",residents.length+L(" 名居民 · "," residents · ")+totalFriends+L(" 对邻里伙伴"," neighbor pairs"))),
     div("villagePorts",...l.towns.map((a,h)=>btn(harborName(h)+"  "+a.residents+"/"+info.beds[h],()=>focus(h),k===h?"on":"chooseVillage"))));
   const header=div("villageHero");
   const panorama=node("canvas",""); panorama.width=180;panorama.height=100;panorama.className="villageScene";
@@ -6923,7 +6929,7 @@ function villageBook(v){
   sprite(art,[".....b......",".....brrr...","....brb.....","...brrrb....","..brrrrrb...","..bwwwwwb...","..blwlwlb...","bbbbbbbbbbb.","brrrrrrrrrb.","bwwlwwllwwb.","bwlwwddwlwb.","bbbbbbbbbbb."],
     {b:"#433734",w:"#ffe6ab",r:"#c55b38",l:"#306379",d:"#a86142"},62,15,5);
   header.append(panorama,div("lifeLines",node("strong",harborName(k)+" · "+L("繁荣 ","Prosperity ")+town.health+"/100"),
-    node("small",jobs.map((job,n)=>job+" "+here.filter(i=>residents[i].job===n).length).join(" · ")),
+    node("small",jobs.map((job,n)=>job+" "+here.filter(i=>residents[i].job===n&&residents[i].child==null).length).join(" · ")),
     node("small",L("定居 ","Settled ")+d.newcomers+L(" · 迁入 "," · In ")+d.arrivals+L(" · 迁出 "," · Out ")+d.exits+
       L(" · 寄出 "," · Sent ")+d.sent+L(" · 收到 "," · Received ")+d.received),
     node("small",lifeGoods().map((name,n)=>name+" "+p.stock[n]).join(" · "))));
@@ -6942,8 +6948,9 @@ function villageBook(v){
     return div("villagePlan",node("b",name+" "+d.built[n]+"/"+info.limit[n]),node("small",effects[n]),node("small",cost),b);
   })));
   const detail=div("settlerInfo",div("lifeHead",villagePortrait(person,r.job),
-    div("lifeLines",node("b",villagerName(person)+" · "+jobs[r.job]),node("small",(r.experience>=10?L("熟练","Skilled"):L("学徒","Apprentice"))+
+    div("lifeLines",node("b",villagerName(person)+" · "+(r.child!=null?L("孩子","Child"):jobs[r.job])),node("small",(r.child!=null?L("成长 ","Growing ")+r.child+"/18":r.experience>=10?L("熟练","Skilled"):L("学徒","Apprentice"))+
       L(" · 经验 "," · XP ")+r.experience+L(" · 家乡 "," · Hometown ")+harborName(r.origin)+L(" · 搬迁 "," · Moves ")+r.moves))));
+  if(c.society)detail.append(btn(L("查看家庭与人际关系","View family and relationships"),()=>openCouncil(v,2,person),"seeFamily"));
   if(r.friend!=null){
     const f=residents[r.friend];
     detail.append(btn((r.rapport>=3?L("好友 ","Friend "):L("相识 ","Met "))+villagerName(r.friend)+" · "+harborName(f.home)+" · "+r.rapport+"/10 ↗",()=>focus(f.home,r.friend),"visitFriend"));
@@ -6952,14 +6959,14 @@ function villageBook(v){
   detail.append(node("small",L("商队往来 ","Trade contacts ")+(contacts.join(" · ")||"—")));
   if(!locked){
     const reasons=["",L("已在本港","Already here"),L("住满三日再考虑","Needs three days here"),L("封航","Route closed"),L("床位已满","No beds"),
-      L("粮食或繁荣不足","Low food or prosperity"),L("家乡缺人","Needed at home"),L("舍不得好友","Staying with a friend"),L("更愿留在家乡","Prefers home")];
+      L("粮食或繁荣不足","Low food or prosperity"),L("家乡缺人","Needed at home"),L("舍不得好友","Staying with a friend"),L("更愿留在家乡","Prefers home"),L("与家人或伴侣同住","Lives with family or partner")];
     const choices=info.offers[person];
     detail.append(node("small",L("邀请搬家 · 公账 ","Invite to move · Shared gold ")+v.ledger.gold+L(" · 成行付 2 金"," · Fare 2")),
       div("moveChoices",...choices.map((reason,h)=>h===k?null:act(harborName(h)+" · "+(reasons[reason]||(v.ledger.gold<2?L("资金不足","Low funds"):L("愿意前往","Willing"))),"moveResident",
         {kind:"invite",port:h,resident:person},villagerName(person)+" → "+harborName(h)+"\n"+L("从公账付给出发港 2 金，立即搬迁？","Pay the departure port 2 shared gold and move now?"),!!reason||v.ledger.gold<2)).filter(Boolean)));
   }
   box.append(node("h4",L("居民名册","Resident directory")),div("villageSocial",div("settlerList",...here.map(i=>{
-    const b=btn(villagerName(i)+" · "+jobs[residents[i].job],()=>focus(k,i),i===person?"on":"chooseResident");
+    const b=btn(villagerName(i)+" · "+(residents[i].child!=null?L("孩子","Child"):jobs[residents[i].job]),()=>focus(k,i),i===person?"on":"chooseResident");
     return b;
   })),detail));
   const events=[L("村民开工","Locals started"),L("指定开工","Commissioned"),L("完工","Finished"),L("结为好友","Became friends"),
@@ -6975,4 +6982,191 @@ function villageBook(v){
     logs.append(b);
   }
   box.append(logs);
+}
+
+let islandView={id:"",section:0,index:0};
+function openCouncil(v,section,index=0){
+  islandView={id:v.id,section,index};
+  return showDeck(10);
+}
+function islanderName(i){
+  return L(["海棠","青屿","柏舟","飞燕","初阳","云帆","明月","砚秋","南星"][i],
+    ["Haitang","Qingyu","Baizhou","Feiyan","Chuyang","Yunfan","Mingyue","Yanqiu","Nanxing"][i]);
+}
+function drawIslanders(now,w,h){
+  const s=game.voyage.living.villages.society;
+  const paint=["#8bebb5","#fdc572","#b5b1ff"];
+  for(const f of s.fleet){
+    const [p,q]=[f.from,(f.from+1)%5].map(k=>game.sites.find(a=>a.kind==="village"&&a.island===k+1).pos);
+    const ratio=Math.min(1,(game.tick-f.start)/Math.max(1,f.eta-f.start));
+    const [sx,sy]=point(p),[tx,ty]=point(q),x=sx+(tx-sx)*ratio,y=sy+(ty-sy)*ratio;
+    sprite(ctx,["..ba...","..baa..","..baaa.","..ba...","bbbbbba",".brrrb."],{a:paint[f.firm],b:"#203238",r:"#b97447"},Math.round(x-6),Math.round(y-8),scale>=18?2:1);
+  }
+  s.heroes.forEach((hero,i)=>{
+    const a=hero.agent,[x,y]=point(a.pos);
+    if(x<0||y<0||x>w||y>h)return;
+    const k=scale>=20?2:1;
+    const ink="#142f33",cloth=paint[hero.party];
+    const step=game.speed&&!reduced&&a.path.length&&Math.floor(now/200+i)%2;
+    const sea=map.tiles[a.pos]<2;
+    const rows=["..bbb..",".bhhhb.","bhhhhhh",".bwawb.",".bwwsb.","..bgb..",".bgggb.",".bgggb.",
+      sea?"rrrrrrr":step?".bb..b.":"..b.bb.",sea?".bbbbb.":"......."];
+    sprite(ctx,rows,{b:ink,h:["#e1a05a","#6d544f","#e4dfb7"][i%3],w:"#ffd2ad",g:cloth,s:"#96624c",a:ink,r:"#e0ae62"},
+      Math.round(x)-3*k,Math.round(y)-8*k,k);
+    if(scale>=22)label(x,y-24,islanderName(i),cloth);
+  });
+}
+function islandCouncil(v){
+  const c=v.living.villages,s=c.society;
+  if(islandView.id!==v.id||!s||islandView.index>=(s?[5,s.heroes.length,c.residents.length,5,1][islandView.section]:1))islandView={id:v.id,section:0,index:0};
+  const {section,index}=islandView;
+  const box=div("islandCouncil");page.append(box);
+  const tick=game.tick,generation=game.generation;
+  const locked=!!game.speed||game.grotto.active;
+  const view=(n,i=0)=>openCouncil(v,n,i);
+  const line=(...parts)=>node("small",parts.join(" · "));
+  function action(name,cls,data,question,disabled=false){
+    const b=btn(name,async()=>{
+      if(b.disabled||!confirm(question))return;
+      b.disabled=true;
+      if(!await command({action:"Enterprise",instance:v.id,generation,order:{...data,tick}}))await poll();
+      if(game.voyage?.id===v.id)draw();
+    },cls);
+    b.disabled=locked||disabled;
+    return b;
+  }
+  if(game.grotto.active)box.append(line(L("请先结束远征","Finish your expedition first")));
+  else if(game.speed)box.append(btn(L("暂停并参与议事","Pause to intervene"),async()=>{await command({action:"Speed",value:0});draw();},"socPause"));
+  if(!s){
+    box.append(node("h3",L("群岛自治","Island society")),line(L("逐步增加九位旅人，开启家庭、商会、产业链和城镇选举。已有村庄和居民保留。","Welcome nine more travelers, establish families, guilds, supply chains and elections. Keep existing villages and residents.")),
+      action(L("开启群岛自治","Enable island society"),"socEnable",{kind:"charter_society"},L("启用后无法关闭，旅人将共享资源，城镇自行收税。","Enable permanently? Travelers will share resources and towns will collect taxes.")));
+    return;
+  }
+  const policies=[L("济民","Care"),L("通商","Trade"),L("安居","Housing")];
+  const parties=[L("青叶社","Greenleaf"),L("海风盟","Sea Wind"),L("炉火会","Hearth")];
+  const firms=[L("金穗商行","Amber Grain"),L("月桂药商","Laurel"),L("铁帆商会","Iron Sail")];
+  const items=[L("谷粉","Flour"),L("草木油","Herbal oil"),L("铜钉","Copper nails"),L("木匣","Wood cases"),L("海盐","Sea salt")];
+  const products=[L("腌渍口粮","Preserved rations"),L("药饼","Herbal cakes"),L("防锈工具","Treated tools"),L("加固梁","Braced beams"),L("随行药箱","Medicine kits")];
+  const subjects=[L("商会与产业","Trade"),L("核心旅人","Travelers"),L("家庭与往来","Families"),L("城镇议会","Town halls"),L("群岛年表","Chronicle")];
+  const metrics=[[L("旅人","Travelers"),s.heroes.length+3],[L("居民","Residents"),c.residents.length],
+    [L("城镇","Towns"),s.offices.filter(o=>o.town).length+"/5"],[L("家庭","Marriages"),s.citizens.filter(a=>a.married).length/2],
+    [L("新生","Births"),s.births],[L("公账","Shared gold"),v.ledger.gold]];
+  box.append(div("socSummary",...metrics.map(([k,n])=>div("socMetric",line(k),node("b",""+n)))),
+    div("socTabs",...subjects.map((label,n)=>btn(label,()=>view(n),n===section?"on":"socSection"))));
+  const selector=(list,n,group)=>div("socTabs",...list.map((name,i)=>btn(name,()=>view(group,i),i===n?"on":"socPick")));
+  const ports=s.offices.map((o,k)=>harborName(k)+(o.town?" ✦":""));
+  const member=i=>btn(villagerName(i)+" ↗",()=>view(2,i),"socRelative");
+  if(section===0){
+    box.append(node("h3",L("五港工坊","Port workshops")),
+      line(L("送达 ","Delivered ")+s.delivered,L("在途 ","In transit ")+s.fleet.length,L("预留货款 ","Escrow ")+s.escrow),
+      selector(ports,index,0));
+    const k=index,o=s.offices[k],prev=(k+4)%5,next=(k+1)%5;
+    const goods=lifeGoods(),raw=[0,2,3,1,0][k],local=[0,2,3,1,2][k];
+    const benefit=[L("补充 4 粮","Adds 4 food"),L("救治两人或繁荣 +2","Treats two or adds 2 prosperity"),L("回收 2 铜","Recovers 2 ore"),L("补充 2 木","Adds 2 wood"),L("补充 2 药","Adds 2 herbs")];
+    const pipeline=div("socPipeline",
+      div("socPanel",node("b",L("本港特产","Specialty")),node("strong",goods[raw]+" ×2 → "+items[k]),
+        line(L("累计生产 ","Made ")+o.made,L("待售 ","Stock ")+o.intermediate),line("→ "+harborName(next)+" · "+o.exported+L(" 批"," shipments"))),
+      div("socPanel",node("b",L("进口加工","Finishing")),node("strong",items[prev]+" + "+goods[local]+" → "+products[k]),
+        line(harborName(prev)+" → "+o.received,L("余量 ","Stock ")+o.imported),line(L("成品 ","Finished ")+o.processed,L("已用 ","Used ")+o.used),line(benefit[k])),
+      div("socPanel",node("b",L("码头","Quay")),line(v.ports[k].route?L("通航","Open"):L("封航","Closed"),L("修复 ","Repairs ")+o.repairs),
+        line(L("停工日 ","Idle days ")+o.stalled,L("港款 ","Port gold ")+v.ports[k].cash),line(...goods.map((name,i)=>name+" "+v.ports[k].stock[i]))));
+    box.append(pipeline,node("h3",L("商会竞标","Competitive tenders")),
+      line(L("综合报价、在途订单和当地信誉。中标商会先付进价，目的港预留货款，到港缴税。","Bids, workload and reputation decide each tender. The winner pays for cargo. The port reserves payment and taxes it on arrival.")));
+    box.append(div("socPipeline",...s.companies.map((f,i)=>div("socPanel",node("b",firms[i]),node("strong",f.funds+L(" 金"," gold")),
+      line(L("中标 ","Won ")+f.wins,L("落选 ","Lost ")+f.losses),line(L("采购 ","Bought ")+f.purchases,L("销售 ","Sold ")+f.sales),
+      line(L("实缴税 ","Tax ")+f.taxes,L("本港信誉 ","Local standing ")+f.reputation[k]+"/9")))));
+    for(const f of s.fleet)box.append(line(firms[f.firm],items[f.from],harborName(f.from)+" → "+harborName((f.from+1)%5),
+      f.ask+" → "+f.bid+L(" 金"," gold"),(f.eta-tick)+L(" 步"," ticks")));
+    box.append(btn(L("查看本港议会","Open town hall"),()=>view(3,k),"socOffice"));
+  }else if(section===1){
+    const aims=[L("探险","Explore"),L("赚钱","Trade"),L("修灯塔","Build"),L("狩猎","Hunt"),L("钓鱼","Fish"),L("采药","Gather herbs"),L("伐木","Log"),L("采矿","Mine"),L("助人","Help"),L("采果","Forage")];
+    const traits=[L("谨慎","Cautious"),L("勇敢","Brave"),L("好奇","Curious"),L("仁慈","Kind"),L("精明","Shrewd")];
+    const motives=[L("追随心愿","Following a wish"),L("补给与疗伤","Rest and supplies"),L("回报家乡","Serving home"),L("港口需求","Local demand"),L("寻找买家","Seeking a buyer"),L("等待报价","Waiting for bids")];
+    const words=[L("入港","Dock"),L("捕鱼","Fish"),L("猎狼","Hunt"),L("修塔","Build"),L("采矿","Mine"),L("伐木","Log"),L("采药","Herbs"),L("采果","Forage"),L("探遗迹","Explore")];
+    box.append(btn([0,1,2].map(travelerName).join(" · ")+L("　查看主线三人 ↗","　Story crew ↗"),()=>showDeck(2),"socCrew"),
+      line(L("每两天加入三位旅人，最多九位。到达地点会改变真实库存与资源刷新。","Three travelers join every two days, up to nine. Their actions affect stocks and resource availability.")),
+      selector(s.heroes.map((_,i)=>islanderName(i)),index,1));
+    const h=s.heroes[index],a=h.agent,b=a.bag;
+    let goal=h.purpose,nature=["谨慎","勇敢","好奇","仁慈","精明"].indexOf(a.persona.soul);
+    const card=div("socPanel",div("lifeHead",villagePortrait(index+7,index%4),node("strong",islanderName(index)+" · "+parties[h.party]+" · "+traits[nature])),
+      line(harborName(h.home),aims[goal],motives[h.motive],a.dest==null?L("休整","At rest"):"→ "+tr(game.sites[a.dest].name)),
+      line(L("生命 ","HP ")+a.hp,L("体力 ","Energy ")+a.energy,L("压力 ","Stress ")+a.feelings.pressure,L("行动 ","Actions ")+a.decisions),
+      line(b.gold+L(" 金"," gold"),...lifeGoods().map((name,j)=>name+" "+[b.food,b.wood,b.herb,b.ore][j]),L("遗物 ","Relics ")+b.relic),
+      line(L("收入 ","Earned ")+h.earnings,L("赠药 ","Donated ")+h.donated,L("救助 ","Aid ")+h.aid),
+      line(...h.service.map((n,k)=>harborName(k)+" +"+n)),
+      btn(L("在地图上定位","Locate on map"),()=>{closeDeck();setFollow(false);cx=X(a.pos);cy=Y(a.pos);scale=Math.max(24,scale);},"socLocate"));
+    const bonds=h.bonds.flatMap((n,j)=>n?[(j<3?travelerName(j):islanderName(j-3))+" "+(n>0?"+":"")+n]:[]);
+    card.append(line(L("旅人关系 ","Ties ")+(bonds.join(" / ")||"—")));
+    if(!locked){
+      const change=div("lifePickers");
+      function refresh(){
+        change.replaceChildren(field(L("心愿","Wish"),aims,goal,n=>{goal=n;refresh();}),
+          field(L("性格","Nature"),traits,nature,n=>{nature=n;refresh();}),
+          action(L("调整心愿","Set wish"),"socWish",{kind:"wish",agent:index,aim:goal,nature},
+            islanderName(index)+" · "+traits[nature]+" · "+aims[goal]+"\n"+L("保留背包和人际关系，重新规划路线？","Keep inventory and relationships and replan the route?"),
+            goal===h.purpose&&["谨慎","勇敢","好奇","仁慈","精明"][nature]===a.persona.soul));
+      }
+      refresh();card.append(change);
+    }
+    box.append(card,node("b",L("最近十二次行动","Last twelve actions")));
+    for(const [t,k,n,gold] of [...h.diary].reverse())box.append(line("#"+t,harborName(k),words[n],"+"+gold+L(" 金"," gold")));
+  }else if(section===2){
+    const i=index,a=s.citizens[i],r=c.residents[i];
+    const ties=s.ties.filter(e=>e.a===i||e.b===i);
+    const card=div("socPanel",div("lifeHead",villagePortrait(i,r.job),node("strong",villagerName(i)+" · "+harborName(r.home))),
+      line(r.child==null?parties[a.party]:L("成长 ","Growing ")+r.child+"/18",a.married?L("已婚","Married"):a.partner!=null?L("恋爱中","Dating"):r.child!=null?L("未成年","Child"):a.willing?L("单身","Single"):L("独身意愿","Prefers single life")));
+    if(a.partner!=null)card.append(div("lifeHead",node("b",a.married?L("配偶","Spouse"):L("伴侣","Partner")),member(a.partner),line(a.days+L(" 天"," days"),L("照护 ","Care ")+a.care)));
+    if(a.parents)card.append(div("lifeHead",node("b",L("父母","Parents")),...a.parents.map(member)));
+    s.citizens.forEach((p,j)=>{if(p.parents?.includes(i))card.append(div("lifeHead",node("b",L("子女","Child")),member(j)));});
+    if(r.friend!=null)card.append(div("lifeHead",line(L("邻里伙伴","Neighbor")),member(r.friend),line(r.rapport+"/10")));
+    card.append(btn(L("返回居民名册","Open directory"),()=>{villageFocus={id:v.id,k:r.home,person:i};return showDeck(9);},"socCensus"));
+    const families=s.citizens.flatMap((p,j)=>p.parents?[j]:[]);
+    const disputes=s.ties.filter(e=>Math.min(...e.trust)<=-4);
+    box.append(line(L("累计争执 ","Disputes ")+s.debates,L("调解 ","Mediations ")+s.mediations),
+      div("socTabs",btn(L("上一位","Previous"),()=>view(2,(i+c.residents.length-1)%c.residents.length),"prevCitizen"),
+        btn(L("下一位","Next"),()=>view(2,(i+1)%c.residents.length),"nextCitizen"),
+        btn(L("最近出生","Latest birth"),()=>{if(families.length)view(2,families.at(-1));},"latestBirth"),
+        btn(L("查看争执","Find dispute"),()=>{if(disputes.length)view(2,disputes[0].a);},"findFeud")),card);
+    matchesDisabled(box,"latestBirth",!families.length);matchesDisabled(box,"findFeud",!disputes.length);
+    box.append(node("b",L("信任 · 本人 / 对方","Trust · Self / Other")));
+    for(const e of ties){
+      const j=e.a===i?e.b:e.a,trust=e.a===i?e.trust:[...e.trust].reverse(),bad=Math.min(...trust)<=-4;
+      const row=div("socTie",member(j),line(bad?L("积怨","Feud"):Math.min(...trust)>=5?L("好友","Friend"):L("相识","Met"),trust.join(" / "),e.meetings+L(" 次"," meetings")));
+      if(bad)row.append(action(L("调解 · 2 金","Mediate · 2 gold"),"socMediate",{kind:"mediate",a:e.a,b:e.b},
+        villagerName(e.a)+" / "+villagerName(e.b)+"\n"+L("花公账 2 金修复信任，七天内暂缓争执？","Spend 2 shared gold to restore trust and pause conflict for seven days?"),v.ledger.gold<2));
+      if(e.peace>tick)row.append(line(L("和解期至 ","Truce until ")+e.peace));
+      box.append(row);
+    }
+  }else if(section===3){
+    const k=index,o=s.offices[k],town=v.living.towns[k];
+    box.append(selector(ports,index,3),line(L("历次当选 ","Election wins "),...s.parties.map((n,j)=>parties[j]+" "+n)));
+    const card=div("socPanel",node("strong",harborName(k)+" · "+(o.town?L("城镇","Town"):L("村庄","Village"))),
+      line(L("人口 ","Population ")+town.residents+"/13",L("繁荣 ","Prosperity ")+town.health+"/55",L("建筑 ","Buildings ")+c.districts[k].built.reduce((a,b)=>a+b,0)+"/3"));
+    if(!o.town)card.append(line(L("达到三项条件后升为城镇，由成年居民选举领袖。","Meet all three targets to elect a town leader.")));
+    else{
+      card.append(btn(islanderName(o.governor)+" · "+parties[o.leader]+" ↗",()=>view(1,o.governor),"socLeader"),
+        line(...o.votes.map((n,j)=>parties[j]+" "+n+L(" 票"," votes"))),
+        line(L("下次选举 ","Next election ")+(o.ballot+2520),policies[o.policy],L("税率 ","Tax ")+[20,10,30][o.policy]+"%"),
+        line(L("库款 ","Treasury ")+o.treasury,L("累计税收 ","Tax collected ")+o.taxes,L("拨款 ","Grants ")+o.grants,L("支出 ","Spent ")+o.spent));
+      if(o.mandate)card.append(line(L("临时政策至 ","Mandate until ")+o.mandate[1]));
+      card.append(line(L("每七天投票。可从公账拨 3 金推行五天政策，到期恢复执政派政策。","Residents vote every seven days. A 3 gold grant changes policy for five days, then local rule resumes.")));
+      const uses=[L("治疗或改善繁荣","Care and prosperity"),L("增加收购预算","Increase buying power"),L("建房或改善生活","Build homes or improve living conditions")];
+      card.append(div("socPipeline",...policies.map((label,j)=>div("lifeLines",action(label+" · "+[20,10,30][j]+"%","socMandate",
+        {kind:"mandate",port:k,policy:j},harborName(k)+" · "+label+"\n"+L("拨款 3 金，实行五天？","Grant 3 shared gold for five days?"),
+        o.policy===j||!!o.mandate||v.ledger.gold<3),line(uses[j])))));
+    }
+    box.append(card);
+  }else{
+    const labels=[L("中标","Contract"),L("到港","Delivery"),L("加工","Processing"),L("成为好友","Friendship"),L("争执","Dispute"),L("恋爱","Dating"),L("结婚","Marriage"),L("出生","Birth"),L("成年","Adulthood"),L("和解","Truce"),L("升为城镇","Town charter"),L("选举","Election"),L("临时政策","Mandate"),L("旅人加入","New traveler"),L("改变心愿","New wish"),L("修港","Pier repaired")];
+    box.append(line(L("最近 72 条事件，点击查看当事人或港口。","Latest 72 events. Select a person or port for details.")));
+    for(const e of [...s.history].reverse()){
+      const {kind:n,a,b,k}=e;
+      const text=n<2?firms[a]+" · "+e.value+L(" 金"," gold"):n===2?products[k]:n<10?
+        (n===7?villagerName(e.value):villagerName(a)+(a===b?"":" / "+villagerName(b))):n===10?"✦":n<13?parties[a]+" · "+policies[b]:islanderName(a);
+      box.append(btn("#"+e.tick+" · "+harborName(k)+" · "+labels[n]+" · "+text,()=>n<=2?view(0,k):n<10?view(2,n===7?e.value:a):n<13?view(3,k):view(1,a),"socStory"));
+    }
+  }
+}
+function matchesDisabled(box,cls,disabled){
+  for(const row of box.children)for(const b of row.children)if(b.className===cls)b.disabled=disabled;
 }
