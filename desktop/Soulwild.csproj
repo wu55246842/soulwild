@@ -9,7 +9,7 @@
     <SelfContained>true</SelfContained>
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
-    <Version>0.13.1</Version>
+    <Version>0.13.2</Version>
     <DebugType>none</DebugType>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>

@@ -487,6 +487,7 @@ impl Voyage {
 #[derive(Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Order {
+    Suggest { tick:u64, number:u32, task:usize },
     PublicWork { tick:u64, serial:u32, route:u8 },
     Govern { tick:u64, mode:u8 },
     Expand { tick:u64, active:bool },

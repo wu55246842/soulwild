@@ -9,10 +9,10 @@ from steam_package import scripts,ids
 
 def test():
     if not __debug__:raise RuntimeError("Enable assertions")
-    archive=Path(sys.argv[1]) if len(sys.argv)>1 else root/"dist/Soulwild-0.13.1-playtest.zip"
+    archive=Path(sys.argv[1]) if len(sys.argv)>1 else root/"dist/Soulwild-0.13.2-playtest.zip"
     stage=archive.parent/archive.stem
     manifest=json.loads((stage/"review.json").read_text())
-    assert manifest["version"]=="0.13.1" and manifest["saveFormat"]==25 and manifest["previewOnly"] is True
+    assert manifest["version"]=="0.13.2" and manifest["saveFormat"]==26 and manifest["previewOnly"] is True
     assert manifest["root"]=="WinAppDataLocal" and not manifest["recursive"]
     assert manifest["subdirectory"]=="Soulwild/steam/{Steam3AccountID}/saves"
     assert manifest["patterns"]==["world.json","world.slot1.json","world.slot2.json","world.slot3.json"]

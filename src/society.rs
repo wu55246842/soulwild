@@ -8,6 +8,8 @@ use crate::{
 };
 #[cfg(test)]
 use serde_json::json;
+#[path = "neighbors.rs"]
+mod neighbors;
 #[path = "memorial.rs"]
 mod memorial;
 #[path = "household.rs"]
@@ -172,6 +174,8 @@ struct Tie {
 pub(super) struct Society {
     #[serde(default)]
     requests:requests::Requests,
+    #[serde(default, skip_serializing_if="Vec::is_empty")]
+    circle:Vec<neighbors::Volunteer>,
     #[serde(default,skip_serializing_if="memorial::Memorial::empty")]
     memorial:memorial::Memorial,
     #[serde(default)]
@@ -220,6 +224,7 @@ impl Society {
             parties: [0; 3],
             offices: std::array::from_fn(Office::new),
             requests: Default::default(),
+            circle:vec![],
             memorial:Default::default(),
             mutual: Default::default(),
             companies: std::array::from_fn(|_| Company {
@@ -351,6 +356,7 @@ impl Society {
                 }
             }
         }
+        self.volunteer(c,towns,&mut v.ports,t,seed);
         self.govern(c, towns, &mut v.ports, t);
         self.fair(&mut v.ports, towns);
         self.council(&mut v.ports, seed);
@@ -383,6 +389,7 @@ impl Society {
             })
             && self.memorial.valid(c.residents.len(),self.era.day,g.schema)
             && self.valid_people(c, g.tick)
+            && self.valid_circle(c,g.schema)
             && self.offices.iter().enumerate().all(|(k,o)|o.votes.iter().map(|&n|u64::from(n)).sum::<u64>()<=u64::from(c.districts[k].beds()))
             && self.valid_requests()
             && self.valid_trade(g.tick)
@@ -593,6 +600,7 @@ impl Voyage {
         match order {
             Order::RaidPlan { .. } | Order::Train { .. } | Order::Temper { .. } | Order::AidTeam { .. } =>
                 s.manage_raid(t, order, &mut self.ledger),
+            Order::Suggest {tick,number,task} if tick==t=>s.suggest(number,task),
             Order::Restructure { tick, firm } if tick == t => {
                 s.mutual.aid(&mut s.companies, &mut self.ledger, firm, s.era.day)
             }

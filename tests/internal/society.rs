@@ -915,3 +915,40 @@ fn memorial_preserves_families_and_totals(){
     }
     panic!("no archive");
 }
+
+#[test]
+fn volunteer_roster_moves_with_fixed_ids(){
+    let mut g=world(741);
+    for _ in 0..DAY*42{g.step()}
+    g.speed=0;
+    let people=json!(data(&g).circle);
+    let all=people.as_array().unwrap();
+    let sums:Vec<_>=(0..4).map(|n|all.iter().map(|m|m["helped"][n].as_u64().unwrap()).sum::<u64>()).collect();
+    let exchanges=all.iter().filter(|m|m["diary"].as_array().unwrap().iter().any(|e|!e["peer"].is_null())).count();
+    println!("volunteer count={} duties={sums:?} recent witnesses={exchanges}",all.len());
+    assert!((50..=60).contains(&all.len()) && exchanges>0);
+    assert!(sums.iter().all(|&n|n>0));
+    assert!(all.iter().any(|m|m["changes"].as_u64().unwrap()>0));
+    let id=all[0]["id"].as_u64().unwrap() as u32;
+    let tick=g.tick;
+    let suggest=|task|Order::Suggest{tick,number:id,task};
+    assert!(!order(&mut g,suggest(4)));
+    assert!(order(&mut g,Order::Govern{tick,mode:0}));
+    assert!(!order(&mut g,suggest(2)));
+    assert!(order(&mut g,Order::Govern{tick,mode:1}));
+    assert!(order(&mut g,suggest(2)));
+    assert!(!order(&mut g,suggest(3)));
+    assert!(!order(&mut g,Order::Suggest{tick,number:u32::MAX,task:3}));
+    for (field,x) in [("id",json!(all[1]["id"])),("aim",json!(4)),("energy",json!(5)),("appeal",json!([0,99])),("belief",json!([0,0,0,8])),("diary",json!([]))]{
+        let mut bad=json!(g);
+        bad["voyage"]["living"]["villages"]["society"]["circle"][0][field]=x;
+        assert!(storage::decode(&serde_json::to_vec(&bad).unwrap()).is_err(),"{field}");
+    }
+    let mut copy=reload(&g);
+    for _ in 0..3*DAY{g.step();copy.step()}
+    assert_eq!(json!(g),json!(copy));
+    let list=json!(data(&g).circle);
+    let m=list.as_array().unwrap().iter().find(|m|m["id"]==id).unwrap();
+    assert!(m["appeal"].is_null());
+    assert!(m["diary"].as_array().unwrap().iter().rev().take(3).all(|r|r["suggested"]==2));
+}

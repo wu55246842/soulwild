@@ -32,6 +32,13 @@ impl Memorial {
             && id < self.count + self.ids.len() as u32
             && self.ids.binary_search(&id).is_err()
     }
+    pub(super) fn index(&self, id: u32) -> Option<usize> {
+        if self.empty() {
+            Some(id as usize)
+        } else {
+            self.ids.binary_search(&id).ok()
+        }
+    }
     pub(super) fn issue(&mut self, i: usize) -> usize {
         let id = i + self.count as usize;
         if self.count != 0 {

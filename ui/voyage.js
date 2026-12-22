@@ -1054,8 +1054,8 @@ function draw() {
       node(
         "p",
         L(
-          "旅程与沙盒分开保存。读取旧旅程将升级至格式 25。需要回退时，请先退出并备份存档目录。",
-          "Campaigns and sandbox saves are separate. Loading older voyages upgrades them to format 25. Exit and back up your save folder first if you need to roll back.",
+          "旅程与沙盒分开保存。读取旧旅程将升级至格式 26。需要回退时，请先退出并备份存档目录。",
+          "Campaigns and sandbox saves are separate. Loading older voyages upgrades them to format 26. Exit and back up your save folder first if you need to roll back.",
         ),
       ),
     );
@@ -7335,7 +7335,7 @@ function drawIslanders(now,w,h,occupied=[]){
 }
 function islandCouncil(v){
   const c=v.living.villages,s=c.society;
-  if(islandView.id!==v.id||!s||!(islandView.section===2&&islandView.number!=null)&&islandView.index>=(s?[5,s.heroes.length,c.residents.length,5,1,1,s.heroes.length,1,1,s.memorial?1:0][islandView.section]:1))islandView={id:v.id,section:0,index:0};
+  if(islandView.id!==v.id||!s||!(islandView.section===2&&islandView.number!=null)&&islandView.index>=(s?[5,s.heroes.length,c.residents.length,5,1,1,s.heroes.length,1,1,s.memorial?1:0,5][islandView.section]:1))islandView={id:v.id,section:0,index:0};
   if(islandView.section===2&&islandView.number!=null){
     const number=islandView.number;
     const next=s.memorial?s.memorial.ids.indexOf(number):number;
@@ -7355,7 +7355,7 @@ function islandCouncil(v){
       if(!await command({action:"Enterprise",instance:v.id,generation,order:{...data,tick}}))await poll();
       if(game.voyage?.id===v.id)draw();
     },cls);
-    const guidance=["protect","invite","school","mediate","wish","raid_plan","strategy","aid_team","back","summit"];
+    const guidance=["suggest","protect","invite","school","mediate","wish","raid_plan","strategy","aid_team","back","summit"];
     const denied=data.kind!=="govern"&&(c.mode===0||c.mode===1&&!guidance.includes(data.kind));
     b.disabled=locked||disabled||denied;
     if(denied)b.title=L("请在世界管理切换权限","Switch permissions under World");
@@ -7385,6 +7385,9 @@ function islandCouncil(v){
   const selector=(list,n,group)=>div("socTabs",...list.map((name,i)=>btn(name,()=>view(group,i),i===n?"on":"socPick")));
   const ports=s.offices.map((o,k)=>harborName(k)+(o.town?" ✦":""));
   const member=i=>btn(villagerName(i)+" ↗",()=>view(2,i),"socRelative");
+  const circle=s.circle||[],duties=[L("送粮","Food run"),L("诊疗","Clinic"),L("带徒","Mentor"),L("和解","Reconcile"),L("休整","Rest")];
+  const reasons=[L("港口需要","Local demand"),L("个人心愿","Ambition"),L("过往成效","Experience"),L("邻里经验","Peer advice"),L("你的建议","Your advice"),L("专长与家庭","Trade or family"),L("体力不支","Exhaustion"),L("暂无合适工作","No suitable work"),L("上次碰壁，先缓一缓","Reconsidering after a setback")];
+  const circleLink=k=>btn(L("邻里互助","Neighbors")+" · "+circle.length+"/60 ↗",()=>view(10,k),"openCircle");
   if(section===0){
     box.append(node("h3",L("五港工坊","Port workshops")),
       line(L("送达 ","Delivered ")+s.delivered,L("在途 ","In transit ")+s.fleet.length,L("预留货款 ","Escrow ")+s.escrow),
@@ -7491,8 +7494,28 @@ function islandCouncil(v){
   }else if(section===2){
     const i=index,a=s.citizens[i],r=c.residents[i];
     const ties=s.ties.filter(e=>e.a===i||e.b===i);
+    const volunteer=circle.find(m=>m.id===censusId(i));
     const card=div("socPanel",div("lifeHead",villagePortrait(censusId(i),r.job),node("strong",villagerName(i)+" · "+harborName(r.home))),
       line(r.child==null?parties[a.party]:L("成长 ","Growing ")+r.child+"/18",r.dead?L("已故","Deceased"):a.partner!=null&&c.residents[a.partner].dead?L("伴侣已故","Bereaved"):a.married?L("已婚","Married"):a.partner!=null?L("恋爱中","Dating"):r.child!=null?L("未成年","Child"):a.willing?L("单身","Single"):L("独身意愿","Prefers single life")));
+    if(volunteer){
+      const m=volunteer,adv=m.appeal,detail=div("socPanel volunteer",
+        div("lifeHead",node("strong",L("互助心愿","Volunteer goal")+" · "+duties[m.aim]+" "+m.successes+"/"+m.goal),circleLink(r.home)),
+        line(L("体力 ","Energy ")+m.energy+"/3",L("加入日 D","Joined D")+m.joined,L("调整心愿 ","New goals ")+m.changes),
+        line(L("成事后更有信心，扑空后更谨慎。心愿达成或连续受挫时会考虑换方向。","Success builds confidence. Missed chances reduce it. Volunteers reconsider goals after success or repeated setbacks.")));
+      detail.append(div("dutyTotals",...m.helped.map((n,j)=>div("dutyCount",node("b",duties[j]+" ×"+n),line(L("信心 ","Confidence ")+(m.belief[j]>0?"+":"")+m.belief[j])))));
+      if(adv)detail.append(line(L("已建议 ","Suggested ")+duties[adv[0]],L("持续至 D","Until D")+adv[1]));
+      else detail.append(line(L("建议有效 3 天。体力、实际需求和可用物资会影响是否采纳。","Advice lasts three days. Energy, demand and supplies affect the choice.")),
+        div("socTabs",...m.helped.map((_,task)=>action(L("建议","Suggest ")+duties[task],"suggestDuty",{kind:"suggest",number:m.id,task},villagerName(i)+" · "+duties[task]+L("，建议三天？"," for three days?")))));
+      detail.append(node("b",L("最近六天的决定","Last six days")));
+      for(const e of [...m.diary].reverse()){
+        const result=e.done?L("完成 → ","Done → ")+(e.job<2?harborName(e.target):registryName(e.target)):e.job===4?L("休息，最多恢复 2 点","Rest, regain up to 2 energy"):L("名额或物资已用完","Shift filled or supplies gone");
+        const row=div("dutyEntry"+(e.done?" served":""),line("D"+e.day,duties[e.job],reasons[e.why]),line(result));
+        if(e.peer)row.append(line(L("听说 ","Heard from ")+registryName(e.peer[0]),duties[e.peer[1]]));
+        if(e.suggested!=null)row.append(line(L("当日建议 ","Advice ")+duties[e.suggested]));
+        detail.append(row);
+      }
+      card.append(detail);
+    }
     if(a.partner!=null)card.append(div("lifeHead",node("b",a.married?L("配偶","Spouse"):L("伴侣","Partner")),member(a.partner),line(a.days+L(" 天"," days"),L("照护 ","Care ")+a.care)));
     if(a.parents)card.append(div("lifeHead",node("b",L("父母","Parents")),...a.parents.map(member)));
     s.citizens.forEach((p,j)=>{if(p.parents?.includes(i))card.append(div("lifeHead",node("b",L("子女","Child")),member(j)));});
@@ -7541,6 +7564,7 @@ function islandCouncil(v){
     for(const [day,type,j] of a.milestones)card.append(line("D"+day,lifeEvents[type],j===i||type===7?"":villagerName(j)));
     const gone=c.residents.findLastIndex(r=>r.dead);
     box.append(line(L("在世 ","Living ")+(c.residents.length+(s.memorial?.count||0)-era.deaths),L("逝者 ","Deceased ")+era.deaths,L("家族传承 ","Inherited ")+era.inherited,L("归还本港 ","Returned to ports ")+era.unclaimed));
+    box.append(circleLink(r.home));
     if(s.memorial){
       const m=s.memorial;
       box.append(btn(L("先民纪念册","Memorial register")+" · "+m.count,()=>view(9),"openMemorial"));
@@ -7652,6 +7676,7 @@ function islandCouncil(v){
       line(L("满 3 住宅、有农田、通航、繁荣至少 60 且余床不超过 5 时，按库存逐日施工。停止后保留街区和普通移民。","Construction requires three houses, a field, an open route, 60 prosperity, at most five free beds and enough stock. Stopping retains wards and ordinary migration.")),
       line(L("四个街区以上的渔港在晨间存粮不足 24 时增加一班。集市为居民留出两天口粮。","Ports with at least four wards add a fishing shift below 24 food at dawn. Fairs set aside two days of meals.")),
       action(change,"worldExpand",{kind:"expand",active:!c.expansion},change+"? "+L("自动使用本港库存，建好的街区长期保留。","Uses port supplies automatically. Built wards persist.")));
+    box.append(circleLink(0));
     c.districts.forEach((d,k)=>{
       const p=v.ports[k],t=v.living.towns[k],free=beds[k]-t.residents;
       const status=!p.route?L("封航","Closed"):t.health<60?L("繁荣不足","Low prosperity"):d.built[0]<3||!d.built[1]?L("需住宅与农田","Need homes and field"):p.stock[0]<16?L("粮食储备不足","Need 16 food"):d.wards===8?L("全部建成","Complete"):d.site?L("工地占用","Crew busy"):free>5?L("等待入住","Vacancies"):p.stock[1]<7||p.stock[3]<4?L("需至少 7 木 4 铜","Need 7 wood and 4 ore"):L("满足施工条件","Ready to build");
@@ -7719,6 +7744,23 @@ function islandCouncil(v){
     giants.forEach((name,k)=>box.append(div("eraQuote",node("b",name),line(harborName(k),skills[k]),line("✦ "+q.bosses[k],L("情报 ","Intel ")+q.scouting[k]+"/3"))));
     for(const [day,k,outcome,m,round] of [...q.log].reverse())box.append(div("socPanel",
       line("D"+day,harborName(k),[L("撤退","Retreated"),L("攻克遗迹","Cleared"),giants[k]+" ✓",L("主动撤离","Recalled")][outcome],round+L(" 回合"," rounds")),crew(m)));
+  }else if(section===10){
+    box.append(node("h3",L("邻里互助","Neighbors")+" · "+circle.length+"/60"),selector(ports,index,10),
+      line(L("全岛共 60 个名额，每港招至 12 人，迁居保留席位。每日轮流优先，点姓名可提建议。","60 seats across the islands. Ports recruit up to 12. Members keep their seats when moving. Priority rotates daily. Select a name to give advice.")),
+      line(L("每港每天各一次。送粮调拨 2 粮，诊疗用 1 药救 1 人，带徒给同行 1 经验，和解使双方信任各增 4 并休争两天。","One shift per duty per port daily. Ship 2 food, spend 1 herb to treat a patient, teach a colleague for 1 XP, or add 4 trust each and call a two-day truce.")));
+    const town=v.living.towns[index],p=v.ports[index],target=Math.max(18,2*(1+Math.floor(town.residents/8)));
+    box.append(line(L("本港存粮 ","Local food ")+p.stock[0],L("低于 ","Request below ")+target+L(" 求援，达到 "," · Send from ")+(target+6)+L(" 可送粮",""),L("待诊 ","Waiting ")+p.patients,L("药材 ","Herbs ")+p.stock[2]),
+      line(L("至少留 3 药。满 12 人、日产出至少 8 的港口每五天安排一次体检，已有患者优先。","Keep 3 herbs in reserve. Ports with 12+ residents and 8+ daily output schedule a checkup every five days. Patients come first.")));
+    const list=circle.map(m=>[m,s.memorial?s.memorial.ids.indexOf(m.id):m.id]).filter(([,i])=>c.residents[i]?.home===index).sort(([a],[b])=>a.id-b.id);
+    if(!list.length)box.append(line(L("次日清晨将招募本港的成年居民。","Local adults volunteer at the next dawn.")));
+    const grid=div("neighborGrid");
+    for(const [m,i] of list){
+      const e=m.diary.at(-1);
+      grid.append(div("socPanel",div("lifeHead",villagePortrait(m.id,c.residents[i].job),btn(villagerName(i)+" ↗",()=>view(2,i),"inspectNeighbor")),
+        line(L("心愿 ","Goal ")+duties[m.aim]+" "+m.successes+"/"+m.goal,L("体力 ","Energy ")+m.energy+"/3"),
+        line("D"+e.day,duties[e.job],e.done?"✓":reasons[e.why])));
+    }
+    box.append(grid);
   }else if(section===9 && s.memorial){
     const m=s.memorial,jobs=[L("渔农","Fisher"),L("木匠","Carpenter"),L("药师","Herbalist"),L("矿工","Miner")];
     box.append(btn("← "+subjects[2],()=>view(2),"backFamilies"),
