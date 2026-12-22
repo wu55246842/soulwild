@@ -2,6 +2,7 @@
 import argparse, hashlib, json, os, re, subprocess, sys, zipfile
 from pathlib import Path
 from inventory import sections,root
+from component_inventory import locked_crates,check_crate,desktop_packages
 
 if not __debug__:raise RuntimeError("Enable assertions")
 sys.path.insert(0,str(root/"desktop"))
@@ -22,12 +23,18 @@ def audit_notices(content):
         checked[title]=row
     metadata=json.loads(subprocess.check_output(["cargo","metadata","--offline","--locked","--format-version=1",
         "--filter-platform","x86_64-pc-windows-msvc"],cwd=root))
-    for p in metadata["packages"]:
+    checksums=locked_crates()
+    dependencies=[]
+    for p in sorted(metadata["packages"],key=lambda x:(x["name"],x["version"])):
         if not p["source"]:continue
-        folder=Path(p["manifest_path"]).parent
-        verify(p["name"]+" "+p["version"],folder,[f.name for f in folder.iterdir() if f.is_file() and
-            f.name.lower().startswith(("license","copying","notice"))])
-    rust=len(checked)
+        row=check_crate(p,checksums,entries)
+        for token,value in row["notices"].items():
+            key,filename=token.rsplit(" / ",1)
+            group=checked.setdefault(key,{})
+            assert filename not in group
+            group[filename]=value
+        dependencies.append(row)
+    rust=len(dependencies)
     locks=json.loads((root/"desktop/packages.lock.json").read_bytes())["dependencies"]["net8.0-windows7.0"]
     packages=Path(os.environ.get("NUGET_PACKAGES",Path.home()/".nuget/packages"))
     for key in ("Microsoft.Web.WebView2","Microsoft.NET.ILLink.Tasks","Facepunch.Steamworks"):
@@ -53,7 +60,11 @@ def audit_notices(content):
     verify("Facepunch.Steamworks "+steam,root/"desktop",["Facepunch-LICENSE.txt"])
     assert (packages/f"facepunch.steamworks/{steam}/content/steam_api64.dll").read_bytes()==(content/"steam_api64.dll").read_bytes()
     assert len(entries)==sum(map(len,checked.values()))
-    return {"rust":rust,"noticeCount":len(entries),"noticeDigest":sha(json.dumps(checked,sort_keys=True).encode()),
+    packages_used=desktop_packages(version,packages,locks,checked)
+    return {"componentInventory":{"cargo":dependencies,"desktop":packages_used,
+            "valveRuntime":"preview-tree-only; rights review pending",
+            "scripts":{f:sha((root/"tests"/f).read_bytes()) for f in ["component_inventory.py","package_audit.py","inventory.py"]}},
+            "rust":rust,"noticeCount":len(entries),"noticeDigest":sha(json.dumps(checked,sort_keys=True).encode()),
             "noticeGroups":sorted(checked),"lockedNugetArchives":3}
 
 def audit(stage):
@@ -83,6 +94,7 @@ def audit(stage):
         assert file.is_relative_to(root) and sha(file.read_bytes())==expected
     guide=(content/"PLAY.txt").read_text(encoding="utf8")
     assert f"格式 {save_format}。" in guide and f"Save format {save_format}." in guide
+    assert all(label in guide for label in ("引航图","三人救援","Pilot charts","Crew rescue"))
     assert len(set(info["achievements"]))==len(info["achievements"])==40
     return dict(version=version,saveFormat=save_format,archive=archive.name,bytes=archive.stat().st_size,
         zipSha256=digest,files=files,standaloneMembers=sorted(members),sources=sha(json.dumps(info["sources"],sort_keys=True).encode()),

@@ -353,6 +353,17 @@ def report():
     assert sorted(map(int,trades))==[0,6,12,16,18,20]
     assert [sum(r[j] for r in trades.values()) for j in range(8)]==samples[-1]["days"]
     long,career,coverage=campaign_checks(log)
+    crews=[json.loads(x.split("CREW_SEASON ",1)[1]) for x in log.splitlines() if "CREW_SEASON {" in x]
+    grid=[json.loads(x.split("CREW_GRID ",1)[1]) for x in log.splitlines() if "CREW_GRID [" in x]
+    orders=[json.loads(x.split("BOAT_CASE ",1)[1]) for x in log.splitlines() if "BOAT_CASE [" in x]
+    assert len(grid)==27 and {(i,j) for i,j,_ in grid}=={(i,j) for i in range(9) for j in range(3)}
+    assert all(len(times)==9 and sum(times)==125 and not any(times[:3]) for _,_,times in grid)
+    assert len(crews)==3 and {(c["seed"],c["level"]) for c in crews}=={(741,1),(19,0),(49283,2)}
+    for c in crews:
+        assert c["ending"] in range(3) and 0<c["tick"]<=5400
+        assert [e for e,w,n in c["cases"]]==[2,5,8,10,12,15,17,19,23]
+        assert all(w in range(3) and 3<=n<=8 for e,w,n in c["cases"])
+    assert [i for i,*_ in orders]==list(range(9)) and any(row[4]<3 for row in orders)
     [pilot]=[json.loads(x.split("PILOT ",1)[1]) for x in log.splitlines() if "PILOT [[" in x]
     assert len(pilot)==72 and {(i,p) for i,p,*_ in pilot}=={(i,p) for i in range(18) for p in range(4)}
     assert all(0<direct<=par and 0<=waits<par for i,p,par,direct,waits in pilot)
@@ -376,9 +387,9 @@ def report():
         h.update(f.relative_to(root).as_posix().encode()+b"\0"+f.read_bytes()+b"\0")
     out={"source":h.hexdigest(),"portNetworks":networks,"echoRoutes":echoes,"echoSamples":echo_cases,"counterOutcomes":duels,"pairedPatrol":paired,"counterForks":counters,"rangerForks":patrols,"schoolForks":pupils,"envoyForks":envoys,"neighborForks":forks,"returnBranches":finds,"freightForks":freight,"freightService":service,"wallClockSoak":False,"hardwareCertification":False,
         "localNews":{"simulatedBuyers":paths[0],"realMarketsWithSurveyAndBudgetFixture":markets},
-        "pilotage":pilot,"drydock":dock,"fullCampaigns":long,"career":career,"earnedVia":coverage,
+        "crewResponse":{"seasons":crews,"hard":grid,"replay":orders},"pilotage":pilot,"drydock":dock,"fullCampaigns":long,"career":career,"earnedVia":coverage,
         "outpostsWithSurveyAndBudgetFixture":posts[0],"loadouts":trial,"publicWorks":works,"shopTools":kits,"trades":trades,"capacity":samples,"networkModelCalls":0,"unit":"360 steps per simulated day","runs":matrix,"extended":endurance,"generations":generations,"client":perf}
-    dst=root/"knowledge_base/qa/rc360-matrix.json"
+    dst=root/"knowledge_base/qa/rc370-matrix.json"
     blob=json.dumps(out,indent=2)+"\n"
     if "--record" in sys.argv:
         dst.write_bytes(blob.encode())

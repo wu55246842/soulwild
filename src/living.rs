@@ -16,6 +16,8 @@ mod reflection;
 mod echoes;
 #[path="pilotage.rs"]
 mod pilotage;
+#[path="lifeboat.rs"]
+mod lifeboat;
 #[path="legacy_ports.rs"]
 mod legacy_ports;
 #[path = "ecology.rs"]
@@ -166,6 +168,8 @@ struct Entry {
 pub struct Living {
     #[serde(default,skip_serializing_if="pilotage::Logbook::empty")]
     pilotage:pilotage::Logbook,
+    #[serde(default,skip_serializing_if="lifeboat::Missions::empty")]
+    lifeboat:lifeboat::Missions,
     #[serde(default,skip_serializing_if="echoes::Echoes::empty")]
     echoes:echoes::Echoes,
     #[serde(default,skip_serializing_if="legacy_ports::Network::empty")]
@@ -349,6 +353,7 @@ impl Voyage {
         }
         let mut l = Living {
             pilotage:Default::default(),
+            lifeboat:Default::default(),
             echoes:Default::default(),
             network:Default::default(),
             journals: Default::default(),
@@ -523,6 +528,7 @@ pub enum Order {
     Govern { tick:u64, mode:u8 },
     Expand { tick:u64, active:bool },
     Protect { tick:u64, port:usize },
+    Lifeboat {tick:u64, site:usize, revision:u32, action:u8},
     Pilot {tick:u64, chart:usize, revision:u32, action:u8},
     Drydock { tick:u64, revision:u32, plan:u8, firm:usize },
     Restructure { tick:u64, firm:usize },
@@ -595,6 +601,9 @@ impl Voyage {
             return false;
         }
         if self.living.as_ref().and_then(|l|l.villages.as_ref()).is_some_and(|c|!c.permits(&order)) {return false}
+        if let Order::Lifeboat{tick,site,revision,action}=order{
+            return tick==g.tick&&g.schema>=50&&self.may_settle()&&self.send_crew(g,site,revision,action)
+        }
         if let Order::Pilot{tick,chart,revision,action}=order{
             return tick==g.tick&&g.schema>=49&&self.may_settle()&&self.steer_chart(chart,revision,action)
         }
@@ -720,7 +729,7 @@ impl Voyage {
 impl Living {
     pub fn valid(&self, v: &Voyage, g: &Game) -> bool {
         let valid_pair = |i: usize, j: usize, k: usize| i < 3 && j < 3 && i != j && k < 5;
-        if !self.pilotage.valid(v,g)||!self.network.valid(v,g)||!self.echoes.valid(v,g)||!self.journals_valid(g.tick)
+        if !self.lifeboat.valid(v,g)||!self.pilotage.valid(v,g)||!self.network.valid(v,g)||!self.echoes.valid(v,g)||!self.journals_valid(g.tick)
             || !self.habitats.iter().all(|h| h.valid(g.tick)&&h.care_valid(g))
             || g.schema < 19
             || v.harbors.is_none()

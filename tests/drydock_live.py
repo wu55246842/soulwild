@@ -55,7 +55,7 @@ with tempfile.TemporaryDirectory(prefix="sw-dock-") as tmp:
         ui("en","active")
         active=call()
         assert dock(active)["held"][0]>0 and dock(active)["blocked"]==0
-    assert json.loads(save.read_bytes())["schema"]==49
+    assert json.loads(save.read_bytes())["schema"]==50
     with engine(exe,tmp,env) as call:
         call("Load",slot=1,backup=0)
         assert call()["voyage"]==active["voyage"]

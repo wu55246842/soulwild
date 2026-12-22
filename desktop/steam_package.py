@@ -3,7 +3,7 @@ from pathlib import Path
 import argparse, hashlib, json, os, re, subprocess, zipfile
 
 root=Path(__file__).resolve().parents[1]
-version="0.36.0"
+version="0.37.0"
 save_format=int(re.findall(r"^pub const LATEST: u32 = (\d+);$",(root/"src/storage.rs").read_text(encoding="utf8"),re.M)[0])
 ids=["FIRST_CHOICE","LANDFALL","TWELVE","NEW_LIFE","TRADE_WINDS","FIVE_TOWNS","DELVER","FIVE_CROWNS","LONG_TIDE","DEEP_LIGHT","CAVE_SMITH","CAVE_GIFT","THREE_DEPTHS","CHARTERED","NINE_BEACONS","RUBBING","LIFELINE","KEEP_WORD","BUILDER","UNDERTOW","NEW_SEASON","PORT_CALL","REOPEN","STORM_RUN","REFUGE","LESSON","THREE_GENERATIONS","GRADUATE","HEIR","MEDIATOR","EMBASSY","COMMONWEALTH","METROPOLIS","FIELD_MEDIC","MASTERWORK","VETERAN","SUPPLY_ORDER","PUBLIC_WORK","ALL_CAUSES","TWO_WAYS"]
 
@@ -16,10 +16,15 @@ def notices():
         parts.append("\n\n--- "+name+" / "+f.name+" ---\n"+f.read_text(encoding="utf8",errors="replace"))
     for p in sorted(packages,key=lambda p:p["name"]):
         if not p["source"]:continue
-        files=[f for f in Path(p["manifest_path"]).parent.iterdir() if f.is_file() and
+        base=Path(p["manifest_path"]).parent
+        files=[f for f in base.rglob("*") if f.is_file() and
                f.name.lower().startswith(("license","copying","notice"))]
         if not files:raise ValueError(p["name"])
-        for f in sorted(files):add(p["name"]+" "+p["version"],f)
+        for f in sorted(files):
+            if not f.resolve().is_relative_to(base.resolve()):raise ValueError(p["name"])
+            title=p["name"]+" "+p["version"]
+            if f.parent!=base:title+=" ("+f.parent.relative_to(base).as_posix()+")"
+            add(title,f)
     nuget=Path(os.environ.get("NUGET_PACKAGES",Path.home()/".nuget"/"packages"))
     for lib,files in {"microsoft.web.webview2/1.0.3650.58":["LICENSE.txt","NOTICE.txt"],
         "microsoft.netcore.app.runtime.win-x64/8.0.21":["LICENSE.TXT","THIRD-PARTY-NOTICES.TXT"],
@@ -74,6 +79,12 @@ def assemble(app,depot,tag):
              "Extract and run Soulwild.exe. Back up old saves, start a full voyage in an empty slot and press O to chart the outer islands.\n"
              "按 G 查看指南，在群岛议会的世界管理中批准扩建，暂停后在委托中查看港口来信。\n"
              "Press G for help. Authorize growth under Council > World. Pause and read port letters under Requests.\n"
+             "第一幕选择后按 G 打开引航图，第二幕后可分派三人救援。管理模式下暂停操作。按空格暂停或继续。\n"
+             "Press G after scene 1 for Pilot charts and after scene 2 for Crew rescue. Pause in Manage mode. Space pauses or resumes.\n"
+             "引航时用方向键移动，W 等潮，Z 撤回。点亮全部浮标再进入灯塔。三人救援中每轮选一组领队与支援，完成三条任务线。\n"
+             "At sea use the arrows, W to wait and Z to undo. Light all buoys and reach the lighthouse. In Crew rescue choose a lead and support each turn to clear three lanes.\n"
+             "若提示保存失败，请检查存档目录与空间，重试成功后再继续。保存退出后再移动文件。内部试玩版，未签名。\n"
+             "On a save error check the folder and free space, then retry. Save and quit before moving files. Unsigned internal playtest.\n"
              f"格式 {save_format}。回退请恢复升级前的完整副本，并使用对应旧程序。\n"
              f"Save format {save_format}. For rollback, restore the complete pre-upgrade copy with the older game.\n"
              "%LOCALAPPDATA%\\Soulwild\\saves · Offline by default. No API key required.\n").encode()}
@@ -104,8 +115,10 @@ def assemble(app,depot,tag):
     (dst/"output").mkdir()
     (dst/"scripts"/("app_build.vdf" if app else "app_build.vdf.in")).write_text(pipe)
     versioned=["desktop/Program.cs","desktop/SteamBridge.cs","desktop/Soulwild.csproj","desktop/packages.lock.json",
-               "desktop/steam_package.py","desktop/achievements/catalog.csv","Cargo.toml","Cargo.lock","LICENSE"]
+               "desktop/steam_package.py","desktop/Facepunch-LICENSE.txt","desktop/achievements/catalog.csv","Cargo.toml","Cargo.lock","LICENSE"]
     versioned.extend(str(f.relative_to(root).as_posix()) for d in ("src","ui") for f in (root/d).glob("*") if f.is_file())
+    versioned.append("desktop/award_art.cjs")
+    versioned.extend(p.relative_to(root).as_posix() for p in (root/"desktop/achievements").glob("*.png"))
     config={"version":version,"saveFormat":save_format,"previewOnly":True,
             "sources":{n:digest((root/n).read_bytes()) for n in sorted(versioned)},
             "root":"WinAppDataLocal","subdirectory":"Soulwild/steam/{Steam3AccountID}/saves",

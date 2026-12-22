@@ -1449,3 +1449,31 @@ body.contrast .pilotArea,body.contrast .pilotTides span {border:2px solid #fff}
 #paper .pilotPlay button {padding-block:3px}
 .pilotBook {gap:6px}
 .pilotPanel {gap:5px}
+
+#paper .rescueDesk {background:#5d432b;color:#ffe2a0;white-space:normal}
+#journal:has(.crewDesk) .journalHead {padding-block:6px 2px}
+#journal:has(.crewDesk) .journalHead small {display:none}
+#journal:has(.crewDesk) #tabs {padding-block:4px;gap:5px}
+#journal:has(.crewDesk) #paper {padding-top:5px}
+.crewDesk,.crewNotes {display:grid;gap:6px;min-width:0}
+.crewTitle,.crewButtons,.crewForecast,.crewRisks {display:flex;align-items:center;gap:6px;justify-content:space-between}
+.crewTitle {color:#ffda86;text-align:center}
+.crewTeam,.crewTasks {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.crewSlot {display:grid;line-height:1.3;overflow-wrap:anywhere;border-left:4px solid #56b4b0;padding-inline:8px}
+.crewSlot b {color:#ffe4a8}
+#paper .crewDesk small {line-height:1.36}
+#paper .crewDesk button {padding:4px 8px;line-height:1.25;white-space:normal;min-width:40px;margin:0}
+.crewLane {display:grid;gap:4px;background:#163f40;padding:7px;border:1px solid #457068;align-content:start;border-radius:9px}
+.crewLane strong {text-align:center;color:#ffebba;line-height:1.26}
+.crewLane.urgent {background:#543731;border-color:#efab76}
+#paper .crewOrder {background:#1e5555;color:#f6ffff;font-size:max(15px,.79em)}
+#paper .crewOrder:hover,#paper .crewOrder:focus-visible {background:#3b7977}
+.crewButtons button,.crewRisks {flex:1}
+.crewRisks span {flex:1;text-align:center;color:#ffdd94;background:#143b40;border-radius:4px}
+.crewNotes {border-top:1px solid #457068;padding-top:9px;overflow-wrap:anywhere}
+@media(max-width:720px){.crewTeam,.crewTasks {gap:3px}.crewLane {padding:3px}.crewDesk{overflow-wrap:anywhere}}
+
+.crewLane {grid-template-columns:repeat(2,minmax(0,1fr))}
+.crewLane strong {grid-column:1/-1}
+#paper .crewOrder {padding:5px 2px}
+#journal:has(.crewDesk) .crewDesk {line-height:1.38}

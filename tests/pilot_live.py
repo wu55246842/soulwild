@@ -49,7 +49,7 @@ with tempfile.TemporaryDirectory(prefix="sw-pilot-") as tmp:
         deny(0,0,0)
         progress=call()
         assert progress["tick"]==tick and progress["villageInfo"]["pilotage"]["charts"][0]["boat"]["rescued"]
-    assert json.loads(save.read_bytes())["schema"]==49
+    assert json.loads(save.read_bytes())["schema"]==50
     with engine(exe,tmp,env) as call:
         call("Load",slot=1,backup=0)
         assert call()["voyage"]==progress["voyage"]
@@ -66,4 +66,4 @@ with tempfile.TemporaryDirectory(prefix="sw-pilot-") as tmp:
         ui("zh","all")
         ui("en","all")
         assert not call()["cloud"]["stats"]["calls"]
-        print("PASS 48 to 49, 18 charts, paused world, replay and actual rewards")
+        print("PASS 48 to current, 18 charts, paused world, replay and actual rewards")

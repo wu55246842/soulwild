@@ -66,6 +66,12 @@ def report():
     assert docs["buildings"]["engine"]==engine
     field=docs["field"]
     assert field["blank"]["engine"]==field["smoke"]["engine"]==engine and field["blank"]["archive"]==archive
+    rights=field["blank"]["rights"]
+    inventory=package["componentInventory"]
+    assert rights["pending"]==rights["total"]==len(inventory["desktop"])+len(inventory["cargo"])+7
+    assert not (rights["authorityVerified"] or rights["reviewed"] or rights["holds"])
+    assert len(inventory["cargo"])==package["rust"]
+    assert sum(len(row["notices"]) for group in ("cargo","desktop") for row in inventory[group])==package["noticeCount"]
     assert not any(field[k] for k in ("humanParticipants","wallClockSoak","releaseApproved"))
     assert not docs["windows"]["realPlatformTested"] and not docs["windows"]["cleanMachinesTested"]
     assert not docs["matrix"]["hardwareCertification"] and not docs["matrix"]["wallClockSoak"]

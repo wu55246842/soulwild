@@ -1010,11 +1010,12 @@ function draw() {
     if(v.living?.villages)$("tabs").append(btn(L("群岛","Council"),()=>showDeck(10),tab===10?"on":"councilTab"));
   }
   if(v){
-    $("tabs").append(btn(L("指南 · G","Guide · G"),()=>showDeck(11),tab===11||tab===13||tab===14||tab===15?"on":"guideTab"));
+    $("tabs").append(btn(L("指南 · G","Guide · G"),()=>showDeck(11),tab===11||tab===13||tab===14||tab===15||tab===16?"on":"guideTab"));
     if(game.outer&&v.frontier){
       $("tabs").append(btn(L("外岛 · O","Isles · O")+(v.frontier.trip?.phase==="ashore"?" ✦":""),()=>openOuter(),tab===12?"on":"outerTab"));
       if(tab===12)return outerBook(v);
     }
+    if(tab===16)return lifeboatPage(v);
     if(tab===15){
       $("caption").textContent=L("引航图 · 点亮浮标 → 驶入灯塔","Pilot · Light buoys → Lighthouse");
       return pilotPage(v);
@@ -3257,6 +3258,7 @@ function scene(v) {
     ),
   );
   if(game.villageInfo?.pilotage?.charts.length&&[2,4,7,10,13,15,18,21,23,25].includes(e))page.append(pilotLink(v));
+  if([3,6,9,11,13,16,18,20,24].includes(e)&&v.living?.villages?.society&&game.saveFormat>=50)page.append(lifeboatLink(v));
   if (e === 25) {
     const legacyPanel=game.villageInfo?.stationPlans&&v.living?.villages?.society;
     if(legacyPanel)nextChapter(v);
@@ -6254,6 +6256,7 @@ function journalUpdate() {
       tab===8 && [Math.floor(game.tick/15),game.generation,game.speed,v.event],
       tab===9 && [Math.floor(game.tick/60),game.generation,game.speed],
       tab===12 && [game.tick,game.generation,game.speed,v.frontier?.revision],
+      tab===16 && [game.generation,game.speed,game.villageInfo?.lifeboat?.revision],
       tab===15 && [game.generation,game.speed,game.villageInfo?.pilotage?.revision],
       (tab===13||tab===14) && [Math.floor(game.tick/20),game.generation,game.speed],
       tab===11 && [Math.floor(game.tick/12),game.generation,game.speed,game.achievements],
@@ -10037,6 +10040,7 @@ function voyageGuide(v){
     ...(goals.target?[goals.target]:[]),
     btn(L("物品图鉴","Field guide")+" ↗",()=>openStock(v),"stockLink"),
     ...(game.villageInfo?.pilotage?.charts.length?[pilotLink(v)]:[]),
+    ...(s&&game.saveFormat>=50&&v.history.length>=2?[lifeboatLink(v)]:[]),
     ...(s?[btn(L("事件手册","Event guide")+" ↗",()=>showDeck(14),"eventLink")]:[]),
     node("h3",L("当前要事","Priorities")),...calls,
     ...firstVoyageHelp(v,s),
@@ -11188,4 +11192,103 @@ function billPanel(v,k,view,action){
       line((r.bill.payment?d.charge:d.input)+" · "+details.join(" · "))));
   }
   return box;
+}
+
+const responseScenes=[
+ ["药箱过溪","Medicine at the ford","栈桥的踏板漂走了。先拉绳过溪，还是替等药的人找干地？","The footbridge lost its planks. Stretch a line across the ford or find dry ground for the patients?","探水深|护药箱|拉绳桥","Sound ford|Guard doses|Rig line"],
+ ["林场归途","The mill trail","护林人的哨声从烟里传来。幼狼和伐木队要走两条路。","A whistle cuts through smoke. The cubs and the mill hands need separate paths.","寻狼径|送伤员|搭围栏","Find tracks|Carry hurt|Set fences"],
+ ["名单背面","Overleaf","失散者的名字写在背面。避难所的屋顶漏了，火盆旁只剩一块干毯。","Missing names cover the back of the list. The roof leaks. Only one dry blanket remains.","找失散者|分干毯|补棚顶","Find crew|Give warmth|Patch roof"],
+ ["夜班交接","The late shift","新一班护理员认不出药瓶上的字。诊所还有三户没敲门。","The night shift cannot read the labels. Three families are still waiting for a knock.","沿街巡查|分药品|刻瓶签","Visit homes|Sort doses|Mark bottles"],
+ ["双船靠岸","Two hulls","两船挤进同一个泊位。绳子绷紧了，甲板上有人摔倒。","Two ships crowd a berth. The ropes strain and someone slips on deck.","分泊位|扶伤员|解缆绳","Guide ships|Aid fallen|Free lines"],
+ ["断音的钟","Silent bell","钟绳断在雾里。码头上有人靠听钟声找路。","The bell rope snapped in fog. Several passengers navigate by ear.","沿岸呼应|接行人|换钟绳","Call bearings|Lead walkers|Reeve rope"],
+ ["栅门之外","Outside the gate","狼群已经退进林子。还有人困在木墙外的树上。","The pack slipped into the woods. A voice calls from a tree beyond the wall.","探林道|接人下树|架长梯","Scout path|Lower folk|Set ladder"],
+ ["三处灯火","Three lit doors","三盏灯还在等巡诊。昨夜的雨把山路冲成两截。","Three lamps signal for help. A washout split the uphill path overnight.","踏勘山道|巡诊|填沟","Scout slope|Make rounds|Fill ditch"],
+ ["最后一道闸","The last sluice","闸后的水还在涨。先带人离开，还是先去撑住开裂的墙？","Water rises behind the sluice. Lead people out or brace the cracked wall first?","找出口|撤离|撑闸墙","Find way|Evacuate|Brace wall"]
+];
+let responseIndex=0,responseBusy=false;
+function lifeboatLink(v){
+  const list=game.villageInfo?.lifeboat?.sites;
+  return btn(L("三人救援","Crew rescue")+(list?" · "+list.reduce((n,r)=>n+r.best,0)+"/"+list.length*3+" ★":"")+" ↗",()=>{
+    const n=list?.findIndex(r=>r.moves.length&&!r.finished);
+    responseIndex=n>=0?n:Math.max(0,(list?.length??responseScenes.length)-1);
+    showDeck(16);
+  },"rescueDesk");
+}
+function lifeboatPage(v){
+  $("caption").textContent=L("三人救援","Crew rescue");
+  const book=game.villageInfo?.lifeboat,list=book?.sites;
+  const back=btn(L("返回航程","Back to story"),()=>showDeck(0),"crewBack");
+  if(game.speed||game.grotto?.active||v.living?.villages?.mode!==2||!list?.length){
+    const action=game.grotto?.active?btn(L("返回潮窟","Resume cave"),()=>showDeck(7)):
+      v.living?.villages?.mode!==2?btn(L("切换至管理模式","Switch to Manage"),()=>openCouncil(v,7)):
+      game.speed?btn(L("暂停并调度","Pause to assign"),()=>command({action:"Speed",value:0})):back;
+    page.replaceChildren(div("crewDesk",node("p",L("完成第二幕，暂停后在管理模式下分派旅人。","After scene two, pause in Manage mode to assign your crew.")),action,back));
+    return;
+  }
+  const i=responseIndex=Math.min(responseIndex,list.length-1),mission=list[i],s=mission.state;
+  const names=[0,1,2].map(travelerName);
+  const line=responseScenes[i],jobs=line[4+Number(en)].split("|");
+  const revision=book.revision,generation=game.generation,tick=game.tick,site=i;
+  const jump=n=>{responseIndex=n;draw();journal.scrollTop=0};
+  const send=async action=>{
+    if(responseBusy||tab!==16||!journal.open||game.saveHold||i!==responseIndex)return;
+    if(action===20&&!mission.finished&&!confirm(L("清空本次调度记录？保留最高星。","Clear these orders? Keep your best score.")))return;
+    responseBusy=true;
+    try{
+      const ok=await command({action:"Enterprise",instance:v.id,generation,order:{kind:"lifeboat",tick,site,revision,action}});
+      if(!ok)await poll();
+      if(journal.open&&tab===16&&game.voyage?.id===v.id&&responseIndex===i){draw();journal.scrollTop=0;}
+    }finally{responseBusy=false}
+  };
+  const pick=(text,a,enabled,cls)=>{
+    const x=btn(text,()=>send(a),cls+" crew"+a);
+    x.disabled=!enabled;
+    return x;
+  };
+  const prev=btn("‹",()=>jump(i-1),"crewPrev"),next=btn("›",()=>jump(i+1),"crewNext");
+  prev.disabled=i===0;next.disabled=i+1===list.length;
+  const grade=s.remaining.filter(x=>!x).length;
+  const status=mission.finished?L("收队","Done")+" · "+grade+"/3 ★":L("第 ","Turn ")+(s.round+1)+"/8";
+  const header=div("crewTitle",prev,node("b",(i+1)+"/"+list.length+" · "+line[+en]+" · "+status),next);
+  header.setAttribute("aria-live","polite");
+  const crew=div("crewTeam",...names.map((name,j)=>div("crewSlot",node("b",(j+1)+" · "+name+" "+s.energy[j]+"/3"),node("small",jobs[j]+" · "+tr(["谨慎","勇敢","好奇","仁慈","精明"][mission.team[j]])))));
+  const risks=div("crewRisks",...mission.surge.map((j,n)=>node("span",n<s.round||mission.finished?"·":String.fromCharCode(65+j))));
+  const lines=div("crewTasks");
+  const modes=[L("守预警线","cover alert"),L("领队剩 2 体力","lead at 2 energy"),L("搜寻线 A","search A"),L("救助线 B","care B"),L("工程线 C","repair C")];
+  const label=(a,short)=>{
+    if(a===18)return L("全员休息","Team rest");
+    const lead=Math.floor(a%6/2),mate=(lead+1+a%2)%3;
+    return (short?[lead+1,mate+1]:[names[lead],names[mate]]).join(" + ");
+  };
+  jobs.forEach((job,j)=>{
+    const hazard=!mission.finished&&mission.surge[s.round]===j&&s.remaining[j]>0;
+    const row=div("crewLane"+(hazard?" urgent":""),node("strong","ABC"[j]+" · "+job+" "+(s.remaining[j]||"✓")+(hazard?" !":"")));
+    if(!mission.finished&&s.remaining[j])for(let n=0;n<6;n++){
+      const a=6*j+n,opt=mission.options[a];
+      if(!opt)continue;
+      const power=s.remaining[j]-opt.remaining[j];
+      const button=pick(label(a,true).replaceAll(" ","")+"  −"+power,a,true,"crewOrder");
+      const desc=job+" · "+label(a,false)+" −"+power+" · "+L("下一轮余量 ","Next loads ")+opt.remaining.join("/");
+      button.title=desc;button.setAttribute("aria-label",desc);
+      row.append(button);
+    }
+    lines.append(row);
+  });
+  const controls=div("crewButtons",pick(label(18),18,!!mission.options[18],"crewRest"),
+    pick(L("撤回","Undo"),19,s.round&&!mission.finished,"crewUndo"),
+    pick(mission.finished?L("重玩","Replay"):L("重置","Reset"),20,s.round>0,"crewReset"));
+  const title=story(mission.event),choice=v.history[mission.event-1].choice;
+  const text=div("crewNotes",
+    node("b",line[2+Number(en)]),
+    node("small",code(mission.event)+" · "+title[0]+" · "+title[choice+2]),
+    node("small",L("这次决定影响八轮预警顺序和开局压力线 ","This choice sets the alert order and starting pressure on ")+"ABC"[mission.weak]+" · "+harborName(mission.port)+" · "+L("最高 ","Best ")+mission.best+"/3 ★"),
+    node("small",L("数字为剩余工作。先选任务栏内的一组人。领队消耗 2 体力，支援消耗 1，轮休者回满。未处理的预警线 +1，归零后永久安全。全员休息也用一轮。","Numbers show work left. Choose a pair in a lane. Lead spends 2 energy, support 1, the third rests to full. An unattended alert adds 1 work. Cleared lanes stay safe. Team rest takes a turn.")),
+    node("small",L("基础进度 2，含专长者 +1，支援符合性格再 +1。首次派人锁定本场性格。","Base 2, plus 1 with the lane specialist and 1 if support meets their condition. First dispatch locks traits.")),
+    ...mission.team.map((t,n)=>node("small",(n+1)+" · "+names[n]+" · "+modes[t])),
+    node("small",L("收队时每清空一条任务线得一星。每颗新星使本港信任 +1，下列伙伴关系各 +1，达到上限后停止。","Each cleared lane earns a star at the end. Each new star adds 1 port trust and 1 to each bond below, up to caps.")),
+    node("small",names.map((name,n)=>name+" → "+names[(n+1+i%2)%3]).join(" · ")),
+    node("small",L("调度记录","Order log")+" · "+mission.moves.map(a=>a===18?label(a):"ABC"[Math.floor(a/6)]+" "+label(a,false)).join(" / ")));
+  const brief=node("small",L("领队 + 支援　− 进度　｜　! 未处理 +1","Lead + support  − work  ·  ! left alone adds 1"));
+  page.replaceChildren(div("crewDesk",header,crew,brief,lines,div("crewForecast",node("small",L("预警","Alerts")),risks),controls,text,back));
+
 }

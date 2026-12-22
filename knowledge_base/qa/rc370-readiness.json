@@ -1,0 +1,276 @@
+{
+  "version": "0.37.0",
+  "engine": "5d1d2bbc3b76dc541c75e2ce284e16b3a89d0d36b839442842c2f0e0e7e0c359",
+  "archive": "ddd489032e1ecf43659846bf36c68ff01f111706f5817055042f74abc21157ff",
+  "saveFormat": 50,
+  "releaseApproved": false,
+  "candidate": false,
+  "source": "local-automated-only",
+  "realPlatform": false,
+  "blockers": [
+    "SW-0001",
+    "SW-0002",
+    "SW-0003"
+  ],
+  "localRetestNeedsReview": [
+    "SW-0004",
+    "SW-0005",
+    "SW-0006"
+  ],
+  "issues": [
+    {
+      "id": "SW-0001",
+      "severity": "P0",
+      "owner": "desktop",
+      "found": "0.8.5-preview-r2",
+      "gates": [
+        "R01",
+        "R11"
+      ],
+      "source": "31-installation.md",
+      "steps": "历史 MSI 修复",
+      "expected": "安装维护期间不重启系统",
+      "actual": "退出码 1641，事件 1074，系统重启",
+      "impact": "安装可中断玩家进程和未保存工作",
+      "action": "已撤除 MSI。隔离机核对当前 ZIP 安装、修复替代流程、恢复、卸载及账号隔离。禁止在开发机复跑旧 MSI",
+      "state": "OPEN",
+      "test": null
+    },
+    {
+      "id": "SW-0002",
+      "severity": "P0",
+      "owner": "lab",
+      "found": "0.8.6-preview",
+      "gates": [
+        "R07",
+        "R11"
+      ],
+      "source": "34-post.md",
+      "steps": "第二次长稳期间的系统重启",
+      "expected": "连续完成同一段 24 小时",
+      "actual": "错误检查码 0x00000018，无对应 1074，原因未明",
+      "impact": "长稳中断，设备可靠性待核实",
+      "action": "保留两份独立记录。先在隔离设备排查，再独立完成新包连续测试及冷启动复核。不得合并旧样本",
+      "state": "OPEN",
+      "test": null
+    },
+    {
+      "id": "SW-0003",
+      "severity": "P1",
+      "owner": "build",
+      "found": "0.8.6-preview",
+      "gates": [
+        "R11"
+      ],
+      "source": "17-records.md",
+      "steps": "从干净目录编译并行测试",
+      "expected": "工具链与测试稳定退出",
+      "actual": "编译器 0xc0000005，另一次测试进程 0xc0000374，重跑通过，根因未知",
+      "impact": "影响构建复现，不能据此判断游戏崩溃",
+      "action": "保留单线程限制。独立开发机复建、串行与并行对照、异常日志和工具链核查",
+      "state": "OPEN",
+      "test": null
+    },
+    {
+      "id": "SW-0004",
+      "severity": "P0",
+      "owner": "storage",
+      "found": "0.34.0",
+      "gates": [
+        "R05",
+        "R11"
+      ],
+      "source": "77-save.md",
+      "steps": "临时文件阻塞时购买或自动保存",
+      "expected": "冻结模拟并保留原档，只能在恢复写入后继续",
+      "actual": "写入失败仍能推进",
+      "impact": "可能丢进度",
+      "action": "失败暂停并保护备份。保留真实满盘和断电独立验证",
+      "state": "LOCAL_RETEST",
+      "test": "story",
+      "retested": "0.37.0",
+      "receipt": "09664d07fb94afbd702f081dd8650a5ef6adb1d6796fb462519676031f537d85"
+    },
+    {
+      "id": "SW-0005",
+      "severity": "P0",
+      "owner": "model",
+      "found": "0.26.0",
+      "gates": [
+        "R09",
+        "R11"
+      ],
+      "source": "54-rc.md",
+      "steps": "模型请求途中保存再重启",
+      "expected": "待核费用应阻止新调用",
+      "actual": "旧版可能覆盖费用待确认标记",
+      "impact": "可能超出预算",
+      "action": "待确认、未定价、临近上限、旧档和自定义上限均测试。平台账单核对仍待完成",
+      "state": "LOCAL_RETEST",
+      "test": "budget",
+      "retested": "0.37.0",
+      "receipt": "75f998ca686891b6c53ea5cdce9b25e941abfbe85431a4af05f7363233612c21"
+    },
+    {
+      "id": "SW-0006",
+      "severity": "P2",
+      "owner": "economy",
+      "found": "0.34.0",
+      "gates": [
+        "R02",
+        "R11"
+      ],
+      "source": "78-drydock.md",
+      "steps": "三种难度长期自动试玩",
+      "expected": "管理玩家可主动选择需要权衡的经营风险",
+      "actual": "标准环境三个长局没有发生停业",
+      "impact": "玩家很难体验互助贷款和复业",
+      "action": "保留原难度。新增可选挑战，十二条分支核对停业频率。需独立试玩判断体验",
+      "state": "LOCAL_RETEST",
+      "test": "matrix",
+      "retested": "0.37.0",
+      "receipt": "b4bd785d87b51138c2c1609b2788610d2253d656b4dd591ef70bb80fe087a988"
+    }
+  ],
+  "gates": {
+    "R01": {
+      "status": "pending",
+      "remaining": "两台干净设备独立安装、运行、清理与保存验证",
+      "local": [
+        "windows",
+        "field"
+      ],
+      "issues": [
+        "SW-0001"
+      ]
+    },
+    "R02": {
+      "status": "pending",
+      "remaining": "断网真人通关、时长分布及原始记录",
+      "local": [
+        "story",
+        "screen",
+        "offline",
+        "field"
+      ],
+      "issues": [
+        "SW-0006"
+      ]
+    },
+    "R03": {
+      "status": "pending",
+      "remaining": "关系选择与替代路径体验复核",
+      "local": [
+        "story",
+        "events",
+        "buildings",
+        "matrix"
+      ],
+      "issues": []
+    },
+    "R04": {
+      "status": "pending",
+      "remaining": "十位独立玩家的 8、7、6 三项结果与改版对照",
+      "local": [
+        "field"
+      ],
+      "issues": []
+    },
+    "R05": {
+      "status": "pending",
+      "remaining": "隔离机真实空间耗尽、系统中断和恢复复核",
+      "local": [
+        "story",
+        "windows"
+      ],
+      "issues": [
+        "SW-0004"
+      ]
+    },
+    "R06": {
+      "status": "pending",
+      "remaining": "最低设备确认及 1080p 实际呈现和输入轨迹",
+      "local": [
+        "matrix",
+        "field"
+      ],
+      "issues": []
+    },
+    "R07": {
+      "status": "pending",
+      "remaining": "独立设备连续 24 小时、实际断网与桌面重启",
+      "local": [
+        "field",
+        "matrix"
+      ],
+      "issues": [
+        "SW-0002"
+      ]
+    },
+    "R08": {
+      "status": "pending",
+      "remaining": "双语界面、输入、音量、后台、实际听测",
+      "local": [
+        "assets",
+        "screen",
+        "field"
+      ],
+      "issues": []
+    },
+    "R09": {
+      "status": "pending",
+      "remaining": "实际断网复核与服务商费用核对",
+      "local": [
+        "budget",
+        "offline"
+      ],
+      "issues": [
+        "SW-0005"
+      ]
+    },
+    "R10": {
+      "status": "pending",
+      "remaining": "人工授权、签名及更新回退审核",
+      "local": [
+        "package",
+        "assets",
+        "windows"
+      ],
+      "issues": []
+    },
+    "R11": {
+      "status": "pending",
+      "remaining": "独立事故复核、现场缺陷清单与负责人签验",
+      "local": [
+        "field",
+        "story",
+        "budget",
+        "matrix"
+      ],
+      "issues": [
+        "SW-0001",
+        "SW-0002",
+        "SW-0003",
+        "SW-0004",
+        "SW-0005",
+        "SW-0006"
+      ]
+    }
+  },
+  "inputs": {
+    "assets": "a1251100ac7a50a1a8d34db255c2e447b59b5583a5ef857aef4ef25a8ce65948",
+    "budget": "75f998ca686891b6c53ea5cdce9b25e941abfbe85431a4af05f7363233612c21",
+    "buildings": "e3dc9b0bf203dc14f33d21ccd8d7b181072b7ad3aa1eadd6c4dca05563004fdf",
+    "events": "967cf875323f2d6d03483d3c082350e0b4847e3b4c9dbed48d0c922bf63d8d39",
+    "field": "cb62de42c973fb1591bf91c72369dd213ce47238d36b43257b32055637e51e5e",
+    "matrix": "b4bd785d87b51138c2c1609b2788610d2253d656b4dd591ef70bb80fe087a988",
+    "offline": "f338f2c28be7b769377f65ca44b5923a5f4cadbcae1f599f8b6f09bcb47eec2d",
+    "package": "be943c5eb61894777b1de047f0eee1c42b759f96bb392ce4ca1a2b96b6f88b7e",
+    "screen": "50c3f3acfd1e3a49a982cfe45aa17f50455a48dca19f0e2e6575a8892e549548",
+    "story": "09664d07fb94afbd702f081dd8650a5ef6adb1d6796fb462519676031f537d85",
+    "windows": "a6596780e0055d821435cf95e91a803302cb35f960190349b4ab3d0944193574",
+    "issues": "893486ecea7e1f7e62ad2b019cb85299b891dafe79af67bd7978bc3ac411082b",
+    "review": "9fde0353ba47be9f2a793c7ce09b92d9cca359460dd99d23f9ea98a78d1c8a91",
+    "verifier": "6d7e68a3d512eef87262935afd5e57fc55dd84b2e5ad2691db085ea82693ab50"
+  }
+}

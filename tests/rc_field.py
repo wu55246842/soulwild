@@ -23,6 +23,23 @@ def encode(rows):
     f=io.StringIO(newline="")
     csv.writer(f).writerows(rows)
     return f.getvalue().encode("utf8")
+def rights_table(package):
+    rows=[]
+    def add(area,name,version,source,declared,item,notes):
+        assert not any(s.startswith(("=","+","-","@")) or "\n" in s for s in (name,source,declared))
+        rows.append([f"C{len(rows)+1:03}",area,name,version,source,declared,item,notes])
+    inventory=package["componentInventory"]
+    for group in ("cargo","desktop"):
+        for dep in inventory[group]:
+            add(dep.get("role","rust-target"),dep["name"],dep["version"],dep.get("repository",dep.get("project")),
+                dep["declared"],dep["archiveSha256"],str(len(dep["notices"])))
+    add("preview-only","steam_api64.dll",version,"Steamworks","review separately",package["files"]["steam_api64.dll"],"0")
+    for group,source in [("game-code","src and desktop"),("pixel-art","ui/index.html and ui/voyage.js"),
+        ("sound","ui/voyage.js"),("language","ui/story.js and ui/locale.js and ui/voyage.js"),
+        ("fonts","system font references"),("icons","desktop/award_art.cjs and desktop/achievements")]:
+        add("project",group,version,source,"review separately",package["sources"],"")
+    return rows
+
 def files_for(package):
     engine=package["files"]["Engine.exe"]
     archive=package["zipSha256"]
@@ -40,7 +57,7 @@ def files_for(package):
                 configs=itertools.product(("zh-CN","en"),("960x640","1280x720","1280x800","1920x1080"),("100%","125%","150%"))
                 ids=[[f"V{i:02}",*row] for i,row in enumerate(configs,1)]
                 idx=header.index("three_chapters")
-                header[idx:idx]="authority 600_people housing families school guild supplies bankruptcy drydock dock_escrow pilot_controls pilot_replay market_orders reserve_usage worker_tools volunteer_memory warning boss_orders enemy_receipt diplomacy war_help wildlife_patrol missions requests assembly outpost field_guide after_voyage port_legacy carry_site achievements pinned_goal save_hold budget_guard".split()
+                header[idx:idx]="authority 600_people housing families school guild supplies bankruptcy drydock dock_escrow pilot_controls pilot_replay crew_response crew_reward market_orders reserve_usage worker_tools volunteer_memory warning boss_orders enemy_receipt diplomacy war_help wildlife_patrol missions requests assembly outpost field_guide after_voyage port_legacy carry_site achievements pinned_goal save_hold budget_guard".split()
             tags=[] if name=="playtest-template.csv" else [engine,archive]
             if tags:header.extend(["engine","archive"])
             meta["columns"][name]=header
@@ -51,7 +68,11 @@ def files_for(package):
             out["frames.py" if name=="frames_090.py" else name]=text.encode()
     meta["columns"]["defects.csv"]="id severity state case owner steps expected actual impact action evidence retest_version retest_evidence engine archive".split()
     out["defects.csv"]=encode([meta["columns"]["defects.csv"]])
-    clock=dict(meta,columns=dict(sessions=meta["columns"]["sessions.csv"]))
+    meta["rights"]=rights_table(package)
+    header="id scope name version source declared digest notices conclusion reviewer evidence engine archive".split()
+    meta["columns"]["rights.csv"]=header
+    out["rights.csv"]=encode([header]+[row+["","","",engine,archive] for row in meta["rights"]])
+    clock=dict({k:meta[k] for k in ("version","engine","archive")},columns=dict(sessions=meta["columns"]["sessions.csv"]))
     out["clock.html"]=(TESTS/"field_clock.html").read_bytes().replace(b"__BUILD__",json.dumps(clock).encode())
     out["BUILD.json"]=(json.dumps(meta,indent=2)+"\n").encode()
     return out
@@ -113,6 +134,26 @@ def exercise(blob,files,engine):
         verify_soak(run,folder,files)
         blank=run()
         assert len(blank["missing"])==36 and not (blank["observations"]["observed"] or blank["releaseApproved"])
+        rights=folder/"rights.csv"
+        table=list(csv.reader(io.StringIO(files["rights.csv"].decode())))
+        assert blank["rights"]["pending"]==len(table)-1 and not blank["rights"]["reviewed"]
+        for i,row in enumerate(table[1:],1):
+            row[-5:-2]=["CHECKED","TEAM","NOTE"+str(i)]
+        rights.write_bytes(encode(table))
+        full=run()
+        assert not full["releaseApproved"] and full["rights"]["reviewed"]==len(table)-1
+        for idx,bad in [(0,table[2][0]),(5,"other"),(6,"invalid"),(8,"APPROVED"),(9,""),(10,"NOTE2"),(12,"wrong")]:
+            old=table[1][idx]
+            table[1][idx]=bad
+            rights.write_bytes(encode(table))
+            run(fail=True)
+            table[1][idx]=old
+        table[1][-5]="HOLD"
+        rights.write_bytes(encode(table))
+        assert run()["rights"]["holds"]==["C001"]
+        rights.write_bytes(encode(table[:-1]))
+        run(fail=True)
+        rights.write_bytes(files["rights.csv"])
         js=(TESTS/"field_export.cjs").read_text(encoding="utf8")
         js=re.sub(r"assert\.match\(anchor\.download,.*",f'assert.ok(anchor.download.startsWith("soulwild-{version}-{engine[:8]}-"));',js)
         raw=subprocess.check_output(["node","--v8-pool-size=1","-e",js],cwd=tmp,timeout=12)

@@ -58,7 +58,7 @@ with tempfile.TemporaryDirectory(prefix="sw-freight-") as tmp:
             expected["gold" if m else ["food","wood","herb","ore"][kind]]-=fee if m else qty
             assert s["voyage"]["ledger"]==expected and b["booked"][i][m]==2 and b["refunded"][i][m]==1
             assert b["active"][0]["sailed"] is None and society(s)["escrow"]==society(before)["escrow"]
-        assert json.loads(save.read_bytes())["schema"]==49
+        assert json.loads(save.read_bytes())["schema"]==50
         with engine(exe,tmp,env) as call:
             call("Load",slot=1,backup=0)
             assert board(call())==b

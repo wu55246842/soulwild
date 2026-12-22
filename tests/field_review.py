@@ -65,6 +65,25 @@ def defects(folder,failed):
     return dict(total=len(items),unlinkedFailures=sorted(failed-seen),pending=pending,reportedRetested=cleared,
                 blocking=blockers,reviewedByOwner=False)
 
+def review_rights(folder):
+    source={row[0]:row for row in BUILD["rights"]}
+    assert len(source)==len(BUILD["rights"]) and source
+    rows=read(folder,"rights.csv",set(source))
+    seen=set()
+    holds=[]
+    pending=0
+    for row in rows:
+        code=row["id"]
+        assert list(row.values())[:8]==source[code],code
+        result,owner,note=row["conclusion"],row["reviewer"],row["evidence"]
+        if not any((result,owner,note)):
+            pending+=1
+            continue
+        assert result in ("CHECKED","HOLD") and ref(owner) and ref(note) and note.lower() not in seen,code
+        seen.add(note.lower())
+        if result=="HOLD":holds.append(code)
+    return dict(total=len(rows),pending=pending,reviewed=len(seen),holds=sorted(holds),authorityVerified=False)
+
 def summarize(folder):
     score,by_id=observations(folder)
     devices=read(folder,"devices.csv",{"A","B"})
@@ -131,6 +150,7 @@ def summarize(folder):
         report["completedSessions"]+=1
         report["activeMinutes"].append(round(total,2))
     report["defects"]=defects(folder,failure_ids)
+    report["rights"]=review_rights(folder)
     report["withoutCompletedJourney"]=sorted(set(by_id)-linked)
     return report
 

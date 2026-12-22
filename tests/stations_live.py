@@ -58,7 +58,7 @@ with tempfile.TemporaryDirectory(prefix="sw-stations-") as tmp:
         assert sites(call())[k]["kind"]==1
         reject(call,"Enterprise",**key(call()),order=issue(a,k,1,0))
         reject(call,"Enterprise",**key(call()),order=issue(a,(k+1)%5,1,1))
-    assert json.loads(save.read_bytes())["schema"]==49
+    assert json.loads(save.read_bytes())["schema"]==50
     with engine(exe,tmp,env) as call:
         call("Load",slot=1,backup=0)
         for revision,n in enumerate([2,0],1):
@@ -78,12 +78,17 @@ with tempfile.TemporaryDirectory(prefix="sw-stations-") as tmp:
         call("Load",slot=1,backup=0)
         assert call()["voyage"]["living"]["network"]["heir"]==h
         call("Inherit",instance=v["id"])
+        # An inherited auto voyage starts at 1x. Freeze it before taking the
+        # snapshot so the browser cannot advance a service day during inspection.
+        call("Speed",value=0)
         a=call()
+        assert not a["speed"]
         assert sum(bool(x) for x in sites(a))==1
         site=sites(a)[h]
         assert site["kind"]==v["living"]["network"]["sites"][h]["kind"] and site["inherited"] and not site["uses"]
         reject(call,"Enterprise",**key(a),order=issue(a,h,3,0))
         ui("en","inherit",h)
+        assert call()["tick"]==a["tick"] and sites(call())[h]==site
     with engine(exe,tmp,env) as call:
         call("Load",slot=1,backup=0)
         assert sites(call())[h]==site
