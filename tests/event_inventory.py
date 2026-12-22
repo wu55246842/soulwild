@@ -80,7 +80,13 @@ def load_data(m):
     assert tracks==[x["rule"] for x in m["schoolForks"][-1]["samples"]]
     assert len({(a,b) for a,b,_ in tracks})==24
     pupils=table([x[:2] for x in book],tracks,sums(b["offered"] for b in m["schoolForks"]),24)
-    categories={"school":pupils,"envoys":missions,"neighbors":questions,"freight":bills,"finds":finds,"work":work,"letters":letters,"forum":motions,"posts":petitions,"hazards":disasters}
+    book=json.loads("["+section(ui,"const rangerBook=[","\n];")+"]")
+    sites=rules("rangers","SITES")
+    assert all(len({row[i] for row in book})==24 for i in range(4))
+    assert sites==[x["rule"] for x in m["rangerForks"][-1]["samples"]]
+    assert {(season,kind) for season,kind,*_ in sites}=={(s,k) for s in range(4) for k in range(1,7)}
+    patrols=table([x[:2] for x in book],sites,sums(b["offered"] for b in m["rangerForks"]),24)
+    categories={"patrol":patrols,"school":pupils,"envoys":missions,"neighbors":questions,"freight":bills,"finds":finds,"work":work,"letters":letters,"forum":motions,"posts":petitions,"hazards":disasters}
     items=[x for group in categories.values() for x in group]
     for lang in ("zh","en"):
         labels=[a[lang].casefold().strip() for a in items]
@@ -88,7 +94,7 @@ def load_data(m):
         assert all(labels) and not duplicates,(lang,duplicates)
         assert all(bool(re.search("[一-鿿]",s))==(lang=="zh") for s in labels)
     return dict(source=m["source"],target=300,distinct=len(items),workCountsAreLowerBounds=True,
-                schoolForksFollowedToAdulthood=True,envoysForkedFromLiveOffers=True,freightTrialsForkedFromPublicOffers=True,postSurveysAndBudgetPreloaded=True,returnVisitsForkedWithSuppliesGoldAndPortCapacityFixture=True,groups=categories)
+                patrolsForkedFromNaturalHabitats=True,schoolForksFollowedToAdulthood=True,envoysForkedFromLiveOffers=True,freightTrialsForkedFromPublicOffers=True,postSurveysAndBudgetPreloaded=True,returnVisitsForkedWithSuppliesGoldAndPortCapacityFixture=True,groups=categories)
 
 def verify():
     tag=version.replace(".","").lstrip("0")

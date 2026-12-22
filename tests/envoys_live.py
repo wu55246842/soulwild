@@ -49,7 +49,7 @@ with tempfile.TemporaryDirectory(prefix="sw-envoys-") as tmp:
         _,_,n,qty,fee,*_=info["terms"][o["topic"]]
         k=o["zone"]
     original=save.read_bytes()
-    assert json.loads(original)["schema"]==43
+    assert json.loads(original)["schema"]==44
     for m,lang in enumerate(("zh","en")):
         save.write_bytes(original)
         with engine(exe,tmp,env) as call:

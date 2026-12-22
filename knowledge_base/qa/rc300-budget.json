@@ -1,0 +1,41 @@
+{
+  "version": "0.30.0",
+  "saveFormat": 44,
+  "engine": "2f8bddfffdd767703db52a1940c2363cdcdc2396c4e897da3e1197c1957135fd",
+  "archive": "dec83863c52386bc71c47601ecf57e37382285cbe64c0d7bca404c66286c8a8e",
+  "script": "7a737035f9b08e0473a0863eff97c49d548a80bee5f3641b74ae69f8be6f8dff",
+  "synthetic": true,
+  "providerBillingVerified": false,
+  "trials": [
+    {
+      "scenario": "legacy",
+      "samples": 7,
+      "steps": 3,
+      "callsAdded": 0
+    },
+    {
+      "scenario": "pending",
+      "samples": 7,
+      "steps": 3,
+      "callsAdded": 0
+    },
+    {
+      "scenario": "unpriced",
+      "samples": 7,
+      "steps": 3,
+      "callsAdded": 0
+    },
+    {
+      "scenario": "nearLimit",
+      "samples": 7,
+      "steps": 3,
+      "callsAdded": 0
+    },
+    {
+      "scenario": "customCap",
+      "samples": 7,
+      "steps": 3,
+      "callsAdded": 0
+    }
+  ]
+}

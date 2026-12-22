@@ -48,7 +48,7 @@ with tempfile.TemporaryDirectory(prefix="sw-old-letter-") as tmp:
         box=society(after)["mail"]
         assert box["serial"]==1 and box["pending"]["posted"]==8 and not box["recent"]
         assert not after["cloud"]["stats"]["calls"]
-    assert json.loads(save.read_bytes())["schema"]==43
+    assert json.loads(save.read_bytes())["schema"]==44
     with engine(exe,tmp,env) as call:
         call("Load",slot=1,backup=0)
         assert after["voyage"]==call()["voyage"]

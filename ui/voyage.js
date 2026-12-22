@@ -76,6 +76,7 @@ function naturalHistory(g){
       meter.title=L("累计采集或狩猎 ","Harvests or hunts ")+h.takes[n];grid.append(meter);
     }
     row.append(grid);
+    h.care?.forEach((x,n)=>{if(x)row.append(node("small",careTerm(n,x[0])+" · "+(x[1]-g.tick)+L(" 步"," ticks")))});
     for(const [d,port,n] of g.villageInfo?.warnings||[])if(port===k)
       row.append(node("b",L("预警 · D","Warning · D")+d+" · "+disasterName(n)));
     if(h.disturbance){
@@ -8036,9 +8037,84 @@ function schoolPage(v,c,s,box,action,view,line){
       },"pupilShop")));
   }
 }
+const rangerBook=[
+  ["风倒林的嫩枝","Windfall cuttings","风倒的柳树还在冒芽。把枝条埋进粮袋育根，还是留人浇水？","The fallen willows still bud. Root the cuttings in grain sacks or hire a watering crew?"],
+  ["药圃里的靴印","Boot prints in the beds","采药人踩坏了新芽。可以架木栈道，也可以限定采叶的分量。","Foragers crushed the shoots. Lay a boardwalk or limit each picking."],
+  ["回水湾的鱼卵","Eggs in the eddy","鱼卵粘在浅滩。搭鱼巢能留住幼鱼，守湾人能把水獭引开。","Spawn clings to the shallows. Build nests for fry or lure otters away."],
+  ["石缝里的一窝","Pups in the cleft","母狼瘸着腿回了窝。治伤或派人守住产崽的山坡。","A she-wolf limps back to her den. Dress the wound or watch the nursery slope."],
+  ["鹿走过的花径","Where the deer crossed","鹿群穿过开花的果丛。铺跳板引一头上船，或把果丛围起来。","Deer cross the flowering shrubs. Ramp one onto a boat or fence the berries."],
+  ["獭巢外的空壳","Shells by the holt","獭巢边只剩碎壳。铆一只转运笼，或雇人照看鱼苗。","Only shells remain by the holt. Rivet a travel crate or nurse new fry."],
+  ["松脂冒泡时","When the resin boils","日头晒裂了松皮。用铜箍固定树干，或雇人开防火带。","Heat splits the pines. Fit metal braces or cut firebreaks."],
+  ["晒蔫的薄荷","Wilting mint","泉眼退到了石壁下。给挑水人发口粮，或雇园丁轮班遮阴。","The spring recedes under the cliff. Feed water carriers or arrange shade shifts."],
+  ["鱼鳃上的红点","Scarlet gills","渔网里有病鱼。用药浴救急，或换宽网眼少捕些。","Sick fish turn up in the nets. Treat them in a bath or switch to wider mesh."],
+  ["越岭的狼影","Over the ridge","暑气逼得狼群翻山。留下诱饵，或说服猎人少下套。","Heat drives the pack uphill. Lay bait or persuade hunters to set fewer snares."],
+  ["鹿挤上沙洲","Crowded sandbar","涨潮时鹿群挤在一起。用粮食引鹿登船，或护住沙洲上的果树。","Deer crowd the bar at high tide. Coax them aboard with grain or protect the fruit trees."],
+  ["水獭的晒台","The otter raft","老木排沉了，水獭游进鱼场。造转运筏，或巡守鱼场。","The old raft sank and otters entered the fishery. Build a ferry or patrol the pens."],
+  ["老橡树的年轮","Oak rings","林地里尽是老桩。给补种队备粮，或改伐整树为修枝。","Old stumps fill the grove. Feed a planting crew or prune instead of felling."],
+  ["山药的地窖","The yam cellar","一场早霜就能毁掉种根。打制分根刀，或租个防霜窖。","One early frost could ruin the roots. Forge dividing knives or rent a frost cellar."],
+  ["潮沟里的银光","Silver in the ditch","退潮后鱼群困在沟里。架木槽放鱼，或出钱疏通避难水道。","Fish flash in stranded pools. Build a sluice or fund escape channels."],
+  ["失群的幼狼","Stray yearlings","落单的幼狼被荆棘划伤。给它们上药，或雇人拆套。","Thorns scratched the young strays. Treat their cuts or pay to remove snares."],
+  ["栗林的鹿角","Antlers in the chestnuts","鹿角把栗树皮磨薄了。搭栏引鹿离岛，或养护附近的果丛。","Antlers strip chestnut bark. Build a transfer pen or tend nearby berry bushes."],
+  ["追着鲱鱼跑","After the herring","水獭沿鲱鱼的洄游线聚集。用饵引开一只，或让渔船少下一网。","Otters follow the herring run. Bait one aboard or ask boats to haul less."],
+  ["结冰的树洞","Frozen hollows","冰撑开了树洞。给树干敷药，或雇护林人培土。","Ice splits the hollow trunks. Apply salve or bank soil around their roots."],
+  ["雪下的药畦","Beds under snow","雪埋住了药苗。搭暖棚催芽，或改采冻土外的枝叶。","Snow buries the seedlings. Build a glasshouse or pick only exposed leaves."],
+  ["冰面下的气泡","Bubbles under ice","冰层封住了鱼塘。打凿冰钎开孔，或雇人照料活水塘。","Ice seals the pond. Forge punches to open air holes or tend running pools."],
+  ["雪原上的足印","Tracks in the snow","狼群找不到猎物。送去越冬粮，或雇人维护迁徙通道。","Wolves find little prey. Deliver winter rations or maintain a migration trail."],
+  ["瘸腿的领鹿","A limping stag","领鹿带着伤挤到林边。先治伤再移送，或请采果人留些口粮。","A wounded stag leads the herd to the woods. Treat and move him or leave more fruit."],
+  ["最后一片浮冰","The last ice floe","水獭挤在最后一块浮冰上。放下木箱接走一只，或加固越冬鱼塘。","Otters crowd the last floe. Lower a crate to move one or reinforce the winter ponds."]
+];
+function careTerm(index,mode){
+  return habitatNames()[index]+" · "+[
+    L("每日恢复额外 8 点","Recover 8 extra points per dawn"),
+    L("每次采集或狩猎只损失 1 点","Lose only 1 point per harvest or hunt"),
+    L("免受自然灾害损失","No loss to natural disasters"),
+    L("动物取食不扣存量","No grazing losses")
+  ][mode];
+}
+function rangerInfo(i){
+  const [z,e,zh,eng]=rangerBook[i],title=L(z,e),body=L(zh,eng);
+  const [season,kind,limit,item,qty,gain,fee,resource,days,mode]=game.villageInfo.rangers[i];
+  const name=[...habitatNames(),L("鹿","Deer"),L("水獭","Otters")][kind],unit=kind<5?"%":"";
+  const condition=seasonName(season)+" · "+name+(kind<5?" ≤ ":" ≥ ")+limit+unit;
+  const cost=lifeGoods()[item]+" −"+qty;
+  const local=kind<5?name+L("恢复至多 "," up to +")+gain:L("移送 ","Transfer ")+name+" ×"+gain;
+  const care=careTerm(resource,mode)+" · "+days+L(" 天"," days");
+  const pay=L("公账付给本港 ","Fund pays port ")+fee+L(" 金"," gold");
+  return {title,body,kind,name,unit,condition,local,care,pay,item,qty,gain,fee,cost,days,resource};
+}
+function rangerPage(v,s,box,action,view,line){
+  const book=s.rangers,o=book?.open,areas=v.living.habitats;
+  const heading=r=>line("D"+r.day,harborName(r.home),seasonName(Math.floor(r.topic/6)));
+  box.append(node("h3",L("荒野巡护","Wildlife patrol")+" · "+L("公账 ","Fund ")+v.ledger.gold),line(L("每隔至少三天按物候选一份报告。下个清晨撤回，处理需要管理权限。","At most one seasonal report every three days. Act as manager before the next dawn.")));
+  if(o){
+    const d=rangerInfo(o.topic),k=o.home,h=areas[k],have=v.ports[k].stock[d.item],keep=[18,5,5,4][d.item];
+    const target=o.dest==null?null:areas[o.dest],count=a=>d.kind===5?a.deer:a.otters;
+    const current=target?count(h):h.stock[d.kind];
+    const effect=target?d.local+" → "+harborName(o.dest)+" ("+count(target)+" → "+(count(target)+d.gain)+")":
+      d.name+" "+current+"% → "+Math.min(100,current+d.gain)+"%";
+    const stock=d.cost+L(" · 现有 "," · Stock ")+have+L(" · 至少保留 "," · Keep ")+keep;
+    const risk=target?count(target)+d.gain>(d.kind===5?16:12)||current!==o.reading:current===100;
+    const card=div("socPanel rangerCard",heading(o),node("strong",d.title),node("p",d.body),
+      line(d.condition,L("晨报 ","Dawn ")+o.reading+d.unit,L("截止 D","Due D")+(o.day+1)));
+    const methods=[effect+"\n"+stock,d.care+"\n"+d.pay];
+    methods.forEach((text,choice)=>card.append(action(text,"choosePatrol",{kind:"tend",serial:o.id,choice},
+      harborName(k)+" · "+d.title+"\n"+text,choice?v.ledger.gold<d.fee||v.ports[k].cash>=1000000-d.fee:have<d.qty+keep||risk)));
+    box.append(card);
+  }else box.append(line(L("今日没有待办报告。","No reports waiting today.")));
+  for(const [k,h] of areas.entries())h.care?.forEach((x,n)=>{
+    if(x)box.append(div("patrolStatus",line(harborName(k),careTerm(n,x[0]),(x[1]-game.tick)+L(" 步"," ticks"))));
+  });
+  box.append(btn(L("港口预警","Harbor warnings")+" ↗",()=>view(15),"openWarnings"),
+    node("h3",L("最近处置","Recent actions")+" · "+(book?.settled.flat().reduce((a,b)=>a+b,0)||0)+"/"+(book?.serial||0)));
+  for(const x of [...(book?.recent||[])].reverse()){
+    const r=x.report,d=rangerInfo(r.topic);
+    const result=x.choice?d.care:d.name+" "+x.before+d.unit+" → "+x.after+d.unit+(r.dest==null?"":" · "+harborName(r.dest)+" "+(x.target-d.gain)+" → "+x.target);
+    box.append(div("socPanel rangerCard",heading(r),node("strong",d.title),line(x.choice?d.pay:d.cost),node("p",result)));
+  }
+}
 function islandCouncil(v){
   const c=v.living.villages,s=c.society;
-  if(islandView.id!==v.id||!s||!(islandView.section===2&&islandView.number!=null)&&islandView.index>=(s?[5,s.heroes.length,c.residents.length,5,1,1,s.heroes.length,1,1,s.memorial?1:0,5,5,1,s.heroes.length,5,1,1,5,5,1,1,1][islandView.section]:1))islandView={id:v.id,section:0,index:0};
+  if(islandView.id!==v.id||!s||!(islandView.section===2&&islandView.number!=null)&&islandView.index>=(s?[5,s.heroes.length,c.residents.length,5,1,1,s.heroes.length,1,1,s.memorial?1:0,5,5,1,s.heroes.length,5,1,1,5,5,1,1,1,1][islandView.section]:1))islandView={id:v.id,section:0,index:0};
   if(islandView.section===2&&islandView.number!=null){
     const number=islandView.number;
     const next=s.memorial?s.memorial.ids.indexOf(number):number;
@@ -8377,6 +8453,7 @@ function islandCouncil(v){
       L("可以保护生态、邀请移居、资助学习、调解、调整心愿、资助商队、和谈及调整远征战术与救援。","Protect habitats, invite settlers, sponsor studies or trade, mediate, guide wishes, broker peace, set raid policy and rescue teams."),
       L("另可扩建街区、安排工程和遗产、调整政令、训练、救助商会、签约或支援战局。","Also manage urban growth, construction, wills, mandates, training, business aid, treaties and wartime support.")
     ];
+    if(game.villageInfo.rangers)box.append(btn((s.rangers?.open?"● ":"")+L("荒野巡护","Wildlife patrol")+" ↗",()=>view(22),"openRangers"));
     const threats=game.villageInfo.warnings?.length||0;
     box.append(btn((threats?"⚠ "+threats+" · ":"")+L("港口预警与灾后记录","Warnings and impact log")+" ↗",()=>view(15),"openWarnings"),
       node("h3",L("群岛权限","Island authority")+" · "+modes[c.mode]),
@@ -8532,6 +8609,8 @@ function islandCouncil(v){
     const choices=plans.map((_,n)=>n).filter(n=>Math.floor(n/6)===group&&!local.some(b=>b.craft===n));
     box.append(div("craftGrid shopPlans",...choices.map(card)));
     box.append(btn(L("返回商会与产业","Back to trade"),()=>view(0,k),"backTrade"));
+  }else if(section===22){
+    rangerPage(v,s,box,action,view,line);
   }else if(section===21){
     schoolPage(v,c,s,box,action,view,line);
   }else if(section===20){
@@ -10134,7 +10213,7 @@ const eventHints=[
     ["已装过箱且仍有存货","At least one crate packed and still holding cargo"]
   ]
 ];
-const eventGroups=()=>[L("全部","All"),L("委托","Requests"),L("港口来信","Letters"),L("公议","Assembly"),L("商站","Posts"),L("灾情","Hazards"),L("回访","Finds"),L("货单","Freight"),L("邻里","Neighbors"),L("使团","Missions"),L("学堂","School")];
+const eventGroups=()=>[L("全部","All"),L("委托","Requests"),L("港口来信","Letters"),L("公议","Assembly"),L("商站","Posts"),L("灾情","Hazards"),L("回访","Finds"),L("货单","Freight"),L("邻里","Neighbors"),L("使团","Missions"),L("学堂","School"),L("巡护","Patrol")];
 function eventRows(v){
   const s=v.living?.villages?.society;
   if(!s)return [];
@@ -10202,6 +10281,13 @@ function eventRows(v){
     const d=pupilInfo(i),o=s.schoolhouse?.open;
     const when=o?.topic===i?deadline(o.home,o.day+Math.min(2,18-o.age)):"";
     add(10,i,d.title,d.family+L(" · 年龄 "," · Age ")+d.age+"–"+(d.age+1),d.body+" · "+d.goals.join(" / ")+L(" · 来信 "," · Letters ")+(s.schoolhouse?.offered[i]||0),when,section(21));
+  });
+  if(game.villageInfo.rangers)rangerBook.forEach((_,i)=>{
+    const d=rangerInfo(i),b=s.rangers,o=b?.open;
+    const x=b?.recent.findLast(x=>x.choice===1&&x.report.topic===i);
+    const end=x&&(x.report.calendar+d.days)*360;
+    const when=o?.topic===i?deadline(o.home,o.day+1):x&&v.living.habitats[x.report.home].care?.[d.resource]?.[1]===end&&x.report.day+d.days>s.era.day?wait(x.report.home,x.report.day+d.days):"";
+    add(11,i,d.title,d.condition+" · "+d.body,d.cost+" · "+d.local+" / "+d.pay+" · "+d.care,when,section(22));
   });
   return rows;
 }

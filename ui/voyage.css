@@ -1350,3 +1350,12 @@ body[data-font="1"] #almanac,body[data-font="2"] #almanac { font-size:var(--read
 #paper .pupilCard .fundPupil:is(:hover,:focus-visible):enabled{background:#ffdd98;color:#0c302d}
 #paper .pupilCard .fundPupil:disabled{opacity:.59}
 .pupilRecord{border-left-color:#70c5aa}
+
+.rangerCard{margin:.62em 0;overflow-wrap:anywhere;scroll-margin-top:106px;border-left:4px solid #80cf97}
+.rangerCard strong{font-size:1.16em;color:#b4e8aa}
+#paper .rangerCard p{margin:.42em 0;line-height:1.45}
+#paper .choosePatrol{display:block;width:100%;margin:.4em 0;padding:.56em;text-align:left;white-space:pre-line;line-height:1.42;background:#204e42;color:#fff8e8;border:1px solid #71a78c}
+#paper .choosePatrol+.choosePatrol{background:#303e65;border-color:#8b9ec9}
+#paper .choosePatrol:disabled{opacity:.6}
+#paper .choosePatrol:is(:hover,:focus-visible):enabled{background:#ffdd98;color:#0c302d}
+.islandCouncil .openRangers,.patrolStatus{background:#204e42;color:#c3f8b5;margin:.32em;padding:.5em}

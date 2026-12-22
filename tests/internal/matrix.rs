@@ -7,6 +7,22 @@ fn choose(g: &mut Game, policy: u32, seed: u32, day: u32) -> u32 {
     let dice = hash(seed ^ day.wrapping_mul(1039));
     let r = json!(data(g).requests);
     let mut commands = 0;
+    let reports=json!(data(g).rangers);
+    let notice=&reports["open"];
+    if let Some(id)=notice["id"].as_u64(){
+        let i=notice["topic"].as_u64().unwrap() as usize;
+        let k=notice["home"].as_u64().unwrap() as usize;
+        let [_,kind,_,item,qty,_,fee,..]=data(g).ranger_terms()[i];
+        let v=g.voyage.as_ref().unwrap();
+        let n=item as usize;
+        let choice=if policy==1{(dice.rotate_left(9)%3) as usize}
+            else if (kind>=5||notice["reading"].as_u64().unwrap()<60)
+                &&v.ports[k].stock[n]>=[24,8,8,6][n]+qty {0}
+            else if v.ledger.gold>=18+fee{1}else{2};
+        if choice<2{
+            commands+=u32::from(order(g,Order::Tend{tick,serial:id as u32,choice}));
+        }
+    }
     let school=json!(data(g).schoolhouse);
     let offer=&school["open"];
     if let Some(serial)=offer["serial"].as_u64(){
@@ -435,6 +451,8 @@ fn policy_matrix() {
                 "posted":r["serial"],"completed":completed,"awards":v.achievements(),"maxSave":largest,
                 "stepLoopUs":durations.iter().sum::<u64>(),"dayP95Us":durations[(days as usize*95+99)/100-1],"fingerprint":format!("{checksum:016x}")});
             summary["schoolhouse"]=json!(s.schoolhouse);
+            summary["rangers"]=json!(s.rangers);
+            summary["rangers"].as_object_mut().unwrap().remove("recent");
             println!("MATRIX {summary}");
             if days >= 1200 {
                 assert!(s.memorial.count >= 3200 && s.citizens.len() < 3200);
@@ -1122,4 +1140,115 @@ fn pupil_first_wage_has_a_real_payer(){
         return
     }
     panic!("No smokehouse applicant");
+}
+
+#[test]
+fn ranger_paths(){
+ let long=std::env::var("SW_MATRIX").as_deref()==Ok("long");
+ let days=if long{180}else{15};
+ let mut cases=vec![json!(null);24];
+ for seed in [741,19,49283]{
+    let mut g=world(seed);
+    assert!(order(&mut g,Order::Expand{tick:0,active:true}));
+    for day in 1..=days{
+       for _ in 0..DAY{g.step()}
+       g.speed=0;
+       let s=data(&g);
+       let b=json!(s.rangers);
+       let o=&b["open"];
+       if o["day"]!=day{continue}
+       let topic=o["topic"].as_u64().unwrap() as usize;
+       if !cases[topic].is_null(){continue}
+       let serial=o["id"].as_u64().unwrap() as u32;
+       let k=o["home"].as_u64().unwrap() as usize;
+       let rule=s.ranger_terms()[topic];
+       let [season,kind,_,item,qty,gain,fee,resource,days,mode]=rule;
+       let n=item as usize;
+       let v=g.voyage.as_ref().unwrap();
+       let areas=&v.living.as_ref().unwrap().habitats;
+       let p=&v.ports[k];
+       let floor=[18,5,5,4][n];
+       if p.stock[n]<floor+qty||v.ledger.gold<fee{continue}
+       let tick=g.tick;
+       assert_eq!(season,crate::climate::at(tick).index as u32);
+       let cmd=|choice|Order::Tend{tick,serial,choice};
+       let mut bad=g.clone();
+       assert!(!order(&mut bad,cmd(2)));
+       assert!(!order(&mut bad,Order::Tend{tick:tick-1,serial,choice:1}));
+       assert!(!order(&mut bad,Order::Tend{tick,serial:serial+1,choice:0}));
+       for mode in [0,1]{
+          let mut denied=g.clone();
+          assert!(order(&mut denied,Order::Govern{tick,mode}));
+          assert!(!order(&mut denied,cmd(0)));
+       }
+       let w=bad.voyage.as_mut().unwrap();
+       w.ledger.gold=fee-1;
+       w.ports[k].stock[n]=floor+qty-1;
+       let before=json!(bad.voyage);
+       assert!(!order(&mut bad,cmd(0)));
+       assert!(!order(&mut bad,cmd(1)));
+       assert_eq!(before,json!(bad.voyage));
+       let mut paths=vec![];
+       for choice in 0..2{
+           let mut branch=reload(&g);
+           assert!(order(&mut branch,cmd(choice)));
+           assert!(!order(&mut branch,cmd(0)));
+           assert!(!order(&mut branch,cmd(1)));
+           branch=reload(&branch);
+           let w=branch.voyage.as_ref().unwrap();
+           let c=&w.living.as_ref().unwrap().habitats;
+           let paid=if choice==1{fee}else{0};
+           let used=if choice==0{qty}else{0};
+           assert_eq!(w.ports[k].cash,p.cash+paid);
+           assert_eq!(w.ledger.gold+paid,v.ledger.gold);
+           assert_eq!(w.ports[k].stock[n]+used,p.stock[n]);
+           assert_eq!(w.ports[k].spent[n],p.spent[n]+u64::from(used));
+           let book=json!(data(&branch).rangers);
+           assert!(book["open"].is_null());
+           let x=&book["recent"][0];
+           assert_eq!(x["report"],*o);
+           assert_eq!(x["choice"],choice);
+           if choice==0{
+              let old=areas[k].reading(kind);
+              if let Some(j)=o["dest"].as_u64().map(|v|v as usize){
+                 assert_eq!(u32::from(c[k].reading(kind))+gain,u32::from(old));
+                 assert_eq!(u32::from(c[j].reading(kind)),u32::from(areas[j].reading(kind))+gain);
+              }else{
+                 assert!(c[k].reading(kind)>old);
+                 assert_eq!(c[k].reading(kind),(old+gain as u8).min(100));
+              }
+           }else{
+              let end=tick+u64::from(days)*DAY;
+              assert_eq!(json!(c[k])["care"][resource as usize],json!([mode,end]));
+              if paths.len()==1&&day==3&&seed==741{
+                  let mut fake=json!(branch);
+                  fake["voyage"]["living"]["habitats"][k]["care"]=json!(null);
+                  assert!(storage::decode(&serde_json::to_vec(&fake).unwrap()).is_err());
+                  let mut next=world(77);
+                  let mut fresh=Voyage::new("return".into(),true,1);
+                  fresh.callings=Some([0,1,2].map(Calling::new));
+                  fresh.harbors=Some(Default::default());
+                  fresh.living_legacy(w,&next);
+                  next.voyage=Some(fresh);
+                  next=reload(&next);
+                  assert_eq!(json!(data(&next).rangers),book);
+                  for _ in 0..5{
+                      for _ in 0..DAY{next.step()}
+                      next=reload(&next);
+                      assert!(json!(next.voyage.as_ref().unwrap().living.as_ref().unwrap().habitats[k])["care"].is_null());
+                  }
+              }
+              for _ in tick..end{branch.step()}
+              let after=reload(&branch);
+              assert!(!after.voyage.as_ref().unwrap().living.as_ref().unwrap().habitats[k].tended(resource,end));
+           }
+           paths.push(x.clone());
+       }
+       cases[topic]=json!({"seed":seed,"rule":rule,"paths":paths});
+    }
+    let book=json!(data(&reload(&g)).rangers);
+    println!("RANGERS {}",json!({"seed":seed,"days":days,"offered":book["offered"],"samples":cases}));
+ }
+ assert!(cases.iter().any(|x|!x.is_null()));
+ if long{assert!(cases.iter().all(|x|!x.is_null()),"{:?}",cases.iter().enumerate().filter(|(_,x)|x.is_null()).map(|(i,_)|i).collect::<Vec<_>>());}
 }

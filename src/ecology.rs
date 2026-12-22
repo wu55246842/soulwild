@@ -19,6 +19,8 @@ pub(crate) struct Habitat {
     spared: u32,
     deer: u8,
     otters: u8,
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    care:Option<[Option<(u32,u64)>;5]>,
 }
 #[derive(Clone, Copy, Debug, Serialize, Deserialize)]
 struct Disturbance {
@@ -38,6 +40,7 @@ impl Default for Habitat {
             spared: 0,
             deer: 7,
             otters: 5,
+            care:None,
         }
     }
 }
@@ -48,6 +51,24 @@ const IMPACT: [[u8; 5]; 4] = [
     [15, 8, 16, 8, 5],  // frost
 ];
 impl Habitat {
+    pub(super) fn reading(&self,kind:u32)->u8 {
+        match kind {5=>self.deer,6=>self.otters,_=>self.stock[kind as usize]}
+    }
+    pub(super) fn set_reading(&mut self,kind:u32,value:u8){
+        match kind {5=>self.deer=value,6=>self.otters=value,_=>self.stock[kind as usize]=value}
+    }
+    pub(super) fn tended(&self,n:u32,t:u64)->bool{
+        self.care.is_some_and(|a|a[n as usize].is_some_and(|(_,end)|end>t))
+    }
+    pub(super) fn care_for(&mut self,n:u32,mode:u32,days:u32,t:u64){
+        self.care.get_or_insert([None;5])[n as usize]=Some((mode,(t/DAY+u64::from(days))*DAY));
+    }
+    pub(super) fn matches_care(&self,expected:[Option<(u32,u64)>;5])->bool{
+        self.care.unwrap_or([None;5])==expected
+    }
+    pub(super) fn care_valid(&self,g:&Game)->bool{
+        self.care.map_or(true,|rows|g.schema>=44&&rows.iter().any(Option::is_some)&&rows.iter().enumerate().all(|(i,x)|x.map_or(true,|(mode,end)|mode<4&&(mode!=3||i==0||i==3)&&end%DAY==0&&end>g.tick&&end<=g.tick+4*DAY)))
+    }
     pub(super) fn valid(&self, t: u64) -> bool {
         self.stock.iter().all(|&n| n <= 100)
             && self.deer <= 16
@@ -101,7 +122,8 @@ impl Habitat {
         let safe = self.protected_until >= t;
         let mut loss = 0;
         for (n, &impact) in IMPACT[kind].iter().enumerate() {
-            let amount = self.stock[n].min(if safe { impact / 3 } else { impact });
+            let shield=self.care.is_some_and(|a|a[n].is_some_and(|(mode,end)|mode==2&&end>=t));
+            let amount = self.stock[n].min(if shield{0}else if safe { impact / 3 } else { impact });
             self.stock[n] -= amount;
             loss += amount;
         }
@@ -125,12 +147,14 @@ impl Habitat {
             3 + self.deer / 3,
         ];
         for (n, s) in self.stock.iter_mut().enumerate() {
+            let mode=self.care.and_then(|a|a[n]).filter(|x|x.1>=t).map(|x|x.0);
             let grazing = match n {
+                _ if mode==Some(3)=>0,
                 0 => self.deer / 4,
                 3 => self.otters / 3,
                 _ => 0,
             };
-            *s = (*s + growth[n] + boost).saturating_sub(grazing).min(100);
+            *s = (*s + growth[n] + boost + if mode==Some(0){8}else{0}).saturating_sub(grazing).min(100);
         }
         let adjust = |count: u8, target: u8| {
             if count < target {
@@ -159,8 +183,9 @@ impl Habitat {
         let h = &mut biomes[usize::from(s.island - 1)];
         let safe = h.protected_until > t;
         let pressure = [3, 4, 3, 4, 9][n];
+        let gentle=h.care.is_some_and(|a|a[n].is_some_and(|(m,end)|m==1&&end>t));
         let stock = &mut h.stock[n];
-        *stock = stock.saturating_sub(if safe { pressure / 2 } else { pressure });
+        *stock = stock.saturating_sub(if gentle {1} else if safe { pressure / 2 } else { pressure });
         h.takes[n] = h.takes[n].saturating_add(1);
         let delay = if *stock < 15 {
             180
@@ -190,6 +215,12 @@ impl Living {
         }
         // At most one affected island per dawn. Same save, same storm and same seed replay identically.
         if let Some((k,kind))=forecast(seed,t,storm){self.habitats[k].hit(kind,t);}
+        for h in &mut self.habitats{
+            if let Some(care)=h.care.as_mut(){
+                for a in care.iter_mut(){if a.is_some_and(|(_,end)|end<=t){*a=None}}
+                if care.iter().all(Option::is_none){h.care=None;}
+            }
+        }
     }
 }
 impl Voyage {
@@ -304,4 +335,39 @@ mod tests {
         bad["voyage"]["living"]["habitats"][0]["stock"][3] = 101.into();
         assert!(storage::decode(&serde_json::to_vec(&bad).unwrap()).is_err());
     }
+}
+
+#[cfg(test)]
+#[test]
+fn ranger_effects_have_separate_clocks(){
+    let mut h=Habitat::default();
+    h.stock=[30;5];
+    h.deer=12;
+    h.otters=9;
+    let mut normal=h.clone();
+    h.care_for(2,0,2,DAY-1);
+    h.care_for(0,3,2,DAY-1);
+    h.care_for(1,2,2,DAY-1);
+    h.care_for(3,3,2,DAY-1);
+    for t in [DAY,DAY*2]{
+        let before=h.clone();
+        normal.stock=h.stock;
+        normal.deer=h.deer;
+        normal.otters=h.otters;
+        h.grow(t);
+        normal.grow(t);
+        assert_eq!(h.stock[0],normal.stock[0]+before.deer/4);
+        assert_eq!(h.stock[3],normal.stock[3]+before.otters/3);
+        assert_eq!(h.stock[2],normal.stock[2]+8);
+        h.hit(1,t);
+        normal.hit(1,t);
+        assert_eq!(h.stock[1],normal.stock[1]+24);
+    }
+    let mut site=Site{id:0,island:1,pos:1,kind:"wolf".into(),name:"".into(),ready:10,level:0};
+    let mut areas:[Habitat;5]=Default::default();
+    areas[0].care_for(4,1,2,DAY-1);
+    Habitat::harvest(&mut areas,&mut site,DAY*2-1);
+    assert_eq!(areas[0].stock[4],59);
+    Habitat::harvest(&mut areas,&mut site,DAY*2);
+    assert_eq!(areas[0].stock[4],50);
 }

@@ -65,7 +65,7 @@ with tempfile.TemporaryDirectory(prefix="sw-fit-") as tmp:
             assert b["amount"]==2 and b["shifts"]==b["wages"]
             assert society(after)["era"]["quest"]["scouting"][k]==b["shifts"]+1
         assert not after["cloud"]["stats"]["calls"]
-    assert json.loads(save.read_bytes())["schema"]==43
+    assert json.loads(save.read_bytes())["schema"]==44
     with engine(exe,tmp,env) as call:
         call("Load",slot=1,backup=0)
         assert call()["voyage"]==after["voyage"]

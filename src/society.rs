@@ -14,6 +14,8 @@ mod waybills;
 mod envoys;
 #[path="pupils.rs"]
 mod pupils;
+#[path="rangers.rs"]
+mod rangers;
 #[path = "forum.rs"]
 mod forum;
 #[path = "hazards.rs"]
@@ -200,6 +202,8 @@ pub(super) struct Society {
     missions:envoys::Missions,
     #[serde(default,skip_serializing_if="pupils::Schoolhouse::empty")]
     schoolhouse:pupils::Schoolhouse,
+    #[serde(default,skip_serializing_if="rangers::Rangers::empty")]
+    rangers:rangers::Rangers,
     #[serde(default,skip_serializing_if="Vec::is_empty")]
     guild:Vec<trades::Shop>,
     #[serde(default,skip_serializing_if="Vec::is_empty")]
@@ -263,6 +267,7 @@ impl Society {
             questions:Default::default(),
             missions:Default::default(),
             schoolhouse:Default::default(),
+            rangers:Default::default(),
             guild:vec![],
             stores:vec![],
             incidents:Default::default(),
@@ -312,6 +317,7 @@ impl Society {
         self.history.clear();
         self.era.quest.party = None;
         self.incidents.clear_routes();
+        self.rangers.end_season();
         self.era.market = Default::default();
         for o in &mut self.offices {
             o.mandate = None;
@@ -422,6 +428,7 @@ impl Society {
         self.post_bills(seed,&v.ports,towns);
         self.envoys(seed,&v.ports);
         self.school_dawn(c,seed);
+        self.survey(habitats,seed,t);
     }
     pub(super) fn valid(&self, c: &Villages, g: &Game) -> bool {
         self.born >= c.born
@@ -448,6 +455,7 @@ impl Society {
             && self.memorial.valid(c.residents.len(),self.era.day,g.schema)
             && self.valid_people(c, g.tick)
             && self.valid_circle(c,g.schema)
+            && self.rangers.valid(self.era.day,g.tick,g.schema)
             && self.valid_schoolhouse(c,g.schema)
             && self.missions.valid(&self.era,g.schema)
             && self.questions.valid(self.era.day,self.memorial.count+c.residents.len() as u32,g.schema,&self.circle)
@@ -658,9 +666,8 @@ impl Voyage {
         if let Order::CharterSociety { tick } = order {
             return tick == t && self.start_society(g);
         }
-        let Some(c) = self.living.as_mut().and_then(|l| l.villages.as_mut()) else {
-            return false;
-        };
+        let Some(l)=self.living.as_mut()else{return false};
+        let Some(c)=l.villages.as_mut()else{return false};
         let Some(s) = c.society.as_mut() else {
             return false;
         };
@@ -681,6 +688,11 @@ impl Voyage {
                 let ok=s.guild_order(port,craft,revision,open,&mut self.ports[port]);
                 if ok {self.living.as_mut().unwrap().towns[port].quote(&mut self.ports[port]);}
                 ok
+            }
+            Order::Tend{tick,serial,choice} if tick==t && g.schema>=44 =>{
+                let Some(k)=s.tend(serial,choice,&mut l.habitats,&mut self.ports,&mut self.ledger,t)else{return false};
+                l.towns[k].quote(&mut self.ports[k]);
+                true
             }
             Order::Scholarship{tick,serial,choice} if tick==t && g.schema>=43 =>
                 s.scholarship(&c.residents,&mut self.ports,&mut self.ledger,serial,choice,tick),

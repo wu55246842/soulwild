@@ -493,6 +493,7 @@ pub enum Order {
     Reserve {tick:u64,port:usize,site:usize,revision:u32,mode:u8},
     Fit { tick:u64, port:usize, craft:usize, revision:u32, batches:u32 },
     Guild { tick:u64, port:usize, craft:usize, revision:u32, open:bool },
+    Tend {tick:u64,serial:u32,choice:usize},
     Scholarship {tick:u64,serial:u32,choice:usize},
     Negotiate {tick:u64,serial:u32,source:usize},
     Counsel {tick:u64,serial:u32,choice:usize},
@@ -689,7 +690,7 @@ impl Living {
     pub fn valid(&self, v: &Voyage, g: &Game) -> bool {
         let valid_pair = |i: usize, j: usize, k: usize| i < 3 && j < 3 && i != j && k < 5;
         if !self.journals_valid(g.tick)
-            || !self.habitats.iter().all(|h| h.valid(g.tick))
+            || !self.habitats.iter().all(|h| h.valid(g.tick)&&h.care_valid(g))
             || g.schema < 19
             || v.harbors.is_none()
             || v.callings.is_none()
