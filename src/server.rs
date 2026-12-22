@@ -625,6 +625,8 @@ enum Command {
     Load {
         slot: u8,
         backup: u8,
+        #[serde(default)]
+        pause: bool,
     },
     ResumePending {
         slot: u8,
@@ -995,16 +997,19 @@ async fn handle(
                         return Ok(bad());
                     }
                 }
-                Ok(Command::Load { slot, backup }) if slot <= 3 && backup <= 2 => {
+                Ok(Command::Load { slot, backup, pause }) if slot <= 3 && backup <= 2 => {
                     let p = storage::slot(&s.base, slot);
                     let path = if backup == 0 {
                         p
                     } else {
                         storage::backup(&p, backup)
                     };
-                    let Ok(g) = storage::read(&path) else {
+                    let Ok(mut g) = storage::read(&path) else {
                         return Ok(bad());
                     };
+                    if pause && g.voyage.is_some() {
+                        g.speed = 0;
+                    }
                     if !s.enter(slot, g) {
                         return Ok(bad());
                     }

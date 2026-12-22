@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; media-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>灵野 · 本地复核</title>
+<style>
+:root{color-scheme:dark;font:16px/1.6 "Microsoft YaHei UI",sans-serif;background:#0b2429;color:#f9f1de}
+*{box-sizing:border-box}body{margin:auto;padding:2.4vw;max-width:1380px}h1,h2,p{margin:0 0 .65rem}
+h1{font:700 clamp(1.6em,3vw,2.2em) Georgia,serif;color:#ffcf82}
+header,nav,.bar,footer{display:flex;gap:.75rem;flex-wrap:wrap;align-items:center}
+header{border-bottom:1px solid #497575;margin-bottom:1rem;justify-content:space-between}
+small,footer,p{color:#b9d8d3}b,h2{color:#ffdc9d}button,select,a{font:inherit;color:inherit;background:#173c43;border:1px solid #467775;border-radius:7px;padding:.42em .8em;cursor:pointer}
+button:hover,a:hover,select:hover{background:#215157}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #ffd07c}
+[aria-pressed=true]{color:#132a2c;background:#ffca77;border-color:#ffca77}
+main{margin:1.25rem 0}.stage{display:grid;gap:1.2rem;grid-template-columns:minmax(0,1fr) minmax(15rem,24%);align-items:start}
+video,img{width:100%;max-height:76vh;object-fit:contain;background:#061a1f;border-radius:8px;display:block}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.3rem}
+section,aside{background:#102e34;border:1px solid #315456;border-radius:12px;padding:1rem;min-width:0}
+section>.bar{margin-bottom:.85rem}aside>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.3rem;margin:.6rem 0}
+aside button{padding:.38em .1em}summary{cursor:pointer;color:#ffda9f}footer{border-top:1px solid #497575;padding-top:1rem;font-size:.88em}
+code{overflow-wrap:anywhere}#error{color:#ff9c84}img{cursor:zoom-in}dialog{padding:.5rem;max-width:98vw;background:#0b2429;border:0}dialog img{cursor:zoom-out;max-height:90vh}
+@media(max-width:860px){.stage,.cards{grid-template-columns:1fr}aside>div{grid-template-columns:repeat(8,minmax(0,1fr))}}
+@media(max-width:480px){aside>div{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+<header><h1>Soulwild　灵野</h1><b id="version"></b></header>
+<p>内部复核 · 含全部结局剧透。无头浏览器加速操作，静音，关键选择有延长停留。无法用于计算真人时长、判定帧率或确认声音效果。</p>
+<nav aria-label="复核内容"></nav>
+<p id="error" role="alert"></p>
+<main></main>
+<footer><span id="hold"></span><details><summary>对应文件指纹</summary><code id="identity"></code></details></footer>
+<dialog><img alt="原尺寸截图，点击关闭"></dialog>
+<script>
+"use strict";
+const data=__REVIEW__,main=document.querySelector("main"),nav=document.querySelector("nav"),dialog=document.querySelector("dialog");
+const el=(tag,text="")=>{const n=document.createElement(tag);n.textContent=text;return n};
+const button=(name,fn)=>{const b=el("button",name);b.onclick=fn;return b};
+const names=["守灯人","盟约港","再出发"],byId=id=>document.getElementById(id);
+const fail=()=>byId("error").textContent="媒体未载入，请保留整个文件夹，检查文件指纹后再打开。";
+function video(src){
+ const v=el("video");v.controls=true;v.preload="metadata";v.onerror=fail;v.src=src;return v
+}
+function image(src,alt){
+ const img=el("img");img.alt=alt;img.src=src;img.onerror=fail;
+ img.tabIndex=0;img.onclick=()=>{dialog.firstChild.src=src;dialog.showModal()};
+ img.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();img.click()}};
+ return img
+}
+dialog.onclick=()=>dialog.close();
+function story(i){
+ const r=data.routes[i],v=video(r.src),side=el("aside"),track=el("div"),left=el("section");
+ const current=el("p","启航准备");
+ left.append(v,current,el("small",r.lang+" · 1280×720 · "+r.font+" · "+r.frames+" 帧采样 · "+r.seconds+" 秒"));
+ side.append(el("h2",names[i]),el("small","点击幕号定位，可用播放器逐段查看。"),track);
+ r.marks.forEach((m,k)=>{
+   const b=button("E"+String(k+1).padStart(2,"0"),()=>{v.pause();v.currentTime=m.at;current.textContent=b.title});
+   b.title="E"+(k+1)+" · 选择 "+(m.choice+1)+" · 第 "+m.tick+" 步";
+   track.append(b)
+ });
+ v.ontimeupdate=()=>{
+   const index=r.marks.findLastIndex(m=>m.at<=v.currentTime+.015);
+   [...track.children].forEach((b,k)=>b.setAttribute("aria-pressed",String(k===index)));
+   current.textContent=v.currentTime>=r.end?"结局 · "+names[i]:index<0?"启航准备":track.children[index].title;
+ };
+ side.append(button("跳至结局",()=>{v.pause();v.currentTime=r.end}));
+ main.className="stage";main.append(left,side);
+}
+function compare(){
+ main.className="cards";
+ for(const [kind,title,details] of [["fish","谨慎 · 钓鱼","口粮增加 3"],["wolf","勇敢 · 驱赶荒原狼","金币增加 5，生命减少 13，声望增加 2"]]){
+   const box=el("section");
+   box.append(el("h2",title),el("p","种子 741 · 目标赚钱 · "+details),video(kind+".mp4"));main.append(box)
+ }
+}
+function screens(){
+ const pane=el("section"),bar=el("div"),view=el("div");
+ bar.className="bar";pane.append(bar,view);
+ function select(label,values){
+   const menu=el("select");menu.setAttribute("aria-label",label);
+   values.forEach(s=>menu.append(el("option",s)));menu.onchange=update;bar.append(menu);return menu
+ }
+ const lang=select("语言",["中文","English"]),size=select("窗口",["960×640","1280×800","1280×720","1920×1080"]),
+ font=select("字号",["100%","125%","150%"]),step=select("场景",["启航","救援","最终选择","结局","回顾"]);
+ function update(){
+   const row=data.shots[lang.selectedIndex*12+size.selectedIndex*3+font.selectedIndex];
+   view.replaceChildren(image(row[step.selectedIndex],step.value+" · "+lang.value+" · "+size.value+" · "+font.value))
+ }
+ update();main.append(pane);
+}
+function risks(){
+ const box=el("section");box.append(el("h2","仍需现场核实"));
+ for(const [id,note] of Object.entries(data.gaps))box.append(el("b",id),el("p",note));
+ main.append(box);
+}
+function tab(i){
+ [...nav.children].forEach((b,k)=>b.setAttribute("aria-pressed",String(i===k)));
+ main.replaceChildren();main.className="";byId("error").textContent="";
+ if(i<3)story(i);else [compare,screens,risks][i-3]();
+}
+byId("version").textContent=data.version+"　内部试玩 · 未放行";
+byId("identity").textContent="ZIP "+data.archive+" · Engine "+data.engine;
+byId("hold").textContent="待处理 "+data.open.join("、")+"。本页只显示本机自动检查记录。";
+[...names,"性格对照","画面检查","验收缺口"].forEach((n,i)=>nav.append(button(n,()=>tab(i))));
+tab(0);
+</script>
+</html>

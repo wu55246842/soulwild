@@ -10,6 +10,20 @@ async function main(){
   page.setDefaultTimeout(9000);
   page.on("pageerror",e=>errors.push(e.message));
   const loc=s=>page.locator(s);
+  // Only the temporary game page. Never capture the desktop or user profiles.
+  const film=process.argv[7],timeline=[];
+  let running=false,chain=Promise.resolve(),pump;
+  const frame=label=>{
+    if(!film)return;
+    chain=chain.then(async()=>{
+      if(!running&&!label)return;
+      const index=timeline.length;
+      const tick=await page.evaluate(()=>game?.tick??0);
+      await page.screenshot({path:film+"/"+String(index).padStart(5,"0")+".jpg",type:"jpeg",quality:88,timeout:9000});
+      timeline.push({label,index,tick,ms:Date.now()});
+    });
+    return chain;
+  };
   const check=async label=>{
     const [text,overflow,clipped]=await loc("#journal").evaluate(el=>[
       el.innerText,el.scrollWidth-el.clientWidth,
@@ -33,6 +47,16 @@ async function main(){
     assert.ok(Number.isInteger(format));
     assert.ok((await loc("#paper").innerText()).includes((lang==="zh"?"格式 ":"format ")+format));
     await check("menu");
+    if(film){
+      running=true;
+      await frame("menu");
+      pump=(async()=>{
+        while(running){
+          await new Promise(done=>setTimeout(done,140));
+          if(running)await frame("");
+        }
+      })().catch(err=>{errors.push(err.message);running=false});
+    }
     await loc(".titlePlay").last().click();
     await loc(".startPlan").nth(n%2?3:1).click();
     await loc("#crew-seed").fill(["741","0","49283","4294967295"][n]);
@@ -40,6 +64,7 @@ async function main(){
     await check("embark");
     const capture=async code=>{const name=scenario+"-"+code+".png";await page.screenshot({path:"target/screen-"+name});shots.push(name)};
     await capture("start");
+    await frame("embark");
     await loc(".departure .primary").click();
     let prior="",steps=0;
     const decisions=[];
@@ -82,6 +107,7 @@ async function main(){
       }
       if(kind==="rescue"&&e===9&&key.includes("Signal"))await capture("rescue");
       await check(key);
+      await frame(key);
       if(kind==="end")break;
       const choices=loc("#paper>.choice");
       if(kind==="watch")await loc(".watchAccept").nth(n%3).click();
@@ -101,14 +127,26 @@ async function main(){
     }
     assert.equal(decisions.length,24);
     assert.deepEqual(await page.evaluate(()=>game.voyage.history.map(x=>x.choice)),decisions);
-    assert.equal(shots.length,4);
+    await loc(".guideTab").click();
+    await loc(".briefOpen").click();
+    await loc(".briefBody").waitFor();
+    await check("recap");
+    assert.equal(await loc(".briefTrack").count(),3);
+    assert.match(await loc(".briefLast").innerText(),/E24/);
+    await capture("recap");
+    await frame("recap");
+    running=false;
+    await pump;
+    await loc(".briefLetter").click();
+    await loc(".endingProgress").first().waitFor();
+    assert.equal(shots.length,5);
     assert.equal(await page.evaluate(()=>game.voyage.event),25);
     assert.deepEqual(errors,[]);
-    console.log(JSON.stringify({lang,width,height,font:Number(font),route:n,steps,decisions,format,shots,edge:browser.version()}));
+    console.log(JSON.stringify({lang,width,height,font:Number(font),route:n,steps,decisions,format,shots,timeline,edge:browser.version()}));
   }catch(e){
     console.error(await page.evaluate(()=>[game?.tick,game?.speed,game?.voyage?.event,document.getElementById("journal").open,document.getElementById("paper").innerText.slice(-320)]));
     await page.screenshot({path:"target/sail-error.png"});
     throw e;
-  }finally{await browser.close()}
+  }finally{running=false;await pump;await browser.close()}
 }
 main().catch(e=>{console.error(e);process.exitCode=1});

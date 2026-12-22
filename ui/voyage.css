@@ -1546,3 +1546,23 @@ body.contrast .pilotArea,body.contrast .pilotTides span {border:2px solid #fff}
 #paper .displayActions {margin-bottom:10px}
 #paper .displayActions button {white-space:normal;font-size:var(--reading,16px)}
 #paper .displayActions small {flex-basis:100%;overflow-wrap:anywhere}
+
+.briefBody,.briefNext,.briefLast,.briefName{display:grid;min-width:0;gap:.5em;overflow-wrap:anywhere}
+.briefBody{gap:.85em}
+.briefNext,.briefLast{padding:.8em 1em;border:1px solid #497571;border-left:4px solid #72d2bb;background:#163d40;border-radius:8px}
+.briefNext strong{color:#ffe3a5;font-size:1.15em}
+.briefHead{display:flex;justify-content:space-between;gap:.55em;flex-wrap:wrap}
+.briefLast{background:#27383a;border-color:#70664a;border-left-color:#f4be70}
+.briefLast button{justify-self:start}
+.briefCrew{display:grid;gap:.65em;grid-template-columns:repeat(auto-fit,minmax(min(13em,100%),1fr))}
+#paper .briefTrack{display:flex;min-width:0;text-align:left;align-items:center;gap:.5em;white-space:normal;height:auto;padding:.65em}
+.briefTrack canvas{flex:0 0 48px;image-rendering:pixelated}
+.briefName{gap:.25em}
+.briefName b{color:#f7da94}
+.briefBody .actions{flex-wrap:wrap}
+#paper .briefBody button{white-space:normal;height:auto;max-width:100%;overflow-wrap:anywhere}
+
+.briefBody{font-size:var(--reading,14px);line-height:1.45}
+.briefBody .briefHead small,.briefBody .briefLast small{margin:0}
+.briefBody .briefTrack{color:#f1e9d1}
+body.contrast .briefNext,body.contrast .briefLast{color:#fff;background:#092427}

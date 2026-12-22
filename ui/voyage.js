@@ -1158,11 +1158,12 @@ function draw() {
     if(v.living?.villages)$("tabs").append(btn(L("群岛","Council"),()=>showDeck(10),tab===10?"on":"councilTab"));
   }
   if(v){
-    $("tabs").append(btn(L("指南 · ","Guide · ")+keyFor("g"),()=>showDeck(11),tab===11||tab===13||tab===14||tab===15||tab===16||tab===17?"on":"guideTab"));
+    $("tabs").append(btn(L("指南 · ","Guide · ")+keyFor("g"),()=>showDeck(11),tab===11||tab===13||tab===14||tab===15||tab===16||tab===17||tab===18?"on":"guideTab"));
     if(game.outer&&v.frontier){
       $("tabs").append(btn(L("外岛 · ","Isles · ")+keyFor("o")+(v.frontier.trip?.phase==="ashore"?" ✦":""),()=>openOuter(),tab===12?"on":"outerTab"));
       if(tab===12)return outerBook(v);
     }
+    if(tab===18)return returnBrief(v);
     if(tab===17)return mentorPage(v);
     if(tab===16)return lifeboatPage(v);
     if(tab===15){
@@ -1775,11 +1776,12 @@ async function loadSave(slot, backup, offer, skipped) {
     )
   )
     return;
-  if (await command(offer ? { action: "ResumePending", slot, generation: offer.generation, token: offer.token } : { action: "Load", slot, backup })) {
+  if (await command(offer ? { action: "ResumePending", slot, generation: offer.generation, token: offer.token } : { action: "Load", slot, backup, pause:true })) {
     selected = 0;
     setFollow(true);
     if(game.grotto?.active)showDeck(7);
-    else if (game.voyage?.waiting || surveyWaiting()) showDeck(0);
+    else if (surveyWaiting()||game.tactics?.board) showDeck(0);
+    else if(game.voyage)showDeck(18);
     else closeDeck();
   }
 }
@@ -6473,6 +6475,7 @@ function journalUpdate() {
       tab===8 && [Math.floor(game.tick/15),game.generation,game.speed,v.event],
       tab===9 && [Math.floor(game.tick/60),game.generation,game.speed],
       tab===12 && [game.tick,game.generation,game.speed,v.frontier?.revision],
+      tab===18 && [game.generation,game.speed,Math.floor(game.tick/10)],
       tab===17 && [game.generation,game.speed,mentor.task?.receipt?.tick,mentor.task?.settled?.tick,mentor.task?.interrupted,game.cloud?.active],
       tab===16 && [game.generation,game.speed,game.villageInfo?.lifeboat?.revision],
       tab===15 && [game.generation,game.speed,game.villageInfo?.pilotage?.revision],
@@ -10148,11 +10151,76 @@ function milestonePanel(v,s,specs,earned){
   }
   return {list,target};
 }
-function voyageGuide(v){
+// Only loaded state. Never advance or settle the world to reconstruct a visit.
+function returnBrief(v){
+  $("caption").textContent=L("航程回顾","Voyage recap");
+  const record=v.history.at(-1),e=v.event;
+  const crew=div("briefCrew");
+  game.agents.forEach((a,i)=>{
+    const face=node("canvas","");
+    face.width=48;face.height=44;
+    const pose=activityPose(i);
+    traveler(face.getContext("2d"),22,38,i,2,pose,0,0,false);
+    const row=btn("",()=>{selected=i;closeDeck();closePort();setFollow(true);show()},"briefTrack");
+    row.append(face,div("briefName",node("b",travelerName(i)+" ↗"),node("small",activityTitle(pose)),node("small",tr(a.mind.aim))));
+    row.title=L("跟随旅人","Follow traveler");
+    crew.append(row);
+  });
+  const snapshot=div("briefBody");
+  const pause=!game.speed?L("时间已暂停","Paused"):L("世界运行中 ×","Running ×")+game.speed;
+  const status=div("briefHead",node("b","D"+(1+Math.floor(game.tick/360))+"   ·   #"+game.tick+"   /   "+pause),
+    node("small",v.auto?L("旅人自行决定","Automatic choices"):L("等待你来决定","Guided choices")));
+  const special=game.post?.active||game.watch||game.rescue||game.field||game.tactics;
+  const due=()=>{
+    if(e===25)return L("故事已结束，五港的生活还在继续。","The story has ended. Life in the ports continues.");
+    if(e===7&&!v.waiting&&game.agents.slice(1).some(a=>a.path.length))
+      return L("两位旅人正在赶往码头。抵达后才能派船。","The crew is heading to the docks. Wait for their arrival to assign a boat.");
+    if(special)return L("有一项行动正在进行。查看来信中的任务和剩余时间。","An assignment is in progress. Open the letter for details and timing.");
+    if(v.waiting&&!v.auto)return L("来信需要答复，作出选择后才会继续。","Reply to the letter to continue.");
+    if(e===8&&!v.waiting&&v.fleet&&!v.fleet.on_time)
+      return L("风暴抵达还剩 ","Storm arrives in ")+Math.max(0,v.opened+90-game.tick)+L(" 步"," steps");
+    return (v.waiting?L("自动决定还剩 ","Automatic choice in "):L("下一封信最早还需 ","Next letter in at least "))+Math.max(0,(v.waiting?v.opened+20:v.due)-game.tick)+L(" 步"," steps");
+  };
+  const main=btn(e===25?L("查看结局","View ending"):L("查看来信","Open letter"),()=>showDeck(0),"briefLetter primary");
+  const actions=div("actions",main,btn(L("当前要事","Priorities"),()=>showDeck(11),"briefGoals"));
+  if(!(surveyWaiting()||v.waiting)||v.auto){
+    if(!game.speed)actions.append(btn(L("以正常速度继续","Resume at 1×"),async()=>{
+      if(going||tab!==18||game.voyage?.id!==v.id)return;
+      going=true;
+      try{
+        const epoch=game.playSession;
+        if(await command({action:"Speed",value:1})&&tab===18&&epoch===game.playSession){
+          if(!game.voyage.auto&&(surveyWaiting()||game.voyage.waiting))showDeck(0);
+          else closeDeck();
+        }
+      }finally{going=false}
+    },"briefResume"));
+    else actions.append(btn(L("暂停阅读","Pause to read"),()=>command({action:"Speed",value:0}),"briefPause"));
+  }
+  let going=false;
+  const next=div("briefNext",status,node("strong",code(e)+"  ·  "+(e===25?endings[v.ending][+en]:story(e)[0])),
+    node("span",due()),actions);
+  snapshot.append(next);
+  if(record){
+    const line=story(record.event);
+    const recent=div("briefLast",node("small",L("最近一次主线决定  ·  ","Last story decision  ·  ")+code(record.event)+"  "+line[0]+"   #"+record.tick),
+      node("b",line[2+record.choice]));
+    const spent=cargo(record.cost);
+    if(spent)recent.append(node("span",L("实际支出  ","Spent  ")+spent));
+    if(record.witnesses.length)recent.append(node("small",L("在场  ","Witnessed by  ")+record.witnesses.map(n=>travelerName(n-1)).join(" / ")));
+    if(v.fleet)recent.append(node("span",L("风暴航次  ","Storm crossing  ")+verdict(v)));
+    recent.append(btn(L("查看年表","Chronicle"),()=>showDeck(3),"briefHistory"));
+    snapshot.append(recent);
+  }else snapshot.append(node("small",L("还没作出第一个主线决定。","Your first story decision is still ahead.")));
+  snapshot.append(node("small",L("共用物资  ","Shared stores  ")+provision(v)),crew);
   const s=v.living?.villages?.society;
+  const rows=priorityRows(v,s);
+  if(rows.length)snapshot.append(node("strong",L("接下来可以做什么","What to do next")),...rows.slice(0,3));
+  page.replaceChildren(snapshot);
+}
+function priorityRows(v,s){
   const q=s?.era.quest, raid=q?.party, calls=[];
   const war=s?.era.relations.find(r=>r.war);
-  const earned=new Set(game.achievements||[]);
   const focus=(k,kind)=>{
     const site=game.sites.find(a=>a.island===k+1&&a.kind===kind);
     if(!site)return;
@@ -10212,6 +10280,12 @@ function voyageGuide(v){
     if(s)add(L("五港暂无紧急消息","No urgent alerts"),L("查看最近的选举、家庭和远征记录。","Catch up on elections, families and raids."),L("看年表","Chronicle"),()=>openCouncil(v,4));
     else add(L("继续航行","Continue sailing"),L("打开日志，查看旅人和当前目标。","Open your journal to review your crew and objective."),L("日志","Journal"),()=>showDeck(0));
   }
+  return calls;
+}
+function voyageGuide(v){
+  const s=v.living?.villages?.society;
+  const q=s?.era.quest,calls=priorityRows(v,s);
+  const earned=new Set(game.achievements||[]);
   const districts=v.living?.villages?.districts;
   const sites=v.frontier?.known?.slice(0,3);
   const work=s?.requests;
@@ -10260,6 +10334,7 @@ function voyageGuide(v){
   const goals=milestonePanel(v,s,specs,earned);
   page.replaceChildren(div("islandCouncil",
     ...(goals.target?[goals.target]:[]),
+    ...(!game.grotto?.active?[btn(L("航程回顾","Voyage recap")+" ↗",()=>showDeck(18),"briefOpen")]:[]),
     ...(v.living&&!v.auto&&(v.event<=6||mentor.task)?[mentorCard(v)]:[]),
     btn(L("物品图鉴","Field guide")+" ↗",()=>openStock(v),"stockLink"),
     ...(game.villageInfo?.pilotage?.charts.length?[pilotLink(v)]:[]),
