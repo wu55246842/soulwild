@@ -976,3 +976,6 @@ body[data-font="1"] #almanac,body[data-font="2"] #almanac { font-size:var(--read
 .caveSite :is(.eliteRule,.eliteAlert) {display:grid;gap:5px;border-left:3px solid #ffd28d;padding:7px 12px;background:#342d3d}
 .caveSite .eliteAlert {border-color:#ff906d;background:#49293a;color:#ffe6ba}
 .caveSite .bellToggle {border-color:#edbc78;color:#ffe0a6;background:#372c40}
+
+.caveAdvice {display:grid;gap:5px;color:#b4f4dc;line-height:1.45}
+.caveAdvice .askTactics {background:transparent;border:1px dashed #87c4b2;color:inherit}

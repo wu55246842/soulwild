@@ -5205,6 +5205,29 @@ function eliteRule(site){
     L("失谐 · 冲击至少为 3 且实际受伤时，蓄力清空。","Dissonance · taking damage from impact 3 or higher clears charge."),
     L("震潮 · 每第 3 个战斗回合冲击 +2，已计入预告。","Quake · every third combat turn adds 2 to the displayed impact.")][site];
 }
+function moveName(b,team,id){
+  if(id===9)return L("献珠回潮","Offer pearls");
+  if(id===8)return gearArt(b.tool,b.rare)[0];
+  if(id===7)return L("同心合击","Twin strike");
+  if(id===5||id===6)return travelerName(team[id-5])+" · "+diveSkill(b.roles[id-5])[0];
+  if(b.exposed&&id===2)return L("破绽直击","Exploit opening");
+  return [L("高路","Ridge"),L("潜入潮池","Dive"),L("直击","Strike"),L("格挡","Brace"),L("破甲","Shatter")][id];
+}
+function showAdvice(c,b,camp){
+  if(c.advice==null)return;
+  const note=div("caveAdvice");
+  const hint=btn(L("听取战术建议","Ask for tactics"),()=>{
+    const choice=c.moves.find(m=>m.id===c.advice);
+    const result=choice.end==="lost"?L("此招仍会败退，考虑撤回。","This still loses. Consider withdrawing."):
+      choice.end==="won"?L("这一击能取胜。","This move wins."):
+      L("推演最多三回合，未计算战后收益。","Looks ahead up to three turns. Ignores the reward split.");
+    note.replaceChildren(node("b",moveName(b,c.runs.at(-1).team,c.advice)),
+      node("small",result+" "+L("剩余耐力 ","Stamina left ")+choice.life+L(" · 守卫 "," · Guardian ")+choice.foe+
+      L(" · 蓄力 "," · Charge ")+choice.charge+L(" · 潮珠 "," · Pearls ")+choice.pearls));
+  },"askTactics");
+  note.append(hint);
+  camp.append(note);
+}
 function caveTurn(v,c,camp){
   const b=c.board;
   camp.append(caveArt(b,c.runs.at(-1).team));
@@ -5251,9 +5274,10 @@ function caveTurn(v,c,camp){
     const [skill,desc]=diveSkill(k);
     camp.append(node("small",travelerName(c.runs.at(-1).team[i])+" · "+skill+" · "+(b.used[i]?L("已用","Spent"):desc)));
   });
+  showAdvice(c,b,camp);
   const actions=div("caveActions");
   for(const m of c.moves){
-    const label=m.id===9?L("献珠回潮","Offer pearls"):m.id===8?gearArt(b.tool,b.rare)[0]:m.id===7?L("同心合击","Twin strike"):b.exposed&&m.id===2?L("破绽直击","Exploit opening"):m.id>=5?travelerName(c.runs.at(-1).team[m.id-5])+" · "+diveSkill(b.roles[m.id-5])[0]:[L("高路","Ridge"),L("潜入潮池","Dive"),L("直击","Strike"),L("格挡","Brace"),L("破甲","Shatter")][m.id];
+    const label=moveName(b,c.runs.at(-1).team,m.id);
     const effect=b.depth<3?L(" · 潮珠 "," · Pearls ")+m.pearls:L(" · 守卫 "," · Guardian ")+m.foe+L(" · 蓄力 "," · Charge ")+m.charge+
       (m.pearls!==b.pearls?L(" · 潮珠 "," · Pearls ")+m.pearls:"");
     const action=caveAction(v,label+L(" · 耐力 "," · Stamina ")+m.life+effect+(m.end==="lost"?L(" · 败退"," · Defeat"):""),

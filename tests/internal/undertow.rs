@@ -175,3 +175,21 @@ fn gear_actions_do_not_spend_passive_charges() {
         }
     }
 }
+
+#[test]
+fn three_turn_advice_is_legal_repeatable_and_optional() {
+    assert_eq!(Board::new(741, 0, 1, [1, 2]).advice(), None);
+    for site in 0..3 {
+        for seed in 0..8 {
+            let mut b = arena(seed, site, [1, 4]);
+            while b.end().is_none() {
+                let before = b.clone();
+                let choice = b.advice().unwrap();
+                assert_eq!(Some(choice), b.advice());
+                assert_eq!(before, b);
+                assert!(b.advance(choice));
+            }
+            assert_eq!(b.advice(), None);
+        }
+    }
+}

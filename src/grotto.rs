@@ -12,6 +12,8 @@ mod tide;
 use tide::Board;
 #[path = "forge.rs"]
 mod forge;
+#[path = "tactician.rs"]
+mod tactician;
 use forge::{Craft, Tool};
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -413,8 +415,12 @@ impl Voyage {
             .collect();
         let board = self.dives.last().and_then(|d| self.replay(g, d));
         let moves = board.as_ref().map(Board::options);
+        let advice = board
+            .as_ref()
+            .filter(|_| self.diving())
+            .and_then(Board::advice);
         Some(
-            json!({"sites":sites,"crew":crew,"active":self.diving(),"runs":self.dives,"board":board,"link":board.as_ref().map(Board::link),"moves":moves,"claims":claims,"cores":self.forge_info(g)}),
+            json!({"sites":sites,"crew":crew,"active":self.diving(),"runs":self.dives,"board":board,"advice":advice,"link":board.as_ref().map(Board::link),"moves":moves,"claims":claims,"cores":self.forge_info(g)}),
         )
     }
 }
