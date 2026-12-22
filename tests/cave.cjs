@@ -26,7 +26,41 @@ module.exports=async function cave({lang,branch,els,run,commands,errors,ctx}){
   await els.book.click();
   await els.tabs.children[6].click();
   read();
-  if(branch==="start"){
+  if(branch==="forge"){
+    assert.equal(matches("forgeTool").length,3);
+    for(const name of lang==="zh"?["护甲","救援索","探灯"]:["Armor","Rope","Lamp"]){
+      assert.ok(content().includes(name));
+    }
+    const picker=matches("forgeOwner")[0].children[0];
+    picker.value="1";
+    picker.onchange();
+    const button=matches("forgeTool").find(b=>b.dataset.tool==="line");
+    assert.ok(button&&!button.disabled);
+    ctx.confirm=()=>false;
+    await button.click();
+    assert.deepEqual(commands,[]);
+    ctx.confirm=()=>true;
+    await play(button);
+    assert.equal(matches("forgeTool").length,0);
+    assert.match(content(),lang==="zh"?/浮鲸索/:/Whale line/);
+    await els.tabs.children[2].click();
+    assert.match(content(),lang==="zh"?/潮窟装备/:/Cave gear/);
+  }else if(branch==="equip"){
+    assert.equal(matches("equipTool").length,1);
+    await play(matches("equipTool")[0]);
+    await play(matches("unequipTool")[0]);
+    await play(matches("equipTool")[0]);
+    assert.match(content(),/0\/2/);
+    await move(1);
+    assert.match(content(),/1\/2/);
+    assert.equal(matches("equipTool").length,0);
+    assert.match(content(),lang==="zh"?/已生效/:/Applied/);
+  }else if(branch==="ridge"){
+    await move(0);
+    await move(0);
+    assert.match(content(),lang==="zh"?/本次已无法强化/:/Too few forks left/);
+    assert.doesNotMatch(content(),/潜入潮池两次可强化|Dive twice to upgrade/);
+  }else if(branch==="start"){
     assert.equal(matches("caveLocate").length,1);
     await play(matches("caveEnter")[0]);
     for(const m of [1,0,0])await move(m);

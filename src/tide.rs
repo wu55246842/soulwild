@@ -2,6 +2,9 @@
 use super::*;
 #[derive(Clone, Debug, Serialize, PartialEq, Eq)]
 pub(super) struct Board {
+    pub tool: Option<Tool>,
+    pub rare: bool,
+    pub triggered: bool,
     pub foe: u8,
     pub max_foe: u8,
     pub charge: u8,
@@ -30,6 +33,9 @@ impl Board {
             12 - level as usize
         };
         let mut b = Self {
+            tool: None,
+            rare: false,
+            triggered: false,
             foe: max_foe,
             max_foe,
             charge: 0,
@@ -117,7 +123,12 @@ impl Board {
         };
         self.foe = self.foe.saturating_sub(strike);
         if self.foe > 0 {
-            self.life = self.life.saturating_sub(self.threat.saturating_sub(guard));
+            let mut hit = self.threat.saturating_sub(guard);
+            if hit > 0 && self.tool == Some(Tool::Plate) && !self.triggered {
+                hit = hit.saturating_sub(2 + u8::from(self.rare));
+                self.triggered = true;
+            }
+            self.life = self.life.saturating_sub(hit);
         }
         self.turns_left -= 1;
         self.turn += 1;
@@ -134,7 +145,12 @@ impl Board {
         match m {
             0 => self.life = (self.life + 1).min(10),
             1 => {
-                self.life = self.life.saturating_sub(self.tide);
+                let mut loss = self.tide;
+                if self.tool == Some(Tool::Line) && !self.triggered {
+                    loss = loss.saturating_sub(2 + u8::from(self.rare));
+                    self.triggered = true;
+                }
+                self.life = self.life.saturating_sub(loss);
                 self.pearls += 2;
             }
             _ => return false,

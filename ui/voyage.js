@@ -889,6 +889,8 @@ function draw() {
   page.replaceChildren();
   if (tab === 4) {
     banner(0);
+    page.append(node("small",L("旅程读档会写入格式 17，旧版无法读取。请先退出并备份存档目录，或在空槽开始。",
+      "Loading a voyage upgrades it to format 17. Older builds cannot open it. Exit and back up your saves first, or use an empty slot.")));
     page.append(
       node("h3", L("风栖群岛", "Windrest Isles")),
       node(
@@ -5004,9 +5006,15 @@ function caveAction(v,label,order,cls="caveAct"){
   const b=btn(label,async()=>{
     if(b.disabled)return;
     b.disabled=true;
+    if(order.kind==="forge"){
+      const q=order.offer;
+      if(!confirm(L("消耗一枚潮核和 ","Spend one core and ")+cargo(q.cost)+L("，为 "," to forge for ")+travelerName(q.owner)+" · "+toolName(q.tool)+L("？锻成后不能改选。","? This choice is permanent."))){
+        b.disabled=false;return;
+      }
+    }
     if(order.kind==="leave"&&!confirm(L("撤回将放弃本次潮珠，口粮不退。确定撤回？","Withdraw and forfeit this run’s pearls and ration?"))){b.disabled=false;return;}
     if(!await command({action:"Dive",instance:v.id,generation,order})){await poll();draw();return;}
-    else if(order.kind==="claim"||game.grotto.runs.at(-1)?.outcome==="won")chime();
+    else if(order.kind==="claim"||order.kind==="forge"||game.grotto.runs.at(-1)?.outcome==="won")chime();
     else if(order.kind==="move")tone(order.choice===4?196:330,.13);
     if(game.voyage?.id===v.id)await showDeck(7);
   },cls);
@@ -5081,9 +5089,109 @@ function caveArt(b,party){
   for(let i=0;i<b.charge;i++)box(12+i*10,15,8,3,sand);
   return art;
 }
+function toolName(tool){
+  return {plate:L("鳞潮甲","Scale plate"),line:L("浮鲸索","Whale line"),lantern:L("引潮灯","Tide lantern")}[tool];
+}
+function storyGear(tool){
+  return {
+    plate:L("护甲 · 受伤时最多减伤 5 点","Armor · prevent up to 5 damage"),
+    line:L("救援索 · 受伤后生命低于 30 时回复 25","Rope · heal 25 if below 30 HP after damage"),
+    lantern:L("探灯 · 搜索遗迹多得 6 金","Lamp · gain 6 extra gold at ruins")
+  }[tool];
+}
+function toolEffect(q){
+  if(q.tool==="plate")return L("首次受到战斗伤害时减免 ","First unblocked hit · prevent up to ")+q.gain;
+  if(q.tool==="line")return L("首次潜水时耐力消耗减少 ","Stamina saved on first dive · up to ")+q.gain;
+  return L("本次远征初始蓄力 +","Starting charge +")+(q.gain-1);
+}
+function coreLabel(rare){
+  return rare?L("稀有 · 强化潮核","Rare · Brilliant core"):L("潮核","Tide core");
+}
+function toolIcon(tool,rare){
+  const icon=node("canvas","");
+  icon.width=16;icon.height=16;icon.className="forgeIcon";
+  icon.ariaLabel=toolName(tool);
+  const rows={
+    plate:["..gg....gg..",".gwhg..ghwg.","gwhhgggghhwg","ghgghhhhgghg",".agghwwhgga.",".aghgwwghga.",".aghhggahga.",".agggghggga.",".ahggghhgga.","..aahhhhaa..","....aaaa...."],
+    line:["....gggg....","..ggwhhwgg..",".gwggaaggwg.",".gha.gg.ahg.",".gha.gw.ahg.",".gwggggggwg.","..gahhhhag..","...agggga...",".....gha....","....agwg....","...ggha.....","..ghha......"],
+    lantern:["....gggg....","...ga..ag...","...ga..ag...","..gggggggg..",".ghhgggghhg.","..aawwwwaa..","..ahwggwha..","..ahwggwha..","..aawwwwaa..",".ghhgggghhg.","..aaaaaaaa..",".....gg....."]
+  };
+  sprite(icon.getContext("2d"),rows[tool],{g:rare?"#ffc463":"#80dcca",h:rare?"#db8858":"#379d9d",w:"#fff2bd",a:"#284254"},2,2);
+  return icon;
+}
+function caveForge(v,c){
+  const unspent=c.cores.filter(k=>!k.made);
+  if(!c.cores.length)return;
+  const shop=div("caveSite forgeShop",node("b",L("潮核锻坊","Tide forge")+" · "+unspent.length+L(" 枚可用"," available")),
+    node("small",L("每枚潮核只能使用一次。主线装备增加使用次数。持有人再次出发时，全队可选一件装备获得额外效果，不消耗主线次数。",
+      "One craft per core. Add gear uses for the story. If the owner joins another expedition, bring one forged item for a bonus without spending those uses.")));
+  for(const k of c.cores){
+    const name=caveName(c.runs[k.run].site)+" · "+coreLabel(k.rare);
+    if(k.made){
+      const q=k.made;
+      shop.append(div("forgedItem",toolIcon(q.tool,k.rare),node("small",name+" · "+travelerName(q.owner)+" · "+toolName(q.tool)+
+        L(" · 已锻造 +"," · Forged +")+q.gain+" · "+toolEffect(q))));
+      continue;
+    }
+    shop.append(node("b",name));
+    if(game.speed){
+      shop.append(node("small",L("暂停后选定持有人和配方。","Pause to select an owner and recipe.")));
+      continue;
+    }
+    const recipes=div("caveActions");
+    const select=i=>{
+      recipes.replaceChildren();
+      for(const q of k.plans.filter(p=>p.owner===i)){
+        const missing=Object.entries(q.cost).filter(([key,n])=>v.ledger[key]<n)
+          .map(([key,n])=>tr(names[key])+" "+(n-v.ledger[key])).join(" · ");
+        const reason=q.before+q.gain>12?L("超出 12 次上限","Exceeds 12 uses"):
+          missing?L("还缺 ","Missing ")+missing:"";
+        const label=toolName(q.tool)+" · "+q.before+" → "+(q.before+q.gain);
+        const b=caveAction(v,label,{kind:"forge",offer:q},"forgeTool");
+        b.disabled=!!reason;
+        b.dataset.tool=q.tool;
+        recipes.append(div("recipe",div("forgedItem",toolIcon(q.tool,k.rare),b),
+          node("small",L("主线 · ","Story · ")+storyGear(q.tool)),
+          node("small",L("潮窟 · ","Caves · ")+toolEffect(q)),node("small",L("消耗 ","Cost ")+cargo(q.cost)),node("small",reason)));
+      }
+    };
+    const owner=c.runs[k.run].team[0];
+    const picker=field(L("持有人","Owner"),[0,1,2].map(travelerName),owner,select);
+    picker.className="forgeOwner";
+    select(owner);
+    shop.append(picker,recipes);
+  }
+  page.append(shop);
+}
+function caveLoadout(v,c,camp){
+  const d=c.runs.at(-1),b=c.board;
+  const tools=c.cores.filter(k=>k.made&&d.team.includes(k.made.owner));
+  if(!tools.length)return;
+  if(b.turn===0){
+    camp.append(node("small",L("出发前选一件，首次选路后锁定。也可不带装备。","Bring one item or travel light. Locks after the first fork.")));
+    for(const k of tools){
+      const q=k.made;
+      const pick=caveAction(v,travelerName(q.owner)+" · "+toolName(q.tool)+" · "+toolEffect(q),{kind:"equip",run:k.run},"equipTool");
+      pick.disabled=d.equipped===k.run;
+      camp.append(div("forgedItem",toolIcon(q.tool,k.rare),pick));
+    }
+    if(d.equipped!=null)camp.append(caveAction(v,L("卸下装备","Unequip"),{kind:"equip",run:null},"unequipTool"));
+  }
+  if(d.equipped!=null){
+    const q=c.runs[d.equipped].craft;
+    const applied=b.triggered||b.tool==="lantern";
+    camp.append(node("b",toolName(q.tool)+" · "+toolEffect(q)+(applied?L(" · 已生效"," · Applied"):L(" · 待触发"," · Ready"))));
+  }
+}
 function caveTurn(v,c,camp){
   const b=c.board;
   camp.append(caveArt(b,c.runs.at(-1).team));
+  caveLoadout(v,c,camp);
+  const dives=c.runs.at(-1).moves.slice(0,3).filter(m=>m===1).length;
+  const hint=dives>=2||b.depth===3?"":
+    dives+3-b.depth<2?L(" · 本次已无法强化"," · Too few forks left to upgrade"):
+    L(" · 潜入潮池两次可强化 "," · Dive twice to upgrade ")+dives+"/2";
+  camp.append(node("small",L("胜利掉落 · ","Victory drop · ")+coreLabel(dives>=2)+hint));
   camp.append(node("b",L("队伍耐力 ","Party stamina ")+b.life+"/10 · "+L("潮珠 ","Tide pearls ")+b.pearls));
   if(b.depth<3){
     const room=[L("滴水石门","Weeping arch"),L("蓝火栈桥","Bluefire bridge"),L("涨潮裂隙","Flooded cleft")][b.depth];
@@ -5122,7 +5230,9 @@ function caveHistory(runs){
     const outcome={won:L("胜利","Victory"),lost:L("败退","Defeat"),left:L("撤回","Withdrew")}[d.outcome]||L("进行中","In progress");
     section.append(node("small","#"+d.tick+" · "+caveName(d.site)+" · "+names+" · "+outcome+" · "+d.moves.length+L(" 回合"," turns")+
       (d.bonds?L(" · 双方信任 +"," · Trust +")+d.bonds.join(" / +"):"")+
-      (d.prize?" · "+prizeLabel(d.prize):d.outcome==="won"?L(" · 待领取"," · Claim pending"):"")));
+      (d.prize?" · "+prizeLabel(d.prize):d.outcome==="won"?L(" · 待领取"," · Claim pending"):"")+
+      (d.craft?" · #"+d.craft.tick+" "+travelerName(d.craft.owner)+" · "+toolName(d.craft.tool)+" −"+cargo(d.craft.cost):"")+
+      (d.equipped!=null?L(" · 携带 "," · Equipped ")+toolName(game.grotto.runs[d.equipped].craft.tool):"")));
   }
   page.append(section);
 }
@@ -5158,6 +5268,7 @@ function cavePage(v,c){
     else prize.append(node("small",L("暂停领取","Pause to claim")));
     page.append(prize);
   }
+  caveForge(v,c);
   const plans=div("cavePlans",node("b",L("谁愿意同行","Who will join?")));
   const refusals={busy:L("有约在身或正在休息","On duty or resting"),ban:L("不参加探险","Exploration ruled out"),
     weak:L("需要 30 生命、12 体力","Needs 30 HP and 12 energy"),wary:L("心神不宁，先休息","Too wary to leave")};
@@ -5190,6 +5301,13 @@ function cavePage(v,c){
   }
 }
 function people(v) {
+  if(game.grotto?.cores?.some(k=>k.made)){
+    const rack=div("caveSite",node("b",L("潮窟装备","Cave gear")));
+    for(const {made:q} of game.grotto.cores.filter(k=>k.made)){
+      rack.append(div("forgedItem",toolIcon(q.tool,q.gain===3),node("small",travelerName(q.owner)+" · "+toolName(q.tool)+" · "+toolEffect(q))));
+    }
+    page.append(rack);
+  }
   if(v.recovery)recoveryPanel(v);
   if (v.word) wordStatus(v);
   if(v.storm_log)stormReceipt(v);

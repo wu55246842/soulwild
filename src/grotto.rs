@@ -10,6 +10,9 @@ use serde_json::{json, Value};
 #[path = "tide.rs"]
 mod tide;
 use tide::Board;
+#[path = "forge.rs"]
+mod forge;
+use forge::{Craft, Tool};
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Dive {
@@ -23,6 +26,10 @@ pub struct Dive {
     pub bonds: Option<[i16; 2]>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub prize: Option<Prize>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub craft: Option<Craft>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub equipped: Option<usize>,
 }
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
@@ -78,6 +85,8 @@ pub enum Action {
     Enter { site: usize, team: [usize; 2] },
     Move { choice: u8, turn: usize },
     Claim { run: usize, split: Split },
+    Forge { offer: Craft },
+    Equip { run: Option<usize> },
     Leave,
 }
 fn island(seed: u32, site: usize) -> usize {
@@ -99,6 +108,14 @@ impl Voyage {
             self.difficulty,
             d.team.map(|i| roles[i].role),
         );
+        if let Some(k) = d.equipped {
+            let c = self.dives.get(k)?.craft.as_ref()?;
+            b.tool = Some(c.tool);
+            b.rare = c.gain == 3;
+            if c.tool == Tool::Lantern {
+                b.charge = if b.rare { 2 } else { 1 };
+            }
+        }
         for &m in &d.moves {
             if !b.advance(m) {
                 return None;
@@ -124,6 +141,7 @@ impl Voyage {
                     && i < 3
                     && j < 3
                     && i != j
+                    && self.craft_valid(g, n, d)
                     && d.tick <= g.tick
                     && d.event <= self.event
                     && d.event >= chapter(d.site)
@@ -205,6 +223,8 @@ impl Voyage {
                     outcome: None,
                     bonds: None,
                     prize: None,
+                    craft: None,
+                    equipped: None,
                 });
             }
             Action::Move { choice, turn } => {
@@ -263,6 +283,8 @@ impl Voyage {
                 }
                 self.dives[run].prize = Some(prize);
             }
+            Action::Forge { offer } => return self.forge(g, offer),
+            Action::Equip { run } => return self.equip(run),
             Action::Leave => {
                 if !self.diving() {
                     return false;
@@ -371,7 +393,7 @@ impl Voyage {
         let board = self.dives.last().and_then(|d| self.replay(g, d));
         let moves = board.as_ref().map(Board::options);
         Some(
-            json!({"sites":sites,"crew":crew,"active":self.diving(),"runs":self.dives,"board":board,"moves":moves,"claims":claims}),
+            json!({"sites":sites,"crew":crew,"active":self.diving(),"runs":self.dives,"board":board,"moves":moves,"claims":claims,"cores":self.forge_info(g)}),
         )
     }
 }

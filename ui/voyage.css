@@ -808,6 +808,12 @@ body.contrast #paper :is(.dockVoice,.wordReceipt,.dockChoice) :is(small,b,strong
 .caveSite .caveMove:focus-visible {outline:3px solid var(--ink);outline-offset:1px}
 .caveActions {display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
 .caveSite .caveActions button {width:100%;justify-self:stretch;text-align:left;line-height:1.45}
+.forgeShop .recipe {display:grid;align-content:start;gap:6px;padding:10px;border:1px solid #6b9e895e;border-radius:6px;background:#11283142}
+.forgedItem {display:flex;align-items:center;gap:9px;min-width:0}
+.forgedItem .forgeIcon {width:36px;height:36px;flex:none;image-rendering:pixelated}
+.forgedItem button {flex:1;min-width:0}
+.forgeShop .recipe small:empty {display:none}
+.forgeShop .recipe small:last-child {color:#f5bd8a}
 .cavePlans {display:grid;gap:6px;line-height:1.4;padding:10px 0}
 .caveSite button {justify-self:start;white-space:normal;max-width:100%}
 #paper .pharmacy .stockline .queueNote {color:var(--ink);font-weight:600}
