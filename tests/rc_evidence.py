@@ -29,6 +29,7 @@ def verify():
     baselines={**BASELINES,30:PATCH_30}
     assert windows["baselines"]==[dict(schema=n,build=v,engineSha256=sha,slots=3) for n,(v,sha) in sorted(baselines.items())]
     assert "snapshot restore across three interruptions" in windows["checks"]
+    assert "borderless restore and opt-in background pause" in windows["checks"]
     assert windows["previewOnly"] and not any(windows[k] for k in ("wallClockSoak","realPlatformTested","cleanMachinesTested"))
     assert all(story[k]["engine"]==h for k in ("options","letters","rollback","interruption"))
     assert check_options(story["options"]["routes"])==story["options"]["mainOptions"]==51

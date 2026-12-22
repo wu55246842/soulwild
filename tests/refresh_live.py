@@ -36,13 +36,16 @@ with tempfile.TemporaryDirectory(prefix="sw-refresh-") as tmp:
         assert loaded["generation"]!=new["generation"] and loaded["voyage"]==new["voyage"]
         poll(c,True)
         call("Auto",instance=loaded["voyage"]["id"],value=True)
-        call("Speed",value=1)
+        receipt=call("Speed",value=1)
+        assert receipt["playSession"]==loaded["playSession"] and receipt["speed"]==1 and receipt["saveMicros"]>0
         d,running,_=poll(c)
         wait(call,lambda x:x["tick"]>running["tick"])
         _,later,_=poll(d)
         assert later["tick"]>running["tick"]
-        call("Speed",value=0)
+        receipt=call("Speed",value=0)
         e,paused,_=poll()
+        assert receipt["playSession"]==paused["playSession"] and receipt["tick"]==paused["tick"]
+        assert receipt["speed"]==paused["speed"]==0 and receipt["saveMicros"]>0
         poll(e,True)
     with engine(exe,tmp,env) as call:
         call("Load",slot=1,backup=0)

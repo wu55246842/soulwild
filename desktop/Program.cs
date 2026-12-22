@@ -77,6 +77,44 @@ internal sealed class GameWindow : Form {
             engine?.Dispose();
         };
     }
+    bool borderless;
+    Rectangle windowed;
+    FormWindowState previousState;
+    Size windowMinimum;
+    void DisplayStatus(CoreWebView2 web) {
+        if(!IsDisposed && !shuttingDown && web.Source==Origin+"/")
+            web.PostWebMessageAsString(borderless?"display:full":"display:window");
+    }
+    void DisplayMode(CoreWebView2 web, bool full) {
+        if(shuttingDown || IsDisposed || WindowState==FormWindowState.Minimized)return;
+        if(full!=borderless){
+            SuspendLayout();
+            try{
+                if(full){
+                    var screen=Screen.FromHandle(Handle);
+                    previousState=WindowState;
+                    windowed=WindowState==FormWindowState.Normal?Bounds:RestoreBounds;
+                    windowMinimum=MinimumSize;
+                    WindowState=FormWindowState.Normal;
+                    MinimumSize=Size.Empty;
+                    FormBorderStyle=FormBorderStyle.None;
+                    Bounds=screen.Bounds;
+                }else{
+                    var area=Screen.FromRectangle(windowed).WorkingArea;
+                    WindowState=FormWindowState.Normal;
+                    FormBorderStyle=FormBorderStyle.Sizable;
+                    MinimumSize=new Size(Math.Min(area.Width,windowMinimum.Width),Math.Min(area.Height,windowMinimum.Height));
+                    var w=Math.Min(area.Width,Math.Max(MinimumSize.Width,windowed.Width));
+                    var h=Math.Min(area.Height,Math.Max(MinimumSize.Height,windowed.Height));
+                    Bounds=new Rectangle(Math.Clamp(windowed.Left,area.Left,area.Right-w),
+                        Math.Clamp(windowed.Top,area.Top,area.Bottom-h),w,h);
+                    if(previousState==FormWindowState.Maximized)WindowState=previousState;
+                }
+                borderless=full;
+            }finally{ResumeLayout(true);}
+        }
+        DisplayStatus(web);
+    }
     private async void Boot(object? sender,EventArgs e) {
         try {
             var info=new ProcessStartInfo(Path.Combine(AppContext.BaseDirectory,"Engine.exe"),"--desktop") {
@@ -104,7 +142,17 @@ internal sealed class GameWindow : Form {
             web.NewWindowRequested+=(_,a)=>a.Handled=true;
             web.PermissionRequested+=(_,a)=>a.State=CoreWebView2PermissionState.Deny;
             web.WebMessageReceived+=(_,a)=>{
-                if(a.Source==Origin+"/"&&a.TryGetWebMessageAsString()=="saved"){saved=true;Close();}
+                if(a.Source!=Origin+"/")return;
+                switch(a.TryGetWebMessageAsString()){
+                    case "saved": saved=true;Close();break;
+                    case "display:status": DisplayStatus(web);break;
+                    case "display:full": DisplayMode(web,true);break;
+                    case "display:window": DisplayMode(web,false);break;
+                }
+            };
+            Deactivate+=(_,_)=>{
+                if(!IsDisposed && !shuttingDown && !saved && browser.CoreWebView2?.Source==Origin+"/")
+                    web.PostWebMessageAsString("focus:lost");
             };
             steam.Ready();
             web.Navigate(Origin+"/");

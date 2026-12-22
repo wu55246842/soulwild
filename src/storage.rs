@@ -322,6 +322,45 @@ fn encode(g: &Game) -> io::Result<Vec<u8>> {
 pub fn save(path: &Path, g: &Game, rotate: bool) -> io::Result<()> {
     save_with(path, g, rotate, atomic)
 }
+// Rotating three generations rereads every file. Reuse a successful full decode
+// only for identical bytes. Files are still read on every rotation. New saves,
+// recovery and direct loads always pass through the full validator.
+#[derive(Default)]
+struct Verified {
+    recent: std::collections::VecDeque<Vec<u8>>,
+}
+impl Verified {
+    fn contains(&self, data: &[u8]) -> bool {
+        self.recent.iter().any(|v| v == data)
+    }
+    fn remember(&mut self, bytes: Vec<u8>) {
+        if bytes.capacity() > 2 * 1024 * 1024 || self.contains(&bytes) {
+            return;
+        }
+        if self.recent.len() >= 3 {
+            self.recent.pop_front();
+        }
+        self.recent.push_back(bytes);
+    }
+}
+static VERIFIED: std::sync::Mutex<Verified> = std::sync::Mutex::new(Verified {
+    recent: std::collections::VecDeque::new(),
+});
+fn previous_valid(data: &[u8]) -> bool {
+    if VERIFIED.lock().is_ok_and(|v| v.contains(data)) {
+        return true;
+    }
+    decode(data).is_ok()
+}
+fn write_verified(
+    path: &Path, bytes: Vec<u8>, commit: &mut impl FnMut(&Path, &[u8]) -> io::Result<()>,
+) -> io::Result<()> {
+    commit(path, &bytes)?;
+    if let Ok(mut recent) = VERIFIED.lock() {
+        recent.remember(bytes);
+    }
+    Ok(())
+}
 fn save_with(
     path: &Path, g: &Game, rotate: bool,
     mut commit: impl FnMut(&Path, &[u8]) -> io::Result<()>,
@@ -330,7 +369,7 @@ fn save_with(
     decode(&bytes)?;
     if rotate && regular(path)? {
         let old = fs::read(path)?;
-        let valid_old=decode(&old).is_ok();
+        let valid_old=previous_valid(&old);
         if !valid_old && newer(path) {
             return Err(invalid());
         }
@@ -342,15 +381,15 @@ fn save_with(
                 // bak1 already contains the current primary. Rotating it again
                 // would destroy the last distinct fallback in bak2.
                 if old == v {
-                    return commit(path, &bytes);
+                    return write_verified(path, bytes, &mut commit);
                 }
-                if decode(&v).is_ok() {
+                if previous_valid(&v) {
                     let last = backup(path, 2);
                     // Preserve incompatible backups before reusing their slots.
                     // Abort on I/O errors so unreadable history isn't silently overwritten.
                     if regular(&last)? {
                         let raw = fs::read(&last)?;
-                        if decode(&raw).is_err() {
+                        if !previous_valid(&raw) {
                             preserve(&last)?;
                         }
                     }
@@ -362,7 +401,7 @@ fn save_with(
             commit(&prev, &old)?;
         }
     }
-    commit(path, &bytes)
+    write_verified(path, bytes, &mut commit)
 }
 pub fn summary(base: &Path) -> serde_json::Value {
     json!((0..=3).map(|id|{
@@ -376,6 +415,43 @@ pub fn summary(base: &Path) -> serde_json::Value {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn validation_cache_is_exact_bounded_and_never_hides_changed_backups() {
+        let mut cache = Verified::default();
+        for n in 0..4 {
+            cache.remember(vec![n; 32]);
+            cache.remember(vec![n; 32]);
+        }
+        assert_eq!(cache.recent.len(), 3);
+        assert!(!cache.contains(&[0; 32]));
+        assert!(!cache.contains(&[3; 31]));
+        let mut damaged = vec![3; 32];
+        damaged[20] = 2;
+        assert!(!cache.contains(&damaged));
+        cache.remember(Vec::with_capacity(2 * 1024 * 1024 + 1));
+        assert!(!cache.contains(&[]));
+        assert!(cache.contains(&[1; 32]));
+        let dir = std::env::temp_dir().join(format!("sw-exact-{}", stamp()));
+        fs::create_dir(&dir).unwrap();
+        let path = dir.join("test.json");
+        let mut g = Game::new(741);
+        for _ in 0..3 {
+            save(&path, &g, true).unwrap();
+            g.step();
+        }
+        let last = backup(&path, 2);
+        let mut bytes = fs::read(&last).unwrap();
+        assert!(previous_valid(&bytes));
+        bytes[0] = b'!';
+        fs::write(&last, &bytes).unwrap();
+        assert!(!previous_valid(&bytes));
+        save(&path, &g, true).unwrap();
+        assert_eq!(read(&path).unwrap().tick, 3);
+        assert_eq!(read(&backup(&path, 1)).unwrap().tick, 2);
+        assert_eq!(read(&last).unwrap().tick, 1);
+        assert!(fs::read_dir(&dir).unwrap().flatten().any(|p| fs::read(p.path()).unwrap()==bytes));
+        fs::remove_dir_all(dir).unwrap();
+    }
     #[test]
     fn interrupted_same_tick_and_foreign_or_partial_writes() {
         let dir = std::env::temp_dir().join(format!("soulwild-interrupt-{}", stamp()));

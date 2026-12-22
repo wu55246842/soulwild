@@ -1828,11 +1828,7 @@
             .filter((s) => s.kind === "village")
             .reduce((n, s) => n + s.level, 0) +
           " 株药草";
-        document
-          .querySelectorAll("nav button")
-          .forEach((b) =>
-            b.classList.toggle("on", +b.dataset.speed === g.speed),
-          );
+        indicateSpeed(g.speed);
         g.agents.forEach((b, i) => {
           let btn = $("party").children[i];
           if (!btn) {
@@ -2000,7 +1996,12 @@
           }
         }finally{button.disabled=false}
       };
+      let actionNumber = 0;
+      function indicateSpeed(speed) {
+        document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on", +b.dataset.speed===speed));
+      }
       async function command(data) {
+        const order = ++actionNumber;
         try {
           const r = await fetch("/command", {
             method: "POST",
@@ -2008,7 +2009,14 @@
             body: JSON.stringify(data),
           });
           if (!r.ok) throw Error();
-          const saved = (await r.json()).saved;
+          const receipt = await r.json(), saved = receipt.saved;
+          // Acknowledge a committed speed change while the full census refreshes.
+          // Keep the world snapshot immutable and discard stale reply indicators.
+          if (data.action === "Speed" && saved && !stopped && order===actionNumber &&
+              game?.playSession && game.playSession===receipt.playSession &&
+              game.tick<=receipt.tick && data.value===receipt.speed && !game.saveHold) {
+            indicateSpeed(receipt.speed);
+          }
           if (data.action === "Quit") {
             if (!saved) {
               await poll();

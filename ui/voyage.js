@@ -15,6 +15,67 @@ function savedControls(){
 }
 let controls=savedControls();
 const keyFor = code => keyName(controls[mapKeys.indexOf(code)]);
+// Desktop mode is owned by the native window. Never infer success from a click.
+let fullscreen=false, desktopAttached=false;
+function switchDisplay(){
+  if(!game?.desktop||!globalThis.chrome?.webview)return;
+  globalThis.chrome.webview.postMessage(fullscreen?"display:window":"display:full");
+}
+function displayLabel(){
+  return fullscreen?L("返回窗口 · F11","Windowed · F11"):L("无边框全屏 · F11","Borderless fullscreen · F11");
+}
+function connectDesktop(){
+  const web=globalThis.chrome?.webview;
+  if(!web||desktopAttached)return;
+  desktopAttached=true;
+  web.addEventListener("message",({data})=>{
+    if(data==="display:full"||data==="display:window"){
+      fullscreen=data==="display:full";
+      const b=$("displayMode");
+      if(b){b.textContent=displayLabel();b.setAttribute("aria-pressed",String(fullscreen))}
+    }else if(data==="focus:lost")pauseAway();
+  });
+  document.addEventListener("keydown",e=>{
+    if(e.key!=="F11"||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||e.isComposing)return;
+    e.preventDefault();
+    if(!e.repeat)switchDisplay();
+  },true);
+  web.postMessage("display:status");
+}
+let pausingAway=false;
+async function pauseAway(){
+  if(pausingAway||pref("pauseAway","0")!=="1"||!game||stopped||game.saveHold)return;
+  pausingAway=true;
+  try{
+    const running=game.speed;
+    if(await command({action:"Speed",value:0})&&running)toast(L("切到后台，已暂停。","Paused in the background."));
+  }finally{pausingAway=false}
+}
+document.addEventListener?.("visibilitychange",()=>{if(document.hidden)pauseAway()});
+function displaySettings(){
+  const box=div("actions displayActions");
+  if(game?.desktop&&globalThis.chrome?.webview){
+    const b=btn(displayLabel(),switchDisplay,"displayMode");
+    b.id="displayMode";
+    b.setAttribute("aria-pressed",String(fullscreen));
+    box.append(b);
+  }
+  const pause=btn("",()=>{
+    const previous=pref("pauseAway","0");
+    keep("pauseAway",previous==="0"?"1":"0");
+    if(pref("pauseAway","0")===previous)toast(L("本机无法保存，设置未变。","Storage unavailable. Settings unchanged."));
+    refresh();
+  },"pauseAway");
+  function refresh(){
+    const enabled=pref("pauseAway","0")==="1";
+    pause.textContent=enabled?L("切后台暂停 · 开","Pause in background · On"):L("切后台暂停 · 关","Pause in background · Off");
+    pause.classList.toggle("on",enabled);
+    pause.setAttribute?.("aria-pressed",String(enabled));
+  }
+  refresh();
+  box.append(pause,node("small",L("开启后，切离桌面游戏或隐藏网页时暂停，返回后手动继续。","When enabled, switching away from the desktop game or hiding the tab pauses play. Resume manually.")));
+  return box;
+}
 function controlsPanel(){
   const panel=div("keyPanel"),status=node("small",""),grid=div("keyGrid");
   status.setAttribute?.("role","status");
@@ -1224,7 +1285,7 @@ function draw() {
       mute.textContent=quiet?L("恢复声音","Unmute"):L("全部静音","Mute all");
       mute.setAttribute?.("aria-pressed",String(quiet));
     }
-    refreshMute();page.append(mute);
+    refreshMute();page.append(displaySettings(),mute);
     for (const [key, name, value] of [
       ["master", L("总音量", "Master"), master],
       ["music", L("音乐", "Music"), music],
@@ -6353,6 +6414,7 @@ let booted = false;
 function journalUpdate() {
   if (game.desktop && !booted) {
     booted = true;
+    connectDesktop();
     showDeck(4);
   }
   const v = game.voyage,
@@ -7170,7 +7232,7 @@ document.addEventListener?.("keydown", (event) => {
     if ((game.voyage?.waiting || surveyWaiting()) && !game.voyage.auto) return;
     command({
       action: "Speed",
-      value: key === " " ? (game.speed ? 0 : 1) : +key,
+      value: key === " " ? (+(document.querySelector("nav button.on")?.dataset.speed ?? game.speed) ? 0 : 1) : +key,
     });
   }
 });

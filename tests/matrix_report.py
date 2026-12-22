@@ -143,6 +143,8 @@ def report():
         assert all(r["type"]=="traveler" and r["speed"]==8 for r in moves)
         assert [r["target"] for r in moves]==[1,2,0]
         assert moves[0]["tick"]>up["after"]
+        for receipt in (up,stop):
+            assert 0<=receipt["buttonMs"]<=receipt["elapsedMs"] and receipt["saveMs"]>0
     assert all(r["trusted"] and 0<=r["elapsedMs"] and r["after"]>=r["tick"] for r in inputs)
     assert all(a["after"]<=b["tick"] for a,b in zip(inputs,inputs[1:]))
     assert perf["segments"]["calls"]==40 and perf["segments"]["bytes"]>100000

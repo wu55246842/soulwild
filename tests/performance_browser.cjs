@@ -40,16 +40,29 @@ async function main(){
     // Trusted browser keyboard events to the first frame callback after the
     // state and selected controls agree. This is not a display scan-out time.
     await page.evaluate(()=>{
+      const read=globalThis.fetch;
+      globalThis.fetch=async (...args)=>{
+        const result=await read(...args);
+        if(args[0]==="/command"&&JSON.parse(args[1].body).action==="Speed"){
+          globalThis.commitTime=result.clone().json().then(receipt=>receipt.saveMicros/1000);
+        }
+        return result;
+      };
       globalThis.sampleInput=({type,target})=>{
         globalThis.inputResult=null;
         document.addEventListener("keydown",e=>{
           const start=e.timeStamp,tick=game.tick,speed=game.speed;
+          let buttonMs=null;
+          globalThis.commitTime=null;
           const frame=()=>{
+            if(type==="speed"&&buttonMs===null&&document.querySelector("nav button.on")?.dataset.speed===String(target))
+              buttonMs=+(performance.now()-start).toFixed(2);
             const done=type==="traveler"
               ?selected===target&&$("party").children[target].classList.contains("on")
               :game.speed===target&&document.querySelector('nav button.on')?.dataset.speed===String(target);
             if(done){
               globalThis.inputResult={type,target,speed,tick,after:game.tick,trusted:e.isTrusted,
+                ...(type==="speed"?{buttonMs}:{}),
                 elapsedMs:+(performance.now()-start).toFixed(2)};
             }else requestAnimationFrame(frame);
           };
@@ -62,7 +75,7 @@ async function main(){
       await page.evaluate(args=>sampleInput(args),{type,target});
       await page.keyboard.press(code);
       await page.waitForFunction(()=>!!globalThis.inputResult);
-      const row=await page.evaluate(()=>inputResult);
+      const row=await page.evaluate(async()=>{const result=inputResult;if(result.type==="speed")result.saveMs=await commitTime;return result});
       assert.ok(row.trusted&&row.elapsedMs>=0);
       inputs.push(row);
     };

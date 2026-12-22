@@ -63,3 +63,13 @@ rights.csv 对应 BUILD.json 的 rights。前三列定位组件，scope 区分 R
 3. `python -B build_lab.py --review D:\lab\trial-A` 检查记录完整性。输出含机器路径和构建日志，留在受控机器，不要上传。独立人员另核对控制台、工具链、硬件和异常事件。运行成功也无法证明历史崩溃根因、签名或完整发行包可复现。
 
 display.csv 另检查 first_sale 的收获和首次卖货、map_bindings 的改键与重启、storm_study 的复盘压线与误期、profile_restore 的三槽备份和还原。后者只用测试账号和一次性存档。
+
+## 显示与响应
+
+在 display.csv 的 fullscreen 栏检查窗口和最大化两种起点、设置按钮及 F11 来回切换、长按只切一次、重启恢复窗口。pause_away 默认关，开启后切离窗口，确认暂停且返回不自动继续。关闭后再切离验证。speed_keys 在暂停和八倍之间往返，确认高亮与实际步进一致。在设备表另记八倍速响应毫秒。留存桌面录像，检查系统缩放和多显示器。
+
+## 合并复核
+
+在受控电脑上保留原件。另建同版套件副本，填入表格后把 A、B 帧记录分别复制为 evidence/framesA.csv 和 evidence/framesB.csv，独立实验室的连续长稳原始记录复制为 evidence/samples.jsonl，构建对照的完整输出目录复制为 evidence/build，目录下应直接包含 session.json。不要合并中断的片段。缺项可先留空。
+
+在该副本中执行 `python -B summary.py --out local-summary.json`。输出文件须为新建，省略 --out 只打印。missing 表示缺记录或不足量，failed 表示检查不通过，inspect 表示待人工复核。表格结构或版本错误会中止。输出只保留汇总量、指纹和检查状态。仍须对照原始记录核实设备独立性、人员身份、授权、帧时间、异常原因、通关用时及版本来源。空白缺陷表也需人工核实。不要上传任何现场资料。

@@ -1392,7 +1392,12 @@ async fn handle(
                             .as_ref()
                             .is_some_and(|v| v.blocked() && value > 0) =>
                 {
-                    s.game.speed = value
+                    s.game.speed = value;
+                    let started=Instant::now();
+                    s.save();
+                    return Ok(json_reply(json!({"saved":s.saving,"speed":s.game.speed,
+                        "playSession":format!("{:x}",s.session),"tick":s.game.tick,
+                        "saveMicros":started.elapsed().as_micros()})));
                 }
                 Ok(Command::Rest {
                     index,

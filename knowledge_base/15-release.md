@@ -1,6 +1,6 @@
 # 15　Windows 桌面交付与发行验收
 
-**当前内部包 0.37.4-playtest，存档格式 50。** 见[十三阶段记录](54-rc.md)。当前仍缺少商业放行证据。本章早期版本的数据为当时的复核记录。
+**当前内部包 0.37.5-playtest，存档格式 50。** 见[十三阶段记录](54-rc.md)及[显示与现场汇总](87-display.md)。当前仍缺少商业放行证据。本章早期版本的数据为当时的复核记录。
 
 **历史包 0.10.0-preview.5。** 见[五港药船](46-pharmacy.md)。旅程存档升级为格式 16，升级前备份。未达到商业放行条件。上版 0.10.0-preview.4 见[岛间会诊](45-care.md)。
 
@@ -8,7 +8,7 @@
 
 **待验证。** 面向未来 Steam 商业发行的内部工程门槛。此页不代表平台已批准、已上架或已完成合规审查。实际提交时须另外核对当时的平台资料与项目授权。本文不涉及定价和运营。
 
-[启动前备份与整目录恢复](84-backups.md)覆盖 R05 的文件交换与保护。0.37.4 的 R02、R03 和部分 R05 演练见 `qa/rc374-story.json`，另有 `qa/rc374-offline.json` 的连接抽样和 `qa/rc374-buildings.json` 的建造记录。历史对照见[0.8.7 R2 交付包复核](35-evidence.md)。
+[启动前备份与整目录恢复](84-backups.md)覆盖 R05 的文件交换与保护。0.37.5 的 R02、R03 和部分 R05 演练见 `qa/rc375-story.json`，另有 `qa/rc375-offline.json` 的连接抽样和 `qa/rc375-buildings.json` 的建造记录。历史对照见[0.8.7 R2 交付包复核](35-evidence.md)。
 
 ## 复核本地证据
 
@@ -16,11 +16,11 @@
 
 重测时先运行发行配置的长局矩阵并保存分段性能结果，再运行 `python -B tests/matrix_report.py --record` 和 `python -B tests/event_inventory.py --record`。完成本地试玩包组装后，依次运行 `tests/package_audit.py`、`tests/rc_windows.py`、`tests/rc_story.py`、`tests/buildings_live.py`、`tests/rc_offline.py`、`tests/rc_budget.py`、`tests/rc_screen.py`、`tests/rc_field.py`、`tests/rc_assets.py`、`tests/rc_paired.py`，各使用 `python -B` 和 `--record` 参数。每次记录替换当前版本对应的证据，应在测试副本中操作，保留历史版本。Windows 升级测试还需要本机各旧版 ZIP。模拟 Steam 测试全程不得使用真实账号或上传凭据。
 
-性格对照录像需要本机 ffmpeg、ffprobe 和 Edge。`rc_paired.py` 与 `rc_story.py` 的写入故障测试共用本机端口 4399，须依次运行。录像和最终画面保存在 `target/paired-0.37.4/`。两段无声录像以每秒 6 帧播放，起止额外停留，采样不等间隔。原始游戏设为正常速度，不能从成片推算耗时。当前记录见 `qa/rc374-paired.json`，包含逐帧采样时刻、位置、首站、行动结果和录像摘要。
+性格对照录像需要本机 ffmpeg、ffprobe 和 Edge。`rc_paired.py` 与 `rc_story.py` 的写入故障测试共用本机端口 4399，须依次运行。录像和最终画面保存在 `target/paired-0.37.5/`。两段无声录像以每秒 6 帧播放，起止额外停留，采样不等间隔。原始游戏设为正常速度，不能从成片推算耗时。当前记录见 `qa/rc375-paired.json`，包含逐帧采样时刻、位置、首站、行动结果和录像摘要。
 
 ## 视听来源和复验
 
-`qa/rc374-assets.json` 逐项绑定本版引擎、ZIP、源码和生成脚本。运行 `python -B tests/rc_assets.py` 在本机重绘。声音和画面使用本项目代码生成。
+`qa/rc375-assets.json` 逐项绑定本版引擎、ZIP、源码和生成脚本。运行 `python -B tests/rc_assets.py` 在本机重绘。声音和画面使用本项目代码生成。
 
 | 资源 | 来源 | 复验范围 |
 | --- | --- | --- |
@@ -33,9 +33,9 @@
 
 ## 独立试玩套件
 
-运行 `python -B tests/rc_field.py --record`，得到与本次游戏包绑定的 `dist/Soulwild-0.37.4-playtest-field-kit.zip`。套件从校验过的空白素材重新生成，每份配套数据都绑定版本或文件摘要。解压到仓库之外，先看 START.md。主持人使用 playtest.html 记录引导与选择，另可打开 clock.html 按章计时，分开记录空闲与中断。每位参与者导出一行，按编号合入 sessions.csv。计时器仅由主持人控制，无法核实在场情况。设备与显示另有独立表格。核对 1 倍速实机呈现时间、8 倍速响应、输入、画面和听测结果。不要把试玩数据填进源码下的历史模板。
+运行 `python -B tests/rc_field.py --record`，得到与本次游戏包绑定的 `dist/Soulwild-0.37.5-playtest-field-kit.zip`。套件从校验过的空白素材重新生成，每份配套数据都绑定版本或文件摘要。解压到仓库之外，先看 START.md。主持人使用 playtest.html 记录引导与选择，另可打开 clock.html 按章计时，分开记录空闲与中断。每位参与者导出一行，按编号合入 sessions.csv。计时器仅由主持人控制，无法核实在场情况。设备与显示另有独立表格。核对 1 倍速实机呈现时间、8 倍速响应、输入、画面和听测结果。不要把试玩数据填进源码下的历史模板。
 
-`qa/rc374-field.json` 记录空表、工具自测和真实引擎的短程回读。新版套件包含独立设备使用的长稳脚本，流程见[保存与重试](77-save.md)。自测用临时合成数据验证 8、7、6 计分边界、证据复用、串版、表格缺列、失败项、帧时间和设备对应。没有录入真实试玩。各项即使全过，脚本也不会批准发行。
+`qa/rc375-field.json` 记录空表、工具自测和真实引擎的短程回读。新版套件包含独立设备使用的长稳脚本，流程见[保存与重试](77-save.md)。自测用临时合成数据验证 8、7、6 计分边界、证据复用、串版、表格缺列、失败项、帧时间和设备对应。没有录入真实试玩。各项即使全过，脚本也不会批准发行。
 
 现场套件还含 build_lab.py 和 build-check.json，供独立构建机核对 Rust 源码、依赖及串行和并行测试，详见[历史事故复验](79-defects.md)。
 

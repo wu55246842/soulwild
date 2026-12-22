@@ -40,6 +40,49 @@ def smoke():
             await web.ExecuteScriptAsync("command({action:'Load',slot:1,backup:0});true");
         }
         await Until("game.slot===1 && !!game.voyage?.living?.villages?.society && game.voyage.difficulty===1");
+        async Task DisplayTest(){
+            await web.ExecuteScriptAsync("showDeck(5)");
+            await Until("document.querySelector('#displayMode')?.getAttribute('aria-pressed')==='false'");
+            var original=Bounds;
+            var screen=Screen.FromHandle(Handle);
+            await web.ExecuteScriptAsync("document.querySelector('#displayMode').click()");
+            await Until("document.querySelector('#displayMode').getAttribute('aria-pressed')==='true'");
+            if(!borderless||Bounds!=screen.Bounds||FormBorderStyle!=FormBorderStyle.None||TopMost)
+                throw new InvalidOperationException("fullscreen bounds "+Bounds+" vs "+screen.Bounds);
+            await web.ExecuteScriptAsync("document.dispatchEvent(new KeyboardEvent('keydown',{key:'F11',repeat:true}))");
+            await Task.Delay(150);
+            if(!borderless)throw new InvalidOperationException("repeated shortcut");
+            await web.ExecuteScriptAsync("document.dispatchEvent(new KeyboardEvent('keydown',{key:'F11'}))");
+            await Until("document.querySelector('#displayMode').getAttribute('aria-pressed')==='false'");
+            if(borderless||FormBorderStyle!=FormBorderStyle.Sizable||!screen.WorkingArea.Contains(Bounds))
+                throw new InvalidOperationException("window bounds");
+            if(screen.WorkingArea.Contains(original)&&original!=Bounds)throw new InvalidOperationException("restore size");
+            if(mode=="first"){
+                await Until("pref('pauseAway','0')==='0'");
+                await web.ExecuteScriptAsync("document.querySelector('.pauseAway').click()");
+                await Until("pref('pauseAway','0')==='1'");
+                await web.ExecuteScriptAsync("closeDeck();command({action:'Auto',instance:game.voyage.id,value:true});true");
+                await Until("game.speed>0&&game.tick>0");
+                OnDeactivate(EventArgs.Empty);
+                await Until("game.speed===0&&!pausingAway");
+                var tick=await web.ExecuteScriptAsync("game.tick");
+                await Task.Delay(650);
+                if(tick!=await web.ExecuteScriptAsync("game.tick"))throw new InvalidOperationException("unexpected resume");
+            }else{
+                await Until("pref('pauseAway','0')==='1'");
+                await web.ExecuteScriptAsync("document.querySelector('.pauseAway').click()");
+                await Until("pref('pauseAway','0')==='0'");
+                await web.ExecuteScriptAsync("closeDeck();command({action:'Speed',value:1});true");
+                await Until("game.speed>0");
+                OnDeactivate(EventArgs.Empty);
+                var tick=await web.ExecuteScriptAsync("game.tick");
+                await Until("game.speed>0&&game.tick>"+tick);
+                await web.ExecuteScriptAsync("command({action:'Speed',value:0});true");
+                await Until("game.speed===0");
+            }
+            File.WriteAllText(mode+".display","ok");
+        }
+        await DisplayTest();
         await web.ExecuteScriptAsync("closeDeck();showDeck(10)");
         await Until("document.querySelectorAll('.socMetric').length===6");
         await web.ExecuteScriptAsync("openCouncil(game.voyage,8)");
@@ -125,6 +168,7 @@ def smoke():
                 raise RuntimeError(err.read_text() if err.exists() else run.returncode)
             data=json.loads((user/"Soulwild/saves/world.slot1.json").read_bytes())
             assert data["schema"]==50 and data["voyage"]["living"]["villages"]["society"]
+            assert (out/(mode+".display")).read_text()=="ok"
             assert json.loads((out/(mode+".receipt")).read_bytes())==data["voyage"]["id"]
             assert not (user/"Soulwild/steam").exists()
         snapshot=lambda:{p.name:p.read_bytes() for p in (user/"Soulwild/saves").iterdir()}
@@ -139,5 +183,5 @@ def smoke():
         backups=list((user/"Soulwild/Snapshots").glob("auto-*/saves/world.slot1.json"))
         assert len(backups)==1 and json.loads(backups[0].read_bytes())["voyage"]["id"]==data["voyage"]["id"]
         assert (out/"first.receipt").read_bytes()==(out/"again.receipt").read_bytes()
-        print("PASS isolated WebView2 host, new campaign, native close, restart and council")
+        print("PASS WebView2 borderless on/off, key repeat, pause on deactivation opt-in, settings restart, native close and council")
 if __name__=="__main__":smoke()

@@ -34,7 +34,7 @@ def verify():
     return {"version":version,"saveFormat":save_format,"zipSha256":expected,"offlineOnly":True,
             "previewOnly":True,"realPlatformTested":False,"cleanMachinesTested":0,"wallClockSoak":False,
             "checks":["simulated Steam profiles","isolated three-slot upgrade and rollback","desktop restart",
-                      "instrumented WebView2 host","startup guard","snapshot restore across three interruptions"],
+                      "instrumented WebView2 host","borderless restore and opt-in background pause","startup guard","snapshot restore across three interruptions"],
             "baselines":[{"schema":s,"build":v,"engineSha256":h,"slots":3} for s,(v,h) in sorted(baselines.items())],
             "scripts":{n:hashlib.sha256((root/"tests"/n).read_bytes()).hexdigest() for n in (
                 "rc_windows.py","package_audit.py","steam_live.py","upgrade_desktop.py","desktop_update.py",

@@ -19,6 +19,11 @@ async function main(){
         await page.waitForFunction(()=>!!ac && !!mix);
       };
       await open();
+      const away=page.locator(".pauseAway");
+      assert.equal(await page.locator(".displayMode").count(),0);
+      assert.equal(await away.getAttribute("aria-pressed"),"false");
+      await away.click();
+      assert.equal(await away.getAttribute("aria-pressed"),"true");
       const mute=page.locator(".muteAll");
       const values={music:39,master:63,effects:41,sea:25};
       for(const [bus,n] of Object.entries(values)){
@@ -37,6 +42,9 @@ async function main(){
       await page.waitForFunction(()=>game?.voyage?.living);
       await page.evaluate(()=>closeDeck());
       await open();
+      assert.equal(await away.getAttribute("aria-pressed"),"true");
+      await away.click();
+      assert.equal(await away.getAttribute("aria-pressed"),"false");
       assert.equal(await mute.getAttribute("aria-pressed"),"true");
       assert.equal(await page.evaluate(()=>mix.master.gain.value),0);
       await mute.click();

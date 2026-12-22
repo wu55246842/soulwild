@@ -103,7 +103,7 @@ def lab_checks(manifest,sample):
 def files_for(package):
     engine=package["files"]["Engine.exe"]
     archive=package["zipSha256"]
-    out={"START.md":(TESTS/"field_notes.md").read_bytes(),"review.py":(TESTS/"field_review.py").read_bytes(),
+    out={"summary.py":(TESTS/"field_summary.py").read_bytes(),"START.md":(TESTS/"field_notes.md").read_bytes(),"review.py":(TESTS/"field_review.py").read_bytes(),
          "soak.py":(TESTS/"field_soak.py").read_bytes()}
     out.update(lab_files(package))
     meta=dict(version=version,engine=engine,archive=archive,saveFormat=save_format,columns={})
@@ -118,7 +118,7 @@ def files_for(package):
                 configs=itertools.product(("zh-CN","en"),("960x640","1280x720","1280x800","1920x1080"),("100%","125%","150%"))
                 ids=[[f"V{i:02}",*row] for i,row in enumerate(configs,1)]
                 idx=header.index("three_chapters")
-                header[idx:idx]="authority 600_people housing families school guild supplies bankruptcy drydock dock_escrow first_sale map_bindings storm_study profile_restore pilot_controls pilot_replay crew_response crew_reward market_orders reserve_usage worker_tools volunteer_memory warning boss_orders enemy_receipt diplomacy war_help wildlife_patrol missions requests assembly outpost field_guide after_voyage port_legacy carry_site achievements pinned_goal save_hold budget_guard".split()
+                header[idx:idx]="authority 600_people housing families school guild supplies bankruptcy drydock dock_escrow first_sale map_bindings fullscreen pause_away speed_keys storm_study profile_restore pilot_controls pilot_replay crew_response crew_reward market_orders reserve_usage worker_tools volunteer_memory warning boss_orders enemy_receipt diplomacy war_help wildlife_patrol missions requests assembly outpost field_guide after_voyage port_legacy carry_site achievements pinned_goal save_hold budget_guard".split()
             tags=[] if name=="playtest-template.csv" else [engine,archive]
             if tags:header.extend(["engine","archive"])
             meta["columns"][name]=header
@@ -166,6 +166,12 @@ def verify_soak(run,folder,files):
         path.write_text("".join(json.dumps(r)+"\n" for r in rows),encoding="utf8")
         return run("soak.py","--review",path,fail=fail)
     sample=check(events)
+    base=folder/"evidence"
+    base.mkdir()
+    log=base/"samples.jsonl"
+    log.write_bytes(path.read_bytes())
+    assert "soak" in run("summary.py")["inspect"]
+    log.unlink()
     assert sample["status"]=="needs-human-review" and not sample["releaseApproved"] and sample["reloads"]==24
     for i,field,value in [(0,"archive","wrong"),(4,"calls",1),(1,"pid",55),(3,"run","other"),(-2,"snapshot","bad")]:
         check([*events[:i],dict(events[i],**{field:value}),*events[i+1:]],True)
@@ -196,6 +202,12 @@ def exercise(blob,files,engine):
         checked=subprocess.check_output([sys.executable,"-B","build_lab.py","--check",root],cwd=tmp,timeout=60)
         assert checked.decode().strip()==version+" inputs-checked"
         blank=run()
+        combined=run("summary.py","--out","results.json")
+        assert {"soak","compiler","framesA","framesB","devices","firstChapter","journeys","rights","screens"}==set(combined["missing"])
+        assert not combined["failed"] and combined["requiresManualReview"]
+        assert not any(combined[k] for k in ("releaseApproved","identityVerified","sourceVerified","issuesClosed"))
+        run("summary.py","--out","results.json",fail=True)
+        assert json.loads((folder/"results.json").read_bytes())==combined
         assert len(blank["missing"])==36 and not (blank["observations"]["observed"] or blank["releaseApproved"])
         rights=folder/"rights.csv"
         table=list(csv.reader(io.StringIO(files["rights.csv"].decode())))
@@ -214,6 +226,7 @@ def exercise(blob,files,engine):
         table[1][-5]="HOLD"
         rights.write_bytes(encode(table))
         assert run()["rights"]["holds"]==["C001"]
+        assert "rights" in run("summary.py")["failed"]
         rights.write_bytes(encode(table[:-1]))
         run(fail=True)
         rights.write_bytes(files["rights.csv"])
@@ -231,10 +244,12 @@ def exercise(blob,files,engine):
             rows[1][index]=value
             sheet.write_bytes(encode(rows))
             run(fail=True)
+            run("summary.py",fail=True)
             rows[1][index]=old
         rows[1][2]="301"
         sheet.write_bytes(encode(rows))
         assert not run()["observations"]["thresholdsReached"]
+        assert "firstChapter" in run("summary.py")["failed"]
         sheet.write_bytes(raw)
         for name in ("devices.csv","sessions.csv","display.csv"):
             file=folder/name
@@ -265,6 +280,7 @@ def exercise(blob,files,engine):
                 grid[1]=clocked
                 file.write_bytes(encode(grid))
                 assert run()["inTargetDuration"]==1
+                assert {"firstChapter","journeys"}<=set(run("summary.py")["inspect"])
                 setval("evidence","QA1")
                 file.write_bytes(encode(grid))
                 assert run()["completedSessions"]==0
@@ -285,6 +301,7 @@ def exercise(blob,files,engine):
                 header=next(csv.reader(io.StringIO(files["defects.csv"].decode())))
                 row=["SW-0012","P1","FIXED","V01","QA","select","works","failed","story","fix","Q3","","",engine,json.loads(files["BUILD.json"])["archive"]]
                 defect.write_bytes(encode([header,row]))
+                assert {"screens","fieldDefects"}<=set(run("summary.py")["failed"])
                 assert run()["defects"]["blocking"]==["SW-0012"] and not run()["defects"]["unlinkedFailures"]
                 defect.write_bytes(encode([header,row,row]))
                 run(fail=True)
@@ -311,6 +328,14 @@ def exercise(blob,files,engine):
         path=folder/"trace.csv"
         path.write_bytes(encode(trace))
         assert run("frames.py",path,"--devices","devices.csv","--svg","tmp.svg")["summaryMatches"]
+        (folder/"display.csv").write_bytes(files["display.csv"])
+        base=folder/"evidence"
+        for label in ("framesA","framesB"):(base/(label+".csv")).write_bytes(path.read_bytes())
+        (base/"samples.jsonl").write_bytes(b"{}\n")
+        (base/"build").mkdir()
+        combined=run("summary.py")
+        assert "framesA" in combined["inspect"] and {"framesB","soak","compiler"}<=set(combined["failed"])
+        assert all(token not in json.dumps(combined) for token in ("NOTE1","=sample","QA1"))
         trace[-1][1]=PIN
         path.write_bytes(encode(trace))
         run("frames.py",path,fail=True)
@@ -325,7 +350,7 @@ def verify(record=False):
     lab=json.loads(files["build-check.json"])
     report=dict(blank=blank,kit=sha(blob),labInputs=dict(sources=len(lab["sources"]),deps=len(lab["deps"]),
         tests=len(lab["expected"]),inputsChecked=True,independentBuild=False),files={k:sha(v) for k,v in files.items()},
-        scripts={n:sha((TESTS/n).read_bytes()) for n in ("rc_field.py","field_notes.md","field_review.py","field_export.cjs","field_soak.py","field_clock.html","field_clock.cjs","build_lab.py")},
+        scripts={n:sha((TESTS/n).read_bytes()) for n in ("rc_field.py","field_notes.md","field_review.py","field_export.cjs","field_soak.py","field_clock.html","field_clock.cjs","build_lab.py","field_summary.py")},
         syntheticSelfTest=True,humanParticipants=0,wallClockSoak=False,releaseApproved=False)
     target=DIR/f"rc{TAG}-field.json"
     if record:
