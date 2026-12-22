@@ -1041,3 +1041,47 @@ fn trophy_damage_is_real_and_malformed_slots_rejected(){
     }
     assert!(seen);
 }
+
+#[test]
+fn assembly_across_seasons_and_lapsed_motions(){
+    let mut g=world(741);
+    for _ in 0..24 {
+        for _ in 0..DAY {g.step()}
+        if json!(data(&g).forum)["open"].is_object(){break}
+    }
+    let original=json!(data(&g).forum);
+    assert_eq!(original["serial"],1);
+    let d=data(&g).era.day;
+    let mut passive=g.clone();
+    for _ in 0..3*DAY{passive.step()}
+    let lapsed=json!(data(&reload(&passive)).forum);
+    assert!(lapsed["open"].is_null() && lapsed["log"][0]["vote"].is_null());
+    assert_eq!(lapsed["spent"],0);
+    let tick=g.tick;
+    g.speed=0;
+    g.voyage.as_mut().unwrap().ledger.gold=30;
+    assert!(order(&mut g,Order::Vote{tick,serial:1,choice:0}));
+    for _ in 0..DAY{g.step()}
+    let raw=json!(g);
+    let ptr="/voyage/living/villages/society/forum";
+    for (field,value) in [("day",json!(u32::MAX)),("id",json!(9)),("n",json!(24)),("vote",json!([2,d])),("gains",json!([])),("k",json!(5))]{
+        let mut fake=raw.clone();
+        fake.pointer_mut(ptr).unwrap()["open"][field]=value;
+        assert!(storage::decode(&serde_json::to_vec(&fake).unwrap()).is_err());
+    }
+    let mut next=world(77);
+    let mut v=Voyage::new("return".into(),true,1);
+    v.callings=Some([0,1,2].map(Calling::new));
+    v.harbors=Some(Default::default());
+    v.living_legacy(g.voyage.as_ref().unwrap(),&next);
+    next.voyage=Some(v);
+    next=reload(&next);
+    let partial=json!(data(&next).forum);
+    assert_eq!(partial,json!(data(&g).forum));
+    for _ in 0..2*DAY{next.step()}
+    let settled=json!(data(&reload(&next)).forum);
+    assert!(settled["open"].is_null());
+    assert_eq!(settled["spent"],partial["spent"]);
+    assert_eq!(settled["log"][0]["gains"][0],partial["open"]["gains"][0]);
+    assert_eq!(settled["log"][0]["gains"].as_array().unwrap().len(),3);
+}

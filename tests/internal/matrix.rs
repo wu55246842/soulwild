@@ -7,6 +7,33 @@ fn choose(g: &mut Game, policy: u32, seed: u32, day: u32) -> u32 {
     let dice = hash(seed ^ day.wrapping_mul(1039));
     let r = json!(data(g).requests);
     let mut commands = 0;
+    let forum = json!(data(g).forum);
+    let motion=&forum["open"];
+    if let Some(serial)=motion["id"].as_u64().filter(|_|motion["vote"].is_null()){
+        let choice=if policy==1{dice as usize%3}else{
+            let k=motion["k"].as_u64().unwrap() as usize;
+            let v=g.voyage.as_ref().unwrap();
+            let p=&v.ports[k];
+            let l=v.living.as_ref().unwrap();
+            let s=data(g);
+            let proposal=s.proposal().unwrap();
+            let plans=&proposal["plans"][motion["n"].as_u64().unwrap() as usize];
+            let demand=|e:&serde_json::Value|match e.as_u64().unwrap() as usize{
+                n @ 0..=3=>[28u32,14,14,10][n].saturating_sub(p.stock[n]) as i32,
+                4=>(50-p.trust).clamp(0,6),
+                5=>(100-l.towns[k].health).clamp(0,10),
+                6=>4*p.patients.min(4) as i32,
+                7=>2*(3-s.era.quest.scouting[k]) as i32,
+                12=>if p.route||s.era.blockaded(k){0}else{30},
+                19=>if s.fleet.iter().any(|f|f.from==k){5}else{0},
+                _=>3
+            };
+            (0usize..2).max_by_key(|&a|2*demand(&plans[a][1])+demand(&plans[a][2])-plans[a][0].as_i64().unwrap() as i32).unwrap()
+        };
+        if choice<2 && (policy==1 || g.voyage.as_ref().unwrap().ledger.gold>=21){
+            commands+=u32::from(order(g,Order::Vote{tick,serial:serial as u32,choice}));
+        }
+    }
     let mail = json!(data(g).mail);
     let pending = &mail["pending"];
     if let Some(id) = pending["serial"]
@@ -320,7 +347,9 @@ fn policy_matrix() {
                 "types":stores.as_array().unwrap().iter().map(|b|[b["site"].as_u64().unwrap(),b["used"].as_u64().unwrap()]).collect::<Vec<_>>()});
             let mut incidents=json!(s.incidents);
             incidents.as_object_mut().unwrap().remove("recent");
-            let summary = json!({"incidents":incidents,"reserve":reserve,"pieces":pieces,"topics":topics,"fallbacks":fallbacks,"letters":mail["serial"],"funded":mail["paid"],"supplied":mail["supplied"],"lapsed":mail["expired"],"declined":mail["declined"],"carrierPay":carrier_pay,"shops":s.guild.len(),"shifts":shifts,"wages":wages,"seed":seed,"difficulty":level,"policy":(["observe","random","planner"][policy as usize]),
+            let mut forum=json!(s.forum);
+            forum.as_object_mut().unwrap().retain(|k,_|k!="open" && k!="log");
+            let summary = json!({"forum":forum,"incidents":incidents,"reserve":reserve,"pieces":pieces,"topics":topics,"fallbacks":fallbacks,"letters":mail["serial"],"funded":mail["paid"],"supplied":mail["supplied"],"lapsed":mail["expired"],"declined":mail["declined"],"carrierPay":carrier_pay,"shops":s.guild.len(),"shifts":shifts,"wages":wages,"seed":seed,"difficulty":level,"policy":(["observe","random","planner"][policy as usize]),
                 "days":days,"restarts":restarts,"actions":actions,"peak":peak,"alive":census(&g).living_count(),"history":s.citizens.len(),"archived":s.memorial.count,
                 "hungryPortDays":food,"exposedPortDays":exposed,"deliveries":s.delivered,"bosses":s.era.quest.bosses.iter().sum::<u32>(),"defaults":defaults,
                 "posted":r["serial"],"completed":completed,"awards":v.achievements(),"maxSave":largest,

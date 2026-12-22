@@ -1233,3 +1233,12 @@ body[data-font="1"] #almanac,body[data-font="2"] #almanac { font-size:var(--read
 .riskHeading b{color:#ffe4ac}
 .islandCouncil .openWarnings,.riskCard .riskProtect:enabled{background:#594028;color:#ffe5a6}
 .riskReceipt .riskStores{align-self:flex-start}
+
+.islandCouncil .motionChoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin:12px 0 2px}
+.islandCouncil .motionChoice{display:grid;align-items:start;grid-template-rows:auto auto 1fr auto;gap:9px;background:#103333;border:1px solid #458077;border-radius:9px;padding:13px;min-width:0;overflow-wrap:anywhere}
+.islandCouncil .motionChoice:nth-child(2){background:#352e28;border-color:#996b46}
+.islandCouncil .motionChoice button{width:100%;margin:4px 0 0}
+.islandCouncil .motionChoice b,.islandCouncil .openMotion>b{color:#ffdc9d}
+.islandCouncil .shiftResult{display:flex;flex-wrap:wrap;gap:4px 14px;padding:5px 10px;border-left:3px solid #9c896c;color:#decfbb}
+.islandCouncil .shiftResult.settled{border-color:#67ceac;color:#a0e8cf;background:#13433f}
+.islandCouncil .openMotion p{margin:4px 0;line-height:1.6}

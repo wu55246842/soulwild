@@ -1,0 +1,146 @@
+{
+  "archive": "1621422853e917592ff36b2c0bc09a167f91ea5cc8206dac5650b863f5e2e8b3",
+  "engine": "8b79aab6eec3167bde722740b65463815e1586d2c663c53959247a1dc944584a",
+  "version": "0.20.0",
+  "saveFormat": 34,
+  "script": "1756391877cc393c034f820d2b8a8085330ad19ecf149c86712b3b3c5cc18f20",
+  "psutil": "6.0.0",
+  "runs": [
+    {
+      "flags": [
+        "--desktop"
+      ],
+      "reload": false,
+      "tick": 64,
+      "history": 1,
+      "ending": null,
+      "sampledEvents": [
+        1,
+        2
+      ],
+      "port": 4390,
+      "seconds": 4.203,
+      "samples": 13,
+      "maxGapMs": 375.0,
+      "rows": {
+        "LISTEN": 13,
+        "ESTABLISHED": 13
+      },
+      "otherObservedEndpoints": 0,
+      "cloudCalls": 0,
+      "childProcessesObserved": [
+        "conhost.exe"
+      ]
+    },
+    {
+      "flags": [
+        "--desktop"
+      ],
+      "reload": true,
+      "tick": 64,
+      "history": 1,
+      "ending": null,
+      "sampledEvents": [
+        2
+      ],
+      "port": 4390,
+      "seconds": 0.422,
+      "samples": 2,
+      "maxGapMs": 94.0,
+      "rows": {
+        "LISTEN": 2,
+        "ESTABLISHED": 2
+      },
+      "otherObservedEndpoints": 0,
+      "cloudCalls": 0,
+      "childProcessesObserved": [
+        "conhost.exe"
+      ]
+    },
+    {
+      "flags": [
+        "--test-world",
+        "--fast",
+        "--soak",
+        "--stock-test"
+      ],
+      "reload": false,
+      "tick": 3713,
+      "history": 24,
+      "ending": 2,
+      "sampledEvents": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25
+      ],
+      "port": 4394,
+      "seconds": 15.171,
+      "samples": 40,
+      "maxGapMs": 484.0,
+      "rows": {
+        "ESTABLISHED": 40,
+        "LISTEN": 40
+      },
+      "otherObservedEndpoints": 0,
+      "cloudCalls": 0,
+      "childProcessesObserved": [
+        "conhost.exe"
+      ]
+    },
+    {
+      "flags": [
+        "--test-world",
+        "--fast",
+        "--soak",
+        "--stock-test"
+      ],
+      "reload": true,
+      "tick": 3713,
+      "history": 24,
+      "ending": 2,
+      "sampledEvents": [
+        25
+      ],
+      "port": 4394,
+      "seconds": 0.375,
+      "samples": 2,
+      "maxGapMs": 109.0,
+      "rows": {
+        "LISTEN": 2,
+        "ESTABLISHED": 2
+      },
+      "otherObservedEndpoints": 0,
+      "cloudCalls": 0,
+      "childProcessesObserved": [
+        "conhost.exe"
+      ]
+    }
+  ],
+  "webview": false,
+  "physicalDisconnect": false,
+  "continuousCapture": false,
+  "billingChecked": false,
+  "releaseApproved": false
+}

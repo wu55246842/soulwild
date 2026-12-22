@@ -1,0 +1,3221 @@
+{
+  "source": "aaa1f771ab3f682b169695bb690a1fad8fb5eb40a656734761398e3eb32cb3e9",
+  "wallClockSoak": false,
+  "hardwareCertification": false,
+  "publicWorks": [
+    {
+      "alive": 574,
+      "built": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "days": 180,
+      "group": 0,
+      "hungryPortDays": 0,
+      "relief": 130,
+      "seed": 741,
+      "used": [
+        51,
+        29,
+        50,
+        6,
+        11,
+        71,
+        17,
+        2
+      ]
+    },
+    {
+      "alive": 576,
+      "built": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "days": 180,
+      "group": 1,
+      "hungryPortDays": 0,
+      "relief": 75,
+      "seed": 19,
+      "used": [
+        29,
+        14,
+        117,
+        21,
+        55,
+        44,
+        12,
+        7
+      ]
+    },
+    {
+      "alive": 575,
+      "built": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "days": 180,
+      "group": 2,
+      "hungryPortDays": 0,
+      "relief": 35,
+      "seed": 49283,
+      "used": [
+        68,
+        154,
+        82,
+        118,
+        190,
+        64,
+        291,
+        230
+      ]
+    },
+    {
+      "alive": 574,
+      "built": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "days": 180,
+      "group": 3,
+      "hungryPortDays": 0,
+      "relief": 0,
+      "seed": 741,
+      "used": [
+        47,
+        146,
+        280,
+        19,
+        58,
+        239,
+        149,
+        341
+      ]
+    }
+  ],
+  "trades": {
+    "0": [
+      10,
+      0,
+      0,
+      2,
+      654,
+      159,
+      0,
+      0
+    ],
+    "6": [
+      10,
+      0,
+      0,
+      8,
+      752,
+      82,
+      0,
+      0
+    ],
+    "12": [
+      10,
+      0,
+      0,
+      111,
+      680,
+      9,
+      0,
+      0
+    ],
+    "16": [
+      15,
+      0,
+      0,
+      0,
+      656,
+      166,
+      0,
+      0
+    ],
+    "18": [
+      10,
+      0,
+      0,
+      0,
+      786,
+      35,
+      0,
+      0
+    ],
+    "20": [
+      10,
+      0,
+      0,
+      28,
+      786,
+      34,
+      0,
+      0
+    ]
+  },
+  "capacity": [
+    {
+      "carrierPay": 85,
+      "companies": [
+        196,
+        71,
+        195
+      ],
+      "day": 30,
+      "days": [
+        58,
+        0,
+        0,
+        38,
+        337,
+        83,
+        0,
+        0
+      ],
+      "live": 458,
+      "lowFunds": 117,
+      "pay": 105,
+      "portFunds": [
+        12,
+        13,
+        11,
+        12,
+        3
+      ],
+      "reserve": 200,
+      "shifts": 83,
+      "shops": 27
+    },
+    {
+      "carrierPay": 205,
+      "companies": [
+        407,
+        168,
+        406
+      ],
+      "day": 60,
+      "days": [
+        65,
+        0,
+        0,
+        38,
+        1151,
+        159,
+        0,
+        0
+      ],
+      "live": 1348,
+      "lowFunds": 258,
+      "pay": 227,
+      "portFunds": [
+        11,
+        14,
+        12,
+        17,
+        3
+      ],
+      "reserve": 387,
+      "shifts": 159,
+      "shops": 30
+    },
+    {
+      "carrierPay": 294,
+      "companies": [
+        608,
+        312,
+        611
+      ],
+      "day": 90,
+      "days": [
+        65,
+        0,
+        0,
+        38,
+        1991,
+        219,
+        0,
+        0
+      ],
+      "live": 2248,
+      "lowFunds": 389,
+      "pay": 316,
+      "portFunds": [
+        10,
+        14,
+        13,
+        16,
+        8
+      ],
+      "reserve": 578,
+      "shifts": 219,
+      "shops": 30
+    },
+    {
+      "carrierPay": 337,
+      "companies": [
+        862,
+        510,
+        812
+      ],
+      "day": 120,
+      "days": [
+        65,
+        0,
+        0,
+        40,
+        2846,
+        262,
+        0,
+        0
+      ],
+      "live": 3148,
+      "lowFunds": 531,
+      "pay": 359,
+      "portFunds": [
+        9,
+        16,
+        12,
+        15,
+        13
+      ],
+      "reserve": 758,
+      "shifts": 262,
+      "shops": 30
+    },
+    {
+      "carrierPay": 428,
+      "companies": [
+        1047,
+        698,
+        982
+      ],
+      "day": 150,
+      "days": [
+        65,
+        0,
+        0,
+        91,
+        3594,
+        363,
+        0,
+        0
+      ],
+      "live": 4048,
+      "lowFunds": 663,
+      "pay": 477,
+      "portFunds": [
+        11,
+        12,
+        11,
+        18,
+        0
+      ],
+      "reserve": 953,
+      "shifts": 363,
+      "shops": 30
+    },
+    {
+      "carrierPay": 562,
+      "companies": [
+        1163,
+        816,
+        1151
+      ],
+      "day": 180,
+      "days": [
+        65,
+        0,
+        0,
+        149,
+        4314,
+        485,
+        0,
+        0
+      ],
+      "live": 4948,
+      "lowFunds": 792,
+      "pay": 637,
+      "portFunds": [
+        1,
+        15,
+        12,
+        12,
+        13
+      ],
+      "reserve": 1146,
+      "shifts": 485,
+      "shops": 30
+    }
+  ],
+  "networkModelCalls": 0,
+  "unit": "360 steps per simulated day",
+  "runs": [
+    {
+      "actions": 0,
+      "alive": 573,
+      "archived": 0,
+      "awards": [
+        "FIRST_CHOICE",
+        "LANDFALL",
+        "PORT_CALL",
+        "STORM_RUN",
+        "LESSON",
+        "TWELVE",
+        "NEW_LIFE",
+        "TRADE_WINDS",
+        "FIVE_TOWNS",
+        "DELVER",
+        "FIVE_CROWNS",
+        "LONG_TIDE",
+        "THREE_GENERATIONS",
+        "COMMONWEALTH",
+        "METROPOLIS",
+        "VETERAN"
+      ],
+      "bosses": 23,
+      "carrierPay": 0,
+      "completed": 0,
+      "dayP95Us": 7003,
+      "days": 180,
+      "declined": 0,
+      "defaults": 0,
+      "deliveries": 799,
+      "difficulty": 1,
+      "exposedPortDays": 0,
+      "fallbacks": 0,
+      "fingerprint": "cf13f29f18f2f34d",
+      "forum": {
+        "funded": [
+          0,
+          0
+        ],
+        "offered": [
+          1,
+          1,
+          2,
+          2,
+          1,
+          2,
+          0,
+          0,
+          0,
+          2,
+          1,
+          2,
+          2,
+          1,
+          2,
+          2,
+          1,
+          0,
+          2,
+          2,
+          3,
+          2,
+          2,
+          2
+        ],
+        "serial": 35,
+        "spent": 0
+      },
+      "funded": 0,
+      "history": 928,
+      "hungryPortDays": 0,
+      "incidents": {
+        "avoided": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "deployments": 0,
+        "events": [
+          12,
+          4,
+          23,
+          14,
+          4
+        ],
+        "protected": 0,
+        "reopen": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "lapsed": 30,
+      "letters": 30,
+      "maxSave": 657743,
+      "peak": 600,
+      "pieces": 0,
+      "policy": "observe",
+      "posted": 29,
+      "reserve": {
+        "gifts": 0,
+        "made": 0,
+        "released": 0,
+        "sites": 0,
+        "types": []
+      },
+      "restarts": 12,
+      "seed": 741,
+      "shifts": 0,
+      "shops": 0,
+      "stepLoopUs": 1072871,
+      "supplied": 0,
+      "topics": [
+        3,
+        2,
+        4,
+        3,
+        1,
+        1,
+        2,
+        3,
+        0,
+        0,
+        2,
+        2,
+        2,
+        1,
+        2,
+        2
+      ],
+      "wages": 0
+    },
+    {
+      "actions": 206,
+      "alive": 576,
+      "archived": 0,
+      "awards": [
+        "FIRST_CHOICE",
+        "LANDFALL",
+        "PORT_CALL",
+        "STORM_RUN",
+        "LESSON",
+        "TWELVE",
+        "NEW_LIFE",
+        "TRADE_WINDS",
+        "FIVE_TOWNS",
+        "DELVER",
+        "FIVE_CROWNS",
+        "LONG_TIDE",
+        "THREE_GENERATIONS",
+        "COMMONWEALTH",
+        "METROPOLIS",
+        "VETERAN",
+        "SUPPLY_ORDER",
+        "PUBLIC_WORK"
+      ],
+      "bosses": 25,
+      "carrierPay": 722,
+      "completed": 8,
+      "dayP95Us": 7688,
+      "days": 180,
+      "declined": 9,
+      "defaults": 0,
+      "deliveries": 805,
+      "difficulty": 1,
+      "exposedPortDays": 0,
+      "fallbacks": 4,
+      "fingerprint": "1329518ed40d6ec4",
+      "forum": {
+        "funded": [
+          13,
+          16
+        ],
+        "offered": [
+          1,
+          1,
+          2,
+          1,
+          0,
+          2,
+          0,
+          0,
+          0,
+          2,
+          1,
+          2,
+          2,
+          2,
+          2,
+          2,
+          0,
+          0,
+          2,
+          2,
+          2,
+          2,
+          3,
+          2
+        ],
+        "serial": 33,
+        "spent": 133
+      },
+      "funded": 17,
+      "history": 929,
+      "hungryPortDays": 0,
+      "incidents": {
+        "avoided": [
+          22,
+          17,
+          12,
+          0
+        ],
+        "deployments": 74,
+        "events": [
+          12,
+          4,
+          23,
+          14,
+          1
+        ],
+        "protected": 2,
+        "reopen": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "lapsed": 2,
+      "letters": 30,
+      "maxSave": 671808,
+      "peak": 600,
+      "pieces": 25,
+      "policy": "random",
+      "posted": 18,
+      "reserve": {
+        "gifts": 0,
+        "made": 787,
+        "released": 689,
+        "sites": 40,
+        "types": [
+          [
+            9,
+            7
+          ],
+          [
+            16,
+            19
+          ],
+          [
+            27,
+            1
+          ],
+          [
+            21,
+            33
+          ],
+          [
+            13,
+            23
+          ],
+          [
+            22,
+            80
+          ],
+          [
+            15,
+            0
+          ],
+          [
+            12,
+            24
+          ],
+          [
+            25,
+            21
+          ],
+          [
+            28,
+            8
+          ],
+          [
+            28,
+            15
+          ],
+          [
+            27,
+            0
+          ],
+          [
+            14,
+            0
+          ],
+          [
+            29,
+            54
+          ],
+          [
+            16,
+            7
+          ],
+          [
+            20,
+            42
+          ],
+          [
+            6,
+            2
+          ],
+          [
+            15,
+            0
+          ],
+          [
+            11,
+            4
+          ],
+          [
+            21,
+            15
+          ],
+          [
+            23,
+            43
+          ],
+          [
+            10,
+            13
+          ],
+          [
+            16,
+            13
+          ],
+          [
+            26,
+            48
+          ],
+          [
+            17,
+            9
+          ],
+          [
+            1,
+            7
+          ],
+          [
+            0,
+            7
+          ],
+          [
+            0,
+            18
+          ],
+          [
+            8,
+            3
+          ],
+          [
+            8,
+            7
+          ],
+          [
+            0,
+            7
+          ],
+          [
+            13,
+            17
+          ],
+          [
+            26,
+            43
+          ],
+          [
+            9,
+            1
+          ],
+          [
+            24,
+            23
+          ],
+          [
+            18,
+            10
+          ],
+          [
+            10,
+            44
+          ],
+          [
+            18,
+            15
+          ],
+          [
+            6,
+            0
+          ],
+          [
+            2,
+            6
+          ]
+        ]
+      },
+      "restarts": 12,
+      "seed": 741,
+      "shifts": 542,
+      "shops": 30,
+      "stepLoopUs": 1113940,
+      "supplied": 2,
+      "topics": [
+        4,
+        2,
+        4,
+        3,
+        1,
+        1,
+        1,
+        3,
+        0,
+        0,
+        2,
+        2,
+        2,
+        2,
+        1,
+        2
+      ],
+      "wages": 783
+    },
+    {
+      "actions": 213,
+      "alive": 564,
+      "archived": 0,
+      "awards": [
+        "FIRST_CHOICE",
+        "LANDFALL",
+        "PORT_CALL",
+        "STORM_RUN",
+        "LESSON",
+        "TWELVE",
+        "NEW_LIFE",
+        "TRADE_WINDS",
+        "FIVE_TOWNS",
+        "DELVER",
+        "FIVE_CROWNS",
+        "LONG_TIDE",
+        "THREE_GENERATIONS",
+        "MEDIATOR",
+        "METROPOLIS",
+        "VETERAN",
+        "SUPPLY_ORDER",
+        "PUBLIC_WORK"
+      ],
+      "bosses": 26,
+      "carrierPay": 562,
+      "completed": 13,
+      "dayP95Us": 7973,
+      "days": 180,
+      "declined": 0,
+      "defaults": 0,
+      "deliveries": 805,
+      "difficulty": 1,
+      "exposedPortDays": 0,
+      "fallbacks": 4,
+      "fingerprint": "1d9de7d20db26c15",
+      "forum": {
+        "funded": [
+          18,
+          17
+        ],
+        "offered": [
+          1,
+          1,
+          2,
+          2,
+          0,
+          2,
+          0,
+          0,
+          0,
+          2,
+          0,
+          2,
+          2,
+          2,
+          3,
+          2,
+          1,
+          0,
+          2,
+          2,
+          2,
+          2,
+          3,
+          2
+        ],
+        "serial": 35,
+        "spent": 140
+      },
+      "funded": 18,
+      "history": 926,
+      "hungryPortDays": 0,
+      "incidents": {
+        "avoided": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "deployments": 45,
+        "events": [
+          12,
+          4,
+          23,
+          14,
+          0
+        ],
+        "protected": 0,
+        "reopen": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "lapsed": 7,
+      "letters": 30,
+      "maxSave": 665034,
+      "peak": 600,
+      "pieces": 25,
+      "policy": "planner",
+      "posted": 14,
+      "reserve": {
+        "gifts": 3,
+        "made": 1377,
+        "released": 1301,
+        "sites": 40,
+        "types": [
+          [
+            22,
+            73
+          ],
+          [
+            18,
+            12
+          ],
+          [
+            21,
+            19
+          ],
+          [
+            18,
+            11
+          ],
+          [
+            21,
+            19
+          ],
+          [
+            31,
+            80
+          ],
+          [
+            17,
+            15
+          ],
+          [
+            31,
+            78
+          ],
+          [
+            17,
+            30
+          ],
+          [
+            16,
+            8
+          ],
+          [
+            31,
+            76
+          ],
+          [
+            17,
+            30
+          ],
+          [
+            16,
+            14
+          ],
+          [
+            19,
+            48
+          ],
+          [
+            17,
+            11
+          ],
+          [
+            16,
+            22
+          ],
+          [
+            19,
+            23
+          ],
+          [
+            20,
+            48
+          ],
+          [
+            16,
+            10
+          ],
+          [
+            19,
+            15
+          ],
+          [
+            20,
+            38
+          ],
+          [
+            22,
+            65
+          ],
+          [
+            16,
+            11
+          ],
+          [
+            19,
+            5
+          ],
+          [
+            20,
+            40
+          ],
+          [
+            22,
+            64
+          ],
+          [
+            18,
+            11
+          ],
+          [
+            19,
+            12
+          ],
+          [
+            20,
+            58
+          ],
+          [
+            22,
+            64
+          ],
+          [
+            18,
+            10
+          ],
+          [
+            21,
+            0
+          ],
+          [
+            20,
+            35
+          ],
+          [
+            31,
+            67
+          ],
+          [
+            22,
+            61
+          ],
+          [
+            18,
+            9
+          ],
+          [
+            21,
+            6
+          ],
+          [
+            21,
+            29
+          ],
+          [
+            31,
+            59
+          ],
+          [
+            17,
+            15
+          ]
+        ]
+      },
+      "restarts": 12,
+      "seed": 741,
+      "shifts": 485,
+      "shops": 30,
+      "stepLoopUs": 1130019,
+      "supplied": 5,
+      "topics": [
+        4,
+        2,
+        4,
+        3,
+        0,
+        2,
+        1,
+        1,
+        1,
+        0,
+        3,
+        3,
+        1,
+        2,
+        1,
+        2
+      ],
+      "wages": 637
+    },
+    {
+      "actions": 0,
+      "alive": 574,
+      "archived": 0,
+      "awards": [
+        "FIRST_CHOICE",
+        "LANDFALL",
+        "UNDERTOW",
+        "PORT_CALL",
+        "STORM_RUN",
+        "LESSON",
+        "TWELVE",
+        "NEW_LIFE",
+        "TRADE_WINDS",
+        "FIVE_TOWNS",
+        "DELVER",
+        "FIVE_CROWNS",
+        "LONG_TIDE",
+        "THREE_GENERATIONS",
+        "METROPOLIS",
+        "VETERAN"
+      ],
+      "bosses": 21,
+      "carrierPay": 0,
+      "completed": 0,
+      "dayP95Us": 7269,
+      "days": 180,
+      "declined": 0,
+      "defaults": 0,
+      "deliveries": 786,
+      "difficulty": 2,
+      "exposedPortDays": 0,
+      "fallbacks": 0,
+      "fingerprint": "673d1d51c25af50e",
+      "forum": {
+        "funded": [
+          0,
+          0
+        ],
+        "offered": [
+          1,
+          0,
+          3,
+          2,
+          0,
+          2,
+          0,
+          0,
+          1,
+          2,
+          2,
+          3,
+          2,
+          2,
+          2,
+          2,
+          0,
+          0,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "serial": 36,
+        "spent": 0
+      },
+      "funded": 0,
+      "history": 926,
+      "hungryPortDays": 0,
+      "incidents": {
+        "avoided": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "deployments": 0,
+        "events": [
+          15,
+          4,
+          22,
+          12,
+          0
+        ],
+        "protected": 0,
+        "reopen": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "lapsed": 30,
+      "letters": 30,
+      "maxSave": 656909,
+      "peak": 600,
+      "pieces": 0,
+      "policy": "observe",
+      "posted": 28,
+      "reserve": {
+        "gifts": 0,
+        "made": 0,
+        "released": 0,
+        "sites": 0,
+        "types": []
+      },
+      "restarts": 12,
+      "seed": 19,
+      "shifts": 0,
+      "shops": 0,
+      "stepLoopUs": 1075899,
+      "supplied": 0,
+      "topics": [
+        3,
+        2,
+        3,
+        4,
+        0,
+        3,
+        0,
+        2,
+        1,
+        1,
+        2,
+        2,
+        2,
+        1,
+        1,
+        3
+      ],
+      "wages": 0
+    },
+    {
+      "actions": 212,
+      "alive": 571,
+      "archived": 0,
+      "awards": [
+        "FIRST_CHOICE",
+        "LANDFALL",
+        "UNDERTOW",
+        "PORT_CALL",
+        "STORM_RUN",
+        "LESSON",
+        "TWELVE",
+        "NEW_LIFE",
+        "TRADE_WINDS",
+        "FIVE_TOWNS",
+        "DELVER",
+        "FIVE_CROWNS",
+        "LONG_TIDE",
+        "THREE_GENERATIONS",
+        "COMMONWEALTH",
+        "METROPOLIS",
+        "VETERAN",
+        "SUPPLY_ORDER",
+        "PUBLIC_WORK",
+        "TWO_WAYS"
+      ],
+      "bosses": 24,
+      "carrierPay": 608,
+      "completed": 9,
+      "dayP95Us": 7330,
+      "days": 180,
+      "declined": 11,
+      "defaults": 0,
+      "deliveries": 810,
+      "difficulty": 2,
+      "exposedPortDays": 0,
+      "fallbacks": 6,
+      "fingerprint": "35d250176551b046",
+      "forum": {
+        "funded": [
+          12,
+          18
+        ],
+        "offered": [
+          2,
+          1,
+          2,
+          2,
+          1,
+          2,
+          0,
+          0,
+          0,
+          2,
+          1,
+          2,
+          2,
+          1,
+          1,
+          2,
+          1,
+          1,
+          2,
+          2,
+          2,
+          1,
+          1,
+          2
+        ],
+        "serial": 33,
+        "spent": 141
+      },
+      "funded": 15,
+      "history": 919,
+      "hungryPortDays": 0,
+      "incidents": {
+        "avoided": [
+          2,
+          26,
+          20,
+          4
+        ],
+        "deployments": 52,
+        "events": [
+          15,
+          4,
+          22,
+          12,
+          6
+        ],
+        "protected": 1,
+        "reopen": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "lapsed": 1,
+      "letters": 30,
+      "maxSave": 661763,
+      "peak": 600,
+      "pieces": 25,
+      "policy": "random",
+      "posted": 19,
+      "reserve": {
+        "gifts": 1,
+        "made": 859,
+        "released": 736,
+        "sites": 40,
+        "types": [
+          [
+            10,
+            26
+          ],
+          [
+            7,
+            0
+          ],
+          [
+            26,
+            64
+          ],
+          [
+            28,
+            10
+          ],
+          [
+            14,
+            2
+          ],
+          [
+            18,
+            11
+          ],
+          [
+            20,
+            53
+          ],
+          [
+            20,
+            37
+          ],
+          [
+            6,
+            3
+          ],
+          [
+            10,
+            17
+          ],
+          [
+            30,
+            34
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            19,
+            12
+          ],
+          [
+            13,
+            15
+          ],
+          [
+            14,
+            3
+          ],
+          [
+            12,
+            11
+          ],
+          [
+            26,
+            46
+          ],
+          [
+            23,
+            60
+          ],
+          [
+            7,
+            0
+          ],
+          [
+            2,
+            12
+          ],
+          [
+            23,
+            63
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            24,
+            15
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            16,
+            9
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            9,
+            1
+          ],
+          [
+            7,
+            0
+          ],
+          [
+            20,
+            60
+          ],
+          [
+            15,
+            1
+          ],
+          [
+            17,
+            28
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            8,
+            5
+          ],
+          [
+            21,
+            16
+          ],
+          [
+            22,
+            43
+          ],
+          [
+            4,
+            3
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            10,
+            51
+          ],
+          [
+            18,
+            11
+          ]
+        ]
+      },
+      "restarts": 12,
+      "seed": 19,
+      "shifts": 501,
+      "shops": 30,
+      "stepLoopUs": 1101668,
+      "supplied": 3,
+      "topics": [
+        3,
+        2,
+        3,
+        4,
+        0,
+        2,
+        1,
+        3,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        2,
+        3
+      ],
+      "wages": 706
+    },
+    {
+      "actions": 214,
+      "alive": 573,
+      "archived": 0,
+      "awards": [
+        "FIRST_CHOICE",
+        "LANDFALL",
+        "UNDERTOW",
+        "PORT_CALL",
+        "STORM_RUN",
+        "LESSON",
+        "TWELVE",
+        "NEW_LIFE",
+        "TRADE_WINDS",
+        "FIVE_TOWNS",
+        "DELVER",
+        "FIVE_CROWNS",
+        "LONG_TIDE",
+        "THREE_GENERATIONS",
+        "MEDIATOR",
+        "COMMONWEALTH",
+        "METROPOLIS",
+        "VETERAN",
+        "SUPPLY_ORDER",
+        "PUBLIC_WORK"
+      ],
+      "bosses": 27,
+      "carrierPay": 522,
+      "completed": 17,
+      "dayP95Us": 7146,
+      "days": 180,
+      "declined": 0,
+      "defaults": 0,
+      "deliveries": 798,
+      "difficulty": 2,
+      "exposedPortDays": 0,
+      "fallbacks": 2,
+      "fingerprint": "d3273d035755add7",
+      "forum": {
+        "funded": [
+          20,
+          16
+        ],
+        "offered": [
+          1,
+          0,
+          2,
+          2,
+          0,
+          3,
+          0,
+          0,
+          0,
+          2,
+          1,
+          3,
+          3,
+          2,
+          2,
+          1,
+          0,
+          0,
+          2,
+          3,
+          2,
+          2,
+          3,
+          2
+        ],
+        "serial": 36,
+        "spent": 143
+      },
+      "funded": 17,
+      "history": 942,
+      "hungryPortDays": 0,
+      "incidents": {
+        "avoided": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "deployments": 41,
+        "events": [
+          15,
+          4,
+          22,
+          12,
+          0
+        ],
+        "protected": 0,
+        "reopen": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "lapsed": 8,
+      "letters": 30,
+      "maxSave": 673875,
+      "peak": 600,
+      "pieces": 25,
+      "policy": "planner",
+      "posted": 18,
+      "reserve": {
+        "gifts": 1,
+        "made": 1366,
+        "released": 1279,
+        "sites": 40,
+        "types": [
+          [
+            22,
+            71
+          ],
+          [
+            18,
+            12
+          ],
+          [
+            21,
+            1
+          ],
+          [
+            31,
+            81
+          ],
+          [
+            18,
+            10
+          ],
+          [
+            21,
+            11
+          ],
+          [
+            31,
+            80
+          ],
+          [
+            21,
+            19
+          ],
+          [
+            31,
+            77
+          ],
+          [
+            17,
+            28
+          ],
+          [
+            16,
+            16
+          ],
+          [
+            31,
+            77
+          ],
+          [
+            17,
+            30
+          ],
+          [
+            16,
+            9
+          ],
+          [
+            19,
+            36
+          ],
+          [
+            17,
+            11
+          ],
+          [
+            16,
+            17
+          ],
+          [
+            19,
+            18
+          ],
+          [
+            20,
+            39
+          ],
+          [
+            16,
+            12
+          ],
+          [
+            19,
+            7
+          ],
+          [
+            20,
+            34
+          ],
+          [
+            22,
+            66
+          ],
+          [
+            19,
+            11
+          ],
+          [
+            20,
+            49
+          ],
+          [
+            22,
+            59
+          ],
+          [
+            18,
+            11
+          ],
+          [
+            20,
+            52
+          ],
+          [
+            22,
+            54
+          ],
+          [
+            18,
+            9
+          ],
+          [
+            21,
+            2
+          ],
+          [
+            20,
+            60
+          ],
+          [
+            22,
+            54
+          ],
+          [
+            17,
+            23
+          ],
+          [
+            18,
+            9
+          ],
+          [
+            21,
+            19
+          ],
+          [
+            31,
+            59
+          ],
+          [
+            17,
+            29
+          ],
+          [
+            16,
+            12
+          ],
+          [
+            19,
+            5
+          ]
+        ]
+      },
+      "restarts": 12,
+      "seed": 19,
+      "shifts": 460,
+      "shops": 30,
+      "stepLoopUs": 1078837,
+      "supplied": 5,
+      "topics": [
+        4,
+        2,
+        3,
+        4,
+        0,
+        2,
+        0,
+        0,
+        1,
+        1,
+        2,
+        3,
+        2,
+        2,
+        1,
+        3
+      ],
+      "wages": 591
+    },
+    {
+      "actions": 0,
+      "alive": 566,
+      "archived": 0,
+      "awards": [
+        "FIRST_CHOICE",
+        "LANDFALL",
+        "PORT_CALL",
+        "STORM_RUN",
+        "LESSON",
+        "TWELVE",
+        "NEW_LIFE",
+        "TRADE_WINDS",
+        "FIVE_TOWNS",
+        "DELVER",
+        "FIVE_CROWNS",
+        "LONG_TIDE",
+        "THREE_GENERATIONS",
+        "COMMONWEALTH",
+        "METROPOLIS",
+        "VETERAN"
+      ],
+      "bosses": 24,
+      "carrierPay": 0,
+      "completed": 0,
+      "dayP95Us": 6999,
+      "days": 180,
+      "declined": 0,
+      "defaults": 0,
+      "deliveries": 804,
+      "difficulty": 0,
+      "exposedPortDays": 0,
+      "fallbacks": 0,
+      "fingerprint": "d1e11ff61c92854b",
+      "forum": {
+        "funded": [
+          0,
+          0
+        ],
+        "offered": [
+          1,
+          0,
+          2,
+          1,
+          2,
+          2,
+          1,
+          0,
+          0,
+          2,
+          1,
+          2,
+          2,
+          1,
+          1,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "serial": 36,
+        "spent": 0
+      },
+      "funded": 0,
+      "history": 933,
+      "hungryPortDays": 0,
+      "incidents": {
+        "avoided": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "deployments": 0,
+        "events": [
+          8,
+          6,
+          12,
+          11,
+          3
+        ],
+        "protected": 0,
+        "reopen": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "lapsed": 30,
+      "letters": 30,
+      "maxSave": 657122,
+      "peak": 600,
+      "pieces": 0,
+      "policy": "observe",
+      "posted": 25,
+      "reserve": {
+        "gifts": 0,
+        "made": 0,
+        "released": 0,
+        "sites": 0,
+        "types": []
+      },
+      "restarts": 12,
+      "seed": 49283,
+      "shifts": 0,
+      "shops": 0,
+      "stepLoopUs": 1066382,
+      "supplied": 0,
+      "topics": [
+        3,
+        2,
+        3,
+        3,
+        0,
+        2,
+        2,
+        2,
+        1,
+        0,
+        2,
+        2,
+        1,
+        3,
+        2,
+        2
+      ],
+      "wages": 0
+    },
+    {
+      "actions": 211,
+      "alive": 569,
+      "archived": 0,
+      "awards": [
+        "FIRST_CHOICE",
+        "LANDFALL",
+        "PORT_CALL",
+        "STORM_RUN",
+        "LESSON",
+        "TWELVE",
+        "NEW_LIFE",
+        "TRADE_WINDS",
+        "FIVE_TOWNS",
+        "DELVER",
+        "FIVE_CROWNS",
+        "LONG_TIDE",
+        "THREE_GENERATIONS",
+        "COMMONWEALTH",
+        "METROPOLIS",
+        "VETERAN",
+        "SUPPLY_ORDER",
+        "PUBLIC_WORK"
+      ],
+      "bosses": 26,
+      "carrierPay": 420,
+      "completed": 6,
+      "dayP95Us": 7240,
+      "days": 180,
+      "declined": 14,
+      "defaults": 0,
+      "deliveries": 820,
+      "difficulty": 0,
+      "exposedPortDays": 0,
+      "fallbacks": 6,
+      "fingerprint": "0e96a6fd81c1e963",
+      "forum": {
+        "funded": [
+          15,
+          17
+        ],
+        "offered": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          1,
+          0,
+          0,
+          1,
+          1,
+          2,
+          2,
+          2,
+          2,
+          2,
+          1,
+          0,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "serial": 33,
+        "spent": 131
+      },
+      "funded": 11,
+      "history": 901,
+      "hungryPortDays": 0,
+      "incidents": {
+        "avoided": [
+          10,
+          6,
+          0,
+          2
+        ],
+        "deployments": 31,
+        "events": [
+          8,
+          6,
+          12,
+          11,
+          4
+        ],
+        "protected": 0,
+        "reopen": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "lapsed": 0,
+      "letters": 30,
+      "maxSave": 652845,
+      "peak": 600,
+      "pieces": 25,
+      "policy": "random",
+      "posted": 13,
+      "reserve": {
+        "gifts": 3,
+        "made": 664,
+        "released": 543,
+        "sites": 40,
+        "types": [
+          [
+            0,
+            9
+          ],
+          [
+            9,
+            4
+          ],
+          [
+            29,
+            19
+          ],
+          [
+            28,
+            12
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            7,
+            0
+          ],
+          [
+            5,
+            16
+          ],
+          [
+            11,
+            2
+          ],
+          [
+            7,
+            0
+          ],
+          [
+            24,
+            30
+          ],
+          [
+            25,
+            2
+          ],
+          [
+            27,
+            1
+          ],
+          [
+            17,
+            30
+          ],
+          [
+            17,
+            21
+          ],
+          [
+            5,
+            2
+          ],
+          [
+            31,
+            75
+          ],
+          [
+            12,
+            28
+          ],
+          [
+            26,
+            56
+          ],
+          [
+            12,
+            3
+          ],
+          [
+            17,
+            30
+          ],
+          [
+            20,
+            41
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            8,
+            6
+          ],
+          [
+            21,
+            0
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            31,
+            67
+          ],
+          [
+            9,
+            3
+          ],
+          [
+            18,
+            16
+          ],
+          [
+            24,
+            19
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            12,
+            0
+          ],
+          [
+            6,
+            2
+          ],
+          [
+            8,
+            2
+          ],
+          [
+            18,
+            9
+          ],
+          [
+            24,
+            9
+          ],
+          [
+            15,
+            0
+          ],
+          [
+            9,
+            0
+          ],
+          [
+            30,
+            22
+          ],
+          [
+            14,
+            2
+          ],
+          [
+            10,
+            0
+          ]
+        ]
+      },
+      "restarts": 12,
+      "seed": 49283,
+      "shifts": 349,
+      "shops": 30,
+      "stepLoopUs": 1101789,
+      "supplied": 5,
+      "topics": [
+        3,
+        3,
+        4,
+        3,
+        1,
+        2,
+        1,
+        2,
+        0,
+        0,
+        2,
+        2,
+        3,
+        2,
+        1,
+        1
+      ],
+      "wages": 480
+    },
+    {
+      "actions": 202,
+      "alive": 574,
+      "archived": 0,
+      "awards": [
+        "FIRST_CHOICE",
+        "LANDFALL",
+        "PORT_CALL",
+        "STORM_RUN",
+        "LESSON",
+        "TWELVE",
+        "NEW_LIFE",
+        "TRADE_WINDS",
+        "FIVE_TOWNS",
+        "DELVER",
+        "FIVE_CROWNS",
+        "LONG_TIDE",
+        "THREE_GENERATIONS",
+        "MEDIATOR",
+        "METROPOLIS",
+        "VETERAN",
+        "SUPPLY_ORDER",
+        "PUBLIC_WORK"
+      ],
+      "bosses": 26,
+      "carrierPay": 481,
+      "completed": 13,
+      "dayP95Us": 7324,
+      "days": 180,
+      "declined": 0,
+      "defaults": 0,
+      "deliveries": 809,
+      "difficulty": 0,
+      "exposedPortDays": 0,
+      "fallbacks": 2,
+      "fingerprint": "0b25e4e30d82b50e",
+      "forum": {
+        "funded": [
+          23,
+          13
+        ],
+        "offered": [
+          2,
+          0,
+          2,
+          1,
+          1,
+          2,
+          1,
+          0,
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          2,
+          1,
+          0,
+          0,
+          3,
+          3,
+          2,
+          2,
+          2,
+          3
+        ],
+        "serial": 36,
+        "spent": 148
+      },
+      "funded": 20,
+      "history": 932,
+      "hungryPortDays": 0,
+      "incidents": {
+        "avoided": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "deployments": 29,
+        "events": [
+          8,
+          6,
+          12,
+          11,
+          1
+        ],
+        "protected": 0,
+        "reopen": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "lapsed": 6,
+      "letters": 30,
+      "maxSave": 671273,
+      "peak": 600,
+      "pieces": 25,
+      "policy": "planner",
+      "posted": 16,
+      "reserve": {
+        "gifts": 2,
+        "made": 1232,
+        "released": 1149,
+        "sites": 40,
+        "types": [
+          [
+            18,
+            10
+          ],
+          [
+            21,
+            5
+          ],
+          [
+            31,
+            82
+          ],
+          [
+            18,
+            10
+          ],
+          [
+            21,
+            0
+          ],
+          [
+            31,
+            81
+          ],
+          [
+            21,
+            16
+          ],
+          [
+            17,
+            28
+          ],
+          [
+            16,
+            14
+          ],
+          [
+            16,
+            11
+          ],
+          [
+            19,
+            44
+          ],
+          [
+            19,
+            13
+          ],
+          [
+            16,
+            9
+          ],
+          [
+            20,
+            38
+          ],
+          [
+            22,
+            63
+          ],
+          [
+            22,
+            64
+          ],
+          [
+            18,
+            11
+          ],
+          [
+            20,
+            55
+          ],
+          [
+            22,
+            56
+          ],
+          [
+            18,
+            9
+          ],
+          [
+            21,
+            0
+          ],
+          [
+            20,
+            50
+          ],
+          [
+            22,
+            58
+          ],
+          [
+            17,
+            22
+          ],
+          [
+            18,
+            8
+          ],
+          [
+            31,
+            60
+          ],
+          [
+            31,
+            60
+          ],
+          [
+            31,
+            57
+          ],
+          [
+            17,
+            6
+          ],
+          [
+            16,
+            5
+          ],
+          [
+            20,
+            37
+          ],
+          [
+            17,
+            26
+          ],
+          [
+            19,
+            8
+          ],
+          [
+            16,
+            8
+          ],
+          [
+            19,
+            6
+          ],
+          [
+            20,
+            36
+          ],
+          [
+            19,
+            6
+          ],
+          [
+            22,
+            39
+          ],
+          [
+            21,
+            18
+          ],
+          [
+            17,
+            20
+          ]
+        ]
+      },
+      "restarts": 12,
+      "seed": 49283,
+      "shifts": 436,
+      "shops": 30,
+      "stepLoopUs": 1101045,
+      "supplied": 4,
+      "topics": [
+        4,
+        3,
+        4,
+        3,
+        1,
+        2,
+        1,
+        0,
+        0,
+        0,
+        2,
+        2,
+        3,
+        3,
+        0,
+        2
+      ],
+      "wages": 551
+    }
+  ],
+  "extended": {
+    "actions": 494,
+    "alive": 577,
+    "archived": 990,
+    "awards": [
+      "FIRST_CHOICE",
+      "LANDFALL",
+      "PORT_CALL",
+      "STORM_RUN",
+      "LESSON",
+      "TWELVE",
+      "NEW_LIFE",
+      "TRADE_WINDS",
+      "FIVE_TOWNS",
+      "DELVER",
+      "FIVE_CROWNS",
+      "LONG_TIDE",
+      "THREE_GENERATIONS",
+      "MEDIATOR",
+      "METROPOLIS",
+      "VETERAN",
+      "SUPPLY_ORDER",
+      "PUBLIC_WORK",
+      "TWO_WAYS"
+    ],
+    "bosses": 84,
+    "carrierPay": 1023,
+    "completed": 62,
+    "dayP95Us": 8598,
+    "days": 540,
+    "declined": 0,
+    "defaults": 0,
+    "deliveries": 2462,
+    "difficulty": 1,
+    "exposedPortDays": 0,
+    "fallbacks": 9,
+    "fingerprint": "f3370bd3b0e2c637",
+    "forum": {
+      "funded": [
+        66,
+        42
+      ],
+      "offered": [
+        5,
+        3,
+        6,
+        6,
+        0,
+        7,
+        1,
+        0,
+        0,
+        6,
+        0,
+        7,
+        7,
+        6,
+        6,
+        6,
+        1,
+        0,
+        7,
+        7,
+        7,
+        6,
+        7,
+        7
+      ],
+      "serial": 108,
+      "spent": 436
+    },
+    "funded": 61,
+    "history": 1543,
+    "hungryPortDays": 0,
+    "incidents": {
+      "avoided": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "deployments": 144,
+      "events": [
+        35,
+        22,
+        61,
+        35,
+        0
+      ],
+      "protected": 0,
+      "reopen": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "lapsed": 24,
+    "letters": 90,
+    "maxSave": 1079877,
+    "peak": 600,
+    "pieces": 25,
+    "policy": "planner",
+    "posted": 71,
+    "reserve": {
+      "gifts": 8,
+      "made": 4569,
+      "released": 4497,
+      "sites": 40,
+      "types": [
+        [
+          22,
+          253
+        ],
+        [
+          18,
+          36
+        ],
+        [
+          21,
+          34
+        ],
+        [
+          18,
+          35
+        ],
+        [
+          21,
+          62
+        ],
+        [
+          31,
+          260
+        ],
+        [
+          17,
+          66
+        ],
+        [
+          31,
+          258
+        ],
+        [
+          17,
+          103
+        ],
+        [
+          16,
+          32
+        ],
+        [
+          31,
+          256
+        ],
+        [
+          17,
+          118
+        ],
+        [
+          16,
+          42
+        ],
+        [
+          19,
+          175
+        ],
+        [
+          17,
+          40
+        ],
+        [
+          16,
+          50
+        ],
+        [
+          19,
+          45
+        ],
+        [
+          20,
+          196
+        ],
+        [
+          16,
+          44
+        ],
+        [
+          19,
+          19
+        ],
+        [
+          20,
+          132
+        ],
+        [
+          22,
+          233
+        ],
+        [
+          16,
+          38
+        ],
+        [
+          19,
+          14
+        ],
+        [
+          20,
+          118
+        ],
+        [
+          22,
+          243
+        ],
+        [
+          18,
+          32
+        ],
+        [
+          19,
+          20
+        ],
+        [
+          20,
+          196
+        ],
+        [
+          22,
+          242
+        ],
+        [
+          18,
+          31
+        ],
+        [
+          21,
+          4
+        ],
+        [
+          20,
+          106
+        ],
+        [
+          31,
+          247
+        ],
+        [
+          22,
+          241
+        ],
+        [
+          18,
+          31
+        ],
+        [
+          21,
+          31
+        ],
+        [
+          21,
+          75
+        ],
+        [
+          31,
+          239
+        ],
+        [
+          17,
+          100
+        ]
+      ]
+    },
+    "restarts": 36,
+    "seed": 741,
+    "shifts": 1049,
+    "shops": 30,
+    "stepLoopUs": 3640499,
+    "supplied": 5,
+    "topics": [
+      13,
+      7,
+      11,
+      8,
+      0,
+      7,
+      1,
+      3,
+      1,
+      0,
+      9,
+      8,
+      6,
+      7,
+      1,
+      8
+    ],
+    "wages": 1224
+  },
+  "generations": {
+    "actions": 1431,
+    "alive": 575,
+    "archived": 7028,
+    "awards": [
+      "FIRST_CHOICE",
+      "LANDFALL",
+      "PORT_CALL",
+      "STORM_RUN",
+      "LESSON",
+      "TWELVE",
+      "NEW_LIFE",
+      "TRADE_WINDS",
+      "FIVE_TOWNS",
+      "DELVER",
+      "FIVE_CROWNS",
+      "LONG_TIDE",
+      "THREE_GENERATIONS",
+      "MEDIATOR",
+      "METROPOLIS",
+      "VETERAN",
+      "SUPPLY_ORDER",
+      "PUBLIC_WORK",
+      "TWO_WAYS"
+    ],
+    "bosses": 288,
+    "carrierPay": 2554,
+    "completed": 226,
+    "dayP95Us": 8039,
+    "days": 1800,
+    "declined": 0,
+    "defaults": 0,
+    "deliveries": 8295,
+    "difficulty": 1,
+    "exposedPortDays": 0,
+    "fallbacks": 26,
+    "fingerprint": "913b12315fa3f1d6",
+    "forum": {
+      "funded": [
+        225,
+        139
+      ],
+      "offered": [
+        17,
+        10,
+        21,
+        22,
+        0,
+        22,
+        1,
+        0,
+        0,
+        21,
+        3,
+        23,
+        22,
+        22,
+        23,
+        21,
+        1,
+        0,
+        22,
+        22,
+        23,
+        22,
+        23,
+        23
+      ],
+      "serial": 364,
+      "spent": 1491
+    },
+    "funded": 205,
+    "history": 1129,
+    "hungryPortDays": 0,
+    "incidents": {
+      "avoided": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "deployments": 493,
+      "events": [
+        120,
+        71,
+        184,
+        132,
+        0
+      ],
+      "protected": 0,
+      "reopen": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "lapsed": 90,
+    "letters": 300,
+    "maxSave": 1140422,
+    "peak": 600,
+    "pieces": 25,
+    "policy": "planner",
+    "posted": 254,
+    "reserve": {
+      "gifts": 25,
+      "made": 15727,
+      "released": 15666,
+      "sites": 40,
+      "types": [
+        [
+          22,
+          883
+        ],
+        [
+          18,
+          113
+        ],
+        [
+          21,
+          60
+        ],
+        [
+          18,
+          115
+        ],
+        [
+          21,
+          117
+        ],
+        [
+          31,
+          890
+        ],
+        [
+          17,
+          224
+        ],
+        [
+          31,
+          888
+        ],
+        [
+          17,
+          401
+        ],
+        [
+          16,
+          134
+        ],
+        [
+          31,
+          886
+        ],
+        [
+          17,
+          419
+        ],
+        [
+          16,
+          160
+        ],
+        [
+          19,
+          505
+        ],
+        [
+          17,
+          139
+        ],
+        [
+          16,
+          152
+        ],
+        [
+          19,
+          110
+        ],
+        [
+          20,
+          585
+        ],
+        [
+          16,
+          166
+        ],
+        [
+          19,
+          40
+        ],
+        [
+          20,
+          545
+        ],
+        [
+          22,
+          837
+        ],
+        [
+          16,
+          122
+        ],
+        [
+          19,
+          39
+        ],
+        [
+          20,
+          360
+        ],
+        [
+          22,
+          872
+        ],
+        [
+          18,
+          111
+        ],
+        [
+          19,
+          39
+        ],
+        [
+          20,
+          587
+        ],
+        [
+          22,
+          871
+        ],
+        [
+          18,
+          109
+        ],
+        [
+          21,
+          49
+        ],
+        [
+          20,
+          620
+        ],
+        [
+          31,
+          876
+        ],
+        [
+          22,
+          871
+        ],
+        [
+          18,
+          109
+        ],
+        [
+          21,
+          218
+        ],
+        [
+          21,
+          184
+        ],
+        [
+          31,
+          869
+        ],
+        [
+          17,
+          391
+        ]
+      ]
+    },
+    "restarts": 120,
+    "seed": 741,
+    "shifts": 2969,
+    "shops": 30,
+    "stepLoopUs": 11791597,
+    "supplied": 5,
+    "topics": [
+      42,
+      25,
+      36,
+      29,
+      0,
+      24,
+      1,
+      8,
+      1,
+      0,
+      29,
+      26,
+      25,
+      26,
+      1,
+      27
+    ],
+    "wages": 3200
+  },
+  "client": {
+    "alive": 595,
+    "tick": 28833,
+    "calls": 40,
+    "medianMs": 20.8,
+    "p95Ms": 39.25,
+    "cloudCalls": 0,
+    "segments": {
+      "bytes": 519111,
+      "calls": 40,
+      "milliseconds": {
+        "lock": {
+          "median": 0.0,
+          "p95": 0.0
+        },
+        "prepare": {
+          "median": 1.491,
+          "p95": 3.214
+        },
+        "serialize": {
+          "median": 1.27,
+          "p95": 2.573
+        },
+        "transport": {
+          "median": 12.872,
+          "p95": 25.834
+        },
+        "pythonParse": {
+          "median": 8.478,
+          "p95": 15.708
+        },
+        "total": {
+          "median": 26.902,
+          "p95": 46.142
+        }
+      }
+    },
+    "edgeHeadless1080": {
+      "fps": 60,
+      "p95Ms": 16.7,
+      "maxMs": 16.8,
+      "frames": 150,
+      "over34ms": 0,
+      "steps": 160,
+      "unchanged": 6
+    }
+  }
+}

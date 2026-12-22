@@ -55,7 +55,7 @@ def main():
             assert len(society(first)["heroes"])==3
         raw=save.read_bytes()
         old=json.loads(raw)
-        assert old["schema"]==33
+        assert old["schema"]==34
         old["schema"]=20
         del old["voyage"]["living"]["villages"]["society"]
         for r in old["voyage"]["living"]["villages"]["residents"]:

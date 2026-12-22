@@ -7592,6 +7592,59 @@ function trophyIcon(n){
   }});
   return art;
 }
+function forumStories(){
+  return en?[
+    ["The missing jetty","Patients wait on the ridge. The shipwright and the doctor both need the only crew of porters.","Rig a temporary pier","Evacuate patients"],
+    ["Roots in the ashes","The ranger says the roots are still alive. The infirmary will run out of herbs if the rain comes late.","Save the forest belt","Supply the infirmary"],
+    ["A red morning","Fishers need to tow the pens. Someone has taken a catch covered in red foam home for dinner.","Move the fry","Send doctors door to door"],
+    ["The frozen mill","The waterwheel has iced over and the night patrol is missing. The kitchens can serve only one group first.","Cook porridge for the town","Send soup to the injured"],
+    ["White flags","Both shores agree to exchange casualties. The smith wants to melt an old bell before the crossing shuts.","Send negotiators","Reclaim the copper"],
+    ["An empty basket","The last berries are gone. Growers want to save the seeds as word comes of an incoming grain boat.","Sow the riverbank","Meet the grain boat"],
+    ["Salvage rights","The carpenter wants whole planks from a broken barge. Apprentices ask for offcuts for cargo crates.","Keep the planks","Make parts from scraps"],
+    ["The last bundle","The healer wants the hillside to recover. The traveling clinic still has distant homes to visit.","Save seedlings","Visit the outlying homes"],
+    ["A blue glimmer","A few props still hold the old pit. Miners want surface copper while scouts want to map the shaft.","Mine near the entrance","Survey the shaft"],
+    ["Waiting room","The queue winds around the block. A carpenter offers to turn the empty house next door into a ward.","Hire more doctors","Open a larger waiting room"],
+    ["The lodging book","Families displaced by damaged roofs are fighting over spare beds.","Repair roofs and cook meals","Settle the dispute"],
+    ["Unpaid bills","The wharf is short of cash. Merchants want to catch the next tide. Local shops need an advance.","Advance workshop pay","Hire a harbor pilot"],
+    ["A first commission","The master offers two orders. One has a deadline. The other gives an apprentice time to work copper.","Work alongside the master","Practice copperwork"],
+    ["The broken cane","A wounded scout insists on drawing the map before the trail fades. The medic wants them in bed.","Arrange convalescence","Record the route first"],
+    ["The watch bell","The shift bell rang and nobody came. The cooks and sailors have different ideas about night duty.","Bring food and relief","Pair the night watch"],
+    ["Beyond the stone gate","A mason spots ancient trail marks. The guide would rather follow fresh footprints.","Track the prints","Brace the entrance"],
+    ["Two charts","Two pilots mark the same rock on opposite sides of the border. Fishers are afraid to sail.","Survey together","Publish old logs"],
+    ["A truce market","Two former rivals must share a stall. The fleet wants to resume trade first.","Host reconciliation talks","Send a trial shipment"],
+    ["The windowsill garden","Pupils want to gather plants with the healer. Their teacher notices some have missed breakfast.","Teach herb gardening","Serve school breakfasts"],
+    ["Two locks on the well","Each neighbor has locked the shared well. Someone must haul water until both agree to open it.","Pair travelers to haul water","Mediate the quarrel"],
+    ["The missing sail","The crew is late. The forester says the nursery stock may still survive the delay.","Guide the vessel home","Rescue the saplings"],
+    ["Summer in the shallows","Tide pools teem with fry. Fishers want a nursery, but the captain fears delays to the grain run.","Set aside a nursery","Unload grain now"],
+    ["Hillside newcomers","New households fill the hill. Should they plant a shared orchard or open a training yard?","Plant a common orchard","Train apprentices"],
+    ["The last lamp oil","One drum will light the harbor for a night. Families want a feast and traders want another shift.","Hold a neighborhood feast","Open the night workshop"]
+  ]:[
+    ["被冲走的栈桥","候船的病人挤在高处。船匠和医师都要借走镇上唯一的一队搬运工。","先架临时栈桥","先疏散病患"],
+    ["灰烬里的树根","守林人说焦黑的根还活着。药师说雨再晚几天，临时病棚就要断药了。","保住林带","调药到病棚"],
+    ["海水变色的清晨","养鱼人要拖开网箱。有人把沾上红沫的渔获偷偷带回了家。","迁移鱼苗","入户巡诊"],
+    ["结冰的风车","磨坊水轮冻住了，巡夜人还没回来。大灶只能先供一处。","给居民熬粥","给伤员送热汤"],
+    ["关卡外的白旗","两岸约好用白旗交换伤员。铜匠担心关卡封得更久，急着拆旧钟补锅。","派出谈判船","回收钟铜"],
+    ["空筐里的果核","最后一筐野果已被分完。种植户想留下果核，码头却传来运粮船的消息。","播种河滩","接应粮船"],
+    ["拆船木的归宿","旧驳船的木板还能用。木匠要整板，学徒想把边角料拼成货箱。","整板入库","拼接半成品"],
+    ["最后一捆止血草","村医担心采空药坡，巡诊队却想今天就去最远的人家。","留下种苗","组织巡诊"],
+    ["废井下的蓝光","矿坑只剩几根撑柱。矿工想回收浅层铜矿，探险队想先测一遍深井。","采浅层矿","绘制井道图"],
+    ["等候室的长凳","候诊队排到了街角，木工提议把隔壁空屋腾出来。","增加当班医师","改建候诊室"],
+    ["旧街的借宿簿","损坏的房屋还没修复，两户人家为借住的床位吵起来了。","修屋供饭","调解住户纠纷"],
+    ["码头的欠账单","码头缺周转金，货主想赶下一班船，库管希望给本地作坊一笔预付款。","预付加工款","给货船配引航员"],
+    ["第一个独立订单","老师傅把两张订单留给学徒。一张按期交货，另一张可以慢慢练习打铜。","跟班学艺","试做铜器"],
+    ["折断的手杖","受伤的探路人坚持回来画地图，队医要他立刻躺下。","安排休养","先记录路线"],
+    ["换岗前的铃声","值夜人听到铃声，却没人来接班。厨房和船员各有一套轮值方案。","送餐换岗","安排结伴值夜"],
+    ["石门后的脚印","石匠辨出岩壁上旧日的路标，向导更相信刚留下的脚印。","跟踪脚印","撑稳洞口"],
+    ["两张不同的界图","两位领航员把同一块礁石画在不同的边界内。渔户迟迟不敢下水。","请双方会勘","公开旧航海日志"],
+    ["停火后的第一市集","曾经隔海争执的两家要共用一个摊位。船队想先恢复货运。","安排和解席","先行试航"],
+    ["窗台上的药盆","孩子们想跟药师走进山里，老师却发现有学生还没吃早饭。","开办药圃课","添置学堂早饭"],
+    ["公井的两把锁","吵架的邻居各给井盖挂了一把锁。开锁前需要有人从邻街送水。","请旅人结伴送水","召集邻里解锁"],
+    ["迟到的帆影","船员迟迟没有靠岸。仓里的木料受潮，工头说还能做些补救。","引船入港","抢救苗木"],
+    ["浅滩上的夏营","潮池里挤满小鱼。渔民想划出育苗地，船长担心拖慢粮船。","封一片育苗地","把粮食送上岸"],
+    ["挤满新人的坡地","山坡住满了新居民。大家在果林和传授手艺的院子之间犹豫。","开垦公共果园","设立师徒院"],
+    ["庆典剩下的灯油","最后一桶灯油够照亮一晚。港内想办夜宴，外港商队想连夜开工。","办邻里夜宴","开通夜间工坊"]
+  ];
+}
 function harborLetters(){
   return [
     [L("帆布病房","A sailcloth ward"),L("鱼市收摊后，帆匠把旧帆挂在两根桅杆间。医师想在这里开夜诊，也可以把草药分到每条街。","The sailmaker has hung a spare sail over the empty fish market. Pay for a night clinic or send herbs door to door."),L("值夜的医师交回了灯。","The night doctor returned the lamp."),L("药包系在了每条巷子的门环上。","Herb bundles hang from door knockers in every lane.")],
@@ -7614,7 +7667,7 @@ function harborLetters(){
 }
 function islandCouncil(v){
   const c=v.living.villages,s=c.society;
-  if(islandView.id!==v.id||!s||!(islandView.section===2&&islandView.number!=null)&&islandView.index>=(s?[5,s.heroes.length,c.residents.length,5,1,1,s.heroes.length,1,1,s.memorial?1:0,5,5,1,s.heroes.length,5,1][islandView.section]:1))islandView={id:v.id,section:0,index:0};
+  if(islandView.id!==v.id||!s||!(islandView.section===2&&islandView.number!=null)&&islandView.index>=(s?[5,s.heroes.length,c.residents.length,5,1,1,s.heroes.length,1,1,s.memorial?1:0,5,5,1,s.heroes.length,5,1,1][islandView.section]:1))islandView={id:v.id,section:0,index:0};
   if(islandView.section===2&&islandView.number!=null){
     const number=islandView.number;
     const next=s.memorial?s.memorial.ids.indexOf(number):number;
@@ -7652,7 +7705,7 @@ function islandCouncil(v){
   const firms=[L("金穗商行","Amber Grain"),L("月桂药商","Laurel"),L("铁帆商会","Iron Sail")];
   const items=[L("谷粉","Flour"),L("草木油","Herbal oil"),L("铜钉","Copper nails"),L("木匣","Wood cases"),L("海盐","Sea salt")];
   const products=[L("腌渍口粮","Preserved rations"),L("药饼","Herbal cakes"),L("防锈工具","Treated tools"),L("加固梁","Braced beams"),L("随行药箱","Medicine kits")];
-  const subjects=[L("商会与产业","Trade"),L("核心旅人","Travelers"),L("家庭与往来","Families"),L("城镇议会","Town halls"),L("群岛年表","Chronicle"),L("势力外交","Diplomacy"),L("遗迹远征","Raids"),L("世界管理","World"),L("委托","Requests")+(s.mail?.pending&&!s.mail.pending.reply?" ✉":"")];
+  const subjects=[L("商会与产业","Trade"),L("核心旅人","Travelers"),L("家庭与往来","Families"),L("城镇议会","Town halls"),L("群岛年表","Chronicle"),L("势力外交","Diplomacy"),L("遗迹远征","Raids"),L("世界管理","World"),L("委托","Requests")+(s.mail?.pending&&!s.mail.pending.reply?" ✉":"")+(s.forum?.open&&!s.forum.open.vote?" ◆":"")];
   const era=s.era,q=era.quest;
   const metrics=[[L("旅人","Travelers"),s.heroes.length+3],[L("居民","Residents"),c.residents.length+(s.memorial?.count||0)-era.deaths],
     [L("城镇","Towns"),s.offices.filter(o=>o.town).length+"/5"],[L("家庭","Marriages"),s.citizens.filter((a,i)=>a.married&&!c.residents[i].dead&&!c.residents[a.partner].dead).length/2],
@@ -8114,6 +8167,51 @@ function islandCouncil(v){
       div("lifeHead",villagePortrait(id,job),node("b",registryName(id)+" · "+jobs[job])),
       line("D"+d,harborName(k),L("享年 ","Lived to ")+age),
       line(L("遗赠 ","Estate ")+gold+" → "+(heir==null?harborName(k):registryName(heir)))));
+  }else if(section===16){
+    const book=s.forum,offer=game.villageInfo.proposal,stories=forumStories();
+    const effects=[...lifeGoods(),L("信任","Trust"),L("繁荣","Prosperity"),L("接诊人数","Treated"),L("遗迹情报","Intel"),
+      L("旅人生命","Traveler HP"),L("旅人体力","Energy"),L("外交关系","Standing"),L("工人经验","Worker XP"),
+      L("抢修航路","Routes restored"),L("森林","Forest"),L("鱼群","Fish"),L("野果","Berries"),L("半成品","Parts"),
+      L("野外药草","Wild herbs"),L("化解积怨","Grievance relief"),L("节省航行步数","Sailing ticks saved"),L("队友情谊","Crew bond")];
+    const gain=(e,v)=>effects[e]+" +"+v;
+    box.append(btn("← "+subjects[8],()=>view(8),"backToWork"),node("h3",L("岛民公议","Island assembly")+" · D"+era.day),
+      line(L("结局后从本地近况选题。暂停并切换到管理模式，选择一项拨款。三个清晨内未表决则自动撤案，不收费。","After the ending, local conditions set the agenda. Pause in Manage mode to fund one proposal. Unfunded motions lapse after three dawns.")),
+      line(L("公账 ","Shared gold ")+v.ledger.gold,L("累计拨款 ","Spent ")+(book?.spent||0),L("已见议题 ","Topics seen ")+(book?.offered.filter(Boolean).length||0)+"/"+stories.length));
+    const renderMotion=(m,active)=>{
+      const [title,body,...paths]=stories[m.n],plans=offer.plans[m.n];
+      const panel=div("socPanel "+(active?"openMotion":"oldMotion"),line(harborName(m.k),"D"+m.day,"#"+m.id),node("b",title));
+      panel.dataset.motion=m.n;
+      if(active) panel.append(node("p",body));
+      if(m.vote){
+        const [a,d]=m.vote,[price,x,y]=plans[a];
+        panel.append(line(paths[a],L("拨款 ","Paid ")+price,L("完成日 ","Due ")+"D"+(d+3)));
+        for(let j=0;j<3;j++){
+          const e=j?y:x,done=j<m.gains.length;
+          panel.append(div("shiftResult"+(done?" settled":""),node("b","D"+(d+j+1)),
+            node("span",(done?L("实得 ","Actual "):L("最多 ","Up to "))+gain(e,done?m.gains[j]:offer.limit[e]))))
+        }
+      }else if(active){
+        const p=v.ports[m.k],t=v.living.towns[m.k];
+        panel.append(line(L("截止于清晨 ","Deadline at dawn ")+"D"+(m.day+3),L("繁荣 ","Prosperity ")+t.health,L("待诊 ","Patients ")+p.patients),
+          line(...lifeGoods().map((name,i)=>name+" "+p.stock[i])),
+          line(L("当场从公账付款。每天按实际需求结算，若已无需求则收益为 0，不退款。","Payment is immediate. Actual gains depend on daily needs and can be zero. No refunds.")));
+        const cards=div("motionChoices");
+        plans.forEach(([price,x,y],a)=>{
+          const title=paths[a]+" · "+price+L(" 金"," gold");
+          const first=L("首日最多 ","First dawn up to ")+gain(x,offer.limit[x]),then=L("之后两天每天最多 ","Next two dawns each up to ")+gain(y,offer.limit[y]);
+          const blocked=p.cash>=1000000-price;
+          const button=action(v.ledger.gold<price?L("公账不足","Insufficient gold"):blocked?L("港库已满","Port funds full"):L("通过议案","Fund proposal"),"fundMotion",
+            {kind:"vote",serial:m.id,choice:a},[harborName(m.k),title,first,then,L("确认拨款？","Release funds?")].join("\n"),v.ledger.gold<price||blocked);
+          cards.append(div("motionChoice",node("b",title),line(first),line(then),button));
+        });
+        panel.append(cards);
+      }else panel.append(line(L("已撤案，未扣款","Lapsed without payment")));
+      box.append(panel);
+    };
+    if(book?.open)renderMotion(book.open,true);
+    else box.append(line(v.event===25?L("等待下次提案","Waiting for a new motion"):L("完成主线后开启公议","Finish the story to begin")));
+    if(book?.log.length)box.append(node("h3",L("公议记录","Assembly minutes")));
+    for(const motion of [...book?.log||[]].reverse())renderMotion(motion,false);
   }else if(section===15){
     const history=s.incidents||{events:[0,0,0,0,0],protected:0,deployments:0,avoided:[0,0,0,0],recent:[],reopen:[0,0,0,0,0]};
     const warnings=game.villageInfo.warnings;
@@ -8278,6 +8376,8 @@ function islandCouncil(v){
       box.append(row);
     }
   }else if(section===8){
+    const motion=s.forum?.open;
+    box.append(btn("◆ "+L("岛民公议","Island assembly")+(motion?" · "+forumStories()[motion.n][0]+" · "+(motion.vote?L("执行中","Underway"):L("待表决","Open")):"")+" ↗",()=>view(16),"openForum"));
     const letter=s.mail?.pending;
     box.append(btn("✉ "+L("港口来信","Port letters")+(letter?" · "+harborName(letter.k)+" · "+(letter.reply?L("等待回信","In progress"):L("待回复","Pending")):"")+" ↗",()=>view(12),"readDispatch"));
     const r=s.requests;

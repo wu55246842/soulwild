@@ -8,6 +8,8 @@ use crate::{
 };
 #[cfg(test)]
 use serde_json::json;
+#[path = "forum.rs"]
+mod forum;
 #[path = "hazards.rs"]
 mod hazards;
 #[path = "reserves.rs"]
@@ -192,6 +194,8 @@ pub(super) struct Society {
     stores:Vec<reserves::Depot>,
     #[serde(default,skip_serializing_if="hazards::Register::empty")]
     incidents:hazards::Register,
+    #[serde(default,skip_serializing_if="forum::Forum::empty")]
+    forum:forum::Forum,
     #[serde(default,skip_serializing_if="memorial::Memorial::empty")]
     memorial:memorial::Memorial,
     #[serde(default)]
@@ -245,6 +249,7 @@ impl Society {
             guild:vec![],
             stores:vec![],
             incidents:Default::default(),
+            forum:Default::default(),
             memorial:Default::default(),
             mutual: Default::default(),
             companies: std::array::from_fn(|_| Company {
@@ -392,6 +397,7 @@ impl Society {
         self.mutual.settle(&mut self.companies, &self.fleet, self.era.day);
         self.produce(c, towns, &mut v.ports, t);
         if v.event==25{self.incident_dawn(towns,&mut v.ports,habitats,t,at_war);}
+        self.forum_dawn(seed,t,v.event==25,c,towns,&mut v.ports,habitats);
         self.reserves(c,towns,&mut v.ports,habitats,t);
         self.post_work(seed,&mut v.ports);
     }
@@ -424,6 +430,7 @@ impl Society {
             && self.valid_reserves(g.schema)
             && self.incidents.valid(self.era.day,g.schema) && self.valid_deployments()
             && self.offices.iter().enumerate().all(|(k,o)|o.votes.iter().map(|&n|u64::from(n)).sum::<u64>()<=u64::from(c.districts[k].beds()))
+            && self.forum.valid(self.era.day,g.schema)
             && self.valid_requests()
             && self.mail.valid(self.era.day,g.schema) && self.valid_receipts()
             && self.valid_trade(g.tick)
@@ -650,6 +657,8 @@ impl Voyage {
             }
             Order::Equip{tick,hero,item,revision,craft} if tick==t && g.schema>=31 && hero<s.heroes.len() =>
                 s.era.quest.equip(hero,item,revision,craft),
+            Order::Vote{tick,serial,choice} if tick==t && g.schema>=34 =>
+                s.forum.vote(s.era.day,serial,choice,&mut self.ports,&mut self.ledger),
             Order::Reply{tick,serial,choice} if tick==t && g.schema>=30 =>
                 s.answer(serial,choice,&mut self.ports,&mut self.ledger),
             Order::PublicWork{tick,serial,route} if tick==t=>s.resolve_work(serial,route,&mut self.ports,&mut self.ledger),
