@@ -8774,6 +8774,13 @@ python -B tests/steam_live.py dist/Soulwild-0.11.0-local.zip
 <ul>
 <li><code>node tests/audio.cjs --worktree --sampler</code> 检查 19 组 48 kHz、各 15 秒的离线参考混音。最高峰值 0.251071，无超过满幅的采样。生成 <code>target/music-sampler.wav</code>，共 104 秒，最后四段依次为港城、夜间、战争、远征。工作区模式禁止写入已发布版本的验收记录，打包模式仍核对源文件摘要。</li>
 <li><code>python -B tests/mixer_live.py --debug</code> 在静音运行的 Edge 中测试真实音频节点增益、静音、重新加载、恢复和六种事件去重。中文和英文通过，世界未改变，未启用模型。另通过基础 UI 回归。离线渲染与浏览器节点检查无法代替扬声器和耳机试听。</li>
+</ul>
+<h2>10　标题页、开局与引导</h2>
+<p>标题页展示风栖群岛、继续当前航程、首个可用空槽、显示与音量、独立存档和备份。中断的存档优先提示，快捷开局跳过已有进度、恢复候选和新版档。读取旧旅程的提示更新到当前格式 24。新建旅程可选初次航海、群岛生活、观察世界或逆潮远征，保留个人设定，可更换种子、逐项编辑和预览。观察方案不会默认授权代办私信。只有「登船」会创建存档。按 G 查看当前要事和入门步骤，按航程记录是否折叠，随时可再次展开。</p>
+<h3>第 10 阶段验收</h3>
+<ul>
+<li><code>python -B tests/welcome_live.py --debug</code> 验证 Edge 中文和英文、1280×800 与 960×640、100%、125%、150% 共 12 组组合。检查菜单、指南折叠与恢复、权限入口、开局配置、保留自定义名称、随机种子、键盘定位、横向溢出和预览不写入新槽。</li>
+<li>使用 <code>tests/departure.py</code> 的 <code>departure</code> 在隔离目录对调试版引擎真实创建两局，验证预览、重试、首次行动、存档和重读。基础 UI 与中断找回回归通过。无模型调用。自动化只覆盖上述操作，首次游玩的真人反馈与双语全程通关仍待验收。</li>
 </ul><footer><a href="#ch53">← 53　外岛航图与旅人美术</a><a href="#home">返回总目录</a></footer></article></main>
 <script>
 const pages=[...document.querySelectorAll('article')],links=[...document.querySelectorAll('nav a')];

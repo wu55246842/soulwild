@@ -1034,16 +1034,28 @@ function draw() {
   }
   page.replaceChildren();
   if (tab === 4) {
-    banner(0);
-    page.append(node("small",L("旅程读档会写入格式 21，旧版无法读取。请先退出并备份存档目录，或在空槽开始。",
-      "Loading a voyage upgrades it to format 21. Older builds cannot open it. Exit and back up your saves first, or use an empty slot.")));
+    const home=div("titleHarbor"),sky=node("canvas","");
+    sky.width=320;sky.height=120;
+    harborVista(sky.getContext("2d"),0,{built:[3,1,1,1],wards:4},{residents:72},null,18,1,false,2200);
+    home.append(sky,div("titleWord",node("b","SOULWILD"),node("span",L("风栖群岛","Windrest Isles"))));
+    page.append(home);
+    const interrupted=slots.filter(s=>s.slot&&s.interrupted);
+    const empty=slots.find(s=>s.slot&&!s.exists&&!s.pending&&!s.newer&&!s.interrupted);
+    if(interrupted.length)page.append(div("interruptedNotice",node("b",L("检测到中断的旅程","Interrupted voyage found")),
+      node("small",L("请先查看下方恢复选项。普通读取可能跳过较新的进度。","Review the recovery options below. Loading normally may skip newer progress."))));
+    const homeActions=div("titleActions");
+    if(v)homeActions.append(btn(L("返回当前旅程","Resume voyage"),closeDeck,"titlePlay"));
+    if(empty)homeActions.append(btn(L("新旅程 · 槽位 ","New voyage · Slot ")+empty.slot,()=>setup(empty.slot),"titlePlay"));
+    homeActions.append(btn(L("声音与显示","Sound & display"),()=>showDeck(5),"titleOptions"));
+    if(!slots.length)homeActions.append(btn(L("重新读取存档","Retry saves"),()=>showDeck(4),"titleRetry"));
+    page.append(homeActions);
     page.append(
-      node("h3", L("风栖群岛", "Windrest Isles")),
+      node("h3", L("存档与恢复", "Saves and recovery")),
       node(
         "p",
         L(
-          "三名旅人，五座岛。写下他们的心愿，决定风暴前谁能搭上最后一艘快船。剧情与原沙盒独立存档。",
-          "Three travelers. Five islands. Give them wishes and decide who gets the last boat. Story saves are separate from the sandbox.",
+          "旅程与沙盒分开保存。读取旧旅程将升级至格式 24。需要回退时，请先退出并备份存档目录。",
+          "Campaigns and sandbox saves are separate. Loading older voyages upgrades them to format 24. Exit and back up your save folder first if you need to roll back.",
         ),
       ),
     );
@@ -1060,8 +1072,8 @@ function draw() {
             (s.world
               ? " · " +
                 (s.world.event ? code(s.world.event) + " · " : "") +
-                s.world.tick +
-                L(" 步", " steps")
+                "D"+(1+Math.floor(s.world.tick/360))+" · "+s.world.tick +
+                L(" 步", " steps")+(s.world.seed==null?"":" · #"+s.world.seed)
               : s.newer
                 ? L("请使用更新版本读取", "A newer version is required")
                 : s.exists
@@ -1454,6 +1466,12 @@ function setup(slot) {
     clearTimeout(waiting);
     const key=++revision, d=draft(), err=validate(d);
     world=null;refresh();
+    if(typeof launchSummary!=="undefined"){
+      launchSummary.textContent=[L("槽位 ","Slot ")+slot,"#"+d.seed,
+        [L("微风","Breeze"),L("季风","Monsoon"),L("逆潮","Undertow")][d.difficulty],
+        d.society?L("群岛自治","Island society"):d.villages?L("村庄","Villages"):d.livelihoods?L("商队","Caravans"):d.expeditions?L("完整旅程","Full voyage"):L("简短剧情","Short story"),
+        d.auto?L("自动决定","Automatic"):L("亲自决定","Guided"),d.delegate_letters?L("授权处理私信","Letters delegated"):L("本人处理私信","Personal letters")].join(" · ");
+    }
     embark.disabled=!!err || busy;
     status.textContent=err||L("正在规划首站…","Planning first stops…");
     if(!err)waiting=setTimeout(()=>preview(key,d),240);
@@ -1543,7 +1561,34 @@ function setup(slot) {
   showOptions();
   const retry=btn(L("重新规划","Recalculate"),schedule);
   const explanation=node("small",L("选旅人修改设定。试试「谨慎」或「勇敢」搭配「赚钱」。更换出身保留手写内容。","Choose a traveler to edit. Try Cautious or Brave with Trade. Changing background preserves custom text."));
-  root.append(node("h3",L("雾里的约定","Promises in the Mist")),explanation,choices,
+  const launchSummary=node("small","");launchSummary.className="launchSummary";launchSummary.role="status";
+  const presetsUI=div("startPresets");
+  const plans=[
+    [L("初次航海","First voyage"),L("只玩剧情，减轻伤害，关键来信由你答复。","Play the story with lighter damage. Answer key letters yourself."),0,false,false],
+    [L("群岛生活","Island life"),L("标准难度。亲自决策，管理家庭、贸易与远征。","Standard challenge. Guide decisions, families, trade and raids."),1,true,false],
+    [L("观察世界","Watch the world"),L("旅人自动决策。私人委托和公款授权仍需你单独选择。","Automatic choices. Delegating letters and shared spending remains optional."),1,true,true],
+    [L("逆潮远征","Against the tide"),L("敌人伤害更高，完整开放群岛自治。","Harder encounters with full island society."),2,true,false]
+  ];
+  for(const [name,detail,difficulty,full,watch] of plans){
+    const pick=btn(name,()=>{
+      mode=difficulty;expeditions=full;spectate=watch;delegateLetters=false;
+      society=villages=livelihoods=true;surveyPriority=1;
+      [Number(full),mode,Number(watch),0,1,3].forEach((n,i)=>{options.children[i].lastChild.value=String(n)});
+      edit();showOptions();changedWorld();
+    },"startPlan");
+    pick.title=detail;
+    presetsUI.append(div("startCard",pick,node("small",detail)));
+  }
+  const randomSeed=btn(L("随机群岛","Random islands"),()=>{
+    seed.value=String(Math.floor(Math.random()*4294967296));changedWorld();
+  },"rollSeed");
+  const review=btn(L("检查并登船 ↓","Review & embark ↓"),()=>{
+    if(embark.disabled){status.scrollIntoView?.({block:"center"});return}
+    embark.focus?.();embark.scrollIntoView?.({block:"center"});
+  },"reviewCrew");
+  root.append(node("h3",L("选择开局","Choose a start")),presetsUI,launchSummary,
+    div("titleActions",randomSeed,review,btn(L("返回存档","Back to saves"),()=>showDeck(4),"backToSlots")),
+    node("h3",L("雾里的约定","Promises in the Mist")),explanation,choices,
     div("crewGrid",details,div("crewRoute",div("crewSeed",seedLabel,retry),chart,plan,conflict,compare,status)),
     options,div("actions",embark,node("small",L("确认后才创建存档。外观留在本机。","Only Embark creates a save. Appearance stays on this device."))));
   page.append(root);
@@ -7827,6 +7872,17 @@ function drawRuinFight(now,w,h){
   }
 }
 
+function firstVoyageHelp(v,s){
+  if(pref("learn."+v.id,"1")==="0")return [btn(L("重新显示入门指南","Show getting started"),()=>{keep("learn."+v.id,"1");draw()},"learnReset")];
+  const list=div("learnSteps",node("b",L("入门指南","Getting started")));
+  const step=(n,title,note,fn)=>list.append(div("learnStep",btn(n+"  "+title,fn,"learnLink"),node("small",note)));
+  step(1,L("读信","Read a letter"),L("金色选项会推进剧情。先看成本和影响，选择前时间会暂停。","Review costs before choosing. Guided decisions pause time."),()=>showDeck(0));
+  step(2,L("看市场","Open market"),L("对照港口的短缺与船上余粮，保留应付风暴的物资。","Compare port shortages with your hold. Keep food for stormy days."),()=>showDeck(1));
+  if(s)step(3,L("看世界","Explore the world"),L("暂停后可切换自治权限。扩建会消耗当地木材、铜矿和粮食。","Pause to change council permissions. Urban growth consumes local wood, ore and food."),()=>openCouncil(v,7));
+  step(s?4:3,L("再次启航","Return later"),L("在存档页核对航程编号与天数。按 G 随时回到指南。","Check your voyage slot and day under Saves. Press G to return here."),()=>showDeck(4));
+  list.append(btn(L("收起入门指南","Hide getting started"),()=>{keep("learn."+v.id,"0");draw()},"learnHide"));
+  return [list];
+}
 function voyageGuide(v){
   const s=v.living?.villages?.society;
   const q=s?.era.quest, raid=q?.party, calls=[];
@@ -7875,6 +7931,7 @@ function voyageGuide(v){
   ];
   page.replaceChildren(div("islandCouncil",
     node("h3",L("当前要事","Priorities")),...calls,
+    ...firstVoyageHelp(v,s),
     node("h3",L("本航程成就","Voyage achievements")+" · "+earned.size+" / "+specs.length),
     node("small",game.steam?L("Steam 账号存档 · 平台解锁以客户端为准","Steam profile · Check unlocks in the client"):L("本地存档 · 每个航程独立记录","Local profile · Tracked per voyage")),
     div("guideAwards",...specs.map(([id,zh,en,n,max])=>div(earned.has(id)?"badgeWon":"badgeOpen",
