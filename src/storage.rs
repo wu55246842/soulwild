@@ -1,7 +1,7 @@
 //! Save validation and fault recovery. Never replace a good backup with a broken primary.
 use crate::{sim::Game, world::*};
 use serde_json::json;
-pub const LATEST: u32 = 21;
+pub const LATEST: u32 = 22;
 use std::{
     collections::HashSet,
     fs,
@@ -144,6 +144,9 @@ pub fn decode(bytes: &[u8]) -> io::Result<Game> {
         {
             return Err(invalid());
         }
+    }
+    if g.schema==21 {
+        if let Some(v)=&mut g.voyage {v.migrate_era(g.map.seed);}
     }
     if g.voyage.as_ref().is_some_and(|v| !v.valid(&g)) {
         return Err(invalid());

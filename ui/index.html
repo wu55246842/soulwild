@@ -1088,7 +1088,7 @@
       }
       function drawVillage(x,y,k,island,night,now) {
         const district=game.voyage?.living?.villages?.districts[island-1];
-        if(district) villageSprites(ctx,district,x,y,k,night);
+        if(district){districtLife(ctx,x,y,k,island,night,now,false);villageSprites(ctx,district,x,y,k,night);}
         const roof = ["#cd5635","#238982","#4975a1","#b67534","#a95a73"][island-1] ?? "#cd5635";
         const rows = [
           ".............b.......",
@@ -1111,6 +1111,7 @@
         ];
         sprite(ctx,rows,{b:"#4a3a34",w:"#ffe6b2",r:roof,g:"#f39b4b",d:"#8a5036",l:night?"#fff891":"#487481"},
           Math.round(x-10*k),Math.round(y-16*k),k);
+        if(district) districtLife(ctx,x,y,k,island,night,now,true);
         if (!reduced && game.speed) {
           for (let n=0;n<3;n++) {
             const t = (now/1000+n)%3;

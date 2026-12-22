@@ -293,3 +293,203 @@ fn apprentices_are_adults_and_households_require_consent() {
     c.socialize(21 * DAY);
     assert_eq!(c.residents[1].experience, 1);
 }
+
+#[test]
+fn generations_and_campaigns() {
+    let mut g = world(741);
+    let strategy = || Order::Strategy { tick: 0, stance: 1 };
+    assert!(order(&mut g, strategy()));
+    assert!(!order(&mut g, strategy()));
+    let mut summit = false;
+    let mut battle_reload = false;
+    for d in 1..=180 {
+        for _ in 0..DAY {
+            g.step();
+            if !battle_reload && data(&g).era.quest.party.is_some() {
+                battle_reload = true;
+                let mut x = reload(&g);
+                let mut y = g.clone();
+                for _ in 0..540 {
+                    x.step();
+                    y.step();
+                }
+                assert!(json!(data(&x)) == json!(data(&y)));
+            }
+        }
+        let s = data(&g);
+        assert!(s.valid(census(&g), &g), "society day {d}");
+        assert!(g.voyage.as_ref().unwrap().valid(&g), "voyage day {d}");
+        if d % 30 == 0 {
+            let e = json!(s.era);
+            let q = &e["quest"];
+            let l = g.voyage.as_ref().unwrap().living.as_ref().unwrap();
+            println!("day {d} living {} births {} deaths {} inherited {} trips {} margin {} talks {} goals {} raids {} bosses {} retreats {} wars {} allies {}",
+                census(&g).living_count(),s.births,e["deaths"],e["inherited"],
+                l.people.iter().map(|a|a.trips).sum::<u32>(),
+                l.people.iter().map(|a|a.sales as i64-a.purchases as i64-a.paid as i64).sum::<i64>(),
+                s.heroes.iter().map(|h|json!(h.brain)["talks"].as_u64().unwrap()).sum::<u64>(),
+                s.heroes.iter().map(|h|json!(h.brain)["completed"].as_u64().unwrap()).sum::<u64>(),
+                q["cleared"],q["bosses"],q["retreats"],e["relations"].as_array().unwrap().iter().map(|r|r["wars"].as_u64().unwrap()).sum::<u64>(),
+                e["relations"].as_array().unwrap().iter().filter(|r|r["allied"]==true).count());
+            g = reload(&g);
+        }
+        if !summit {
+            if let Some(pair) = data(&g).era.relations.iter().position(|r| r.war > 0) {
+                let tick = g.tick;
+                let gold = g.voyage.as_ref().unwrap().ledger.gold;
+                if gold >= 4 {
+                    g.speed = 0;
+                    assert!(order(&mut g, Order::Summit { tick, pair }));
+                    assert!(!order(&mut g, Order::Summit { tick, pair }));
+                    assert_eq!(g.voyage.as_ref().unwrap().ledger.gold, gold - 4);
+                    summit = true;
+                }
+            }
+        }
+    }
+    assert!(battle_reload && summit);
+    let s = data(&g);
+    let e = json!(s.era);
+    assert!(e["inherited"].as_u64().unwrap() > 0 && e["deaths"].as_u64().unwrap() > 0);
+    assert!(e["quest"]["bosses"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|n| n.as_u64().unwrap() > 0));
+    assert!(s.citizens.iter().any(|p| p
+        .parents
+        .is_some_and(|[a, b]| s.citizens[a].parents.is_some() || s.citizens[b].parents.is_some())));
+    assert!(s
+        .heroes
+        .iter()
+        .all(|h| h.brain.xp > 0 && h.brain.last_chat > 0));
+    for (path, bad) in [
+        ("era/inherited", json!(77777)),
+        ("era/relations/0/zone", json!(99)),
+        ("heroes/0/brain/focus", json!(8)),
+        ("heroes/0/brain/gear", json!(80)),
+    ] {
+        let mut x = json!(g);
+        *x.pointer_mut(&format!("/voyage/living/villages/society/{path}"))
+            .unwrap() = bad;
+        assert!(storage::decode(&serde_json::to_vec(&x).unwrap()).is_err());
+    }
+}
+#[test]
+fn upgrade_island_ages() {
+    let g = world(19);
+    let mut x = json!(g);
+    x["schema"] = json!(21);
+    let c = &mut x["voyage"]["living"]["villages"];
+    for r in c["residents"].as_array_mut().unwrap() {
+        r.as_object_mut().unwrap().remove("dead");
+        r.as_object_mut().unwrap().remove("age");
+    }
+    let s = &mut c["society"];
+    s.as_object_mut().unwrap().remove("era");
+    for h in s["heroes"].as_array_mut().unwrap() {
+        h.as_object_mut().unwrap().remove("brain");
+    }
+    for a in s["citizens"].as_array_mut().unwrap() {
+        for key in ["purse", "received", "legacy", "milestones"] {
+            a.as_object_mut().unwrap().remove(key);
+        }
+    }
+    let y = storage::decode(&serde_json::to_vec(&x).unwrap()).unwrap();
+    assert_eq!(y.schema, 22);
+    assert!(json!(census(&y)) == json!(census(&g)));
+}
+
+#[test]
+fn reserved_buyer_settles_once_after_reload() {
+    let mut g = world(741);
+    for _ in 0..DAY * 8 {
+        g.step();
+        if g.voyage
+            .as_ref()
+            .unwrap()
+            .living
+            .as_ref()
+            .unwrap()
+            .convoys
+            .iter()
+            .any(|c| c.reserved > 0)
+        {
+            break;
+        }
+    }
+    let mut g = reload(&g);
+    let mut v = g.voyage.take().unwrap();
+    let mut l = v.living.take().unwrap();
+    let c = l.convoys[0].clone();
+    assert!(c.reserved > 0 && c.pledge.is_none());
+    let before = g.agents[c.owner].bag.gold;
+    let stock = v.ports[c.to].stock[c.good];
+    v.ports[c.to].cash = 0;
+    while !l.convoys.is_empty() {
+        l.sail(&mut v, &mut g);
+    }
+    assert_eq!(g.agents[c.owner].bag.gold, before + c.reserved);
+    assert_eq!(v.ports[c.to].stock[c.good], stock + c.qty);
+    l.sail(&mut v, &mut g);
+    assert_eq!(g.agents[c.owner].bag.gold, before + c.reserved);
+}
+#[test]
+fn siege_delay_and_treaty() {
+    let mut g = world(19);
+    let mut v = g.voyage.take().unwrap();
+    let mut l = v.living.take().unwrap();
+    let c = l.villages.as_mut().unwrap();
+    let mut s = c.society.take().unwrap();
+    s.era.relations[0].zone = 0;
+    s.era.relations[0].war = 3;
+    s.produce(c, &mut l.towns, &mut v.ports, 360);
+    let f = s.fleet.iter().find(|f| f.from == 0).unwrap();
+    assert_eq!(f.eta - f.start, 192);
+    s.era.relations[0].peace();
+    assert!(!s.era.blockaded(0));
+    s.arrive(&mut v.ports, 700, false);
+    s.produce(c, &mut l.towns, &mut v.ports, 720);
+    let f = s.fleet.iter().find(|f| f.from == 0).unwrap();
+    assert_eq!(f.eta - f.start, 120);
+}
+
+#[test]
+fn tactics_same_seed() {
+    for stance in [0, 1, 2] {
+        let mut g = world(741);
+        if stance != 0 {
+            assert!(order(&mut g, Order::Strategy { tick: 0, stance }));
+        }
+        let mut blocked = false;
+        for _ in 0..60 * DAY {
+            g.step();
+            if !blocked && data(&g).era.quest.party.is_some() {
+                let tick = g.tick;
+                g.speed = 0;
+                assert!(!order(
+                    &mut g,
+                    Order::Strategy {
+                        tick,
+                        stance: (stance + 1) % 3
+                    }
+                ));
+                blocked = true;
+            }
+        }
+        let g = reload(&g);
+        let q = json!(data(&g).era.quest);
+        println!(
+            "stance {stance} clears {} boss {} retreats {}",
+            q["cleared"], q["bosses"], q["retreats"]
+        );
+        assert!(
+            blocked
+                && q["bosses"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .any(|n| n.as_u64().unwrap() > 0)
+        );
+    }
+}

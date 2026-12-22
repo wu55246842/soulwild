@@ -111,6 +111,8 @@ struct Town {
 }
 #[derive(Clone, Debug, Serialize, Deserialize)]
 struct Convoy {
+    #[serde(default)]
+    reserved: u32,
     owner: usize,
     helper: Option<usize>,
     from: usize,
@@ -476,6 +478,14 @@ impl Voyage {
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Order {
     Enable,
+    Summit {
+        tick: u64,
+        pair: usize,
+    },
+    Strategy {
+        tick: u64,
+        stance: usize,
+    },
     CharterSociety {
         tick: u64,
     },
@@ -598,6 +608,11 @@ impl Voyage {
         );
         true
     }
+    pub(crate) fn migrate_era(&mut self, seed: u32) {
+        if let Some(c) = self.living.as_mut().and_then(|l| l.villages.as_mut()) {
+            c.upgrade_era(seed)
+        }
+    }
     pub fn living_legacy(&mut self, old: &Voyage, g: &Game) {
         let Some(prior) = old.living.as_ref() else {
             return;
@@ -608,6 +623,12 @@ impl Voyage {
         };
         if let Some(villages) = &prior.villages {
             l.villages = Some(villages.next_season(&mut l.towns, g));
+            // Resolve sealed orders before the seasonal map and personal purses reset.
+            for convoy in prior.convoys.iter().filter(|c| c.reserved > 0) {
+                self.ports[convoy.to].stock[convoy.good] += convoy.qty;
+                self.ports[convoy.to].reprice();
+                self.ledger.gold += convoy.reserved;
+            }
         }
         if let Some(p) = prior.pacts.iter().rev().find(|p| p.deliveries > 0) {
             let (i, j, k) = (p.owner, p.partner, p.port);
@@ -746,6 +767,13 @@ impl Living {
         let mut busy = [false; 3];
         for c in &self.convoys {
             if c.owner >= 3
+                || c.reserved > 85
+                || (c.reserved > 0
+                    && (g.schema < 22
+                        || !self.villages.as_ref().is_some_and(|c| c.autonomous())
+                        || c.qty == 0
+                        || c.reserved % c.qty != 0
+                        || c.reserved / c.qty > 17))
                 || c.from >= 5
                 || c.to >= 5
                 || c.from == c.to

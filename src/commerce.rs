@@ -194,6 +194,7 @@ impl Living {
             .find(|p| !p.shared && p.partner == i && p.deliveries > 0);
         let mut best = None;
         let mut best_score = 0;
+        let regional = self.villages.as_ref().is_some_and(|c| c.autonomous());
         for from in 0..5 {
             let src = &v.ports[from];
             if !src.route || src.cash > 990000 {
@@ -218,10 +219,30 @@ impl Living {
                     } else {
                         FLOOR[n]
                     };
-                    let bid = self.towns[to].bids[n] + u32::from(shop);
+                    let mut bid = self.towns[to].bids[n] + u32::from(shop);
+                    let mut need = NEED[n].saturating_sub(dest.stock[n]);
+                    if regional {
+                        let inbound: u32 = self
+                            .convoys
+                            .iter()
+                            .filter(|c| c.to == to && c.good == n)
+                            .map(|c| c.qty)
+                            .sum();
+                        let stock = dest.stock[n] + inbound;
+                        let buffer = [12, 7, 6, 5][n] + self.towns[to].residents / 4;
+                        let target = NEED[n] + buffer;
+                        need = target
+                            .saturating_sub(stock)
+                            .min(src.stock[n].saturating_sub(stock) / 2);
+                        if stock >= NEED[n] && src.stock[n] < target + 4 {
+                            continue;
+                        }
+                        bid =
+                            (bid + u32::from(stock < target && src.stock[n] >= target + 4)).min(17);
+                    }
                     let qty = src.stock[n]
                         .saturating_sub(limit)
-                        .min(NEED[n].saturating_sub(dest.stock[n]))
+                        .min(need)
                         .min(cap)
                         .min(cash.saturating_sub(wage) / buy)
                         .min(dest.cash / bid);
@@ -255,12 +276,21 @@ impl Living {
                         - if v.passage(to, g.tick) { 4 } else { 0 };
                     if score > best_score {
                         best_score = score;
-                        best = Some((from, to, n, qty, helper, wage, agreement.and(pact)));
+                        best = Some((
+                            from,
+                            to,
+                            n,
+                            qty,
+                            helper,
+                            wage,
+                            agreement.and(pact),
+                            if regional { bid * qty } else { 0 },
+                        ));
                     }
                 }
             }
         }
-        let Some((from, to, good, qty, helper, fee, pledge)) = best else {
+        let Some((from, to, good, qty, helper, fee, pledge, reserved)) = best else {
             self.people[i].reason = 6;
             return;
         };
@@ -292,7 +322,9 @@ impl Living {
         }
         let pos = g.map.landmark(from as u8 + 1, "village").pos;
         let path = g.map.path(pos, g.map.landmark(to as u8 + 1, "village").pos);
+        v.ports[to].cash -= reserved;
         self.convoys.push(Convoy {
+            reserved,
             owner: i,
             helper,
             from,
@@ -318,10 +350,15 @@ impl Living {
         let port = &mut v.ports[k];
         let l = &mut self.people[i];
         self.towns[k].quote(port);
-        let income = port
-            .cash
-            .min((self.towns[k].bids[n] + u32::from(l.stall == Some(k))) * c.qty);
-        port.cash -= income;
+        let income = if c.reserved > 0 {
+            c.reserved
+        } else {
+            port.cash
+                .min((self.towns[k].bids[n] + u32::from(l.stall == Some(k))) * c.qty)
+        };
+        if c.reserved == 0 {
+            port.cash -= income;
+        }
         port.stock[n] += c.qty;
         let mut dividend = 0;
         if let Some(p) = c.pledge.map(|id| &mut self.pacts[id]) {
@@ -376,6 +413,7 @@ impl Living {
         }
         if let Some(villages) = &mut self.villages {
             villages.delivery(i, k, n, g.tick);
+            villages.receipt(k, n, c.qty, c.paid + c.fee, net);
         }
         self.record(g.tick, i, 5, c.helper, k, margin);
     }

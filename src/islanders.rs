@@ -22,6 +22,7 @@ impl Society {
             a.id = i as u32 + 4;
             a.bag.gold = 6;
             self.heroes.push(Adventurer {
+                brain: Default::default(),
                 agent: a,
                 party: i % 3,
                 home,
@@ -42,6 +43,9 @@ impl Society {
         let len = self.heroes.len();
         for offset in 0..len {
             let i = (tick as usize + offset) % len;
+            if self.era.quest.on_team(i) {
+                continue;
+            }
             let h = &mut self.heroes[i];
             let a = &mut h.agent;
             a.last_action = None;
@@ -63,7 +67,9 @@ impl Society {
                         _ => p.cash / 12,
                     };
                     let visits = h.diary.iter().filter(|(_, port, _, _)| *port == k).count() as u32;
-                    need + u32::from(k == h.home) * 4 + 12_u32.saturating_sub(visits * 3)
+                    need + h.brain.preference(k)
+                        + u32::from(k == h.home) * 4
+                        + 12_u32.saturating_sub(visits * 3)
                 });
                 h.motive = if a.hp < 60 || a.energy < 25 {
                     1
@@ -82,7 +88,10 @@ impl Society {
                     bag.relic,
                 ];
                 // Compare paying buyers when the previous market could not take the load.
-                if cargo.iter().sum::<u32>() >= 6 && a.hp >= 60 && a.energy >= 25 {
+                if cargo.iter().sum::<u32>() >= if h.brain.stage == 1 { 4 } else { 6 }
+                    && a.hp >= 60
+                    && a.energy >= 25
+                {
                     let choice = (0..5)
                         .filter(|&k| ports[k].route)
                         .map(|k| {
@@ -95,7 +104,7 @@ impl Society {
                                         * (p.quote[n] * 4 / 5).max(1)
                                 })
                                 .sum::<u32>()
-                                .min(p.cash);
+                                .min(p.cash.saturating_sub(12));
                             let site = g
                                 .map
                                 .sites
@@ -103,7 +112,11 @@ impl Society {
                                 .position(|s| s.kind == "village" && s.island == k as u8 + 1)
                                 .unwrap();
                             (
-                                value,
+                                if value > 0 && h.brain.focus == k {
+                                    value + 4
+                                } else {
+                                    value
+                                },
                                 std::cmp::Reverse(distance(a.pos, g.map.sites[site].pos)),
                                 site,
                             )
@@ -111,6 +124,9 @@ impl Society {
                         .max();
                     if let Some((value, _, id)) = choice {
                         if value > 0 {
+                            if h.brain.stage == 1 {
+                                h.brain.focus = g.map.sites[id].island as usize - 1;
+                            }
                             a.dest = Some(id);
                             a.path = g.map.path(a.pos, g.map.sites[id].pos);
                             a.reason = "前往有收购能力的港口".into();
@@ -158,7 +174,7 @@ impl Society {
                     for (j, n) in unsold.iter_mut().enumerate() {
                         let price = (p.quote[j] * 4 / 5).max(1);
                         let sold = (*n)
-                            .min(p.cash / price)
+                            .min(p.cash.saturating_sub(12) / price)
                             .min(80u32.saturating_sub(p.stock[j]));
                         p.stock[j] += sold;
                         *n -= sold;
@@ -206,7 +222,11 @@ impl Society {
                     0
                 }
                 "fish" | "wolf" | "tower" => {
-                    amount = a.bag.gold.saturating_sub(bag.gold).min(p.cash);
+                    amount = a
+                        .bag
+                        .gold
+                        .saturating_sub(bag.gold)
+                        .min(p.cash.saturating_sub(12));
                     p.cash -= amount;
                     a.bag.gold = bag.gold + amount;
                     if site.kind != "fish" && amount > 0 {
@@ -228,6 +248,7 @@ impl Society {
                 "food" => 7,
                 _ => 8,
             };
+            h.brain.record(self.era.day, k, kind, amount);
             h.earnings += amount;
             if h.diary.len() == 12 {
                 h.diary.remove(0);
@@ -249,6 +270,14 @@ impl Society {
                     let delta = if rival { -2 } else { 1 };
                     a.bonds[j + 3] = (a.bonds[j + 3] + delta).clamp(-100, 100);
                     b.bonds[i + 3] = (b.bonds[i + 3] + delta).clamp(-100, 100);
+                    if !rival
+                        && a.brain.last_chat != self.era.day
+                        && b.brain.last_chat != self.era.day
+                    {
+                        a.brain.talk(&mut b.brain, i, j, self.era.day);
+                        a.bonds[j + 3] = (a.bonds[j + 3] + 1).min(100);
+                        b.bonds[i + 3] = (b.bonds[i + 3] + 1).min(100);
+                    }
                     if !rival && a.bonds[j + 3] >= 2 {
                         let (rich, poor) = if a.agent.bag.food > b.agent.bag.food {
                             (a, b)

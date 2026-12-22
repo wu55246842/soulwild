@@ -7,6 +7,10 @@ impl Society {
             let i = self.citizens.len();
             let n = hash(seed ^ ((i as u32 + 1) * 719));
             self.citizens.push(Citizen {
+                purse: 0,
+                received: 0,
+                legacy: None,
+                milestones: vec![],
                 party: (n % 3) as usize,
                 willing: n % 5 != 0,
                 parenting: n % 4 != 0,
@@ -27,7 +31,7 @@ impl Society {
     pub(super) fn related(&self, a: usize, b: usize) -> bool {
         // Parent indices precede the child. Reject any common ancestor.
         let ancestry = |i: usize| {
-            let mut seen = [false; 120];
+            let mut seen = vec![false; self.citizens.len()];
             seen[i] = true;
             for j in (0..=i).rev() {
                 if !seen[j] {
@@ -106,6 +110,7 @@ impl Society {
             if let Some(age) = r.child {
                 if age + 1 >= 18 {
                     r.child = None;
+                    self.milestone(i, 4, i);
                     self.note(t, 8, r.home, i, i, 0);
                 } else {
                     r.child = Some(age + 1);
@@ -117,7 +122,7 @@ impl Society {
                 .residents
                 .iter()
                 .enumerate()
-                .filter(|(_, r)| r.home == k && r.child.is_none())
+                .filter(|(_, r)| !r.dead && r.home == k && r.child.is_none())
                 .map(|(i, _)| i)
                 .collect();
             for (index, &a) in local.iter().enumerate() {
@@ -141,7 +146,9 @@ impl Society {
             let tie = &self.ties[i];
             let (a, b) = (tie.a, tie.b);
             let k = c.residents[a].home;
-            if tie.last != t
+            if c.residents[a].dead
+                || c.residents[b].dead
+                || tie.last != t
                 || tie.trust.iter().any(|&n| n < 8)
                 || tie.meetings < 5
                 || [a, b].iter().any(|&j| {
@@ -155,6 +162,8 @@ impl Society {
             }
             self.citizens[a].partner = Some(b);
             self.citizens[b].partner = Some(a);
+            self.milestone(a, 1, b);
+            self.milestone(b, 1, a);
             self.note(t, 5, k, a, b, 0);
         }
         let mut arrivals = [false; 5];
@@ -166,7 +175,7 @@ impl Society {
                 continue;
             }
             let k = c.residents[a].home;
-            if c.residents[b].home != k {
+            if c.residents[a].dead || c.residents[b].dead || c.residents[b].home != k {
                 continue;
             }
             let p = &mut ports[k];
@@ -181,6 +190,8 @@ impl Society {
                 p.spent[0] += 1;
                 self.citizens[a].married = true;
                 self.citizens[b].married = true;
+                self.milestone(a, 2, b);
+                self.milestone(b, 2, a);
                 self.note(t, 6, k, a, b, 0);
             }
             if !self.citizens[a].married {
@@ -201,7 +212,10 @@ impl Society {
                 || !self.citizens[a].willing
                 || !self.citizens[b].willing
                 || towns[k].residents >= c.districts[k].beds()
-                || c.residents.len() >= 100
+                || c.residents.len() >= 1024
+                || c.living_count() >= 100
+                || c.residents[a].age >= 64
+                || c.residents[b].age >= 64
                 || towns[k].health < 55
                 || p.stock[0] < 14
             {
@@ -217,10 +231,14 @@ impl Society {
             let mut newborn =
                 Resident::new(k, c.residents[if child % 2 == 0 { a } else { b }].job, t);
             newborn.child = Some(0);
+            newborn.age = 0;
             c.residents.push(newborn);
             self.enroll(c, seed);
             self.citizens[child].parents = Some([a, b]);
             self.births += 1;
+            self.milestone(a, 3, child);
+            self.milestone(b, 3, child);
+            self.milestone(child, 0, a);
             self.note(t, 7, k, a, b, child as u32);
         }
     }
@@ -228,13 +246,13 @@ impl Society {
         let n = c.residents.len();
         if self.citizens.len() != n
             || self.ties.len() > 3 * n
-            || self.births > 100
+            || self.births > 1024
             || self.debates > 100_000_000
             || self.mediations > 100_000_000
         {
             return false;
         }
-        let mut families = [0u32; 120];
+        let mut families = vec![0u32; n];
         let mut births = 0;
         for (i, a) in self.citizens.iter().enumerate() {
             let r = &c.residents[i];
@@ -284,10 +302,12 @@ impl Society {
                     || (a.married && a.days < 4)
                     || c.residents[i].home != c.residents[j].home
                     || self.related(i, j)
-                    || !self
-                        .ties
-                        .iter()
-                        .any(|p| p.a == i.min(j) && p.b == i.max(j) && p.meetings >= 5)
+                    || (!c.residents[i].dead
+                        && !c.residents[j].dead
+                        && !self
+                            .ties
+                            .iter()
+                            .any(|p| p.a == i.min(j) && p.b == i.max(j) && p.meetings >= 5))
                 {
                     return false;
                 }
@@ -296,10 +316,12 @@ impl Society {
             }
         }
         let mut seen = HashSet::new();
-        let mut links = [0; 120];
+        let mut links = vec![0usize; n];
         for p in &self.ties {
             if p.a >= p.b
                 || p.b >= n
+                || c.residents[p.a].dead
+                || c.residents[p.b].dead
                 || c.residents[p.a].child.is_some()
                 || c.residents[p.b].child.is_some()
                 || p.trust.iter().any(|n| n.unsigned_abs() > 20)

@@ -49,7 +49,7 @@ impl Society {
                     .residents
                     .iter()
                     .enumerate()
-                    .filter(|(_, r)| r.home == k && r.child.is_none())
+                    .filter(|(_, r)| !r.dead && r.home == k && r.child.is_none())
                 {
                     let mut scores = [0i32; 3];
                     let voter = &self.citizens[i];
@@ -57,7 +57,7 @@ impl Society {
                     if let Some(j) = r.friend.filter(|_| r.rapport >= 3) {
                         scores[self.citizens[j].party] += 2;
                     }
-                    if let Some(j) = voter.partner {
+                    if let Some(j) = voter.partner.filter(|&j| !c.residents[j].dead) {
                         scores[self.citizens[j].party] += 1;
                     }
                     if p.patients > 1 || p.stock[2] < 5 {
@@ -227,7 +227,9 @@ impl Society {
                 if offer > ports[h].cash {
                     continue;
                 }
-                let score = offer as i32 * 4 + load as i32 * 6 - i32::from(b.reputation[h]) / 3;
+                let score = offer as i32 * 4 - 3 * i32::from(self.era.control[h] == Some(j))
+                    + load as i32 * 6
+                    - i32::from(b.reputation[h]) / 3;
                 offers.push((score, offer, j));
             }
             offers.sort_unstable();
@@ -250,7 +252,7 @@ impl Society {
                 from: k,
                 firm: winner,
                 start: t,
-                eta: t + 120 + 24 * k as u64,
+                eta: t + 120 + 24 * k as u64 + if self.era.blockaded(k) { 72 } else { 0 },
                 ask,
                 bid,
             });

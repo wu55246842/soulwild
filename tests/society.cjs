@@ -34,6 +34,21 @@ module.exports=async function society({lang,branch,els,run,commands,errors,ctx,f
     await all("socTabs")[0].children[n].click();
     read();
   };
+  assert.equal(all("eraQuote").length,4);
+  await section(5);
+  assert.equal(all("eraDiplomat").length,3);
+  await section(6);
+  assert.equal(all("eraQuote").length,5);
+  assert.equal(all("eraStance").length,3);
+  if(branch==="strategy"){
+    await confirm(all("eraStance")[1]);
+    assert.equal(run(state+".era.quest.stance"),1);
+    return;
+  }
+  if(branch==="news"){
+    assert.ok(all("eraFighter").length>=3);
+    await all("eraFighter")[0].click();read();
+  }
   await section(1);
   if(branch==="wish"){
     const picker=all("lifePickers")[0].children[0].children[0];
@@ -44,6 +59,7 @@ module.exports=async function society({lang,branch,els,run,commands,errors,ctx,f
   }
   assert.equal(all("socTabs")[1].children.length,9);
   for(let n=0;n<9;n++){await all("socTabs")[1].children[n].click();read();}
+  if(all("eraTalk").length){await all("eraTalk")[0].click();read();}
   await all("socLocate")[0].click();
   const before=frames();
   run("ctx.canvas.width=1024;ctx.canvas.height=720;drawIslanders(10,1024,720)");
@@ -56,6 +72,7 @@ module.exports=async function society({lang,branch,els,run,commands,errors,ctx,f
     await confirm(all("socMediate")[0]);
     return;
   }
+  if(all("eraMemorial").length){await all("eraMemorial")[0].click();read();}
   await all("latestBirth")[0].click();
   assert.match(read(),lang==="zh"?/父母/:/Parents/);
   await all("socRelative")[0].click();

@@ -1051,3 +1051,15 @@ body[data-font="1"] #almanac,body[data-font="2"] #almanac { font-size:var(--read
 .socTie {display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-top:1px solid #35615a;padding-top:8px}
 .socStory {text-align:left;background:#193b39}
 @media(max-width:760px){.socSummary {grid-template-columns:repeat(3,minmax(0,1fr))}.socPipeline {grid-template-columns:1fr}}
+
+.eraQuote,.eraDiplomat,.eraTerritory{display:grid;grid-template-columns:1fr 2fr 1fr;align-items:center;padding:10px 14px;gap:12px;border-left:3px solid #68c5a1;background:#123437}
+.eraQuote b,.eraDiplomat strong{color:#f7cf82}
+.eraQuote small:last-child{text-align:right}
+.eraDiplomat{grid-template-columns:1fr 1fr 1.3fr auto;border-color:#da9a5b}
+.eraTerritory{grid-template-columns:repeat(auto-fit,minmax(94px,1fr));border:0;padding:0}
+.eraTerritory button,.eraFighter{background:#22524b}
+.eraStance:disabled,.eraPeace:disabled{opacity:.6}
+.eraStance:enabled,.eraPeace:enabled{background:#2b705a}
+.eraTalk{text-align:left;background:#234941;color:#f7d7a7}
+.islandCouncil progress{width:100%;accent-color:#ea995a}
+@media(max-width:680px){.eraQuote,.eraDiplomat{grid-template-columns:1fr 1fr}.eraQuote small:nth-child(2){grid-area:2/1/2/3}}

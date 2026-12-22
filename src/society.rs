@@ -15,6 +15,11 @@ mod industry;
 #[path = "islanders.rs"]
 mod islanders;
 
+#[path = "era.rs"]
+mod era;
+#[path = "quest.rs"]
+mod quest;
+use era::{Era, Resolve};
 const DAY: u64 = 360;
 #[derive(Clone, Debug, Serialize, Deserialize)]
 struct Office {
@@ -106,6 +111,8 @@ struct Chronicle {
 }
 #[derive(Clone, Debug, Serialize, Deserialize)]
 struct Adventurer {
+    #[serde(default)]
+    brain: Resolve,
     agent: Agent,
     party: usize,
     home: usize,
@@ -120,6 +127,14 @@ struct Adventurer {
 }
 #[derive(Clone, Debug, Serialize, Deserialize)]
 struct Citizen {
+    #[serde(default)]
+    purse: u32,
+    #[serde(default)]
+    received: u32,
+    #[serde(default)]
+    legacy: Option<(Option<usize>, u32, u32)>,
+    #[serde(default)]
+    milestones: Vec<(u32, usize, usize)>,
     party: usize,
     willing: bool,
     parenting: bool,
@@ -141,6 +156,8 @@ struct Tie {
 }
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub(super) struct Society {
+    #[serde(default)]
+    era: Era,
     born: u64,
     parties: [u32; 3],
     offices: [Office; 5],
@@ -159,6 +176,7 @@ pub(super) struct Society {
 impl Society {
     fn new(c: &Villages, g: &Game) -> Self {
         let mut s = Self {
+            era: Default::default(),
             born: g.tick,
             parties: [0; 3],
             offices: std::array::from_fn(Office::new),
@@ -201,6 +219,8 @@ impl Society {
     pub(super) fn inherit(&mut self, g: &Game) {
         self.born = 0;
         self.history.clear();
+        self.era.quest.party = None;
+        self.era.market = Default::default();
         for o in &mut self.offices {
             o.mandate = None;
             o.policy = o.leader;
@@ -241,6 +261,7 @@ impl Society {
         seed: u32,
     ) {
         self.enroll(c, seed);
+        self.generation(c, towns, &mut v.ports, seed);
         self.community(c, towns, &mut v.ports, t, seed);
         if v.event == 25 {
             for (k, p) in v.ports.iter_mut().enumerate() {
@@ -288,6 +309,9 @@ impl Society {
             }
         }
         self.govern(c, towns, &mut v.ports, t);
+        self.fair(&mut v.ports, towns);
+        self.council(&mut v.ports, seed);
+        self.think(&v.ports, t);
         self.produce(c, towns, &mut v.ports, t);
     }
     pub(super) fn valid(&self, c: &Villages, g: &Game) -> bool {
@@ -315,6 +339,7 @@ impl Society {
             && self.valid_people(c, g.tick)
             && self.valid_trade(g.tick)
             && self.valid_heroes(g)
+            && self.validate_era(c, g)
     }
 }
 impl Voyage {
@@ -327,6 +352,7 @@ impl Voyage {
         }
         let mut s = Society::new(c, g);
         s.recruit(g);
+        s.initialize_ages(c, g.map.seed);
         c.society = Some(s);
         true
     }
@@ -347,6 +373,7 @@ impl Voyage {
             }
         }
         s.arrive(&mut self.ports, g.tick, storm);
+        s.expedition(g, &mut self.ports, storm);
         s.explore(g, &mut self.ports, storm);
     }
     pub(super) fn society_order(&mut self, g: &Game, order: Order) -> bool {
@@ -361,6 +388,25 @@ impl Voyage {
             return false;
         };
         match order {
+            Order::Summit { tick, pair } if tick == t && pair < 3 && self.ledger.gold >= 4 => {
+                let rel = &mut s.era.relations[pair];
+                if rel.truce > 0 || (rel.war == 0 && rel.standing >= 0) {
+                    return false;
+                }
+                self.ledger.gold -= 4;
+                self.ports[rel.zone].cash += 4;
+                rel.peace();
+                true
+            }
+            Order::Strategy { tick, stance }
+                if tick == t
+                    && stance < 3
+                    && stance != s.era.quest.stance
+                    && s.era.quest.party.is_none() =>
+            {
+                s.era.quest.stance = stance;
+                true
+            }
             Order::Mandate { tick, port, policy } if tick == t && port < 5 && policy < 3 => {
                 let o = &mut s.offices[port];
                 if !o.town || o.mandate.is_some() || self.ledger.gold < 3 || o.policy == policy {
@@ -380,7 +426,11 @@ impl Voyage {
                 agent,
                 aim,
                 nature,
-            } if tick == t && aim < AIMS.len() && nature < TRAITS.len() => {
+            } if tick == t
+                && !s.era.quest.on_team(agent)
+                && aim < AIMS.len()
+                && nature < TRAITS.len() =>
+            {
                 let Some(h) = s.heroes.get_mut(agent) else {
                     return false;
                 };
@@ -388,6 +438,7 @@ impl Voyage {
                     return false;
                 }
                 h.purpose = aim;
+                h.brain.reconsider();
                 h.motive = 0;
                 h.agent.change(
                     Persona {

@@ -810,7 +810,7 @@ impl Agent {
         self.reason = result.clone();
         self.note(tick, format!("{} · {result}", s.name));
     }
-    fn prepare(&mut self, tick: u64) -> bool {
+    pub(crate) fn prepare(&mut self, tick: u64) -> bool {
         if self.tired > 0 {
             self.tired -= 1;
             return false;
