@@ -63,7 +63,7 @@ impl Relation {
 pub(super) struct Era {
     pub(super) day: u32,
     deaths: u32,
-    deposited: u32,
+    pub(super) deposited: u32,
     inherited: u32,
     unclaimed: u32,
     pub(super) market: [[Market; 4]; 5],

@@ -4,14 +4,14 @@ from pathlib import Path
 from desktop_update import run,digest_saves,root,sha
 
 if not __debug__:raise RuntimeError("Enable assertions")
-old=root/("dist/Soulwild-0.13.2-playtest.zip" if "--v26" in sys.argv else "dist/Soulwild-0.13.1-playtest.zip" if "--v25" in sys.argv else "dist/Soulwild-0.13.0-playtest.zip" if "--v24" in sys.argv else "dist/Soulwild-0.12.0-preview1.zip")
-new=Path(sys.argv[1]) if len(sys.argv)>1 and not sys.argv[1].startswith("--") else root/"dist/Soulwild-0.14.0-playtest.zip"
+old=root/("dist/Soulwild-0.14.0-playtest.zip" if "--v27" in sys.argv else "dist/Soulwild-0.13.2-playtest.zip" if "--v26" in sys.argv else "dist/Soulwild-0.13.1-playtest.zip" if "--v25" in sys.argv else "dist/Soulwild-0.13.0-playtest.zip" if "--v24" in sys.argv else "dist/Soulwild-0.12.0-preview1.zip")
+new=Path(sys.argv[1]) if len(sys.argv)>1 and not sys.argv[1].startswith("--") else root/"dist/Soulwild-0.15.0-playtest.zip"
 def extract(archive,dest):
     dest.mkdir()
     with zipfile.ZipFile(archive) as z:
         blob=z.read(archive.stem+"/Engine.exe")
         if archive==old:
-            assert sha(blob)==("30bb332079a0dee9795c28602044f0fd40ce97d635f584467381685fde48bde2" if "--v26" in sys.argv else "fb2fe3996bcc997e30830b4c45397c1620b2523d63510c36f85e9fd18bc00811" if "--v25" in sys.argv else "49306af854c25f0ead9ae06e382c63aef831669c2d7e9aa075293966ce14a06a" if "--v24" in sys.argv else "d65095938a0ffe1c281c6f5b4fb79a830efc5145ea8a77ff0a0f7c340cd1cd10")
+            assert sha(blob)==("a14a09fcef84c744f1b6335df5b2cbce150f41e5f54b933f20a510dcce2852db" if "--v27" in sys.argv else "30bb332079a0dee9795c28602044f0fd40ce97d635f584467381685fde48bde2" if "--v26" in sys.argv else "fb2fe3996bcc997e30830b4c45397c1620b2523d63510c36f85e9fd18bc00811" if "--v25" in sys.argv else "49306af854c25f0ead9ae06e382c63aef831669c2d7e9aa075293966ce14a06a" if "--v24" in sys.argv else "d65095938a0ffe1c281c6f5b4fb79a830efc5145ea8a77ff0a0f7c340cd1cd10")
         else:
             assert blob==(root/"target/release/soulwild.exe").read_bytes()
         (dest/"Engine.exe").write_bytes(blob)
@@ -42,9 +42,9 @@ def main():
                 call("Load",slot=i,backup=0)
                 s=call()
                 ref=slot(safe,i)
-                assert s["slot"]==i and s["tick"]==0 and ref["schema"]==(26 if "--v26" in sys.argv else 25 if "--v25" in sys.argv else 24 if "--v24" in sys.argv else 23) and s["seed"]==740+i
+                assert s["slot"]==i and s["tick"]==0 and ref["schema"]==(27 if "--v27" in sys.argv else 26 if "--v26" in sys.argv else 25 if "--v25" in sys.argv else 24 if "--v24" in sys.argv else 23) and s["seed"]==740+i
                 v=s["voyage"]
-                if version!="original":
+                if version!="original" and ref["schema"]<27:
                     old_chart=ref["voyage"]["frontier"]
                     for column in ("visits","ready","known","rare","made","gathered"):
                         assert len(old_chart[column])==3
@@ -65,7 +65,7 @@ def main():
                         assert call()["voyage"]["living"]["villages"]["expansion"]
         run(b,data,lambda c:verify(c,"new",True))
         run(b,data,lambda c:verify(c,"changed"))
-        assert all(slot(data,i)["schema"]==27 for i in slots)
+        assert all(slot(data,i)["schema"]==28 for i in slots)
         after=digest_saves(data)
         shutil.copytree(safe,rollback)
         run(a,rollback,lambda c:verify(c,"original"))

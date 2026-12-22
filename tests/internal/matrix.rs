@@ -7,6 +7,17 @@ fn choose(g: &mut Game, policy: u32, seed: u32, day: u32) -> u32 {
     let dice = hash(seed ^ day.wrapping_mul(1039));
     let r = json!(data(g).requests);
     let mut commands = 0;
+    // Build under normal stock constraints. Never issue management orders as observer.
+    if policy!=0 && day<=100 && day%3==1 {
+        for port in 0..5 {
+            let craft=if policy==1 {(hash(dice ^ (port as u32))%24) as usize}
+                else { [20,0,12,18,6,16][((day/3) as usize+port)%6] };
+            let p=&g.voyage.as_ref().unwrap().ports[port];
+            if policy==1 || (p.stock[1]>=7 && p.stock[3]>=4) {
+                commands+=u32::from(order(g,Order::Guild{tick,port,craft,revision:0,open:true}));
+            }
+        }
+    }
     let a = &r["open"];
     if !a.is_null() {
         let serial = a["serial"].as_u64().unwrap() as u32;
@@ -155,7 +166,14 @@ fn policy_matrix() {
                 .unwrap()
                 .iter()
                 .fold(0u64, |x, &y| x.wrapping_mul(31).wrapping_add(u64::from(y)));
-            let summary = json!({"seed":seed,"difficulty":level,"policy":(["observe","random","planner"][policy as usize]),
+            let shops=json!(s.guild);
+            let sum=|field:&str|shops.as_array().unwrap().iter().map(|b|b[field].as_u64().unwrap()).sum::<u64>();
+            let shifts=sum("shifts");
+            let wages=sum("wages");
+            assert!((shifts..=2*shifts).contains(&wages));
+            if policy==0{assert!(s.guild.is_empty())}
+            if days>=180&&policy!=0{assert!(shifts>0)}
+            let summary = json!({"shops":s.guild.len(),"shifts":shifts,"wages":wages,"seed":seed,"difficulty":level,"policy":(["observe","random","planner"][policy as usize]),
                 "days":days,"restarts":restarts,"actions":actions,"peak":peak,"alive":census(&g).living_count(),"history":s.citizens.len(),"archived":s.memorial.count,
                 "hungryPortDays":food,"exposedPortDays":exposed,"deliveries":s.delivered,"bosses":s.era.quest.bosses.iter().sum::<u32>(),"defaults":defaults,
                 "posted":r["serial"],"completed":completed,"awards":v.achievements(),"maxSave":largest,

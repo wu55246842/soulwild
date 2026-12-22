@@ -701,6 +701,7 @@ impl Voyage {
         };
         Some(
             serde_json::json!({"cost":COST,"limit":LIMIT,"offers":offers,
+            "guild":c.society.as_ref().map(|s|s.blueprints()),
             "beds":c.districts.iter().map(|d|d.beds()).collect::<Vec<_>>()}),
         )
     }
@@ -717,7 +718,7 @@ impl Voyage {
     pub(super) fn village_order(&mut self, g: &Game, order: Order) -> bool {
         if matches!(
             order,
-            Order::Suggest { .. } | Order::PublicWork { .. }
+            Order::Guild { .. } | Order::Suggest { .. } | Order::PublicWork { .. }
                 | Order::School { .. }
                 | Order::Will { .. }
                 | Order::Compact { .. }

@@ -1178,3 +1178,12 @@ body[data-font="1"] #almanac,body[data-font="2"] #almanac { font-size:var(--read
 .outerBook>.outerTabs{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
 .outerProject{display:grid;gap:5px;padding:10px 12px;border-left:3px solid #efbf6c;background:#112e32;border-radius:4px}
 .outerProject small:last-child{color:#ffe4a4;font-weight:700}
+.craftGrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,238px),1fr))}
+.craftCard{display:flex;flex-flow:column;align-items:stretch;gap:5px;overflow-wrap:anywhere;min-width:0}
+.craftCard .buildShop,.craftCard .toggleShop{margin-top:auto}
+.craftCard b{color:#98dac4}
+.builtShops .craftCard{background:linear-gradient(145deg,#20504b,#123638);border-color:#d5bd7b}
+.islandCouncil .openShops,.craftCard .buildShop:enabled{background:#286e58;color:#fff0c7}
+.shopHead{display:flex;gap:12px;align-items:center}
+.shopTitle{display:grid;gap:4px;min-width:0}
+.shopArt{width:96px;height:72px;image-rendering:pixelated;background:#0e3236;border:1px solid #72b39655;border-radius:8px;flex:none}

@@ -7349,9 +7349,89 @@ function drawIslanders(now,w,h,occupied=[]){
     }
   });
 }
+// Silhouettes for the four trades. Signs distinguish individual shops.
+function shopPicture(n,stage){
+  const tile=node("canvas","");tile.width=48;tile.height=36;tile.className="shopArt";
+  const c=tile.getContext("2d"),group=Math.floor(n/6),shape=n%6;
+  const ink="#142d31",light="#ffe0a0",timber="#ae6c46",dark="#724534";
+  const [roof,shine]=[["#ce6446","#f09f53"],["#497d64","#85be79"],["#65538e","#a68fd3"],["#4f769b","#84beca"]][group];
+  const b=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h)};
+  b(4,30,41,4,ink);b(7,29,35,3,"#597e61");b(3,32,7,1,"#98b673");
+  b(9,27,31,4,"#597372");b(10,27,29,2,"#adbfaa");
+  if(stage===0){
+    for(const x of [11,22,36])b(x,10,2,18,timber);
+    for(let i=0;i<11;i++)b(11+i,24-i,2,2,light);
+    for(const y of [11,20])b(8,y,33,2,dark);
+    b(35,4,2,8,light);b(37,4,6,4,roof);b(12,26,16,3,timber);
+  }else{
+    const top=[15,12,14,11,13,14][shape];
+    b(10,top,29,14,ink);b(12,top,25,27-top,"#efbd7b");
+    b(14,top+1,3,26-top,timber);b(31,top,3,28-top,timber);
+    b(20,20,8,9,dark);b(21,21,6,8,ink);b(24,22,1,6,timber);
+    if(shape===0||shape===3||group===3){
+      b(32,3,5,12,dark);b(31,3,7,2,light);b(33,6,1,6,timber);
+      if(stage===5){b(33,0,3,2,"#accac0");b(36,1,3,1,"#cbe5d4")}
+    }
+    for(let i=0;i<9;i++){
+      const w=Math.min(18,2+i*(shape%2?3:2));
+      b(24-w,top-9+i,w*2,2,ink);b(25-w,top-9+i,2*w-2,1,i%3?roof:shine);
+    }
+    b(5,top,38,2,ink);b(6,top,36,1,shine);b(22,top-10,5,2,light);
+    for(const x of [13,31]){
+      b(x,19,5,6,dark);b(x+1,20,3,4,stage===6?ink:stage===5?"#fff6bc":"#67a5a0");
+    }
+    if(group===0){b(5,24,6,5,timber);b(4,24,8,1,light);b(3,33,39,1,"#56ada9")}
+    if(group===1){for(let i=0;i<3;i++){b(4+i,28-i*2,9-i,2,timber);b(4+i,28-i*2,2,2,light)}}
+    if(group===2){for(const x of [4,7,10,30]){b(x,25,2,4,"#58895b");b(x,24,2,2,x%2?light:"#e699ac")}}
+    if(group===3){b(4,20,10,9,"#617678");b(6,22,6,7,ink);if(stage!==6){b(7,25,4,3,"#f67741");b(8,24,2,3,"#ffd471")}}
+  }
+  b(37,21,2,10,dark);b(32,15,13,13,ink);b(33,16,11,11,timber);b(34,17,9,9,dark);
+  const signs=[
+    "0010000/0111010/1111110/0111010/0010000","0100010/0101010/0011100/0001000/0011100","0001000/0001100/0001110/1111111/0111110",
+    "0010100/0000000/1111111/0111110/0011100","0011100/1111111/0101010/0011100/0011100","1010101/0111110/0011100/0111110/1001001",
+    "1000000/1111111/0101010/0000000/0111110","1010100/1010100/1111111/0011100/1111111","1001001/1101011/0111110/0001000/0011100",
+    "0001000/0011100/0110110/1101011/0111110","0100010/1111111/0100010/1111111/0100010","0111110/0010100/0111110/1010101/0100010",
+    "1100011/0110110/0001000/0001000/0111110","1111111/1100011/1011101/1000001/1111111","0001000/0001000/1111111/0001000/0001000",
+    "0101010/1010100/0000000/1111111/0111110","1000001/0100010/1111111/0111110/0011100","0011100/0001000/0011100/0111110/0111110",
+    "0001000/0101100/0111010/1111111/0111110","0000110/0011110/0000110/1111111/0111110","0001000/0011100/0101010/0011100/0001000",
+    "1111111/1100011/1101011/1100011/1111111","0011110/0011111/0010111/0010000/0010000","0001000/0001000/0010100/0111110/1111111"
+  ];
+  signs[n].split("/").forEach((r,y)=>[...r].forEach((s,x)=>{if(s==="1")b(35+x,19+y,1,1,light)}));
+  return tile;
+}
+const tradeNames=[
+  ["烟熏棚","熏鱼师","Smokehouse","Fish smoker","粮食低于安全线时，熏制 5 粮","Below the food target, smoke 5 food"],
+  ["海藻田","藻农","Kelp beds","Kelp grower","存粮低于安全线加 12 时收获 2 粮","Harvest 2 food below target + 12"],
+  ["渡粮站","运粮人","Grain ferry","Ferryman","给口粮缺口最大的通航港送 1 粮","Ship 1 food to the open port most short of food"],
+  ["粥铺","粥铺厨师","Soup kitchen","Soup cook","繁荣低于 65 时恢复 12 点","Restore 12 prosperity below 65"],
+  ["旅人食堂","行军厨师","Mess hall","Camp cook","本港旅人体力低于 80 时补充 20，远征中除外","Restore 20 energy to a home traveler below 80, off raid"],
+  ["海宴长桌","宴席师","Feast hall","Feast host","偶数日化解港口怨气，负信任时增加 5","Every second day add 5 trust if negative"],
+  ["水力锯场","锯木工","Water mill","Sawyer","木材不足 16 时锯出 4 木材","Saw 4 wood below 16"],
+  ["放排码头","放排工","Log chute","Log driver","向最缺木材的通航港漂送 1 木材","Float 1 wood to the open port most short of timber"],
+  ["船坞","船匠","Drydock","Shipwright","修复关闭的航路，战时封锁除外","Reopen a closed route outside blockades"],
+  ["民居修缮所","屋匠","Repair yard","Roofer","繁荣低于 85 时修缮房屋，恢复 5 点","Repair homes for 5 prosperity below 85"],
+  ["临时病舍","担架工","Field ward","Stretcher bearer","至少 3 人候诊时救治 1 人","Treat 1 patient when 3 or more await care"],
+  ["木偶剧场","木偶师","Puppet stage","Puppeteer","每三天演出一次，信任低于 30 时增加 3","Every third day add 3 trust below 30"],
+  ["育苗圃","育苗师","Seed nursery","Propagator","药草不足 14 时培育 3 药草","Grow 3 herbs below 14"],
+  ["药驿","送药人","Remedy post","Medicine courier","给最缺药的通航港送 1 药草","Send 1 herb to the open port most short of herbs"],
+  ["疗养院","理疗师","Infirmary","Therapist","本港旅人生命低于 80 时治疗 20，远征中除外","Heal a home traveler below 80 HP for 20, off raid"],
+  ["浴场","浴场侍者","Bathhouse","Bath attendant","繁荣低于 95 时开放药浴，恢复 3 点","Herbal baths add 3 prosperity below 95"],
+  ["义诊堂","诊疗师","Dispensary","Physician","有候诊者时救治最多 2 人","Treat up to 2 waiting patients"],
+  ["香草坊","调香师","Scent workshop","Perfumer","每五天举行熏香礼，信任低于 60 时增加 1","Every fifth day add 1 trust below 60"],
+  ["熔炉","冶炼工","Smelter","Smelter","铜矿不足 12 时提炼 3 铜矿","Refine 3 ore below 12"],
+  ["驳运港","驳船工","Ore wharf","Barge pilot","给最缺矿的通航港运送 1 铜矿","Ship 1 ore to the open port most short of ore"],
+  ["测绘台","勘测员","Survey post","Surveyor","远征队空闲时增加 1 份首领情报，最多补到 2","While no raid is active, add 1 boss intel up to 2"],
+  ["模具间","制模师","Die shop","Die maker","本港特产待售不足 2 批时增产 1 批","Produce 1 specialty batch when fewer than 2 await export"],
+  ["斧具铺","制斧师","Axe forge","Axe smith","木材不足 8 时提供利斧，回收 2 木材","Recover 2 wood below 8 with new axes"],
+  ["铜蒸房","蒸馏师","Copper still","Distiller","药草不足 6 时蒸馏回收 2 药草","Recover 2 herbs below 6 through distillation"]
+];
+function tradeLabel(n){
+  const a=tradeNames[n];
+  return [L(a[0],a[2]),L(a[1],a[3]),L(a[4],a[5])];
+}
 function islandCouncil(v){
   const c=v.living.villages,s=c.society;
-  if(islandView.id!==v.id||!s||!(islandView.section===2&&islandView.number!=null)&&islandView.index>=(s?[5,s.heroes.length,c.residents.length,5,1,1,s.heroes.length,1,1,s.memorial?1:0,5][islandView.section]:1))islandView={id:v.id,section:0,index:0};
+  if(islandView.id!==v.id||!s||!(islandView.section===2&&islandView.number!=null)&&islandView.index>=(s?[5,s.heroes.length,c.residents.length,5,1,1,s.heroes.length,1,1,s.memorial?1:0,5,5][islandView.section]:1))islandView={id:v.id,section:0,index:0};
   if(islandView.section===2&&islandView.number!=null){
     const number=islandView.number;
     const next=s.memorial?s.memorial.ids.indexOf(number):number;
@@ -7407,7 +7487,7 @@ function islandCouncil(v){
   if(section===0){
     box.append(node("h3",L("五港工坊","Port workshops")),
       line(L("送达 ","Delivered ")+s.delivered,L("在途 ","In transit ")+s.fleet.length,L("预留货款 ","Escrow ")+s.escrow),
-      selector(ports,index,0));
+      selector(ports,index,0),btn(L("专职工坊","Specialist shops")+" · "+(s.guild||[]).filter(b=>b.k===index).length+"/6 ↗",()=>view(11,index),"openShops"));
     const k=index,o=s.offices[k],prev=(k+4)%5,next=(k+1)%5;
     const goods=lifeGoods(),raw=[0,2,3,1,0][k],local=[0,2,3,1,2][k];
     const benefit=[L("补充 4 粮","Adds 4 food"),L("救治两人或繁荣 +2","Treats two or adds 2 prosperity"),L("回收 2 铜","Recovers 2 ore"),L("补充 2 木","Adds 2 wood"),L("补充 2 药","Adds 2 herbs")];
@@ -7513,6 +7593,9 @@ function islandCouncil(v){
     const volunteer=circle.find(m=>m.id===censusId(i));
     const card=div("socPanel",div("lifeHead",villagePortrait(censusId(i),r.job),node("strong",villagerName(i)+" · "+harborName(r.home))),
       line(r.child==null?parties[a.party]:L("成长 ","Growing ")+r.child+"/18",r.dead?L("已故","Deceased"):a.partner!=null&&c.residents[a.partner].dead?L("伴侣已故","Bereaved"):a.married?L("已婚","Married"):a.partner!=null?L("恋爱中","Dating"):r.child!=null?L("未成年","Child"):a.willing?L("单身","Single"):L("独身意愿","Prefers single life")));
+    for(const b of (s.guild||[]).filter(b=>b.worker===censusId(i))){
+      card.append(btn("D"+b.last+" · "+tradeLabel(b.craft)[1]+" · "+harborName(b.k)+" ↗",()=>view(11,b.k),"jobShop"));
+    }
     if(volunteer){
       const m=volunteer,adv=m.appeal,detail=div("socPanel volunteer",
         div("lifeHead",node("strong",L("互助心愿","Volunteer goal")+" · "+duties[m.aim]+" "+m.successes+"/"+m.goal),circleLink(r.home)),
@@ -7760,6 +7843,50 @@ function islandCouncil(v){
     giants.forEach((name,k)=>box.append(div("eraQuote",node("b",name),line(harborName(k),skills[k]),line("✦ "+q.bosses[k],L("情报 ","Intel ")+q.scouting[k]+"/3"))));
     for(const [day,k,outcome,m,round] of [...q.log].reverse())box.append(div("socPanel",
       line("D"+day,harborName(k),[L("撤退","Retreated"),L("攻克遗迹","Cleared"),giants[k]+" ✓",L("主动撤离","Recalled")][outcome],round+L(" 回合"," rounds")),crew(m)));
+  }else if(section===11){
+    const k=index,p=v.ports[k],town=v.living.towns[k],goods=lifeGoods(),plans=game.villageInfo.guild;
+    const local=(s.guild||[]).filter(b=>b.k===k),busy=local.some(b=>b.status===0);
+    const jobs=[L("渔农","Fisher"),L("木匠","Carpenter"),L("药师","Herbalist"),L("矿工","Miner")];
+    const reserves=[Math.max(12,2*(1+Math.floor(town.residents/8))),5,5,4];
+    const ready=jobs.map((_,j)=>c.residents.filter(r=>r.home===k&&!r.dead&&r.age<64&&r.child==null&&r.job===j&&r.experience>=3).length);
+    const labels=[L("施工中","Building"),L("没有空闲熟手","No eligible worker free"),L("港款不足","Low funds"),L("需保留原料","Reserve protected"),L("暂无需求或未到工期","No demand or not due"),L("已完工","Shift complete"),L("已停工","Suspended"),L("等待开工","Restart queued")];
+    const target=Math.max(18,reserves[0]);
+    box.append(node("h3",L("专职工坊","Specialist shops")+" · "+local.length+"/6"),selector(ports,k,11),
+      div("socPanel",line(L("港款 ","Port gold ")+p.cash,L("周转金下限 18","Keep 18 gold"),L("存粮安全线 ","Food target ")+target),
+      line(...goods.map((x,i)=>x+" "+p.stock[i]+L("（留 "," (keep ")+reserves[i]+L("）",")"))),
+      line(L("每日清晨优先续聘上次工人，每人限一班。只在实际完工时扣 1 原料并付 1 金，同一人连做五班后每班 2 金。","At dawn, offer the previous worker first refusal. One shift per person. A completed shift costs 1 input and pays 1 gold, rising to 2 after five shifts by the same worker."))),
+      line(L("每港可建六座，逐座开工，建成后可暂停，不能拆除。需本港经验至少 3 的在业成年人。","Six permanent plots per port. Build one at a time. Suspend finished shops as needed. Hire working local adults with at least 3 XP.")));
+    const card=n=>{
+      const [w,m,d,raw,job]=plans[n],b=local.find(x=>x.craft===n);
+      const [name,role,effect]=tradeLabel(n);
+      const panel=div("socPanel craftCard",div("shopHead",shopPicture(n,b?.status),div("shopTitle",node("strong",name),node("b",role))),line(effect),
+        line(L("合格","Eligible ")+jobs[job]+" ×"+ready[job],goods[raw]+" −1"));
+      panel.dataset.craft=n;
+      const data={kind:"guild",port:k,craft:n,revision:b?.revision||0,open:!b?.open};
+      if(b){
+        panel.append(line(labels[b.status],b.status===0?"D"+(b.start+d):L("班次 ","Shifts ")+b.shifts,L("已付 ","Paid ")+b.wages));
+        if(b.worker!=null){
+          const i=s.memorial?s.memorial.ids.indexOf(b.worker):b.worker;
+          const who=[4,14].includes(n)?islanderName(b.target):harborName(b.target);
+          panel.append(line("D"+b.last,who+" +"+b.amount,L("连续 ","Streak ")+b.streak),
+            i>=0?btn(registryName(b.worker)+" ↗",()=>view(2,i),"tradeWorker"):line(registryName(b.worker),L("已归档","Archived")));
+        }
+        if(b.status!==0)panel.append(action(b.open?L("暂停营业","Suspend"):L("恢复营业","Resume"),"toggleShop",data,
+          name+L(" · 下个清晨起"," · From the next dawn")+(b.open?L("暂停营业？"," suspend shifts?"):L("恢复营业？"," resume shifts?"))));
+      }else{
+        const cost=goods[1]+" ×"+w+" · "+goods[3]+" ×"+m+" · "+d+L(" 天"," days");
+        const reason=local.length===6?L("地块已满","All plots taken"):busy?L("施工队忙碌","Crew busy"):p.stock[1]<w||p.stock[3]<m?L("缺建材","Need supplies"):"";
+        panel.append(line(cost),action(reason||L("建造","Build"),"buildShop",data,
+          harborName(k)+" · "+name+"\n"+cost+L("\n将使用本港物资和一块永久地块，确认建造？","\nUse local stock and a permanent plot?"),!!reason));
+      }
+      return panel;
+    };
+    if(local.length)box.append(div("craftGrid builtShops",...local.map(b=>card(b.craft))));
+    const group=islandView.tradeGroup||0;
+    box.append(div("socTabs",...jobs.map((name,i)=>btn(name+" "+ready[i],()=>{islandView.tradeGroup=i;draw()},i===group?"tradeGroup on":"tradeGroup"))));
+    const choices=plans.map((_,n)=>n).filter(n=>Math.floor(n/6)===group&&!local.some(b=>b.craft===n));
+    box.append(div("craftGrid shopPlans",...choices.map(card)));
+    box.append(btn(L("返回商会与产业","Back to trade"),()=>view(0,k),"backTrade"));
   }else if(section===10){
     box.append(node("h3",L("邻里互助","Neighbors")+" · "+circle.length+"/60"),selector(ports,index,10),
       line(L("全岛共 60 个名额，每港招至 12 人，迁居保留席位。每日轮流优先，点姓名可提建议。","60 seats across the islands. Ports recruit up to 12. Members keep their seats when moving. Priority rotates daily. Select a name to give advice.")),

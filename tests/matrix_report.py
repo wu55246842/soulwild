@@ -20,8 +20,8 @@ def report():
         assert row["completed"]<=row["posted"] and row["dayP95Us"]>0
         assert all(name in row["awards"] for name in ("LANDFALL","LONG_TIDE","TRADE_WINDS"))
         assert 0<row["maxSave"]<6000000 and re.fullmatch("[0-9a-f]{16}",row["fingerprint"])
-        if row["policy"]=="observe":assert row["actions"]==row["completed"]==0
-        else:assert row["actions"]>0 and row["completed"]>0
+        if row["policy"]=="observe":assert row["actions"]==row["completed"]==row["shops"]==row["shifts"]==0
+        else:assert row["actions"]>0 and row["completed"]>0 and 0<row["shops"]<=30 and 0<row["shifts"]<=row["wages"]<=2*row["shifts"]
     [endurance]=rows(root/"target/endure12.log")
     assert endurance["days"]==540 and endurance["restarts"]==36 and endurance["alive"]>=500
     assert endurance["hungryPortDays"]<=54 and endurance["maxSave"]<6000000
@@ -29,6 +29,7 @@ def report():
     assert generations["days"]==1800 and generations["restarts"]==120 and generations["alive"]>=500
     assert generations["archived"]>=3200 and generations["history"]<3200 and generations["maxSave"]<6000000
     assert generations["hungryPortDays"]<=180 and "THREE_GENERATIONS" in generations["awards"]
+    for row in [endurance,generations]:assert 0<row["shops"]<=30 and 0<row["shifts"]<=row["wages"]<=2*row["shifts"]
     perf=json.loads((root/"target/rc12-ui.json").read_text())
     assert perf["cloudCalls"]==0 and perf["calls"]>=40 and perf["alive"]>=500
     assert perf["edgeHeadless1080"]["frames"]>=150 and perf["edgeHeadless1080"]["steps"]>0
@@ -38,7 +39,7 @@ def report():
         h.update(f.relative_to(root).as_posix().encode()+b"\0"+f.read_bytes()+b"\0")
     out={"source":h.hexdigest(),"wallClockSoak":False,"hardwareCertification":False,
         "networkModelCalls":0,"unit":"360 steps per simulated day","runs":matrix,"extended":endurance,"generations":generations,"client":perf}
-    dst=root/"knowledge_base/qa/rc140-matrix.json"
+    dst=root/"knowledge_base/qa/rc150-matrix.json"
     blob=json.dumps(out,indent=2)+"\n"
     if "--record" in sys.argv:
         dst.write_bytes(blob.encode())

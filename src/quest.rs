@@ -25,7 +25,7 @@ pub(super) struct Quest {
     pub(super) bosses: [u32; 5],
     retreats: u32,
     #[serde(default)]
-    scouting: [u32; 5],
+    pub(super) scouting: [u32; 5],
     ready: u32,
     log: Vec<(u32, usize, usize, [usize; 3], u32)>,
 }
