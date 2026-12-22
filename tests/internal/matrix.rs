@@ -7,6 +7,36 @@ fn choose(g: &mut Game, policy: u32, seed: u32, day: u32) -> u32 {
     let dice = hash(seed ^ day.wrapping_mul(1039));
     let r = json!(data(g).requests);
     let mut commands = 0;
+    let mail = json!(data(g).mail);
+    let pending = &mail["pending"];
+    if let Some(id) = pending["serial"]
+        .as_u64()
+        .filter(|_| pending["reply"].is_null())
+    {
+        let serial = id as u32;
+        let choices = if policy == 1 {
+            vec![(dice % 4) as u8]
+        } else {
+            let mut choices = vec![1];
+            if g.voyage.as_ref().unwrap().ledger.gold >= 18 {
+                choices.push(0)
+            }
+            choices
+        };
+        if choices.into_iter().any(|choice| {
+            choice < 3
+                && order(
+                    g,
+                    Order::Reply {
+                        tick,
+                        serial,
+                        choice,
+                    },
+                )
+        }) {
+            commands += 1
+        }
+    }
     // Build under normal stock constraints. Never issue management orders as observer.
     if policy != 0 && day <= 100 && day % 3 == 1 {
         for port in 0..5 {
@@ -124,12 +154,27 @@ fn policy_matrix() {
             let mut peak = 0;
             let mut largest = 0;
             let mut restarts = 0;
+            let mut topics = [0u32; 16];
+            let mut fallbacks = 0u32;
             for d in 1..=days {
                 let start = Instant::now();
                 for _ in 0..DAY {
                     g.step()
                 }
                 durations.push(start.elapsed().as_micros() as u64);
+                let book = json!(data(&g).mail);
+                let letter = &book["pending"];
+                if letter["posted"] == d {
+                    topics[letter["n"].as_u64().unwrap() as usize] += 1;
+                }
+                if book["recent"]
+                    .as_array()
+                    .unwrap()
+                    .last()
+                    .is_some_and(|r| r["day"] == d && r["fallback"] == true)
+                {
+                    fallbacks += 1;
+                }
                 assert_eq!(g.tick, u64::from(d) * DAY);
                 g.speed = 0;
                 if policy != 0 {
@@ -198,7 +243,12 @@ fn policy_matrix() {
             }
             let carrier_pay: u64 = s.mutual.accounts.iter().map(|a| u64::from(a.payroll)).sum();
             assert!(carrier_pay <= wages);
-            let summary = json!({"carrierPay":carrier_pay,"shops":s.guild.len(),"shifts":shifts,"wages":wages,"seed":seed,"difficulty":level,"policy":(["observe","random","planner"][policy as usize]),
+            let mail = json!(s.mail);
+            assert_eq!(
+                topics.iter().sum::<u32>() as u64,
+                mail["serial"].as_u64().unwrap()
+            );
+            let summary = json!({"topics":topics,"fallbacks":fallbacks,"letters":mail["serial"],"funded":mail["paid"],"supplied":mail["supplied"],"lapsed":mail["expired"],"declined":mail["declined"],"carrierPay":carrier_pay,"shops":s.guild.len(),"shifts":shifts,"wages":wages,"seed":seed,"difficulty":level,"policy":(["observe","random","planner"][policy as usize]),
                 "days":days,"restarts":restarts,"actions":actions,"peak":peak,"alive":census(&g).living_count(),"history":s.citizens.len(),"archived":s.memorial.count,
                 "hungryPortDays":food,"exposedPortDays":exposed,"deliveries":s.delivered,"bosses":s.era.quest.bosses.iter().sum::<u32>(),"defaults":defaults,
                 "posted":r["serial"],"completed":completed,"awards":v.achievements(),"maxSave":largest,

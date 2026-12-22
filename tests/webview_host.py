@@ -75,7 +75,7 @@ def smoke():
                 err=out/"probe.error"
                 raise RuntimeError(err.read_text() if err.exists() else run.returncode)
             data=json.loads((user/"Soulwild/saves/world.slot1.json").read_bytes())
-            assert data["schema"]==29 and data["voyage"]["living"]["villages"]["society"]
+            assert data["schema"]==30 and data["voyage"]["living"]["villages"]["society"]
             assert json.loads((out/(mode+".receipt")).read_bytes())==data["voyage"]["id"]
             assert not (user/"Soulwild/steam").exists()
         assert (out/"first.receipt").read_bytes()==(out/"again.receipt").read_bytes()

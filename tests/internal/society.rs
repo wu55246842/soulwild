@@ -952,3 +952,42 @@ fn volunteer_roster_moves_with_fixed_ids(){
     assert!(m["appeal"].is_null());
     assert!(m["diary"].as_array().unwrap().iter().rev().take(3).all(|r|r["suggested"]==2));
 }
+
+#[test]
+fn correspondence_survives_legacy_and_rejects_forgery(){
+    let mut g=world(741);
+    for _ in 0..720 {g.step()}
+    g.speed=0;
+    let first=json!(data(&g).mail);
+    let serial=first["serial"].as_u64().unwrap() as u32;
+    assert_eq!(serial,1);
+    g.voyage.as_mut().unwrap().ledger.gold=10;
+    for mode in [0,1,2]{
+        assert!(order(&mut g,Order::Govern{tick:720,mode}));
+        assert_eq!(order(&mut g,Order::Reply{tick:720,serial,choice:0}),mode==2);
+    }
+    assert!(!order(&mut g,Order::Reply{tick:720,serial,choice:0}));
+    g=reload(&g);
+    let mut raw=json!(g);
+    let ptr="/voyage/living/villages/society/mail/pending";
+    for (path,value) in [("reply",json!([7,2])),("serial",json!(99)),("posted",json!(u32::MAX)),("n",json!(16)),("k",json!(5))]{
+        let mut fake=raw.clone();
+        fake.pointer_mut(ptr).unwrap()[path]=value;
+        assert!(storage::decode(&serde_json::to_vec(&fake).unwrap()).is_err());
+    }
+    raw["schema"]=json!(29);
+    assert!(storage::decode(&serde_json::to_vec(&raw).unwrap()).is_err());
+    let mut next=world(77);
+    let mut v=Voyage::new("return".into(),true,1);
+    v.callings=Some([0,1,2].map(Calling::new));
+    v.harbors=Some(Default::default());
+    v.living_legacy(g.voyage.as_ref().unwrap(),&next);
+    next.voyage=Some(v);
+    next=reload(&next);
+    assert_eq!(json!(data(&next).mail),json!(data(&g).mail));
+    for _ in 0..720{next.step()}
+    let mail=json!(data(&reload(&next)).mail);
+    assert_eq!(mail["paid"],1);
+    assert_eq!(mail["recent"][0]["day"],4);
+    assert!(mail["pending"].is_null());
+}

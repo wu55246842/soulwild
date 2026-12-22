@@ -7429,9 +7429,29 @@ function tradeLabel(n){
   const a=tradeNames[n];
   return [L(a[0],a[2]),L(a[1],a[3]),L(a[4],a[5])];
 }
+function harborLetters(){
+  return [
+    [L("帆布病房","A sailcloth ward"),L("鱼市收摊后，帆匠把旧帆挂在两根桅杆间。医师想在这里开夜诊，也可以把草药分到每条街。","The sailmaker has hung a spare sail over the empty fish market. Pay for a night clinic or send herbs door to door."),L("值夜的医师交回了灯。","The night doctor returned the lamp."),L("药包系在了每条巷子的门环上。","Herb bundles hang from door knockers in every lane.")],
+    [L("捞起破网","Torn nets"),L("满载的船在礁石上扯破了网。雇渔船赶下一潮，或送木料做一座谁都能用的补网架。","A laden trawler tore its nets on the reef. Charter a boat for the next tide or build a public mending rack."),L("鱼获赶在早市前入库。","The catch reached the warehouse before market."),L("架上挂着七户人家的网。","Seven families have hung up their nets.")],
+    [L("盐沼白花","Marsh blossoms"),L("白花只在退潮时露头。采药人愿意趁夜赶去，家里的老人则盼着一顿热饭。","Low tide exposes the white flowers. Send pickers out at night or take hot meals to their elders."),L("篮底的花还沾着泥。","Mud still clings to the last blossoms."),L("老人们围着灶台讲起了往事。","The elders traded stories by the stove.")],
+    [L("漂木湾","Driftwood Bay"),L("封航留下满湾断桅。岸边木匠想捞起能用的梁，收到铜料的修船队则能补好救生艇。","Broken masts drift into the closed bay. Hire salvagers for lumber or send ore for lifeboat fittings."),L("木匠刨掉了木梁上的盐霜。","The carpenters planed the salt from the beams."),L("救生艇上的桨架重新铆紧了。","The lifeboat’s oarlocks are secure again.")],
+    [L("井底铜绿","Verdigris"),L("老矿井露出一条绿线。付钱重开浅层矿道，或送坑木把受伤的探路人抬出来。","A green seam appears in the old mine. Fund a shallow cut or send timbers to carry out an injured explorer."),L("第一辆矿车出了井。","The first ore cart rolled into daylight."),L("担架越过了最后一道坡。","The stretcher cleared the final slope.")],
+    [L("最后一班岗","The last watch"),L("瞭望员把归船认成了礁石。雇人替班让旅人歇息，或给轮值的街坊送去药茶。","A lookout mistook a returning ship for a reef. Pay a relief watch or brew tea for the neighborhood patrol."),L("换班铃终于响了。","The relief bell sounded."),L("茶壶在塔下传了一圈。","The kettle made a round beneath the tower.")],
+    [L("界石两边","Across the border"),L("战事隔开了赶集的人。可托信使传递家书，若水路重开，也可送口粮让向导另探小道。","Fighting has split the market crowd. Hire couriers for family letters or, once passage opens, provision a scouting party."),L("界石两边都有人来取信。","People came for letters from both sides."),L("向导留下了一串石标。","The guides left a line of cairns.")],
+    [L("雾中三声","Three notes in fog"),L("遗迹旁的雾笛只剩三声。请测绘员循声标路，或给守夜旅人搭个能睡觉的棚。","Only three notes remain in the foghorn by the ruins. Send a surveyor to trace the sound or build a shelter for the watch."),L("航图添上了铅笔线。","Pencil marks cross the chart."),L("棚顶一滴水也没漏。","The roof kept out every drop.")],
+    [L("学徒的第一艘船","A first boat"),L("船厂缺木，学徒的船迟迟不能下水。出钱办场义卖让邻居出力，或给拆船匠送铜锯换取旧板。","The apprentice has no timber to finish a boat. Host a benefit for the yard or send copper saws to reclaim old planks."),L("义卖的压轴是一只木头小船。","A wooden toy boat closed the sale."),L("旧船板已按长短分好。","The salvaged planks are sorted by length.")],
+    [L("苦泉","Bitter spring"),L("公井一夜变苦。请石匠重铺井沿，或送药给喝过井水的旅人。","The public well turned bitter overnight. Pay masons to rebuild the rim or send medicine to an explorer who drank from it."),L("井边又排起了水桶。","Buckets line the rim again."),L("旅人收起了空药瓶。","The traveler packed away an empty vial.")],
+    [L("废墟下的绳结","Knots beneath the ruins"),L("探险队找到了前人留下的救援绳。请教练照顾受伤队员，或给搬运工备饭，运走废弃矿轨。","A rescue rope hangs in the cleared ruins. Hire an instructor to help the injured or feed a crew recovering ore from disused rails."),L("练习场上多了几条软垫。","New mats cover the training ground."),L("最后一段铁轨运到了炉边。","The last rail reached the furnace.")],
+    [L("屋顶温室","Rooftop gardens"),L("街巷挤满新住户，只有屋顶还晒得到太阳。雇人种药草，或送铜管接水种菜。","New families fill the lanes. Only rooftops get enough sun. Pay an herbalist or send pipes to irrigate vegetables."),L("新叶在瓦片间冒了头。","Leaves peek out between the tiles."),L("第一批菜从屋顶吊了下来。","The first baskets came down on ropes.")],
+    [L("客栈的长桌","The long table"),L("老水手为过路人腾出长桌。资助一场师徒讲习，或为旅人添一锅热粥。","An old sailor clears a long table at the inn. Sponsor an apprentice lesson or share porridge with tired travelers."),L("学徒带走了一本手记。","An apprentice left with a notebook."),L("客栈掌柜刮净了锅底。","The innkeeper scraped the pot clean.")],
+    [L("灯下识字班","Lessons by lamplight"),L("镇公所借出了议事厅。请老师教新手算账，或送木料做长凳向全镇开放。","The council lent out its hall. Hire a tutor for novice bookkeepers or build benches so everyone can attend."),L("黑板上记满了整齐的账目。","Neat columns cover the slate."),L("长凳上挤满了听课的人。","Every bench filled up.")],
+    [L("两种潮汐表","Two tide tables"),L("邻邦把涨潮写成了退潮。请译员核对港规，或送提神茶，让本地学徒跟着抄写。","A neighbor has translated flood as ebb. Pay interpreters to check the harbor rules or send tea to the local apprentice scribes."),L("两地港口换用了同一张表。","Both ports adopted one chart."),L("学徒已能独自读懂潮汐表。","The apprentice can now read the tides alone.")],
+    [L("渡口零钱匣","The ferry tin"),L("渡口的钱匣几乎空了。包船勘察遗迹近路，或送铜料修好接送病人的平底船。","The ferry tin is nearly empty. Charter a boat to chart a shortcut to the ruins or send ore to repair the clinic skiff."),L("新水路标上了浮标。","Buoys mark the new passage."),L("接诊船在天亮时靠岸。","The clinic skiff docked at dawn.")]
+  ];
+}
 function islandCouncil(v){
   const c=v.living.villages,s=c.society;
-  if(islandView.id!==v.id||!s||!(islandView.section===2&&islandView.number!=null)&&islandView.index>=(s?[5,s.heroes.length,c.residents.length,5,1,1,s.heroes.length,1,1,s.memorial?1:0,5,5][islandView.section]:1))islandView={id:v.id,section:0,index:0};
+  if(islandView.id!==v.id||!s||!(islandView.section===2&&islandView.number!=null)&&islandView.index>=(s?[5,s.heroes.length,c.residents.length,5,1,1,s.heroes.length,1,1,s.memorial?1:0,5,5,1][islandView.section]:1))islandView={id:v.id,section:0,index:0};
   if(islandView.section===2&&islandView.number!=null){
     const number=islandView.number;
     const next=s.memorial?s.memorial.ids.indexOf(number):number;
@@ -7469,7 +7489,7 @@ function islandCouncil(v){
   const firms=[L("金穗商行","Amber Grain"),L("月桂药商","Laurel"),L("铁帆商会","Iron Sail")];
   const items=[L("谷粉","Flour"),L("草木油","Herbal oil"),L("铜钉","Copper nails"),L("木匣","Wood cases"),L("海盐","Sea salt")];
   const products=[L("腌渍口粮","Preserved rations"),L("药饼","Herbal cakes"),L("防锈工具","Treated tools"),L("加固梁","Braced beams"),L("随行药箱","Medicine kits")];
-  const subjects=[L("商会与产业","Trade"),L("核心旅人","Travelers"),L("家庭与往来","Families"),L("城镇议会","Town halls"),L("群岛年表","Chronicle"),L("势力外交","Diplomacy"),L("遗迹远征","Raids"),L("世界管理","World"),L("委托","Requests")];
+  const subjects=[L("商会与产业","Trade"),L("核心旅人","Travelers"),L("家庭与往来","Families"),L("城镇议会","Town halls"),L("群岛年表","Chronicle"),L("势力外交","Diplomacy"),L("遗迹远征","Raids"),L("世界管理","World"),L("委托","Requests")+(s.mail?.pending&&!s.mail.pending.reply?" ✉":"")];
   const era=s.era,q=era.quest;
   const metrics=[[L("旅人","Travelers"),s.heroes.length+3],[L("居民","Residents"),c.residents.length+(s.memorial?.count||0)-era.deaths],
     [L("城镇","Towns"),s.offices.filter(o=>o.town).length+"/5"],[L("家庭","Marriages"),s.citizens.filter((a,i)=>a.married&&!c.residents[i].dead&&!c.residents[a.partner].dead).length/2],
@@ -7921,7 +7941,44 @@ function islandCouncil(v){
       div("lifeHead",villagePortrait(id,job),node("b",registryName(id)+" · "+jobs[job])),
       line("D"+d,harborName(k),L("享年 ","Lived to ")+age),
       line(L("遗赠 ","Estate ")+gold+" → "+(heir==null?harborName(k):registryName(heir)))));
+  }else if(section===12){
+    const book=s.mail||{},l=book.pending,offer=game.villageInfo.dispatch,letters=harborLetters();
+    const labels=[...lifeGoods(),L("港口信任","Trust"),L("城镇健康","Town health"),L("接诊人数","Patients treated"),L("遗迹情报","Scouting"),L("旅人生命","Traveler HP"),L("旅人体力","Traveler energy"),L("当地外交关系","Local standing"),L("居民经验","Worker XP")];
+    const effect=([e,n])=>labels[e]+" +"+n;
+    box.append(btn("← "+subjects[8],()=>view(8),"backToWork"),node("h3",L("港口来信","Port letters")));
+    if(l&&offer){
+      const [title,body]=letters[l.n],closed=!offer.open;
+      const entry=div("socPanel harborLetter",line(harborName(l.k),"D"+l.posted+" · #"+l.serial),node("b",title),node("p",body));
+      const path=l.reply?.[0];
+      const {gold,good,qty,effects}=offer;
+      const amount=v.ledger[["food","wood","herb","ore"][good]],goods=lifeGoods()[good];
+      const costs=[gold+L(" 金"," gold"),goods+" ×"+qty];
+      if(path!=null){
+        entry.append(line(L("已付 ","Paid ")+costs[path],L("等待回信","Awaiting reply")+" · D"+(l.reply[1]+2)),line(L("预计最高 ","Up to ")+effect(effects[path])));
+      }else{
+        entry.append(line("D"+era.day,L("截止于第 ","Deadline at dawn on day ")+(l.posted+4)+L(" 天清晨",""),L("两天后回信","Reply in two days")),
+          line(L("公账 ","Shared ")+v.ledger.gold+L(" 金"," gold"),goods+" ×"+amount,closed?L("封航，仅可拨款","Route closed · Funding only"):L("通航","Open")),
+          line(L("预计上限 · 若已无需援助，则尝试增加 1 点信任。","Maximum gains. If the need passes, the port can gain 1 trust instead.")));
+        const data={kind:"reply",serial:l.serial};
+        costs.forEach((cost,i)=>{
+          const text=cost+" → "+effect(effects[i]);
+          entry.append(action(text,i?"mailGoods":"mailGold",{...data,choice:i},title+"\n"+text+"\n"+L("现在从公账支付，两天后查看实际成果？","Pay from shared stores now and check back in two days?"),i?closed||amount<qty:v.ledger.gold<gold||!offer.room));
+        });
+        entry.append(action(L("谢绝 · 不扣款","Decline · No cost"),"mailDecline",{...data,choice:2},L("谢绝这封来信？","Decline this letter?")));
+      }
+      box.append(entry);
+    }else box.append(line(L("下次收信日","Next mail day"),"D"+(era.day+6-(era.day+4)%6),L("无人回复不扣款","No charge for unanswered letters")));
+    box.append(line(L("拨款 ","Funded ")+(book.paid||0),L("交货 ","Supplied ")+(book.supplied||0),L("谢绝 ","Declined ")+(book.declined||0),L("过期 ","Expired ")+(book.expired||0)));
+    for(const r of [...book.recent||[]].reverse()){
+      const a=r.letter,story=letters[a.n],choice=a.reply?.[0];
+      const note=r.fallback?L("需求已变，港口收下了这份心意。","The need passed. The harbor acknowledges your help."):r.effect?story[2+choice]:choice===2?L("已谢绝","Declined"):L("未答复","Unanswered");
+      const row=div("socPanel harborReceipt",line("D"+r.day,harborName(a.k),story[0]),node("b",note));
+      if(r.effect)row.append(line(choice?L("交货","Supplied"):L("拨款","Funded"),effect(r.effect)));
+      box.append(row);
+    }
   }else if(section===8){
+    const letter=s.mail?.pending;
+    box.append(btn("✉ "+L("港口来信","Port letters")+(letter?" · "+harborName(letter.k)+" · "+(letter.reply?L("等待回信","In progress"):L("待回复","Pending")):"")+" ↗",()=>view(12),"readDispatch"));
     const r=s.requests;
     const titles=[
       L("空仓的码头","Empty wharves"),L("工坊复工","Restart the mill"),L("药师的订单","An apothecary’s order"),
@@ -8166,6 +8223,10 @@ function voyageGuide(v){
   if(v.frontier?.trip){
     const r=v.frontier.trip;
     add(isleName(r.island),outerStatus(r),L("查看勘探","Survey"),()=>openOuter());
+  }
+  if(s?.mail?.pending&&!s.mail.pending.reply){
+    const l=s.mail.pending;
+    add(harborName(l.k)+" · "+harborLetters()[l.n][0],L("剩余天数 ","Days remaining ")+(l.posted+4-s.era.day),L("查看来信","Read letter"),()=>openCouncil(v,12),l.k);
   }
   if(s?.requests?.open){
     const t=s.requests.open;

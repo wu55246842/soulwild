@@ -31,6 +31,12 @@ def report():
     assert generations["hungryPortDays"]<=180 and "THREE_GENERATIONS" in generations["awards"]
     for row in [endurance,generations]:assert 0<row["shops"]<=30 and 0<row["shifts"]<=row["wages"]<=2*row["shifts"]
     for row in [*matrix,endurance,generations]:
+        replies=row["funded"]+row["supplied"]
+        assert len(row["topics"])==16 and sum(row["topics"])==row["letters"]==row["days"]//6
+        assert 0<=row["fallbacks"]<=replies
+        assert row["letters"]-replies-row["declined"]-row["lapsed"] in (0,1)
+        if row["policy"]=="observe":assert replies==row["declined"]==0
+        else:assert replies>0
         assert 0<=row["carrierPay"]<=row["wages"]
         if row["policy"]=="planner":assert row["carrierPay"]>0
     perf=json.loads((root/"target/rc12-ui.json").read_text())
@@ -50,7 +56,7 @@ def report():
         h.update(f.relative_to(root).as_posix().encode()+b"\0"+f.read_bytes()+b"\0")
     out={"source":h.hexdigest(),"wallClockSoak":False,"hardwareCertification":False,
         "capacity":samples,"networkModelCalls":0,"unit":"360 steps per simulated day","runs":matrix,"extended":endurance,"generations":generations,"client":perf}
-    dst=root/"knowledge_base/qa/rc151-matrix.json"
+    dst=root/"knowledge_base/qa/rc160-matrix.json"
     blob=json.dumps(out,indent=2)+"\n"
     if "--record" in sys.argv:
         dst.write_bytes(blob.encode())

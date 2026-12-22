@@ -48,7 +48,7 @@ pub(super) struct Relation {
     wars: u32,
     treaties: u32,
     aid: u32,
-    allied: bool,
+    pub(super) allied: bool,
 }
 impl Relation {
     pub(super) fn peace(&mut self) {

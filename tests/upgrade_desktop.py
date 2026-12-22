@@ -4,14 +4,31 @@ from pathlib import Path
 from desktop_update import run,digest_saves,root,sha
 
 if not __debug__:raise RuntimeError("Enable assertions")
-old=root/("dist/Soulwild-0.15.0-playtest.zip" if "--v28" in sys.argv else "dist/Soulwild-0.14.0-playtest.zip" if "--v27" in sys.argv else "dist/Soulwild-0.13.2-playtest.zip" if "--v26" in sys.argv else "dist/Soulwild-0.13.1-playtest.zip" if "--v25" in sys.argv else "dist/Soulwild-0.13.0-playtest.zip" if "--v24" in sys.argv else "dist/Soulwild-0.12.0-preview1.zip")
-new=Path(sys.argv[1]) if len(sys.argv)>1 and not sys.argv[1].startswith("--") else root/"dist/Soulwild-0.15.1-playtest.zip"
+# Pin each shipped baseline. Only ever launch the archived engine in a disposable profile.
+BASELINES={
+    23: ("0.12.0-preview1", "d65095938a0ffe1c281c6f5b4fb79a830efc5145ea8a77ff0a0f7c340cd1cd10"),
+    24: ("0.13.0-playtest", "49306af854c25f0ead9ae06e382c63aef831669c2d7e9aa075293966ce14a06a"),
+    25: ("0.13.1-playtest", "fb2fe3996bcc997e30830b4c45397c1620b2523d63510c36f85e9fd18bc00811"),
+    26: ("0.13.2-playtest", "30bb332079a0dee9795c28602044f0fd40ce97d635f584467381685fde48bde2"),
+    27: ("0.14.0-playtest", "a14a09fcef84c744f1b6335df5b2cbce150f41e5f54b933f20a510dcce2852db"),
+    28: ("0.15.0-playtest", "90dbcfdbc51bf3a829e43ed6e70c77d1604f844bb6f5bb3b96f4fd9bf5117c94"),
+    29: ("0.15.1-playtest", "30977044e1cce2935acb29bfaebb2b38783e9c0c42f6ee5aefcbac1a80cf877e"),
+}
+SCHEMA=30
+assert set(BASELINES)==set(range(23,SCHEMA))
+selected=[arg for arg in sys.argv[1:] if arg.startswith("--v")]
+assert len(selected)<=1
+prior=int(selected[0][3:]) if selected else 23
+version,digest=BASELINES[prior]
+old=root/f"dist/Soulwild-{version}.zip"
+new=Path(sys.argv[1]) if len(sys.argv)>1 and not sys.argv[1].startswith("--") else root/"dist/Soulwild-0.16.0-playtest.zip"
+
 def extract(archive,dest):
     dest.mkdir()
     with zipfile.ZipFile(archive) as z:
         blob=z.read(archive.stem+"/Engine.exe")
         if archive==old:
-            assert sha(blob)==("90dbcfdbc51bf3a829e43ed6e70c77d1604f844bb6f5bb3b96f4fd9bf5117c94" if "--v28" in sys.argv else "a14a09fcef84c744f1b6335df5b2cbce150f41e5f54b933f20a510dcce2852db" if "--v27" in sys.argv else "30bb332079a0dee9795c28602044f0fd40ce97d635f584467381685fde48bde2" if "--v26" in sys.argv else "fb2fe3996bcc997e30830b4c45397c1620b2523d63510c36f85e9fd18bc00811" if "--v25" in sys.argv else "49306af854c25f0ead9ae06e382c63aef831669c2d7e9aa075293966ce14a06a" if "--v24" in sys.argv else "d65095938a0ffe1c281c6f5b4fb79a830efc5145ea8a77ff0a0f7c340cd1cd10")
+            assert sha(blob)==digest
         else:
             assert blob==(root/"target/release/soulwild.exe").read_bytes()
         (dest/"Engine.exe").write_bytes(blob)
@@ -42,7 +59,7 @@ def main():
                 call("Load",slot=i,backup=0)
                 s=call()
                 ref=slot(safe,i)
-                assert s["slot"]==i and s["tick"]==0 and ref["schema"]==(28 if "--v28" in sys.argv else 27 if "--v27" in sys.argv else 26 if "--v26" in sys.argv else 25 if "--v25" in sys.argv else 24 if "--v24" in sys.argv else 23) and s["seed"]==740+i
+                assert s["slot"]==i and s["tick"]==0 and ref["schema"]==prior and s["seed"]==740+i
                 v=s["voyage"]
                 if version!="original" and ref["schema"]<27:
                     old_chart=ref["voyage"]["frontier"]
@@ -65,12 +82,12 @@ def main():
                         assert call()["voyage"]["living"]["villages"]["expansion"]
         run(b,data,lambda c:verify(c,"new",True))
         run(b,data,lambda c:verify(c,"changed"))
-        assert all(slot(data,i)["schema"]==29 for i in slots)
+        assert all(slot(data,i)["schema"]==SCHEMA for i in slots)
         after=digest_saves(data)
         shutil.copytree(safe,rollback)
         run(a,rollback,lambda c:verify(c,"original"))
         assert digest_saves(data)==after and digest_saves(safe)==before
         run(b,data,lambda c:verify(c,"changed"))
         assert all(before[f"world.slot{i}.json"]!=after[f"world.slot{i}.json"] for i in slots)
-        print("PASS three-slot desktop upgrade, edits, reboot, separate rollback and return")
+        print("PASS",prior,"to",SCHEMA,"three-slot desktop upgrade, edits, reboot, separate rollback and return")
 if __name__=="__main__":main()

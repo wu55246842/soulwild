@@ -25,6 +25,8 @@ mod solvency;
 #[path = "islanders.rs"]
 mod islanders;
 
+#[path = "dispatch.rs"]
+mod dispatch;
 #[path = "requests.rs"]
 mod requests;
 #[path = "charters.rs"]
@@ -176,6 +178,8 @@ struct Tie {
 pub(super) struct Society {
     #[serde(default)]
     requests:requests::Requests,
+    #[serde(default,skip_serializing_if="dispatch::Mail::empty")]
+    mail:dispatch::Mail,
     #[serde(default, skip_serializing_if="Vec::is_empty")]
     circle:Vec<neighbors::Volunteer>,
     #[serde(default,skip_serializing_if="Vec::is_empty")]
@@ -228,6 +232,7 @@ impl Society {
             parties: [0; 3],
             offices: std::array::from_fn(Office::new),
             requests: Default::default(),
+            mail: Default::default(),
             circle:vec![],
             guild:vec![],
             memorial:Default::default(),
@@ -371,6 +376,7 @@ impl Society {
         self.mutual.settle(&mut self.companies, &self.fleet, self.era.day);
         self.produce(c, towns, &mut v.ports, t);
         self.post_work(seed,&mut v.ports);
+        self.mail_dawn(seed,c,towns,&mut v.ports);
     }
     pub(super) fn valid(&self, c: &Villages, g: &Game) -> bool {
         self.born >= c.born
@@ -400,6 +406,7 @@ impl Society {
             && self.valid_shops(c,g.schema)
             && self.offices.iter().enumerate().all(|(k,o)|o.votes.iter().map(|&n|u64::from(n)).sum::<u64>()<=u64::from(c.districts[k].beds()))
             && self.valid_requests()
+            && self.mail.valid(self.era.day,g.schema)
             && self.valid_trade(g.tick)
             && self.valid_heroes(g)
             && self.validate_era(c, g)
@@ -617,6 +624,8 @@ impl Voyage {
             Order::Restructure { tick, firm } if tick == t => {
                 s.mutual.aid(&mut s.companies, &mut self.ledger, firm, s.era.day)
             }
+            Order::Reply{tick,serial,choice} if tick==t && g.schema>=30 =>
+                s.answer(serial,choice,&mut self.ports,&mut self.ledger),
             Order::PublicWork{tick,serial,route} if tick==t=>s.resolve_work(serial,route,&mut self.ports,&mut self.ledger),
             Order::School { .. } | Order::Will { .. } =>
                 s.family_order(order,t,&c.residents,&mut self.ports,&mut self.ledger),

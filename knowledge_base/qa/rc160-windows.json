@@ -1,0 +1,72 @@
+{
+  "version": "0.16.0",
+  "saveFormat": 30,
+  "zipSha256": "3082040447f3faa15628b2f83594da4646731fddb7100bc432a590fdf9e08c5e",
+  "offlineOnly": true,
+  "previewOnly": true,
+  "realPlatformTested": false,
+  "cleanMachinesTested": 0,
+  "wallClockSoak": false,
+  "checks": [
+    "simulated Steam profiles",
+    "isolated three-slot upgrade and rollback",
+    "desktop restart",
+    "instrumented WebView2 host",
+    "startup guard"
+  ],
+  "baselines": [
+    {
+      "schema": 23,
+      "build": "0.12.0-preview1",
+      "engineSha256": "d65095938a0ffe1c281c6f5b4fb79a830efc5145ea8a77ff0a0f7c340cd1cd10",
+      "slots": 3
+    },
+    {
+      "schema": 24,
+      "build": "0.13.0-playtest",
+      "engineSha256": "49306af854c25f0ead9ae06e382c63aef831669c2d7e9aa075293966ce14a06a",
+      "slots": 3
+    },
+    {
+      "schema": 25,
+      "build": "0.13.1-playtest",
+      "engineSha256": "fb2fe3996bcc997e30830b4c45397c1620b2523d63510c36f85e9fd18bc00811",
+      "slots": 3
+    },
+    {
+      "schema": 26,
+      "build": "0.13.2-playtest",
+      "engineSha256": "30bb332079a0dee9795c28602044f0fd40ce97d635f584467381685fde48bde2",
+      "slots": 3
+    },
+    {
+      "schema": 27,
+      "build": "0.14.0-playtest",
+      "engineSha256": "a14a09fcef84c744f1b6335df5b2cbce150f41e5f54b933f20a510dcce2852db",
+      "slots": 3
+    },
+    {
+      "schema": 28,
+      "build": "0.15.0-playtest",
+      "engineSha256": "90dbcfdbc51bf3a829e43ed6e70c77d1604f844bb6f5bb3b96f4fd9bf5117c94",
+      "slots": 3
+    },
+    {
+      "schema": 29,
+      "build": "0.15.1-playtest",
+      "engineSha256": "30977044e1cce2935acb29bfaebb2b38783e9c0c42f6ee5aefcbac1a80cf877e",
+      "slots": 3
+    }
+  ],
+  "scripts": {
+    "rc_windows.py": "a6281d3e51fbfefc084883834c7ab543536d91ab73e4755d705b380e13f9a124",
+    "package_audit.py": "0aa67e8a7bcdbf0d5891c0d15ed3695cbe9d16240afaf1796ce9452754937348",
+    "steam_live.py": "30d27240e93d9c60c102d5070000d27ac5d4495ec8765745226b639c2ccf6b80",
+    "upgrade_desktop.py": "2b0e22d36a6840c9986544fe7b3f87e60ab65c4722a8cd19c251a45658869145",
+    "desktop_update.py": "28bf2bafca1e61bf937fa2c3638d34b750122b5a7c1177a1903593957cacb93f",
+    "desktop-engine.cjs": "24cabd108b737a87648ab43c31d6c3ea70eb8a5d93112aad6c4b0233f0157260",
+    "webview_host.py": "a638ce76f859b9414ca7cd1ff3f61207f1386112d522a7ce767522ef3c918e70",
+    "preflight.py": "ad73e282ed8d472e26af3b43374d82afc594eb09ac47883e8fc508fb92eff7e9",
+    "inventory.py": "64aa02e1ab0cb7fb75c8367b6e97aee0034c7e172ead06504c4b0e05e3502c45"
+  }
+}

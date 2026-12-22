@@ -1187,3 +1187,20 @@ body[data-font="1"] #almanac,body[data-font="2"] #almanac { font-size:var(--read
 .shopHead{display:flex;gap:12px;align-items:center}
 .shopTitle{display:grid;gap:4px;min-width:0}
 .shopArt{width:96px;height:72px;image-rendering:pixelated;background:#0e3236;border:1px solid #72b39655;border-radius:8px;flex:none}
+
+.islandCouncil .harborLetter {
+  background:linear-gradient(145deg,#203d40,#142b35);
+  border:1px solid #aa965d;
+  border-left:5px solid #dfb968;
+  border-radius:5px;
+  padding:14px 16px;
+  display:grid;
+  gap:8px;
+  overflow-wrap:anywhere;
+}
+.harborLetter b {font-size:1.24em;color:#ffe5a6}
+.harborLetter p {line-height:1.6;color:#f1eddb;margin:0 0 5px}
+.islandCouncil .readDispatch,.harborLetter .mailGold:enabled {background:#56462a;color:#ffe5a6}
+.harborLetter .mailGoods:enabled {background:#205045;color:#ddf9d5}
+.harborReceipt {border-inline-start:3px solid #76b7ac}
+.harborReceipt b {white-space:normal}

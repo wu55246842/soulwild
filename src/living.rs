@@ -489,6 +489,7 @@ impl Voyage {
 pub enum Order {
     Guild { tick:u64, port:usize, craft:usize, revision:u32, open:bool },
     Suggest { tick:u64, number:u32, task:usize },
+    Reply { tick:u64, serial:u32, choice:u8 },
     PublicWork { tick:u64, serial:u32, route:u8 },
     Govern { tick:u64, mode:u8 },
     Expand { tick:u64, active:bool },
