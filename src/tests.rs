@@ -86,29 +86,125 @@ fn finish_nearby_delivery_first() {
     assert!(g.map.sites[3].level >= 2);
 }
 
+// Inspect structured transactions at settlement. The human log is bounded and
+// herb yields depend on the season at harvest.
+fn gift_receipts(g: &mut Game, hints: bool) -> Vec<(u64, u8, u32)> {
+    let mut deliveries = vec![];
+    let mut harvest = g.agents[1].bag.herb;
+    for step in 1..=240 {
+        g.step();
+        if hints {
+            for (index, when, island) in [(0, 3, 3), (1, 5, 1), (2, 8, 4)] {
+                if step == when {
+                    let queued = g.agents[index].suggest(&g.map, island, g.tick);
+                    if index == 1 {
+                        assert!(queued, "The delivery already in progress has priority");
+                    }
+                }
+            }
+        }
+        let a = &g.agents[1];
+        for act in a.activities.iter().rev().filter(|r| r.tick == g.tick) {
+            if act.kind == "herb" {
+                let amount = crate::climate::at(g.tick).herbs;
+                assert_eq!(act.change[4], i64::from(amount));
+                harvest += amount;
+            } else if act.kind == "village" && act.change[4] < 0 {
+                let port = &g.map.sites[act.site.unwrap()];
+                assert_eq!(port.kind, "village");
+                assert_eq!(act.change[4], -i64::from(harvest));
+                assert_eq!(act.change[6], i64::from(harvest) * 3);
+                assert_eq!(a.bag.herb, 0);
+                deliveries.push((step, port.island, harvest));
+                harvest = 0;
+            }
+        }
+        assert_eq!(a.bag.herb, harvest);
+    }
+    deliveries
+}
+
+#[test]
+fn seasonal_gifts_are_credited_once_at_actual_yield() {
+    for (season, expected) in [2, 2, 3, 1].into_iter().enumerate() {
+        let mut g = Game::new(741);
+        g.tick = season as u64 * crate::climate::SPAN;
+        let initial = g.agents[1].bag.renown;
+        let trips = gift_receipts(&mut g, false);
+        assert!(!trips.is_empty(), "No delivery in season {season}");
+        assert!(trips.iter().all(|r| r.2 == expected));
+        assert_eq!(g.agents[1].bag.renown - initial, expected * trips.len() as u32 * 3);
+    }
+}
+
 #[test]
 #[ignore = "requires a local pre-trial save"]
 fn replay_trial() {
     let mut g = crate::storage::read(Path::new("saves/before-flash.json")).unwrap();
-    let start = g.tick;
-    for i in 1..=240 {
-        g.step();
-        for (index, when, island) in [(0, 3, 3), (1, 5, 1), (2, 8, 4)] {
-            if i == when {
-                g.agents[index].suggest(&g.map, island, g.tick);
-            }
-        }
+    let events = gift_receipts(&mut g, true);
+    assert!(events.len() >= 2, "Need both port deliveries, got {events:?}");
+    assert!(events[0].0 < 15);
+    assert_eq!((events[0].1, events[0].2), (3, 2)); // Cloud Cape
+    assert_eq!((events[1].1, events[1].2), (2, 3)); // Pine Bay, autumn
+    if std::env::var_os("SW_TEST_ISLANDS").is_some() {
+        compare_recorded_islands();
     }
-    let mut events = g.agents[1]
-        .log
-        .iter()
-        .filter(|e| e.tick > start && e.text.contains("赠药 2"))
-        .map(|e| (e.tick - start, e.text.clone()))
-        .collect::<Vec<_>>();
-    events.reverse();
-    println!("{events:?}");
-    assert!(events[0].0 < 15 && events[0].1.contains("云岬港"));
-    assert!(events[1].1.contains("松针湾"));
+}
+
+// Opt-in, local, test-only comparison. Never reads a key or submits a request.
+// Input is only [tick, agent index, 1-based island]. No names or message bodies.
+fn compare_recorded_islands() {
+    use serde_json::json;
+    let raw = std::env::var("SW_TEST_ISLANDS").unwrap();
+    let hints: Vec<(u64, usize, u8)> = serde_json::from_str(&raw).unwrap();
+    assert!(!hints.is_empty() && hints.len() <= 90);
+    let mut common = crate::storage::read(Path::new("saves/before-flash.json")).unwrap();
+    assert!(common.voyage.is_none());
+    let start = common.tick;
+    for (n, (tick, who, target)) in hints.into_iter().enumerate() {
+        assert!(who < 3 && (1..=5).contains(&target) && tick >= common.tick && tick - start <= 100000);
+        while common.tick < tick {
+            common.step();
+        }
+        let mut samples = Vec::new();
+        for island in [0, target, ((crate::world::hash(n as u32 ^ 741) % 5) + 1) as u8] {
+            let mut g = common.clone();
+            let deferred = island > 0 && g.agents[who].suggest(&g.map, (island - 1) as usize, tick);
+            let mut first = None;
+            let mut jobs = 0;
+            let mut actions = 0;
+            let mut arrival = None;
+            let mut delivery = None;
+            let mut goods = 0;
+            for step in 1..=300 {
+                g.step();
+                for act in g.agents[who].activities.iter().filter(|a| a.tick == g.tick) {
+                    let Some(site) = act.site else { continue };
+                    actions += 1;
+                    let place = &g.map.sites[site];
+                    first.get_or_insert((site, step));
+                    if place.island == target {
+                        arrival.get_or_insert(step);
+                    }
+                    if act.kind == ["ruin", "village", "tower"][who] && act.change[6] > 0 {
+                        jobs += 1;
+                        if who == 1 {
+                            assert_eq!(act.change[6], -act.change[4] * 3);
+                            goods -= act.change[4];
+                        }
+                        if place.island == target {
+                            delivery.get_or_insert(step);
+                        }
+                    }
+                }
+            }
+            samples.push(json!({
+                "first":first, "actions":actions, "jobs":jobs, "deferred":deferred,
+                "arrival":arrival, "delivery":delivery, "gifts":goods
+            }));
+        }
+        println!("ISLAND_PAIR {}", json!([who, samples]));
+    }
 }
 
 #[test]

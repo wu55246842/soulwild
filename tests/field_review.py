@@ -1,6 +1,7 @@
 """Offline field review. Never records personal details or grants release approval."""
 import csv,json,re,sys
 from itertools import product
+from decimal import Decimal
 from pathlib import Path
 if not __debug__:raise RuntimeError("Assertions required")
 sys.path.insert(0,str(Path(__file__).resolve().parent))
@@ -29,13 +30,14 @@ def number(x,zero=False):
 def ref(s):
     return bool(re.fullmatch("[a-zA-Z0-9][a-zA-Z0-9_-]{0,47}",s))
 
-def defects(folder,failed):
+def defects(folder,failed,passed):
     name="defects.csv"
     with (folder/name).open(encoding="utf-8-sig",newline="") as f:
         data=csv.DictReader(f,strict=True)
         assert data.fieldnames==BUILD["columns"][name]
         items=list(data)
     seen=set()
+    linked=set()
     evidence=set()
     blockers=[]
     pending=[]
@@ -53,7 +55,14 @@ def defects(folder,failed):
         assert item["engine"]==ENGINE and item["archive"]==BUILD["archive"]
         assert item["evidence"].lower() not in evidence
         evidence.add(item["evidence"].lower())
+        if code in failed:
+            # A defect may affect several rows. Its originating case must be
+            # among them unless it is explicitly marked game-wide.
+            assert item["case"] in failed[code] or item["case"]=="GAME",code
+            linked.add(code)
         if item["state"]=="RETESTED":
+            if item["case"] in {"A","B"} or item["case"].startswith("V"):
+                assert item["case"] in passed,code
             assert item["retest_version"]==VERSION and ref(item["retest_evidence"])
             assert item["retest_evidence"].lower() not in evidence and code not in failed
             evidence.add(item["retest_evidence"].lower())
@@ -62,7 +71,7 @@ def defects(folder,failed):
             assert not item["retest_version"] and not item["retest_evidence"]
             pending.append(code)
             if item["severity"] in ("P0","P1"):blockers.append(code)
-    return dict(total=len(items),unlinkedFailures=sorted(failed-seen),pending=pending,reportedRetested=cleared,
+    return dict(total=len(items),unlinkedFailures=sorted(set(failed)-linked),pending=pending,reportedRetested=cleared,
                 blocking=blockers,reviewedByOwner=False)
 
 def review_rights(folder):
@@ -84,16 +93,63 @@ def review_rights(folder):
         if result=="HOLD":holds.append(code)
     return dict(total=len(rows),pending=pending,reviewed=len(seen),holds=sorted(holds),authorityVerified=False)
 
+def followups(folder,completed,devices,used):
+    """Count each participant once. The initial complete journey is never re-entered."""
+    with (folder/"followups.csv").open(encoding="utf-8-sig",newline="") as f:
+        data=csv.DictReader(f,strict=True)
+        assert data.fieldnames==BUILD["columns"]["followups.csv"]
+        rows=list(data)
+    totals={}
+    closed=set()
+    last={}
+    reasons={}
+    activities={}
+    waiting=Decimal(0)
+    for r in rows:
+        assert None not in r and None not in r.values()
+        assert r["engine"]==ENGINE and r["archive"]==BUILD["archive"]
+        pid=r["participant"]
+        assert pid in completed and pid not in closed and r["device"] in devices
+        assert r["session"]==str(last.get(pid,0)+1)
+        last[pid]=int(r["session"])
+        token=r["evidence"].lower()
+        assert ref(token) and token not in used
+        used.add(token)
+        fields=("active_minutes","waiting_minutes","idle_minutes","interruptions_minutes")
+        assert number(r["elapsed_minutes"]) and all(number(r[k],True) for k in fields)
+        active,wait,idle,stop=(Decimal(r[k]) for k in fields)
+        assert active+wait+idle+stop==Decimal(r["elapsed_minutes"])
+        waiting+=wait
+        mode=r["focus"]
+        assert mode in ("town","family","diplomacy","adventure","drydock","legacy","other")
+        activities[mode]=activities.get(mode,Decimal(0))+active
+        totals[pid]=totals.get(pid,completed[pid])+active
+        status=r["outcome"]
+        assert status in ("open","finished","lost_interest","technical","other")
+        if status!="open":
+            closed.add(pid)
+            reasons[status]=reasons.get(status,0)+1
+    def group(ids):
+        values=[totals[pid] for pid in ids]
+        # Use unrounded values at the 30 h and 50 h boundaries.
+        return dict(players=len(ids),under30h=sum(v<1800 for v in values),
+                    from30to50h=sum(1800<=v<=3000 for v in values),over50h=sum(v>3000 for v in values))
+    return dict(sessions=len(rows),firstJourneys=len(completed),withoutFollowup=len(completed)-len(totals),
+                closed=group(closed),open=group(totals.keys()-closed),reasons=reasons,
+                subsequentActiveMinutesByFocus={k:float(v) for k,v in activities.items()},
+                subsequentWaitingMinutes=float(waiting))
+
 def summarize(folder):
     score,by_id=observations(folder)
     devices=read(folder,"devices.csv",{"A","B"})
     display=read(folder,"display.csv",{f"V{i+1:02}" for i in range(len(CONFIGS))})
     sessions=read(folder,"sessions.csv",IDS)
     report=dict(version=VERSION,engine=ENGINE,archive=BUILD["archive"],observations=score,deviceRecords=0,
-                displayRecords=0,completedSessions=0,failed=[],partial=[],missing=[],activeMinutes=[],
+                displayRecords=0,completedSessions=0,failed=[],partial=[],missing=[],activeMinutes=[],waitingMinutes=[],
                 inTargetDuration=0,releaseApproved=False,independenceVerified=False)
     valid_devices=set()
-    failure_ids=set()
+    failure_ids={}
+    passed=set()
     evidence=set()
     for rows,start,stop,offset,target in [
         (devices,"standard_account","preserved_saves",1,"deviceRecords"),
@@ -115,7 +171,7 @@ def summarize(folder):
             if "FAIL" in flags:
                 report["failed"].append(code)
                 if not ref(row["defect"]) or not token:report["partial"].append(code)
-                failure_ids.add(row["defect"] or "missing-"+code)
+                failure_ids.setdefault(row["defect"] or "missing-"+code,set()).add(code)
                 continue
             ok=not row["defect"] and all(row[k].strip() for k in cols if k!="defect")
             if rows is devices:
@@ -128,9 +184,11 @@ def summarize(folder):
                 if ok:valid_devices.add(code)
             else:
                 ok=ok and row["device"] in valid_devices
-            if ok:report[target]+=1
+            if ok:
+                report[target]+=1
+                passed.add(code)
             else: report["partial"].append(code)
-    linked=set()
+    linked={}
     for row in sessions:
         code=row["participant"]
         if not any(list(row.values())[1:-2]):
@@ -141,17 +199,20 @@ def summarize(folder):
         if (not obs or row["device"] not in valid_devices or row["start_version"]!=VERSION or row["seed"]!="741"
             or row["ending"] not in ("0","1","2") or row["exit_reason"] or obs["route"]=="exit"
             or obs["evidence"]!=row["evidence"] or not all(number(row[k]) for k in fields)
-            or not all(number(row[k],True) for k in ("idle_minutes","interruptions_minutes"))):
+            or not all(number(row[k],True) for k in ("idle_minutes","interruptions_minutes","waiting_minutes"))):
             report["partial"].append(code)
             continue
-        total=sum(float(row[k]) for k in fields)
-        linked.add(code)
+        total=sum(Decimal(row[k]) for k in fields)
+        linked[code]=total
         report["inTargetDuration"]+=int(240<=total<=360)
         report["completedSessions"]+=1
-        report["activeMinutes"].append(round(total,2))
-    report["defects"]=defects(folder,failure_ids)
+        report["activeMinutes"].append(float(round(total,2)))
+        report["waitingMinutes"].append(round(float(row["waiting_minutes"]),2))
+    report["defects"]=defects(folder,failure_ids,passed)
     report["rights"]=review_rights(folder)
-    report["withoutCompletedJourney"]=sorted(set(by_id)-linked)
+    used=evidence|{r["evidence"].lower() for r in by_id.values()}
+    report["followups"]=followups(folder,linked,valid_devices,used)
+    report["withoutCompletedJourney"]=sorted(set(by_id)-linked.keys())
     return report
 
 if __name__=="__main__":

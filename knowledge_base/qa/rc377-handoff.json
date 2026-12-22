@@ -1,0 +1,186 @@
+{
+  "version": "0.37.7",
+  "engine": "43d6aafec8fe2afbdc2d962402f310ca2209a9a1b8db6993e5c3c4d7f854487a",
+  "archive": "18ef1792ad54a41dfe869a97840c219c4ca9f9d93e430dbbcfa452a52f4f6a8a",
+  "saveFormat": 50,
+  "steps": [
+    {
+      "name": "rc12-release",
+      "seconds": 474.88,
+      "exit": 0
+    },
+    {
+      "name": "engine",
+      "seconds": 0.28,
+      "exit": 0
+    },
+    {
+      "name": "endure12",
+      "seconds": 5.45,
+      "exit": 0
+    },
+    {
+      "name": "era1800",
+      "seconds": 17.7,
+      "exit": 0
+    },
+    {
+      "name": "distance12",
+      "seconds": 269.47,
+      "exit": 0
+    },
+    {
+      "name": "restore",
+      "seconds": 1.25,
+      "exit": 0
+    },
+    {
+      "name": "launcher",
+      "seconds": 22.38,
+      "exit": 0
+    },
+    {
+      "name": "bundle",
+      "seconds": 12.72,
+      "exit": 0
+    },
+    {
+      "name": "ui",
+      "seconds": 0.86,
+      "exit": 0
+    },
+    {
+      "name": "brief",
+      "seconds": 10.86,
+      "exit": 0
+    },
+    {
+      "name": "controls",
+      "seconds": 8.97,
+      "exit": 0
+    },
+    {
+      "name": "study",
+      "seconds": 10.98,
+      "exit": 0
+    },
+    {
+      "name": "refresh",
+      "seconds": 2.64,
+      "exit": 0
+    },
+    {
+      "name": "mixer",
+      "seconds": 6.31,
+      "exit": 0
+    },
+    {
+      "name": "catalog",
+      "seconds": 18.17,
+      "exit": 0
+    },
+    {
+      "name": "reflection",
+      "seconds": 15.66,
+      "exit": 0
+    },
+    {
+      "name": "performance",
+      "seconds": 77.45,
+      "exit": 0
+    },
+    {
+      "name": "matrix_report",
+      "seconds": 0.27,
+      "exit": 0
+    },
+    {
+      "name": "event_inventory",
+      "seconds": 0.2,
+      "exit": 0
+    },
+    {
+      "name": "package_audit",
+      "seconds": 2.27,
+      "exit": 0
+    },
+    {
+      "name": "rc_windows",
+      "seconds": 131.78,
+      "exit": 0
+    },
+    {
+      "name": "rc_story",
+      "seconds": 105.11,
+      "exit": 0
+    },
+    {
+      "name": "buildings_live",
+      "seconds": 29.36,
+      "exit": 0
+    },
+    {
+      "name": "rc_paired",
+      "seconds": 25.94,
+      "exit": 0
+    },
+    {
+      "name": "rc_offline",
+      "seconds": 21.03,
+      "exit": 0
+    },
+    {
+      "name": "rc_budget",
+      "seconds": 10.97,
+      "exit": 0
+    },
+    {
+      "name": "rc_field",
+      "seconds": 27.05,
+      "exit": 0
+    },
+    {
+      "name": "rc_assets",
+      "seconds": 7.7,
+      "exit": 0
+    },
+    {
+      "name": "rc_screen",
+      "seconds": 404.39,
+      "exit": 0
+    },
+    {
+      "name": "rc_readiness",
+      "seconds": 30.52,
+      "exit": 0
+    },
+    {
+      "name": "recheck",
+      "seconds": 0.16,
+      "exit": 0
+    },
+    {
+      "name": "viewer",
+      "seconds": 7.11,
+      "exit": 0
+    }
+  ],
+  "releaseApproved": false,
+  "buildLabInputs": 122,
+  "humanTrials": 0,
+  "independentBuild": false,
+  "files": {
+    "player/Soulwild-0.37.7-playtest.zip": "18ef1792ad54a41dfe869a97840c219c4ca9f9d93e430dbbcfa452a52f4f6a8a",
+    "moderator/Soulwild-0.37.7-playtest-field-kit.zip": "daecb9e30c9cb7d771b2ca56f77f3b071809134b6d00380ed28d0f390d573eb2",
+    "lab/engine-source.zip": "a8ba78abec399e0ec901181aaff7a704457df8277972909cf076eb432b503c79",
+    "START.txt": "e2b1d52ad952a16351a54fb1adb737c71c04f8ddcb13bc46b2fd51032fa5ef6b",
+    "SHA256SUMS.txt": "3c2babb936a552406e96e71a48df9eb929d9aafc8bb93aefaeb4f373268e8b65"
+  },
+  "driver": {
+    "rc_handoff.py": "0df08537a3f69fdac5ced06f6c8ab1af2a3fa81b7e04b6e45e35dcb60d05d41c",
+    "rc_pipeline.py": "7c54ffdb09fdae48fd66ffca9b3f437aef2db227409c862b6116e6048dd670db",
+    "rc_viewer.py": "bccd6c79a9c71916efa19a30292dff9e0bbae8438cf85e60d3b3309784217205",
+    "review_viewer.cjs": "731dd5202914bd0f0d2e4e9530fbd938879a5c42d399c0a6b0359d22d3c53272",
+    "review_viewer.html": "45b3af68fca3b48538b73f40970265251fd1cc489680cd82664ab6f65be88666"
+  }
+}

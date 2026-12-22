@@ -113,6 +113,7 @@ def files_for(package):
         if name.endswith(".csv"):
             header=src.decode("utf-8-sig").splitlines()[0].split(",")
             ids=[[f"P{i:02}"] for i in range(1,11)]
+            if name=="sessions.csv":header.append("waiting_minutes")
             if name=="devices.csv":ids=[["A"],["B"]]
             if name=="display.csv":
                 configs=itertools.product(("zh-CN","en"),("960x640","1280x720","1280x800","1920x1080"),("100%","125%","150%"))
@@ -127,13 +128,15 @@ def files_for(package):
             text=src.decode("utf8").replace("0.10.0-preview.5",version).replace(PIN,engine)
             text=text.replace(PIN[:8],engine[:8]).replace(PIN[:8].upper(),engine[:8].upper())
             out["frames.py" if name=="frames_090.py" else name]=text.encode()
+    meta["columns"]["followups.csv"]="participant session device focus elapsed_minutes active_minutes waiting_minutes idle_minutes interruptions_minutes outcome evidence engine archive".split()
+    out["followups.csv"]=encode([meta["columns"]["followups.csv"]])
     meta["columns"]["defects.csv"]="id severity state case owner steps expected actual impact action evidence retest_version retest_evidence engine archive".split()
     out["defects.csv"]=encode([meta["columns"]["defects.csv"]])
     meta["rights"]=rights_table(package)
     header="id scope name version source declared digest notices conclusion reviewer evidence engine archive".split()
     meta["columns"]["rights.csv"]=header
     out["rights.csv"]=encode([header]+[row+["","","",engine,archive] for row in meta["rights"]])
-    clock=dict({k:meta[k] for k in ("version","engine","archive")},columns=dict(sessions=meta["columns"]["sessions.csv"]))
+    clock=dict({k:meta[k] for k in ("version","engine","archive")},columns=dict(sessions=meta["columns"]["sessions.csv"],followups=meta["columns"]["followups.csv"]))
     out["clock.html"]=(TESTS/"field_clock.html").read_bytes().replace(b"__BUILD__",json.dumps(clock).encode())
     out["BUILD.json"]=(json.dumps(meta,indent=2)+"\n").encode()
     return out
@@ -197,13 +200,13 @@ def exercise(blob,files,engine):
             p=subprocess.run([sys.executable,"-B",name,*args],cwd=tmp,capture_output=True,timeout=12)
             assert bool(p.returncode)==fail,p.stderr[-450:]
             if not fail:return json.loads(p.stdout)
-        clocked,exited=json.loads(subprocess.check_output(["node","--v8-pool-size=1",str(TESTS/"field_clock.cjs")],cwd=tmp,timeout=12))
+        clocked,exited,returning=json.loads(subprocess.check_output(["node","--v8-pool-size=1",str(TESTS/"field_clock.cjs")],cwd=tmp,timeout=12))
         verify_soak(run,folder,files)
         checked=subprocess.check_output([sys.executable,"-B","build_lab.py","--check",root],cwd=tmp,timeout=60)
         assert checked.decode().strip()==version+" inputs-checked"
         blank=run()
         combined=run("summary.py","--out","results.json")
-        assert {"soak","compiler","framesA","framesB","devices","firstChapter","journeys","rights","screens"}==set(combined["missing"])
+        assert {"soak","compiler","framesA","framesB","devices","firstChapter","journeys","followups","rights","screens"}==set(combined["missing"])
         assert not combined["failed"] and combined["requiresManualReview"]
         assert not any(combined[k] for k in ("releaseApproved","identityVerified","sourceVerified","issuesClosed"))
         run("summary.py","--out","results.json",fail=True)
@@ -279,8 +282,46 @@ def exercise(blob,files,engine):
                 assert run()["completedSessions"]==0
                 grid[1]=clocked
                 file.write_bytes(encode(grid))
-                assert run()["inTargetDuration"]==1
+                stats=run()
+                assert stats["inTargetDuration"]==1 and stats["activeMinutes"]==[240] and stats["waitingMinutes"]==[5]
+                setval("waiting_minutes","")
+                file.write_bytes(encode(grid))
+                assert run()["completedSessions"]==0
+                setval("waiting_minutes","5.000000")
+                file.write_bytes(encode(grid))
                 assert {"firstChapter","journeys"}<=set(run("summary.py")["inspect"])
+                follow=folder/"followups.csv"
+                header=next(csv.reader(io.StringIO(files["followups.csv"].decode())))
+                archive=json.loads(files["BUILD.json"])["archive"]
+                follow.write_bytes(encode([header,returning]))
+                depth=run()["followups"]
+                assert depth["open"]["under30h"]==1 and depth["subsequentWaitingMinutes"]==1.000017
+                assert depth["subsequentActiveMinutesByFocus"]=={"family":6.000033}
+                extra=[["P01",str(i),"A","drydock","140","130","7","1","2","open","EV"+str(i),engine,archive] for i in range(1,13)]
+                follow.write_bytes(encode([header,*extra]))
+                depth=run()["followups"]
+                assert depth["open"]["from30to50h"]==1 and depth["closed"]["players"]==0
+                assert depth["subsequentWaitingMinutes"]==84 and depth["subsequentActiveMinutesByFocus"]=={"drydock":1560}
+                assert "followups" in run("summary.py")["inspect"]
+                for key,val in [("participant","P02"),("device","B"),("session","13"),("outcome","skip"),
+                                ("evidence","ev1"),("evidence","qa0"),("elapsed_minutes","139"),("active_minutes","NaN"),
+                                ("engine",PIN),("archive",PIN),("focus","=test")]:
+                    bad=extra[-1].copy()
+                    bad[header.index(key)]=val
+                    follow.write_bytes(encode([header,*extra[:-1],bad]))
+                    run(fail=True)
+                extra[-1][9]="lost_interest"
+                follow.write_bytes(encode([header,*extra]))
+                depth=run()["followups"]
+                assert depth["closed"]["from30to50h"]==1 and depth["reasons"]=={"lost_interest":1}
+                assert depth["open"]["players"]==0
+                extra[-1][4:6]=["139.999999","129.999999"]
+                follow.write_bytes(encode([header,*extra]))
+                assert run()["followups"]["closed"]["under30h"]==1
+                extra[0][9]="finished"
+                follow.write_bytes(encode([header,*extra]))
+                run("summary.py",fail=True)
+                follow.write_bytes(files["followups.csv"])
                 setval("evidence","QA1")
                 file.write_bytes(encode(grid))
                 assert run()["completedSessions"]==0
@@ -303,6 +344,14 @@ def exercise(blob,files,engine):
                 defect.write_bytes(encode([header,row]))
                 assert {"screens","fieldDefects"}<=set(run("summary.py")["failed"])
                 assert run()["defects"]["blocking"]==["SW-0012"] and not run()["defects"]["unlinkedFailures"]
+                wrong=row.copy()
+                wrong[3]="V02"
+                defect.write_bytes(encode([header,wrong]))
+                run(fail=True)
+                run("summary.py",fail=True)
+                wrong[3]="GAME"
+                defect.write_bytes(encode([header,wrong]))
+                assert run()["defects"]["blocking"]==["SW-0012"]
                 defect.write_bytes(encode([header,row,row]))
                 run(fail=True)
                 row[2]="RETESTED"
@@ -313,7 +362,12 @@ def exercise(blob,files,engine):
                 setval("boss_orders","PASS")
                 file.write_bytes(encode(grid))
                 assert run()["defects"]["reportedRetested"]==["SW-0012"]
-                for idx,val in [(1,"UNKNOWN"),(13,PIN),(11,"0.0"),(12,"q3"),(4,""),(9,"")]:
+                setval("recap","")
+                file.write_bytes(encode(grid))
+                run(fail=True)
+                setval("recap","PASS")
+                file.write_bytes(encode(grid))
+                for idx,val in [(1,"UNKNOWN"),(3,"B"),(3,"V02"),(13,PIN),(11,"0.0"),(12,"q3"),(4,""),(9,"")]:
                     bad=row.copy()
                     bad[idx]=val
                     defect.write_bytes(encode([header,bad]))

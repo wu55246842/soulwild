@@ -105,5 +105,43 @@
     "action": "保留原难度。新增可选挑战，十二条分支核对停业频率。需独立试玩判断体验",
     "state": "LOCAL_RETEST",
     "test": "matrix"
+  },
+  {
+    "id": "SW-0007",
+    "severity": "P1",
+    "owner": "economy",
+    "found": "0.37.7",
+    "gates": [
+      "R02",
+      "R05",
+      "R11"
+    ],
+    "source": "91-crossing-seasons.md",
+    "steps": "第 30 天开工，完成检修后建三处设施，选传承并读档后进入下一季",
+    "expected": "不重复发奖或冲销欠款，保留选定建筑并能继续旅程",
+    "actual": "第 62 天新季存档带有上季检修记录，传承被拒绝",
+    "impact": "启动过船坞的旅程无法传承至下一季",
+    "action": "保留原档，核对开工中和完工后存档的跨季交接、结算与读回",
+    "state": "OPEN",
+    "test": null
+  },
+  {
+    "id": "SW-0008",
+    "severity": "P1",
+    "owner": "adventure",
+    "found": "0.37.7",
+    "gates": [
+      "R02",
+      "R05",
+      "R11"
+    ],
+    "source": "91-crossing-seasons.md",
+    "steps": "冒险队在外时更换季节地图，推进到新季首次战斗结算后读档",
+    "expected": "召回保留原有战报，继续游玩随时可以存读",
+    "actual": "旧队伍离场后没有进入休整，第 33 和第 34 天各有一份变招结算，下一次保存校验失败",
+    "impact": "特定时点传承后无法保存后续进展",
+    "action": "核对在外与留港两组换季后四天的存读、战报与休整时间",
+    "state": "OPEN",
+    "test": null
   }
 ]

@@ -14,29 +14,40 @@ button:focus-visible{outline:3px solid white}
 #message{min-height:2em}p{font-size:15px}
 </style>
 <h1>灵野　分段计时 <small id="version"></small></h1>
-<p>主持人手动切换。专注阅读或思考计入当章。离席计入空闲，设备问题计入中断。保留页面，不要让设备休眠。只记录本场，不会自动保存或联网。</p>
+<p>主持人手动切换。专注阅读或思考计入当章。纯等候而无决策时切换到等待，离席计入空闲，设备问题计入中断。三者均不计入有效时间。保留页面，不要让设备休眠。只记录本场，不会自动保存或联网。</p>
 <fieldset id="identity">
 <label>参与编号 <select id="person"></select></label>
 <label>设备 <select id="device"><option>A</option><option>B</option></select></label>
 <label>匿名证据号 <input maxlength="48" id="ref" size="10"></label>
+</fieldset>
+<fieldset id="visit">
+<label><input type="checkbox" id="again"> 首轮通关后回访</label>
+<label id="visitNumber" hidden>回访场次 <input id="seq" type="number" min="1" max="9999" value="1"></label>
 </fieldset>
 <button id="start">开始第一章</button>
 <div id="modes"></div>
 <div id="times"></div>
 <output id="message" aria-live="polite"></output>
 <div>
-<label>实际结果 <select id="result"><option value="">请选择</option>
+<span id="follow" hidden>
+<label>本场主要玩法 <select id="focus"><option value="">请选择</option>
+<option value="town">城镇</option><option value="family">家族</option><option value="diplomacy">外交</option><option value="adventure">冒险</option><option value="drydock">船坞</option><option value="legacy">传承</option><option value="other">其他</option></select></label>
+<label>跟踪状态 <select id="outcome"><option value="">请选择</option><option value="open">仍在跟踪</option>
+<option value="finished">完成个人目标</option><option value="lost_interest">失去兴趣</option><option value="technical">技术原因结束</option><option value="other">其他原因结束</option></select></label>
+</span>
+<label id="first">实际结果 <select id="result"><option value="">请选择</option>
 <option value="0">结局 0</option><option value="1">结局 1</option><option value="2">结局 2</option>
 <option value="left">主动离开</option><option value="technical">设备中断退出</option><option value="other">其他原因退出</option></select></label>
 <button id="stop">结束计时</button>
 <button id="export">导出本场 CSV</button>
 </div>
-<p>按实际顺序记录第一至三章。结束后检查结果再导出。将编号匹配的一行合并进 sessions.csv，保留原表头和其他编号。下一位请重新打开空白页面。</p>
+<p id="visitHelp" hidden>回访从第 1 场起按人编号，证据号每场唯一。把导出文件的数据行追加到 followups.csv。下一场请重新打开空白页面。</p>
+<p id="firstHelp">按实际顺序记录第一至三章。结束后检查结果再导出。将编号匹配的一行合并进 sessions.csv，保留原表头和其他编号。下一位请重新打开空白页面。</p>
 <script>
 "use strict";
 const build=__BUILD__;
 const el=id=>document.getElementById(id);
-const actions=["第一章","第二章","第三章","空闲","中断"],durations=[0,0,0,0,0];
+const actions=["第一章","第二章","第三章","空闲","中断","等待"],durations=[0,0,0,0,0,0];
 const controls=[];
 let chapter=0,mode=-1,last=0,finished=false,identity;
 el("version").textContent=build.version+" · "+build.engine.slice(0,8);
@@ -47,15 +58,23 @@ function tally(now){
   if(mode>=0)d[mode]+=Math.max(0,now-last);
   return d;
 }
+const followup=()=>!!el("again").checked;
+el("again").onchange=draw;
 function draw(){
+  const repeat=followup();
+  for(const id of ["visitNumber","visitHelp","follow"])el(id).hidden=!repeat;
+  for(const id of ["first","firstHelp"])el(id).hidden=repeat;
+  el("start").textContent=repeat?"开始回访":"开始第一章";
+  actions[0]=controls[0].textContent=repeat?"游玩":"第一章";
   const d=tally(performance.now());
   const clock=n=>[Math.floor(n/3600000),Math.floor(n/60000)%60,Math.floor(n/1000)%60].map(x=>String(x).padStart(2,"0")).join("∶");
-  el("times").textContent=["有效合计  "+clock(d[0]+d[1]+d[2]),...actions.map((s,i)=>s+"  "+clock(d[i]))].join("\n");
+  el("times").textContent=["有效合计  "+clock(d[0]+d[1]+d[2]),...actions.flatMap((s,i)=>repeat&&(i===1||i===2)?[]:[s+"  "+clock(d[i])])].join("\n");
   controls.forEach((b,i)=>{
-    b.disabled=mode<0||i<3&&(i<chapter||i>chapter+1);
+    b.hidden=repeat&&(i===1||i===2);
+    b.disabled=b.hidden||mode<0||i<3&&(i<chapter||i>chapter+1);
     b.setAttribute("aria-pressed",i===mode?"true":"false");
   });
-  el("identity").disabled=el("start").disabled=finished||mode>=0;
+  el("identity").disabled=el("visit").disabled=el("start").disabled=finished||mode>=0;
   el("stop").disabled=mode<0;
   el("result").disabled=mode<0&&!finished;
   el("export").disabled=!finished;
@@ -86,10 +105,16 @@ el("start").onclick=()=>{
   if(mode>=0||finished)return;
   const ref=el("ref").value;
   if(!/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,47}$/.test(ref))return announce("请填写匿名代号，限字母、数字、下划线、短横线，以字母或数字开头。");
-  identity=[el("person").value,el("device").value,ref];
+  if(followup()&&!/^[1-9][0-9]{0,3}$/.test(el("seq").value))return announce("场次须为 1 至 9999 的整数。");
+  identity=[el("person").value,el("device").value,ref,el("seq").value];
   change(0);
 };
 function valid(){
+  if(followup()){
+    if(!el("focus").value||!el("outcome").value)return announce("请选择本场主要玩法和跟踪状态。");
+    if(tally(performance.now()).reduce((a,b)=>a+b)<1000)return announce("请核对回访时长。");
+    return true;
+  }
   const result=el("result").value;
   if(!result)return announce("请选择本场结果。");
   if(/^[012]$/.test(result)&&tally(performance.now()).slice(0,3).some(x=>x<1000))
@@ -103,14 +128,19 @@ el("stop").onclick=()=>{
 el("export").onclick=()=>{
   if(!finished||!valid())return;
   const [person,device,ref]=identity,result=el("result").value,won=/^[012]$/.test(result);
-  const row=[person,device,build.version,"741",...durations.map(ms=>(ms/60000).toFixed(6)),
-    won?result:"",ref,won?"":result,build.engine,build.archive];
-  if(row.length!==build.columns.sessions.length||row.some(v=>!/^[a-zA-Z0-9_.-]*$/.test(v)||/^[.-]/.test(v)))
+  const repeat=followup();
+  const columns=repeat?build.columns.followups:build.columns.sessions;
+  const digits=[0,5,3,4].map(i=>Math.round(durations[i]*1e6/60000));
+  const minutes=n=>(n/1e6).toFixed(6);
+  const row=repeat?[person,identity[3],device,el("focus").value,minutes(digits.reduce((a,b)=>a+b)),
+    ...digits.map(minutes),el("outcome").value,ref,build.engine,build.archive]:[person,device,build.version,"741",...durations.slice(0,5).map(ms=>(ms/60000).toFixed(6)),
+    won?result:"",ref,won?"":result,(durations[5]/60000).toFixed(6),build.engine,build.archive];
+  if(row.length!==columns.length||row.some(v=>!/^[a-zA-Z0-9_.-]*$/.test(v)||/^[.-]/.test(v)))
     throw Error("Invalid field");
-  const csv=build.columns.sessions.join(",")+"\r\n"+row.join(",")+"\r\n";
+  const csv=columns.join(",")+"\r\n"+row.join(",")+"\r\n";
   const a=document.createElement("a");
   a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
-  a.download="session-"+build.engine.slice(0,8)+"-"+person+".csv";a.click();
+  a.download=(repeat?"followup-":"session-")+build.engine.slice(0,8)+"-"+person+(repeat?"-"+identity[3]:"")+".csv";a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 };
 window.addEventListener("beforeunload",e=>{if(mode>=0){e.preventDefault();e.returnValue=""}});

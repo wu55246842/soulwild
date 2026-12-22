@@ -22,11 +22,20 @@ def copy_project(root,dest,manifest):
     require((dest/"Cargo.lock").exists() and (dest/"src/main.rs").exists(),"Missing build inputs")
 
 def isolated(tmp):
-    allow="SYSTEMROOT WINDIR PATH SYSTEMDRIVE COMSPEC PATHEXT PROGRAMFILES PROGRAMFILES(X86) PROGRAMW6432 USERPROFILE APPDATA LOCALAPPDATA RUSTUP_HOME RUSTUP_TOOLCHAIN CARGO_HOME LIB INCLUDE LIBPATH VCTOOLSINSTALLDIR VCINSTALLDIR WINDOWSSDKDIR".split()
+    allow="SYSTEMROOT WINDIR PATH SYSTEMDRIVE PROGRAMDATA ALLUSERSPROFILE PROCESSOR_ARCHITECTURE COMMONPROGRAMFILES COMMONPROGRAMFILES(X86) COMMONPROGRAMW6432 COMSPEC PATHEXT PROGRAMFILES PROGRAMFILES(X86) PROGRAMW6432 USERPROFILE APPDATA LOCALAPPDATA RUSTUP_HOME RUSTUP_TOOLCHAIN CARGO_HOME LIB INCLUDE LIBPATH VCTOOLSINSTALLDIR VCINSTALLDIR WINDOWSSDKDIR".split()
     env={k:v for k,v in os.environ.items() if k.upper() in allow}
     env.update(TEMP=str(tmp),TMP=str(tmp),CARGO_NET_OFFLINE="true",CARGO_BUILD_JOBS="1",TOKIO_WORKER_THREADS="1",
                RUST_MIN_STACK="33554432",CARGO_TERM_COLOR="never",SW_MATRIX="long")
     return env
+
+def check_linker(env):
+    # Detect a PATH collision with Unix link.exe or absent SDK libraries before a lengthy build.
+    with tempfile.TemporaryDirectory(prefix="sw-link-") as scratch:
+        folder=Path(scratch)
+        (folder/"check.rs").write_text("fn main() {}\n",encoding="ascii")
+        p=subprocess.run(["rustc","--edition","2021","--target","x86_64-pc-windows-msvc","check.rs","-o","check.exe"],
+            cwd=folder,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=45)
+        require(p.returncode==0 and (folder/"check.exe").is_file(),"MSVC link probe failed. Check Visual Studio, SDK, ProgramData and PATH collisions.")
 
 def inspect_log(data,expected):
     text=data.decode("utf8").replace("\r","")
@@ -81,6 +90,7 @@ def execute(source,manifest,out,lab=False):
             files[key]=sha(file.read_bytes())
         require(files==manifest["deps"],"Dependency mismatch")
         if lab:
+            check_linker(env)
             env["CARGO_ENCODED_RUSTFLAGS"]="\x1f".join(["--remap-path-prefix="+str(project)+"=game",
                 "--remap-path-prefix="+str(Path.home())+"=user","-C","strip=symbols"])
             command("compile",["cargo","test","--offline","--locked","--release","-j","1","--no-run"])

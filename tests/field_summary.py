@@ -29,7 +29,11 @@ def summarize(folder):
     item("firstChapter","missing" if score["observed"]<10 else "inspect" if score["thresholdsReached"] else "failed",score)
     minutes=report["activeMinutes"]
     item("journeys","inspect" if minutes else "missing",dict(completed=len(minutes),inTarget=report["inTargetDuration"],
-        medianActiveMinutes=statistics.median(minutes) if minutes else None,observedWithoutCompletion=len(report["withoutCompletedJourney"])))
+        medianActiveMinutes=statistics.median(minutes) if minutes else None,
+        medianWaitingMinutes=statistics.median(report["waitingMinutes"]) if minutes else None,
+        observedWithoutCompletion=len(report["withoutCompletedJourney"])))
+    depth=report["followups"]
+    item("followups","inspect" if depth["sessions"] else "missing",depth)
     rights=report["rights"]
     item("rights","failed" if rights["holds"] else "missing" if rights["pending"] else "inspect",
         dict(reviewed=rights["reviewed"],pending=rights["pending"],holds=len(rights["holds"])))

@@ -1,0 +1,179 @@
+{
+  "stepsPerWindow": 300,
+  "windowsOverlap": true,
+  "randomSeed": 741,
+  "liveCallsAdded": 0,
+  "originalsUnchanged": true,
+  "oldSandbox": {
+    "requests": 90,
+    "input": 30549,
+    "output": 1395,
+    "unknownPrice": 1,
+    "missingUsage": 1,
+    "reportedUSD": "0.002417294",
+    "medianLatencyMs": 788.0,
+    "p95LatencyMs": 3802
+  },
+  "allRoles": {
+    "local": {
+      "windows": 89,
+      "workAnywhere": 89,
+      "firstSiteChanged": 0,
+      "firstActionLater": 0,
+      "reachedHistoricalTarget": 61,
+      "workedAtHistoricalTarget": 51,
+      "jobs": 349,
+      "herbsDonated": 375,
+      "deferred": 0,
+      "medianStepsToTargetJob": 141
+    },
+    "historical": {
+      "windows": 89,
+      "workAnywhere": 89,
+      "firstSiteChanged": 13,
+      "firstActionLater": 10,
+      "reachedHistoricalTarget": 77,
+      "workedAtHistoricalTarget": 67,
+      "jobs": 328,
+      "herbsDonated": 334,
+      "deferred": 19,
+      "medianStepsToTargetJob": 102
+    },
+    "random": {
+      "windows": 89,
+      "workAnywhere": 89,
+      "firstSiteChanged": 11,
+      "firstActionLater": 10,
+      "reachedHistoricalTarget": 58,
+      "workedAtHistoricalTarget": 48,
+      "jobs": 335,
+      "herbsDonated": 353,
+      "deferred": 15,
+      "medianStepsToTargetJob": 123.0
+    }
+  },
+  "byRole": {
+    "explorer": {
+      "local": {
+        "windows": 29,
+        "workAnywhere": 29,
+        "firstSiteChanged": 0,
+        "firstActionLater": 0,
+        "reachedHistoricalTarget": 23,
+        "workedAtHistoricalTarget": 23,
+        "jobs": 104,
+        "herbsDonated": 0,
+        "deferred": 0,
+        "medianStepsToTargetJob": 169
+      },
+      "historical": {
+        "windows": 29,
+        "workAnywhere": 29,
+        "firstSiteChanged": 9,
+        "firstActionLater": 6,
+        "reachedHistoricalTarget": 24,
+        "workedAtHistoricalTarget": 24,
+        "jobs": 105,
+        "herbsDonated": 0,
+        "deferred": 7,
+        "medianStepsToTargetJob": 136.5
+      },
+      "random": {
+        "windows": 29,
+        "workAnywhere": 29,
+        "firstSiteChanged": 6,
+        "firstActionLater": 6,
+        "reachedHistoricalTarget": 20,
+        "workedAtHistoricalTarget": 20,
+        "jobs": 101,
+        "herbsDonated": 0,
+        "deferred": 4,
+        "medianStepsToTargetJob": 186.0
+      }
+    },
+    "healer": {
+      "local": {
+        "windows": 30,
+        "workAnywhere": 30,
+        "firstSiteChanged": 0,
+        "firstActionLater": 0,
+        "reachedHistoricalTarget": 14,
+        "workedAtHistoricalTarget": 11,
+        "jobs": 187,
+        "herbsDonated": 375,
+        "deferred": 0,
+        "medianStepsToTargetJob": 191
+      },
+      "historical": {
+        "windows": 30,
+        "workAnywhere": 30,
+        "firstSiteChanged": 3,
+        "firstActionLater": 3,
+        "reachedHistoricalTarget": 29,
+        "workedAtHistoricalTarget": 26,
+        "jobs": 166,
+        "herbsDonated": 334,
+        "deferred": 10,
+        "medianStepsToTargetJob": 98.0
+      },
+      "random": {
+        "windows": 30,
+        "workAnywhere": 30,
+        "firstSiteChanged": 4,
+        "firstActionLater": 4,
+        "reachedHistoricalTarget": 14,
+        "workedAtHistoricalTarget": 11,
+        "jobs": 176,
+        "herbsDonated": 353,
+        "deferred": 8,
+        "medianStepsToTargetJob": 108
+      }
+    },
+    "builder": {
+      "local": {
+        "windows": 30,
+        "workAnywhere": 30,
+        "firstSiteChanged": 0,
+        "firstActionLater": 0,
+        "reachedHistoricalTarget": 24,
+        "workedAtHistoricalTarget": 17,
+        "jobs": 58,
+        "herbsDonated": 0,
+        "deferred": 0,
+        "medianStepsToTargetJob": 105
+      },
+      "historical": {
+        "windows": 30,
+        "workAnywhere": 30,
+        "firstSiteChanged": 1,
+        "firstActionLater": 1,
+        "reachedHistoricalTarget": 24,
+        "workedAtHistoricalTarget": 17,
+        "jobs": 57,
+        "herbsDonated": 0,
+        "deferred": 2,
+        "medianStepsToTargetJob": 92
+      },
+      "random": {
+        "windows": 30,
+        "workAnywhere": 30,
+        "firstSiteChanged": 1,
+        "firstActionLater": 0,
+        "reachedHistoricalTarget": 24,
+        "workedAtHistoricalTarget": 17,
+        "jobs": 58,
+        "herbsDonated": 0,
+        "deferred": 3,
+        "medianStepsToTargetJob": 105
+      }
+    }
+  },
+  "version": "0.37.7",
+  "mode": "offline historical island replay",
+  "sameInDebugAndRelease": true,
+  "sources": {
+    "src/tests.rs": "979f1196be12c39db1df36031154c2c5b775301bf0412210c0a4fa867d6d43a3",
+    "src/sim.rs": "a48da599744fb43dd72d195f3910a550b34c3323a450e5eb71535341cb2d7f44",
+    "tests/history_replay.py": "14857478c337bd93336480596e57d4cce95047ebf14d3cb6fdfdda6bc579a6fe"
+  }
+}
