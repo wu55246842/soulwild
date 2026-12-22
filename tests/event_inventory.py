@@ -62,7 +62,13 @@ def load_data(m):
     book=json.loads("["+section(ui,"const billBook=[","\n];")+"]")
     assert all(len({row[j] for row in book})==25 for j in range(6))
     bills=table([x[:2] for x in book],rules("waybills","PLANS"),sums(r["offered"] for r in m["freightForks"]),25)
-    categories={"freight":bills,"finds":finds,"work":work,"letters":letters,"forum":motions,"posts":petitions,"hazards":disasters}
+    book=json.loads("["+section(ui,"const questionBook=[","\n];")+"]")
+    cases=rules("questions","SCENES")
+    assert len({(k,d) for k,d,_,_ in cases})==24 and all(a!=b for _,_,a,b in cases)
+    assert all(len({row[i] for row in book})==24 for i in range(4))
+    questions=table([x[:2] for x in book],cases,sums(r["questions"]["offered"] for r in runs),24)
+    assert m["neighborForks"][-1]["different"]==[1]*24
+    categories={"neighbors":questions,"freight":bills,"finds":finds,"work":work,"letters":letters,"forum":motions,"posts":petitions,"hazards":disasters}
     items=[x for group in categories.values() for x in group]
     for lang in ("zh","en"):
         labels=[a[lang].casefold().strip() for a in items]

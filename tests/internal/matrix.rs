@@ -7,6 +7,16 @@ fn choose(g: &mut Game, policy: u32, seed: u32, day: u32) -> u32 {
     let dice = hash(seed ^ day.wrapping_mul(1039));
     let r = json!(data(g).requests);
     let mut commands = 0;
+    let questions=json!(data(g).questions);
+    let q=&questions["open"];
+    if let Some(serial)=q["serial"].as_u64().filter(|_|q["answer"].is_null()){
+        let choice=if policy==1{(dice%3) as usize}else{
+            let topic=q["topic"].as_u64().unwrap() as usize;
+            let calls=data(g).question_rules()[topic];
+            usize::from(matches!(calls[0],1|4)||calls[3]==8 && day%2==0)
+        };
+        if choice<2{commands+=u32::from(order(g,Order::Counsel{tick,serial:serial as u32,choice}));}
+    }
     let forum = json!(data(g).forum);
     let motion=&forum["open"];
     if let Some(serial)=motion["id"].as_u64().filter(|_|motion["vote"].is_null()){
@@ -371,11 +381,13 @@ fn policy_matrix() {
                 "types":stores.as_array().unwrap().iter().map(|b|[b["site"].as_u64().unwrap(),b["used"].as_u64().unwrap()]).collect::<Vec<_>>()});
             let mut incidents=json!(s.incidents);
             incidents.as_object_mut().unwrap().remove("recent");
+            let mut questions=json!(s.questions);
+            questions.as_object_mut().unwrap().retain(|k,_|k!="open"&&k!="log");
             let mut forum=json!(s.forum);
             forum.as_object_mut().unwrap().retain(|k,_|k!="open" && k!="log");
             let mut bag=json!(s.era.quest)["satchel"].clone();
             if let Some(row)=bag.as_object_mut(){row.remove("log");}
-            let summary = json!({"satchel":bag,"forum":forum,"incidents":incidents,"reserve":reserve,"pieces":pieces,"topics":topics,"fallbacks":fallbacks,"letters":mail["serial"],"funded":mail["paid"],"supplied":mail["supplied"],"lapsed":mail["expired"],"declined":mail["declined"],"carrierPay":carrier_pay,"shops":s.guild.len(),"shifts":shifts,"wages":wages,"seed":seed,"difficulty":level,"policy":(["observe","random","planner"][policy as usize]),
+            let summary = json!({"questions":questions,"satchel":bag,"forum":forum,"incidents":incidents,"reserve":reserve,"pieces":pieces,"topics":topics,"fallbacks":fallbacks,"letters":mail["serial"],"funded":mail["paid"],"supplied":mail["supplied"],"lapsed":mail["expired"],"declined":mail["declined"],"carrierPay":carrier_pay,"shops":s.guild.len(),"shifts":shifts,"wages":wages,"seed":seed,"difficulty":level,"policy":(["observe","random","planner"][policy as usize]),
                 "days":days,"restarts":restarts,"actions":actions,"peak":peak,"alive":census(&g).living_count(),"history":s.citizens.len(),"archived":s.memorial.count,
                 "hungryPortDays":food,"exposedPortDays":exposed,"deliveries":s.delivered,"bosses":s.era.quest.bosses.iter().sum::<u32>(),"defaults":defaults,
                 "posted":r["serial"],"completed":completed,"awards":v.achievements(),"maxSave":largest,
@@ -725,5 +737,76 @@ fn specialist_tools(){
         assert_eq!(fitted,crafted);
         println!("KITS {}",json!({"group":group,"seed":seed,"days":days,"built":built,"crafted":crafted,"used":used,"gain":gain,"hungryPortDays":hunger,"alive":census(&g).living_count()}));
         if long{assert!(hunger<=18 && census(&g).living_count()>=500);}
+    }
+}
+
+#[test]
+fn neighbor_dialogues(){
+    let long=std::env::var("SW_MATRIX").as_deref()==Ok("long");
+    let mut forks=[[0u32;2];24];
+    let mut changed=[0u32;24];
+    let mut elapsed=[0u32;24];
+    let mut examples=vec![json!(null);24];
+    for seed in [741,19,49283]{
+        let mut g=world(seed);
+        let days=if long{180}else{12};
+        assert!(order(&mut g,Order::Expand{tick:0,active:true}));
+        let mut fired=0;
+        for day in 1..=days{
+            for _ in 0..DAY{g.step()}
+            g.speed=0;
+            let book=json!(data(&g).questions);
+            let now=&book["open"];
+            if now["day"]!=day {continue}
+            let topic=now["topic"].as_u64().unwrap() as usize;
+            let serial=now["serial"].as_u64().unwrap() as u32;
+            let tick=g.tick;
+            if forks[topic][0]>0 && changed[topic]>0 {continue}
+            let mut paths=vec![];
+            let cmd=|choice|Order::Counsel{tick,serial,choice};
+            let mut denied=g.clone();
+            assert!(order(&mut denied,Order::Govern{tick,mode:0}));
+            assert!(!order(&mut denied,cmd(0)));
+            assert!(order(&mut denied,Order::Govern{tick,mode:1}));
+            assert!(!order(&mut denied,cmd(2)));
+            assert!(!order(&mut denied,Order::Counsel{tick:tick-1,serial,choice:0}));
+            assert!(!order(&mut denied,Order::Counsel{tick,serial:serial+1,choice:0}));
+            assert!(order(&mut denied,cmd(0)));
+            for choice in 0..2 {
+                let mut branch=g.clone();
+                let before=json!(branch.voyage.as_ref().unwrap().ledger);
+                assert!(order(&mut branch,cmd(choice)));
+                assert_eq!(before,json!(branch.voyage.as_ref().unwrap().ledger));
+                assert!(!order(&mut branch,cmd(1-choice)));
+                branch=reload(&branch);
+                for _ in 0..DAY*3{branch.step()}
+                let branch=reload(&branch);
+                let receipt=json!(data(&branch).questions);
+                let receipt=receipt["log"].as_array().unwrap().last().unwrap();
+                assert_eq!(receipt["serial"],serial);
+                assert_eq!(receipt["answer"],json!([choice,day as usize]));
+                if receipt["left"]==false{
+                    assert_eq!(receipt["follow"].as_array().unwrap().len(),3);
+                    forks[topic][choice]=1;
+                    let actual:Vec<_>=receipt["follow"].as_array().unwrap().iter()
+                        .map(|row|(row[0].as_u64().unwrap(),row[1].as_bool().unwrap())).collect();
+                    paths.push(actual);
+                }
+            }
+            elapsed[topic]+=1;
+            if paths.len()==2 && paths[0]!=paths[1]{
+                changed[topic]+=1;
+                examples[topic]=json!({"seed":seed,"day":day,"person":now["person"],"paths":paths});
+            }
+            fired+=1;
+        }
+        let book=json!(data(&g).questions);
+        println!("COUNSEL {}",json!({"seed":seed,"days":days,"forked":fired,"attempts":elapsed,"different":changed,"examples":examples,"offered":book["offered"],"branches":forks}));
+        assert_eq!(book["answers"],json!([0,0]));
+        assert_eq!(json!(g),json!(reload(&g)));
+    }
+    if long{
+        assert!(forks.iter().all(|x|*x==[1,1]),"{forks:?}");
+        assert!(changed.iter().all(|&n|n>0),"{changed:?}");
     }
 }

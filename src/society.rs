@@ -190,6 +190,8 @@ pub(super) struct Society {
     mail:dispatch::Mail,
     #[serde(default, skip_serializing_if="Vec::is_empty")]
     circle:Vec<neighbors::Volunteer>,
+    #[serde(default,skip_serializing_if="neighbors::questions::Questions::empty")]
+    questions:neighbors::questions::Questions,
     #[serde(default,skip_serializing_if="Vec::is_empty")]
     guild:Vec<trades::Shop>,
     #[serde(default,skip_serializing_if="Vec::is_empty")]
@@ -250,6 +252,7 @@ impl Society {
             requests: Default::default(),
             mail: Default::default(),
             circle:vec![],
+            questions:Default::default(),
             guild:vec![],
             stores:vec![],
             incidents:Default::default(),
@@ -394,6 +397,7 @@ impl Society {
         self.mail_dawn(seed,c,towns,&mut v.ports,aftermath);
         self.shifts(c,towns,&mut v.ports);
         self.volunteer(c,towns,&mut v.ports,t,seed);
+        self.ask_neighbors(c,seed);
         self.govern(c, towns, &mut v.ports, t);
         self.fair(&mut v.ports, towns);
         let at_war = std::array::from_fn(|i| self.era.relations[i].war > 0);
@@ -432,6 +436,7 @@ impl Society {
             && self.memorial.valid(c.residents.len(),self.era.day,g.schema)
             && self.valid_people(c, g.tick)
             && self.valid_circle(c,g.schema)
+            && self.questions.valid(self.era.day,self.memorial.count+c.residents.len() as u32,g.schema,&self.circle)
             && self.valid_shops(c,g.schema)
             && self.valid_reserves(g.schema)
             && self.incidents.valid(self.era.day,g.schema) && self.valid_deployments()
@@ -663,6 +668,7 @@ impl Voyage {
                 if ok {self.living.as_mut().unwrap().towns[port].quote(&mut self.ports[port]);}
                 ok
             }
+            Order::Counsel{tick,serial,choice} if tick==t && g.schema>=41 =>s.questions.reply(s.era.day,serial,choice),
             Order::Suggest {tick,number,task} if tick==t=>s.suggest(number,task),
             Order::Restructure { tick, firm } if tick == t => {
                 s.mutual.aid(&mut s.companies, &mut self.ledger, firm, s.era.day)

@@ -37,6 +37,12 @@ def report():
             assert len(bag["made"])==len(bag["used"])==30
             assert all(0<=m-u<=3 for m,u in zip(bag["made"],bag["used"]))
             assert 0<sum(bag["made"])<=bag["revision"]
+        dialog=row["questions"]
+        assert len(dialog["offered"])==24 and sum(dialog["offered"])==dialog["serial"]>0
+        assert 4*dialog["serial"]+2<=row["days"]
+        assert len(dialog["answers"])==2 and sum(dialog["answers"])<=dialog["serial"]
+        if row["policy"]=="observe":assert sum(dialog["answers"])==0
+        else:assert sum(dialog["answers"])>0
         forum=row["forum"]
         assert len(forum["offered"])==24 and sum(forum["offered"])==forum["serial"]>0
         votes=sum(forum["funded"])
@@ -77,6 +83,24 @@ def report():
     log=(root/"target/rc12-release.log").read_text(encoding="utf-8-sig")
     works=[json.loads(x.split("WORKS ",1)[1]) for x in log.splitlines() if "WORKS {" in x]
     assert len(works)==4
+    forks=[json.loads(x.split("COUNSEL ",1)[1]) for x in log.splitlines() if "COUNSEL {" in x]
+    assert [b["seed"] for b in forks]==[741,19,49283]
+    prior=[0]*24
+    for b in forks:
+        assert all(len(b[k])==24 for k in ("branches","offered","different","attempts"))
+        assert b["days"]==180 and sum(b["offered"])<=44
+        assert sum(b["attempts"])-sum(prior)==b["forked"]
+        for j,n in enumerate(b["attempts"]):
+            assert prior[j]<=n<=prior[j]+b["offered"][j]
+            assert b["different"][j] in (0,1) and b["different"][j]<=n
+        prior=b["attempts"]
+    assert forks[-1]["branches"]==[[1,1]]*24 and forks[-1]["different"]==[1]*24
+    assert len(forks[-1]["examples"])==24
+    for sample in forks[-1]["examples"]:
+        assert sample["seed"] in (741,19,49283) and 6<=sample["day"]<=180
+        a,b=sample["paths"]
+        assert len(a)==len(b)==3 and a!=b
+        assert all(0<=j<=4 and isinstance(ok,bool) and not(j==4 and ok) for j,ok in a+b)
     freight=[json.loads(x.split("FREIGHT ",1)[1]) for x in log.splitlines() if "FREIGHT {" in x]
     assert [b["seed"] for b in freight]==[741,19,49283]
     last=[[0,0] for _ in range(25)]
@@ -166,10 +190,10 @@ def report():
     for f in sorted([*root.glob("src/*.rs"),*root.glob("ui/*"),*root.glob("tests/internal/*.rs"),
                      root/"tests/matrix_report.py",root/"tests/benchmark.py",root/"tests/performance_live.py",root/"tests/performance_browser.cjs",root/"Cargo.lock",root/"Cargo.toml"]):
         h.update(f.relative_to(root).as_posix().encode()+b"\0"+f.read_bytes()+b"\0")
-    out={"source":h.hexdigest(),"returnBranches":finds,"freightForks":freight,"freightService":service,"wallClockSoak":False,"hardwareCertification":False,
+    out={"source":h.hexdigest(),"neighborForks":forks,"returnBranches":finds,"freightForks":freight,"freightService":service,"wallClockSoak":False,"hardwareCertification":False,
         "localNews":{"simulatedBuyers":paths[0],"realMarketsWithSurveyAndBudgetFixture":markets},
         "outpostsWithSurveyAndBudgetFixture":posts[0],"loadouts":trial,"publicWorks":works,"shopTools":kits,"trades":trades,"capacity":samples,"networkModelCalls":0,"unit":"360 steps per simulated day","runs":matrix,"extended":endurance,"generations":generations,"client":perf}
-    dst=root/"knowledge_base/qa/rc262-matrix.json"
+    dst=root/"knowledge_base/qa/rc270-matrix.json"
     blob=json.dumps(out,indent=2)+"\n"
     if "--record" in sys.argv:
         dst.write_bytes(blob.encode())

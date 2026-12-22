@@ -1,6 +1,8 @@
 //! Residents volunteer after the market settles. Plans share a dawn snapshot,
 //! then compete for the actual remaining supplies in rotating order.
 use super::*;
+#[path="questions.rs"]
+pub(super) mod questions;
 
 const REST: usize = 4;
 const SEATS: usize = 12;
@@ -14,6 +16,8 @@ struct Entry {
     done: bool,
     peer: Option<(u32, usize)>,
     suggested: Option<usize>,
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    counsel: Option<usize>,
 }
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub(super) struct Volunteer {
@@ -52,6 +56,7 @@ impl Volunteer {
         trade: usize,
         kin: bool,
         peer: Option<(u32, usize)>,
+        counsel:Option<usize>,
     ) -> Entry {
         let suggested = self.appeal.filter(|&(_, until)| day <= until).map(|p| p.0);
         let mut entry = Entry {
@@ -62,7 +67,9 @@ impl Volunteer {
             done: false,
             peer,
             suggested,
+            counsel,
         };
+        if counsel==Some(8) {entry.why=10;return entry;}
         if self.energy == 0 {
             return entry;
         }
@@ -90,11 +97,13 @@ impl Volunteer {
                     0
                 },
             ];
-            let score = scores.iter().sum::<i32>();
+            let bias=if counsel==Some(j){8}else if counsel==Some(j+4){-12}else{0};
+            let score = scores.iter().sum::<i32>()+bias;
             if score > best {
                 best = score;
                 entry.job = j;
                 entry.why = (0..6).max_by_key(|&i| scores[i]).unwrap();
+                if bias>scores[entry.why]{entry.why=9;}
             }
         }
         entry
@@ -155,10 +164,13 @@ impl Volunteer {
             && self.diary.iter().rev().enumerate().all(|(i, e)| {
                 e.day == day - i as u32
                     && e.job <= REST
-                    && e.why < 9
+                    && e.why < 11
+                    && e.counsel.map_or(true,|n|n<=8)
+                    && (e.why!=9||e.counsel==Some(e.job))
+                    && (e.why==10)==(e.counsel==Some(8))
                     && (e.why != 3 || e.peer.is_some_and(|(_, n)| n == e.job))
                     && (e.why != 4 || e.suggested == Some(e.job))
-                    && (e.why >= 6) == (e.job == REST)
+                    && matches!(e.why,6..=8|10) == (e.job == REST)
                     && e.suggested.map_or(true, |n| n < 4)
                     && e.peer
                         .map_or(true, |(id, n)| id < end && id != self.id && n < 4)
@@ -183,6 +195,7 @@ impl Society {
         let end = self.memorial.count + c.residents.len() as u32;
         self.circle.iter().all(|m| {
             m.valid(self.era.day, end)
+                && (schema>=41||m.diary.iter().all(|e|e.counsel.is_none()))
                 && seen.insert(m.id)
                 && self
                     .memorial
@@ -330,7 +343,7 @@ impl Society {
                     },
                     if disputes[i].is_some() { 5 } else { 0 },
                 ];
-                let e = m.choose(day, need, r.job, self.citizens[i].dependents > 0, peer);
+                let e = m.choose(day, need, r.job, self.citizens[i].dependents > 0, peer,self.questions.advice(id,day));
                 plans.push((k, i, m, e, dest, pupil[r.job]));
             }
         }
@@ -394,20 +407,20 @@ mod tests {
         let mut m = Volunteer::new(2, 741, 1);
         m.aim = 3;
         let need = [6, 5, 0, 0];
-        let decide = |m: &Volunteer, peer| m.choose(2, need, 1, false, peer).job;
+        let decide = |m: &Volunteer, peer| m.choose(2, need, 1, false, peer,None).job;
         assert_eq!(decide(&m, None), 0);
         assert_eq!(decide(&m, Some((7, 1))), 1);
-        let blocked = m.choose(1, need, 1, false, None);
+        let blocked = m.choose(1, need, 1, false, None,None);
         m.finish(blocked);
         assert_eq!(decide(&m, None), 1);
         m.appeal = Some((0, 4));
         assert_eq!(decide(&m, None), 0);
-        assert_eq!(m.choose(5, need, 1, false, None).job, 1);
-        assert_eq!(m.choose(3, [0, 5, 0, 0], 1, false, None).job, 1);
+        assert_eq!(m.choose(5, need, 1, false, None,None).job, 1);
+        assert_eq!(m.choose(3, [0, 5, 0, 0], 1, false, None,None).job, 1);
         m.energy = 0;
         assert_eq!(decide(&m, None), REST);
         for day in 5..=11 {
-            m.finish(m.choose(day, [0; 4], 1, false, None));
+            m.finish(m.choose(day, [0; 4], 1, false, None,None));
         }
         assert_eq!(m.belief[0], 0);
         assert_eq!(decide(&m, None), 0);

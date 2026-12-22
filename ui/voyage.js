@@ -7811,9 +7811,83 @@ function harborLetters(){
     [L("渡口零钱匣","The ferry tin"),L("渡口的钱匣几乎空了。包船勘察遗迹近路，或送铜料修好接送病人的平底船。","The ferry tin is nearly empty. Charter a boat to chart a shortcut to the ruins or send ore to repair the clinic skiff."),L("新水路标上了浮标。","Buoys mark the new passage."),L("接诊船在天亮时靠岸。","The clinic skiff docked at dawn.")]
   ];
 }
+
+const questionBook=[
+  ["盐袋上的绳结","The knot on the sack","粮送到了。收货的孩子一直盯着我的活结，我该再跑一趟，还是教大家一起打？","The grain arrived. A child kept watching my quick-release knot. Another run, or time to teach it?"],
+  ["最后一盏诊灯","One lamp still lit","送走最后一位病人，灯油还剩半壶。我该接下一班，还是睡个好觉？","My patient went home. There’s still oil in the lamp. Should I take another shift or get some sleep?"],
+  ["第二把刨子","A plane for two","徒弟今天终于刨出了薄花。再教一次，还是先让徒弟自己试几天？","My apprentice shaved off a perfect curl. Teach again, or give the apprentice a few days to practice alone?"],
+  ["合拢的院门","The gate swings shut","争吵停了，院门也修好了。有人还攥着磨破的手，我该去哪里帮忙？","The quarrel is over and the gate is mended. A neighbor is nursing a scraped hand. Where should I help next?"],
+  ["空车回坡","Empty cart uphill","我推车到了码头，轮班的名额已经没了。听说诊所也缺人。","I wheeled my cart to the pier too late for a turn. I hear the clinic could use a hand."],
+  ["多出的白围裙","The spare apron","系好围裙，却没轮到我出诊。隔壁学徒正为抄错标签发愁。","I tied my apron but missed the clinic shift. Next door, an apprentice has mixed up the labels."],
+  ["没人坐的板凳","An empty bench","备好的凳子空了一早，没带成徒弟。粮仓那边的车轮又响了。","I set out a bench but had nobody to teach. I can hear the grain carts rolling again."],
+  ["两头落空","Between two doors","我准备了两份茶，没赶上劝和。再去敲门，会不会多事了？","I brewed two cups but missed my chance to mediate. Would knocking again make things worse?"],
+  ["卸下扁担","Putting down the yoke","抢完送粮的班，我的胳膊抬不动了。歇两个清晨，还是先少接几趟？","After volunteering for a grain run I can barely lift my arms. Two mornings off, or fewer runs for a while?"],
+  ["天亮时的药钟","The dawn bell","排过诊疗的班，我累得听错了钟。下一回，换去粮船透透气好吗？","I was so tired after the clinic roster I mistook the bell. Should I get some air on the grain boat?"],
+  ["磨秃的粉笔","Chalk to the nub","带徒这件事耗光了力气。我是不是该给自己的心愿留些时间？","Trying to teach has worn me out. Should I save a little time for my own ambitions?"],
+  ["沙哑的和事佬","A hoarse peacemaker","邻里纠纷让我精疲力竭。我倒愿意和学徒安静地做点东西。","This dispute has worn me out. I’d gladly spend a quiet hour making things with an apprentice."],
+  ["粮船捎来的话","Word from the grain boat","听说邻居送成了一趟粮。码头在争谁该先上船，我能学着帮哪头？","A neighbor got grain through. People on the quay argue over who boards first. Which job should I try?"],
+  ["邻居的药篮","A neighbor’s basket","邻居跟我讲了出诊的事。要我也去，还是教人把篮子编得结实些？","A neighbor told me about a clinic shift. Should I go too, or teach people to weave stronger baskets?"],
+  ["学徒的回声","Lessons travel","我听邻居说起带徒的乐趣。诊所的队伍也在变长，该先帮谁？","A neighbor spoke fondly of teaching. The clinic line is growing too. Where should I help first?"],
+  ["握手之后","After the handshake","邻居劝和成功了。一起吃顿饭或许能让大家记得今天的约定。","A neighbor settled a feud. A shared meal might help everyone remember their promise."],
+  ["同一段坡道","The same hill","这几天我一再报名送粮。是时候听听自己的心愿，还是少往码头跑？","I keep putting my name down for grain runs. Follow my own goal, or stay away from the quay awhile?"],
+  ["值班表上的名字","A name on the rota","这张诊疗轮值表上，我的名字出现了好几次。是不是该退一步？","My name keeps appearing on the clinic rota. Should I step back?"],
+  ["反复画的圆","Circles in chalk","我这几天常去带徒，自己的计划却还夹在书页里。该翻开它吗？","I keep signing up to teach. My own plan is still folded in a book. Should I open it?"],
+  ["坐在中间的人","The middle chair","大家拉我劝和好几回了。我也想换个位置，哪怕只坐几天。","I keep being asked to mediate. I’d like to try another seat, even for a few days."],
+  ["我的第一条航线","A route of my own","我想靠送粮走遍五港，也已经报过班了。该趁热打铁吗？","I want to see all five ports delivering grain. I’ve already signed up once. Should I keep at it?"],
+  ["药房门前的愿望","A wish at the dispensary","一直想去诊所帮忙，也去排过班。排队的人吵起来时，谁来劝劝？","I’ve wanted to help at the clinic and tried for a shift. Who steps in when the queue starts arguing?"],
+  ["想做师傅的人","Hoping to teach","报名带徒让我离心愿近了一点。我还需要留出一个清晨备课吗？","Signing up to teach brought me closer to my goal. Should I keep a morning free to prepare?"],
+  ["握手的练习","Practicing peace","我想让两家人坐到一起，试过才知道不容易。明早再去，还是缓一缓？","I want the two families to sit together. I’ve tried it and it’s hard. Try again or take a breath?"]
+];
+function neighborhoodQuestion(n,q=null){
+  const [z,e,zh,english]=questionBook[n];
+  const [cause,job,a,b]=game.villageInfo.questions[n];
+  const duty=[L("送粮","food deliveries"),L("诊疗","clinic work"),L("带徒","teaching"),L("和解","mediation")];
+  const why=[L("完成过","Completed"),L("未能上岗","Missed a shift"),L("报名后耗尽体力","Out of energy after signing up"),L("听说邻居完成了","Heard a neighbor completed"),L("至少报过两次","Signed up at least twice"),L("尝试过自己的心愿","Tried a duty matching a goal")][cause];
+  const advice=r=>r<4?L("多试试","Prioritize ")+duty[r]+L(" · 三天 +8"," · +8 for 3 days"):
+    r<8?L("少接","Ease off ")+duty[r-4]+L(" · 三天 −12"," · −12 for 3 days"):
+    r===8?(cause===2?L("休息两个清晨","Take two mornings off"):L("明早歇一班","Take tomorrow morning off")):
+    L("优先当时的心愿","Favor the goal at the time")+(q?" · "+duty[q.aim]:"")+L(" · 三天 +8"," · +8 for 3 days");
+  return {title:L(z,e),body:L(zh,english),why:why+" · "+duty[job],choices:[advice(a),advice(b)]};
+}
+function neighborhoodPage(s,box,action,view,duties,reasons,line){
+  const book=s.questions,current=book?.open;
+  box.append(node("h3",L("邻里来问","Neighbors ask")),line(L("居民从近六天的互助日记中选一件事来问。建议改变工作评分，不消耗公款，也不保证能上岗。第三个清晨前答复，逾期照常自主决定。","A volunteer asks about the past six days. Advice affects priorities without spending gold or reserving a shift. Reply before the third dawn or leave it to them.")));
+  const card=(q,live)=>{
+    const info=neighborhoodQuestion(q.topic,q),name=registryName(q.person);
+    const row=div("socPanel questionCard",line("D"+q.day,harborName(q.home),name),node("strong",info.title),
+      line("D"+q.source,info.why,...(q.peer==null?[]:[registryName(q.peer)])));
+    if(live)row.append(node("p",info.body));
+    if(!q.answer&&live){
+      row.append(line(L("截止于清晨 D","Due at dawn D")+(q.day+3)));
+      for(const [choice,text] of info.choices.entries()){
+        row.append(action(text,"giveCounsel",{kind:"counsel",serial:q.serial,choice},
+          name+" · "+info.title+"\n"+text+L("，确认答复？"," · Send this reply?")));
+      }
+    }else if(q.answer){
+      row.append(line("D"+q.answer[1],info.choices[q.answer[0]]));
+      if(live)row.append(line(L("跟进到 D","Following through D")+(q.answer[1]+3)));
+      q.follow.forEach(([duty,done,why],i)=>row.append(line("D"+(q.answer[1]+i+1),duties[duty],reasons[why],
+        ...(duty===4?[]:[done?L("完成","Done"):L("名额或物资已用完","Shift filled or supplies gone")]))));
+    }else if(!q.left)row.append(line(L("未答复 · 自主决定","No reply · left to the resident")));
+    if(q.left)row.append(line(L("已离开互助圈，停止跟进","Left the volunteer circle. Follow-up ended.")));
+    if(live){
+      const i=s.memorial?s.memorial.ids.indexOf(q.person):q.person;
+      if(i>=0)row.append(btn(name+" · "+L("查看日记","Read diary")+" ↗",()=>view(2,i),"readVolunteer"));
+    }
+    return row;
+  };
+  if(current)box.append(card(current,true));
+  else box.append(line(L("暂无新问题。第六个清晨起，至少间隔四天。","No open question. Starts on day 6, at least four days apart.")));
+  box.append(btn(L("返回邻里互助","Back to neighbors"),()=>view(10,current?.home??0),"backNeighbors"));
+  if(book?.log.length){
+    box.append(node("h3",L("最近的问答","Recent exchanges")));
+    for(const q of [...book.log].reverse())box.append(card(q,false));
+  }
+}
+
 function islandCouncil(v){
   const c=v.living.villages,s=c.society;
-  if(islandView.id!==v.id||!s||!(islandView.section===2&&islandView.number!=null)&&islandView.index>=(s?[5,s.heroes.length,c.residents.length,5,1,1,s.heroes.length,1,1,s.memorial?1:0,5,5,1,s.heroes.length,5,1,1,5,5][islandView.section]:1))islandView={id:v.id,section:0,index:0};
+  if(islandView.id!==v.id||!s||!(islandView.section===2&&islandView.number!=null)&&islandView.index>=(s?[5,s.heroes.length,c.residents.length,5,1,1,s.heroes.length,1,1,s.memorial?1:0,5,5,1,s.heroes.length,5,1,1,5,5,1][islandView.section]:1))islandView={id:v.id,section:0,index:0};
   if(islandView.section===2&&islandView.number!=null){
     const number=islandView.number;
     const next=s.memorial?s.memorial.ids.indexOf(number):number;
@@ -7833,7 +7907,7 @@ function islandCouncil(v){
       if(!await command({action:"Enterprise",instance:v.id,generation,order:{...data,tick}}))await poll();
       if(game.voyage?.id===v.id)draw();
     },cls);
-    const guidance=["suggest","protect","invite","school","mediate","wish","raid_plan","strategy","aid_team","back","summit"];
+    const guidance=["counsel","suggest","protect","invite","school","mediate","wish","raid_plan","strategy","aid_team","back","summit"];
     const denied=data.kind!=="govern"&&(c.mode===0||c.mode===1&&!guidance.includes(data.kind));
     b.disabled=locked||disabled||denied;
     if(denied)b.title=L("请在世界管理切换权限","Switch permissions under World");
@@ -7864,7 +7938,8 @@ function islandCouncil(v){
   const ports=s.offices.map((o,k)=>harborName(k)+(o.town?" ✦":""));
   const member=i=>btn(villagerName(i)+" ↗",()=>view(2,i),"socRelative");
   const circle=s.circle||[],duties=[L("送粮","Food run"),L("诊疗","Clinic"),L("带徒","Mentor"),L("和解","Reconcile"),L("休整","Rest")];
-  const reasons=[L("港口需要","Local demand"),L("个人心愿","Ambition"),L("过往成效","Experience"),L("邻里经验","Peer advice"),L("你的建议","Your advice"),L("专长与家庭","Trade or family"),L("体力不支","Exhaustion"),L("暂无合适工作","No suitable work"),L("上次碰壁，先缓一缓","Reconsidering after a setback")];
+  const reasons=[L("港口需要","Local demand"),L("个人心愿","Ambition"),L("过往成效","Experience"),L("邻里经验","Peer advice"),L("你的建议","Your advice"),L("专长与家庭","Trade or family"),L("体力不支","Exhaustion"),L("暂无合适工作","No suitable work"),L("上次碰壁，先缓一缓","Reconsidering after a setback"),L("听取答复","Following your reply"),L("按约休息","Agreed to rest")];
+  const askLink=()=>btn(L("邻里来问","Neighbors ask")+(s.questions?.open?(s.questions.open.answer?" ◷":" ✉"):"")+" ↗",()=>view(19),"openQuestions");
   const circleLink=k=>btn(L("邻里互助","Neighbors")+" · "+circle.length+"/60 ↗",()=>view(10,k),"openCircle");
   if(section===0){
     const count=s.bills?.active.filter(b=>b&&b.payment==null).length||0;
@@ -7994,6 +8069,7 @@ function islandCouncil(v){
         const result=e.done?L("完成 → ","Done → ")+(e.job<2?harborName(e.target):registryName(e.target)):e.job===4?L("休息，最多恢复 2 点","Rest, regain up to 2 energy"):L("名额或物资已用完","Shift filled or supplies gone");
         const row=div("dutyEntry"+(e.done?" served":""),line("D"+e.day,duties[e.job],reasons[e.why]),line(result));
         if(e.peer)row.append(line(L("听说 ","Heard from ")+registryName(e.peer[0]),duties[e.peer[1]]));
+        if(e.counsel!=null)row.append(line(L("来问答复 ","Reply ")+(e.counsel===8?duties[4]:duties[e.counsel%4]+(e.counsel<4?" +8":" −12"))));
         if(e.suggested!=null)row.append(line(L("当日建议 ","Advice ")+duties[e.suggested]));
         detail.append(row);
       }
@@ -8161,7 +8237,7 @@ function islandCouncil(v){
       line(L("满 3 住宅、有农田、通航、繁荣至少 60 且余床不超过 5 时，按库存逐日施工。停止后保留街区和普通移民。","Construction requires three houses, a field, an open route, 60 prosperity, at most five free beds and enough stock. Stopping retains wards and ordinary migration.")),
       line(L("四个街区以上的渔港在晨间存粮不足 24 时增加一班。集市为居民留出两天口粮。","Ports with at least four wards add a fishing shift below 24 food at dawn. Fairs set aside two days of meals.")),
       action(change,"worldExpand",{kind:"expand",active:!c.expansion},change+"? "+L("自动使用本港库存，建好的街区长期保留。","Uses port supplies automatically. Built wards persist.")));
-    box.append(circleLink(0));
+    box.append(circleLink(0),askLink());
     c.districts.forEach((d,k)=>{
       const p=v.ports[k],t=v.living.towns[k],free=beds[k]-t.residents;
       const status=!p.route?L("封航","Closed"):t.health<60?L("繁荣不足","Low prosperity"):d.built[0]<3||!d.built[1]?L("需住宅与农田","Need homes and field"):p.stock[0]<16?L("粮食储备不足","Need 16 food"):d.wards===8?L("全部建成","Complete"):d.site?L("工地占用","Crew busy"):free>5?L("等待入住","Vacancies"):p.stock[1]<7||p.stock[3]<4?L("需至少 7 木 4 铜","Need 7 wood and 4 ore"):L("满足施工条件","Ready to build");
@@ -8301,7 +8377,10 @@ function islandCouncil(v){
     const choices=plans.map((_,n)=>n).filter(n=>Math.floor(n/6)===group&&!local.some(b=>b.craft===n));
     box.append(div("craftGrid shopPlans",...choices.map(card)));
     box.append(btn(L("返回商会与产业","Back to trade"),()=>view(0,k),"backTrade"));
+  }else if(section===19){
+    neighborhoodPage(s,box,action,view,duties,reasons,line);
   }else if(section===10){
+    box.append(askLink());
     box.append(node("h3",L("邻里互助","Neighbors")+" · "+circle.length+"/60"),selector(ports,index,10),
       line(L("全岛共 60 个名额，每港招至 12 人，迁居保留席位。每日轮流优先，点姓名可提建议。","60 seats across the islands. Ports recruit up to 12. Members keep their seats when moving. Priority rotates daily. Select a name to give advice.")),
       line(L("每港每天各一次。送粮调拨 2 粮，诊疗用 1 药救 1 人，带徒给同行 1 经验，和解使双方信任各增 4 并休争两天。","One shift per duty per port daily. Ship 2 food, spend 1 herb to treat a patient, teach a colleague for 1 XP, or add 4 trust each and call a two-day truce.")));
@@ -8564,6 +8643,7 @@ function islandCouncil(v){
       box.append(row);
     }
   }else if(section===8){
+    box.append(askLink());
     const motion=s.forum?.open;
     const lane=s.bills?.active.findIndex(b=>b&&b.payment==null)??-1;
     box.append(btn(L("商船货单","Freight orders")+(lane>=0?" ◆":"")+" ↗",()=>view(18,Math.max(0,lane)),"openBills"));
@@ -9895,7 +9975,7 @@ const eventHints=[
     ["已装过箱且仍有存货","At least one crate packed and still holding cargo"]
   ]
 ];
-const eventGroups=()=>[L("全部","All"),L("委托","Requests"),L("港口来信","Letters"),L("公议","Assembly"),L("商站","Posts"),L("灾情","Hazards"),L("回访","Finds"),L("货单","Freight")];
+const eventGroups=()=>[L("全部","All"),L("委托","Requests"),L("港口来信","Letters"),L("公议","Assembly"),L("商站","Posts"),L("灾情","Hazards"),L("回访","Finds"),L("货单","Freight"),L("邻里","Neighbors")];
 function eventRows(v){
   const s=v.living?.villages?.society;
   if(!s)return [];
@@ -9948,6 +10028,11 @@ function eventRows(v){
   billBook.forEach((_,i)=>{
     const d=billInfo(v,i);
     add(7,i,d.title,d.route+" · "+d.reason,d.body+" · "+d.input+" / "+d.charge+" → "+d.benefit+" · "+d.bonus,d.when,d.open);
+  });
+  if(game.villageInfo.questions)questionBook.forEach((_,i)=>{
+    const q=s.questions?.open,d=neighborhoodQuestion(i);
+    const when=q?.topic!==i?"":q.answer?wait(q.home,q.answer[1]+3):deadline(q.home,q.day+3);
+    add(8,i,d.title,L("六日互助日记 · ","Six-day journal · ")+d.why,d.body+" · "+d.choices.join(" / ")+L(" · 提问 "," · Asked ")+(s.questions?.offered[i]||0),when,section(19));
   });
   return rows;
 }

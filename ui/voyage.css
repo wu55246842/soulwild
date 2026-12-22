@@ -1323,3 +1323,11 @@ body[data-font="1"] #almanac,body[data-font="2"] #almanac { font-size:var(--read
 .endingProgress b{color:#ffbf90}
 .endingProgress[data-available="true"] b{color:#95e5be}
 @media(max-width:720px){.endingProgress{grid-template-columns:1fr auto}.endingProgress span{grid-row:2;grid-column:1/-1}}
+
+.questionCard{margin:.7em 0;overflow-wrap:anywhere;scroll-margin-top:106px}
+.questionCard strong{font-size:1.16em;color:#ffdc93}
+#paper .questionCard p{margin:.6em 0;line-height:1.65}
+#paper .questionCard button{display:block;width:100%;min-height:42px;text-align:left;margin-top:.45em;white-space:normal}
+#paper .questionCard .giveCounsel{background:#1f504c;color:#fff5dc;border:1px solid #639c8b}
+#paper .questionCard .giveCounsel:is(:hover,:focus-visible):enabled{background:#ffdd98;color:#0c302d}
+#paper .questionCard .giveCounsel:disabled{opacity:.64}

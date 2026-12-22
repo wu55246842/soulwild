@@ -9,7 +9,7 @@ impl Villages {
             || (self.mode == 1
                 && matches!(
                     order,
-                    Order::Suggest { .. } | Order::Protect { .. }
+                    Order::Counsel { .. } | Order::Suggest { .. } | Order::Protect { .. }
                         | Order::Invite { .. }
                         | Order::School { .. }
                         | Order::Mediate { .. }
