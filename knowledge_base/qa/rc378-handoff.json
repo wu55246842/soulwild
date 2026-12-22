@@ -1,0 +1,191 @@
+{
+  "version": "0.37.8",
+  "engine": "7f6e2417da84e98f3027263d1e8ad23c561a80c90449063f1bd284831fbb5f8f",
+  "archive": "90fa68d8a3d1dcb8f055eeee6063b44546cab0c5485bb83c99f6c82f122ac0c2",
+  "saveFormat": 50,
+  "steps": [
+    {
+      "name": "rc12-release",
+      "seconds": 481.45,
+      "exit": 0
+    },
+    {
+      "name": "engine",
+      "seconds": 205.86,
+      "exit": 0
+    },
+    {
+      "name": "endure12",
+      "seconds": 5.31,
+      "exit": 0
+    },
+    {
+      "name": "era1800",
+      "seconds": 17.05,
+      "exit": 0
+    },
+    {
+      "name": "distance12",
+      "seconds": 269.11,
+      "exit": 0
+    },
+    {
+      "name": "restore",
+      "seconds": 1.34,
+      "exit": 0
+    },
+    {
+      "name": "launcher",
+      "seconds": 21.38,
+      "exit": 0
+    },
+    {
+      "name": "bundle",
+      "seconds": 13.53,
+      "exit": 0
+    },
+    {
+      "name": "ui",
+      "seconds": 0.94,
+      "exit": 0
+    },
+    {
+      "name": "brief",
+      "seconds": 10.83,
+      "exit": 0
+    },
+    {
+      "name": "controls",
+      "seconds": 8.77,
+      "exit": 0
+    },
+    {
+      "name": "study",
+      "seconds": 10.62,
+      "exit": 0
+    },
+    {
+      "name": "refresh",
+      "seconds": 2.39,
+      "exit": 0
+    },
+    {
+      "name": "mixer",
+      "seconds": 6.27,
+      "exit": 0
+    },
+    {
+      "name": "catalog",
+      "seconds": 17.94,
+      "exit": 0
+    },
+    {
+      "name": "reflection",
+      "seconds": 16.3,
+      "exit": 0
+    },
+    {
+      "name": "performance",
+      "seconds": 78.97,
+      "exit": 0
+    },
+    {
+      "name": "matrix_report",
+      "seconds": 0.2,
+      "exit": 0
+    },
+    {
+      "name": "event_inventory",
+      "seconds": 0.25,
+      "exit": 0
+    },
+    {
+      "name": "package_audit",
+      "seconds": 2.23,
+      "exit": 0
+    },
+    {
+      "name": "rc_windows",
+      "seconds": 143.33,
+      "exit": 0
+    },
+    {
+      "name": "rc_story",
+      "seconds": 114.16,
+      "exit": 0
+    },
+    {
+      "name": "rc_return",
+      "seconds": 105.36,
+      "exit": 0
+    },
+    {
+      "name": "buildings_live",
+      "seconds": 30.84,
+      "exit": 0
+    },
+    {
+      "name": "rc_paired",
+      "seconds": 26.53,
+      "exit": 0
+    },
+    {
+      "name": "rc_offline",
+      "seconds": 23.41,
+      "exit": 0
+    },
+    {
+      "name": "rc_budget",
+      "seconds": 11.41,
+      "exit": 0
+    },
+    {
+      "name": "rc_field",
+      "seconds": 29.58,
+      "exit": 0
+    },
+    {
+      "name": "rc_assets",
+      "seconds": 8.44,
+      "exit": 0
+    },
+    {
+      "name": "rc_screen",
+      "seconds": 396.86,
+      "exit": 0
+    },
+    {
+      "name": "rc_readiness",
+      "seconds": 30.36,
+      "exit": 0
+    },
+    {
+      "name": "recheck",
+      "seconds": 0.19,
+      "exit": 0
+    },
+    {
+      "name": "viewer",
+      "seconds": 5.69,
+      "exit": 0
+    }
+  ],
+  "releaseApproved": false,
+  "buildLabInputs": 122,
+  "humanTrials": 0,
+  "independentBuild": false,
+  "files": {
+    "player/Soulwild-0.37.8-playtest.zip": "90fa68d8a3d1dcb8f055eeee6063b44546cab0c5485bb83c99f6c82f122ac0c2",
+    "moderator/Soulwild-0.37.8-playtest-field-kit.zip": "23a32a85a59eb50eeef7b3a142dade8d40d425b4c94672624cf068fe5075679b",
+    "lab/engine-source.zip": "94bbd3e02b042f38c50c49e03d65c54e678e9bed4481eb3777c9fb7a864f7b81",
+    "START.txt": "37f8b8b58bcceb45a3864ecbe6f34934dc57bcab47e8d7d73ea66037f64b777d",
+    "SHA256SUMS.txt": "e335f88c82312d4006567930350bb3943b6bffd645594a51db20ea14492b80da"
+  },
+  "driver": {
+    "rc_handoff.py": "0df08537a3f69fdac5ced06f6c8ab1af2a3fa81b7e04b6e45e35dcb60d05d41c",
+    "rc_pipeline.py": "01b78a85038c86316d8bc261043eb1bc992988991fd65d85a29b0de685ae0781",
+    "rc_viewer.py": "bccd6c79a9c71916efa19a30292dff9e0bbae8438cf85e60d3b3309784217205",
+    "review_viewer.cjs": "731dd5202914bd0f0d2e4e9530fbd938879a5c42d399c0a6b0359d22d3c53272",
+    "review_viewer.html": "45b3af68fca3b48538b73f40970265251fd1cc489680cd82664ab6f65be88666"
+  }
+}

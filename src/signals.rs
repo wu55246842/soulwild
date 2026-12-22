@@ -69,6 +69,12 @@ impl Signals {
     pub(super) fn empty(&self) -> bool {
         self.policy == 0 && self.serial == 0
     }
+    pub(super) fn ready_on(&self, day: u32) -> bool {
+        self.recent.last().map_or(true, |o| day >= o.day + 2)
+    }
+    pub(super) fn pending_too_soon(&self, day: u32) -> bool {
+        self.active.is_some() && !self.ready_on(day)
+    }
     pub(super) fn clear(&mut self) {
         self.active = None;
     }
@@ -223,7 +229,12 @@ impl Signals {
     }
 }
 impl Quest {
-    pub(in crate::living::village::society) fn reset_signal(&mut self) {
+    // Returning a team at the map change uses the same rest period as a
+    // recall. Keep past outcomes, supplies spent and any longer cooldown.
+    pub(in crate::living::village::society) fn end_season(&mut self, day: u32) {
+        if self.party.take().is_some() {
+            self.ready = self.ready.max(day + 2);
+        }
         self.signals.clear()
     }
     pub(in crate::living::village::society) fn counter(

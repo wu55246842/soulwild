@@ -108,6 +108,11 @@ impl Society {
             return;
         }
         if q.party.is_none() && day >= 4 && day >= q.ready && t % 60 == 0 && !storm {
+            // Old inherited games may have no rest timer after a boss tell.
+            // Retain its receipt and respect the existing two-day interval.
+            if !q.signals.ready_on(day) {
+                return;
+            }
             let wins = q.cleared.iter().sum::<u32>();
             let giants = q.bosses.iter().sum::<u32>();
             let boss = wins >= 2 * (giants + 1);
@@ -213,7 +218,11 @@ impl Society {
                 }
             }
         }
-        if t - team.started < 3 * DAY && (moving || team.next > t) {
+        // An old save can also be mid-approach to the second boss. Let the
+        // existing team reach the site, then wait before consuming the tell.
+        if t - team.started < 3 * DAY
+            && (moving || team.next > t || q.signals.pending_too_soon(day))
+        {
             q.party = Some(team);
             return;
         }

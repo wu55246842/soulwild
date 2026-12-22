@@ -201,6 +201,27 @@ def travel(blob,path,old_only=False):
                 staleOrdersRejected=True,heldAfter=dock["held"],dockPassed=dock["passed"],endings=[v["ending"],end],
                 port=h,kind=old["kind"],usesBefore=old["uses"],inherited=1)
 
+def validate(data,engine,archive):
+    assert data["version"]==version and data["saveFormat"]==save_format
+    assert data["engine"]==engine and data["archive"]==archive
+    assert data["scripts"]=={n:sha((root/"tests"/n).read_bytes()) for n in ("isolated_port.py","rc_return.py")}
+    assert data["previousEngine"]==known and data["previousBuild"]==previous and engine!=known
+    assert data["archivePreserved"] and data["reproducedRejection"] and data["staleOrdersRejected"]
+    assert data["modelCalls"]==0 and data["seed"]==741 and data["comparisons"]==7
+    steps=data["stages"]
+    assert [s["stage"] for s in steps]==["mid-rescue","both-earned","dock-inspection","successor-selected",
+        "prior-rejected","inherited","second-ending","final-reload"]
+    assert steps[0]["tick"]==steps[1]["tick"]>0 and steps[2]["day"]==32
+    assert steps[4]["tick"]==steps[3]["tick"]>steps[2]["tick"] and steps[3]["day"]>=54
+    assert [s["event"] for s in steps[2:]]==[25,25,25,1,25,25]
+    assert steps[-1]["tick"]==steps[-2]["tick"]>steps[5]["tick"]
+    assert data["inherited"]==1 and data["usesBefore"]>0 and data["port"] in range(5) and data["kind"] in range(3)
+    assert data["foodAward"]==data["trustAward"]==3 and data["heldAfter"]==[0,0,0]
+    assert len(data["endings"])==2 and all(e in range(3) for e in data["endings"])
+    m=data["midSurvey"]
+    assert m["reload"] and m["held"][0]>0 and m["held"][1:]==[0,0]
+    assert len(m["before"])==3 and m["after"]==[x+y for x,y in zip(m["before"],m["held"])]
+
 def test(old_only=False):
     base=root/"dist"/f"Soulwild-{version}-playtest.zip"
     blob=(root/"target/release/soulwild.exe").read_bytes()
@@ -220,6 +241,8 @@ if __name__=="__main__":
     args=parser.parse_args()
     data=test(args.reproduce)
     if args.record:
+        validate(data,sha((root/"target/release/soulwild.exe").read_bytes()),
+                 sha((root/"dist"/f"Soulwild-{version}-playtest.zip").read_bytes()))
         with (root/"knowledge_base/qa"/("rc"+version.replace(".","").lstrip("0")+"-return.json")).open("xb") as out:
             out.write((json.dumps(data,indent=2)+"\n").encode())
     print("Reproduced SW-0007 on previous build" if args.reproduce else "PASS cross-season expedition, shipyards, legacy and final reload")

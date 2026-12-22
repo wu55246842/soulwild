@@ -512,6 +512,19 @@ const context = vm.createContext({
     assert.deepEqual(posted[before],{action:"ResumePending",generation:44,slot:1,token:"t1"});
   }
   console.log("PASS recovery offer, cancel and accept in both languages");
+  for (const english of [false,true]) {
+    evaluate(`en=${english}`);
+    const notice=(dock,party)=>evaluate(`seasonNotice({living:{villages:{society:{mutual:{dock:${JSON.stringify(dock)}},era:{quest:{party:${party}}}}}}})`);
+    const paid={held:[0,37,0],surveyed:[true,false,false]};
+    assert.equal(evaluate("seasonNotice({})"),"");
+    assert.equal(notice(null,false),"");
+    assert.equal(notice({...paid,surveyed:[true,true,true]},false),"");
+    assert.match(notice(paid,false),english?/37 gold/:/37 金/);
+    assert.doesNotMatch(notice(paid,false),/two days|两天/);
+    assert.match(notice(paid,true),english?/two days/:/两天/);
+    assert.match(notice(null,true),english?/Used supplies/:/已用补给/);
+  }
+  console.log("PASS bilingual season handover, escrow and expedition warning");
   await vm.runInContext('command({action:"Quit"})', context);
   assert.equal(els.bye.open, true);
   console.log(

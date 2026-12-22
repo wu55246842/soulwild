@@ -3456,6 +3456,20 @@ function endingProgress(v,c) {
   });
   page.append(list);
 }
+function seasonNotice(v){
+  const s=v.living?.villages?.society;
+  if(!s)return "";
+  const messages=[];
+  const dock=s.mutual?.dock;
+  if(dock&&!dock.surveyed.every(Boolean)){
+    const n=dock.held.reduce((a,b)=>a+b,0);
+    messages.push(L("本轮检修结束，退还各商会押金共 "+n+" 金。已付备料和外聘费用不退，未验收的船队不获奖励。",
+      "This survey ends. Carriers recover "+n+" gold in deposits. Materials and hiring costs stay spent. Uninspected fleets earn no reward."));
+  }
+  if(s.era?.quest?.party)messages.push(L("在外的冒险队会撤回，休整两天。已用补给不退。",
+    "The expedition returns and rests for two days. Used supplies stay spent."));
+  return messages.length?"\n"+messages.join("\n"):"";
+}
 function scene(v) {
   if(game.post?.active)return postPanel(v,game.post);
   if (game.watch) return watchCard(v, game.watch);
@@ -3486,7 +3500,7 @@ function scene(v) {
             L(
               "将本季归档，在当前槽位开启新一季？",
               "Archive this season and start the next in this slot?",
-            )+(legacyPanel?"\n"+(v.living.network?.heir!=null?stationGoal(v):L("未选择设施，下一季将不继承五港接力设施。","No port legacy site selected. None will carry over."))+L(" 本季未完成的邀约和在建工程将结束。"," Open letters and construction end here."):""),
+            )+(legacyPanel?"\n"+(v.living.network?.heir!=null?stationGoal(v):L("未选择设施，下一季将不继承五港接力设施。","No port legacy site selected. None will carry over."))+L(" 本季未完成的邀约和在建工程将结束。"," Open letters and construction end here."):"")+seasonNotice(v),
           )
         )
           return;

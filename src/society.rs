@@ -314,11 +314,18 @@ impl Society {
         });
     }
     pub(super) fn inherit(&mut self, g: &Game) {
+        // The survey belongs to the archived season. Escrow is still company
+        // money. Return it once on the new copy, without completing the survey.
+        if let Some(dock) = self.mutual.dock.take() {
+            for (i, held) in dock.held.into_iter().enumerate() {
+                self.companies[i].funds += held;
+                self.mutual.accounts[i].last_fee = 0;
+            }
+        }
         self.born = 0;
         self.memorial.moves=0;
         self.history.clear();
-        self.era.quest.party = None;
-        self.era.quest.reset_signal();
+        self.era.quest.end_season(self.era.day);
         self.incidents.clear_routes();
         self.rangers.end_season();
         self.era.market = Default::default();

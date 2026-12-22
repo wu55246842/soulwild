@@ -1,4 +1,4 @@
-"""Reconcile the twelve local evidence files against the exact engine, QA drivers and source tree.
+"""Reconcile the thirteen local evidence files against the exact engine, QA drivers and source tree.
 Does not sign, authorize release, launch a game, access user profiles or use online services.
 """
 import hashlib,json,subprocess,sys
@@ -16,6 +16,8 @@ def verify():
     package=audit(root/f"dist/Soulwild-{version}-playtest")
     assert package==read("package")
     h=package["files"]["Engine.exe"]
+    from rc_return import validate
+    validate(read("return"),h,package["zipSha256"])
     windows,story,offline,buildings=[read(x) for x in ("windows","story","offline","buildings")]
     for doc in (windows,story,offline):
         assert doc["version"]==version and doc["saveFormat"]==save_format

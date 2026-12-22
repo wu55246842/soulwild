@@ -394,13 +394,18 @@ def report():
     for seed in (741,19,49283):
         a,b,c,d=sorted((r for r in dock if r["seed"]==seed),key=lambda r:r["plan"])
         assert d["defaults"]<min(b["defaults"],c["defaults"])<=max(b["defaults"],c["defaults"])<a["defaults"]
+    phases=re.findall(r"SEASON_MAP (\d+) active (\d+) idle (\d+)",log)
+    assert [int(k) for k,a,b in phases]==[741,19,49283]
+    assert all(int(a)+int(b)==24 and min(int(a),int(b))>0 for k,a,b in phases)
+    assert re.search(r"drydock_season_transfer_releases_only_outstanding_deposits \.\.\. ok",log)
+    transfers=dict(dockOffsets=33,daysAfter=4,bySeed={k:dict(active=int(a),idle=int(b)) for k,a,b in phases})
     h=hashlib.sha256()
     for f in sorted([*root.glob("src/*.rs"),*root.glob("ui/*"),*root.glob("tests/internal/*.rs"),
                      root/"desktop/achievements/catalog.csv",root/"tests/matrix_report.py",root/"tests/benchmark.py",root/"tests/performance_live.py",root/"tests/performance_browser.cjs",root/"Cargo.lock",root/"Cargo.toml"]):
         h.update(f.relative_to(root).as_posix().encode()+b"\0"+f.read_bytes()+b"\0")
     out={"source":h.hexdigest(),"portNetworks":networks,"echoRoutes":echoes,"echoSamples":echo_cases,"counterOutcomes":duels,"pairedPatrol":paired,"counterForks":counters,"rangerForks":patrols,"schoolForks":pupils,"envoyForks":envoys,"neighborForks":forks,"returnBranches":finds,"freightForks":freight,"freightService":service,"wallClockSoak":False,"hardwareCertification":False,
         "localNews":{"simulatedBuyers":paths[0],"realMarketsWithSurveyAndBudgetFixture":markets},
-        "crewResponse":{"seasons":crews,"hard":grid,"replay":orders},"pilotage":pilot,"drydock":dock,"fullCampaigns":long,"career":career,"earnedVia":coverage,
+        "crewResponse":{"seasons":crews,"hard":grid,"replay":orders},"pilotage":pilot,"drydock":dock,"seasonTransfers":transfers,"fullCampaigns":long,"career":career,"earnedVia":coverage,
         "outpostsWithSurveyAndBudgetFixture":posts[0],"loadouts":trial,"publicWorks":works,"shopTools":kits,"trades":trades,"capacity":samples,"networkModelCalls":0,"unit":"360 steps per simulated day","runs":matrix,"extended":endurance,"generations":generations,"client":perf}
     from package_audit import version
     dst=root/f"knowledge_base/qa/rc{version.replace('.','').lstrip('0')}-matrix.json"

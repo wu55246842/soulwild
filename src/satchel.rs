@@ -267,7 +267,9 @@ impl Satchel {
         let Some(n) = self.armed else {
             return (0, 0, None);
         };
-        if t.spent.is_some() {
+        // A legacy map change could put two teams on the same calendar day.
+        // Leave the next dose armed instead of writing a duplicate-day receipt.
+        if t.spent.is_some() || self.log.last().is_some_and(|r| r.day >= day) {
             return (0, 0, None);
         }
         let remaining = t.hp.saturating_sub(damage);
@@ -423,6 +425,8 @@ mod tests {
                     continue;
                 }
                 let b = &mut q.satchel;
+                let mut another = t.clone();
+                let mut unhurt = s.heroes.clone();
                 let (extra, guard, result) = b.resolve(
                     &mut t,
                     &mut s.heroes,
@@ -437,6 +441,19 @@ mod tests {
                 b.finish(&mut t, result, guard as u32 * 3);
                 if t.spent == Some(n) {
                     assert!(b.armed.is_none() && b.used[n] == 1);
+                    let mut queued = b.clone();
+                    queued.made[n] += 1;
+                    queued.armed = Some(n);
+                    queued.revision += 1;
+                    let before = json!(queued);
+                    let same = queued.resolve(
+                        &mut another, &mut unhurt, 1 + n as u32, stance, intel, storm, shield, damage
+                    );
+                    assert!(same.2.is_none() && same.0 == 0 && same.1 == 0);
+                    assert_eq!(before, json!(queued));
+                    assert!(queued.resolve(
+                        &mut another, &mut unhurt, 2 + n as u32, stance, intel, storm, shield, damage
+                    ).2.is_some());
                     assert!(b
                         .resolve(
                             &mut t,
