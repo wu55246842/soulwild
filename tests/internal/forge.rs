@@ -221,3 +221,33 @@ fn frame_replay_has_no_side_effects() {
     assert!(v.study(&g, request(moves.len() + 1)).is_none());
     assert_eq!(serde_json::to_value(&v).unwrap(), before);
 }
+
+#[test]
+fn practice_branches_cannot_rewrite_a_completed_run() {
+    let (g, v) = win(true);
+    let mut q = Study {
+        generation: 1,
+        instance: v.id.clone(),
+        run: 0,
+        step: 0,
+        branch: Some(vec![2]),
+        auto: false,
+    };
+    assert!(v.study(&g, q).is_none());
+    let before = serde_json::to_value(&v).unwrap();
+    q = Study {
+        generation: 1,
+        instance: v.id.clone(),
+        run: 0,
+        step: 0,
+        branch: Some(vec![0, 0, 0]),
+        auto: true,
+    };
+    let report = v.study(&g, q).unwrap();
+    assert_eq!(report["end"], "won");
+    assert_eq!(report["board"]["pearls"], 0);
+    let mut check = v.dives[0].clone();
+    check.moves = serde_json::from_value(report["branch"].clone()).unwrap();
+    assert_eq!(json!(v.replay(&g, &check).unwrap()), report["board"]);
+    assert_eq!(serde_json::to_value(&v).unwrap(), before);
+}

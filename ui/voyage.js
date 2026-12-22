@@ -5295,29 +5295,52 @@ function caveReplay(d,index){
     revision++;
     panel.replaceChildren(btn(L("逐回合回放","Replay turns"),()=>frame(0),"openReplay"));
   }
-  async function frame(step){
+  async function frame(step,branch=null,auto=false){
     const id=++revision;
     try{
       const response=await fetch("/cave-study",{method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({...key,step})});
+        body:JSON.stringify({...key,step,branch,auto})});
       if(!response.ok)throw Error();
       const data=await response.json();
       if(id!==revision)return;
       const b=data.board;
       const nav=div("studyNav");
+      if(branch){
+        const moves=data.branch;
+        if(moves.length)nav.append(btn(L("撤销试招","Undo practice move"),()=>frame(step,moves.slice(0,-1)),"undoPractice"));
+        nav.append(btn(L("返回原记录","Original timeline"),()=>frame(step),"exitPractice"));
+        if(!data.end && b.depth===3)nav.append(btn(L("自动试打至结束","Simulate battle"),()=>frame(step,moves,true),"autoPractice"));
+      }else{
+      if(!data.end)nav.append(btn(L("从这里试演","Try another move"),()=>frame(step,[]),"enterPractice"));
       if(step)nav.append(btn(L("上一步","Back"),()=>frame(step-1),"prevReplay"));
       if(data.next!=null)nav.append(btn(moveName(b,d.team,data.next)+" →",()=>frame(step+1),"nextReplay"));
       if(step<d.moves.length)nav.append(btn(L("看结局","Jump to end"),()=>frame(d.moves.length),"lastReplay"));
+      }
       nav.append(btn(L("收起","Close"),close,"closeReplay"));
-      const title=node("b",L("回放 · ","Replay · ")+step+" / "+d.moves.length);
+      const title=node("b",branch?L("试演 · 不存档、不发奖","Practice · no saves or rewards"):L("回放 · ","Replay · ")+step+" / "+d.moves.length);
       const status=node("small",L("耐力 ","Stamina ")+b.life+L(" · 潮珠 "," · Pearls ")+b.pearls+
         (b.depth<3?L(" · 潮力 "," · Surge ")+b.tide:L(" · 守卫 "," · Guardian ")+b.foe+
           L(" · 蓄力 "," · Charge ")+b.charge+L(" · 余下回合 "," · Turns left ")+b.turns_left));
       panel.replaceChildren(title,caveArt(b,d.team),status,nav);
       if(data.end==="lost")panel.append(node("b",b.life===0?L("耐力耗尽","Out of stamina"):L("涨潮淹没了战场","The arena flooded")));
       else if(data.end==="won")panel.append(node("b",L("守卫已压制","Guardian subdued")));
-      else if(data.next==null)panel.append(node("b",L("撤回营地","Withdrew")));
+      else if(!branch&&data.next==null)panel.append(node("b",L("撤回营地","Withdrew")));
       else if(b.depth===3)panel.append(node("small",L("本轮冲击 ","Incoming impact ")+b.threat+(b.hazard?" · "+eliteRule(b.site):"")));
+      if(branch){
+        const transcript=data.branch.map((m,i)=>moveName({...b,exposed:false},d.team,m)).join(" → ");
+        panel.append(node("small",L("从第 ","From turn ")+(step+1)+" · "+(transcript||L("请选择试招","Pick a move"))));
+        if(!data.end){
+          const options=div("caveActions");
+          for(const m of data.options){
+            const choice=btn(moveName(b,d.team,m.id)+L(" · 耐力 "," · Stamina ")+m.life+
+              (b.depth===3?L(" · 守卫 "," · Guardian ")+m.foe:L(" · 潮珠 "," · Pearls ")+m.pearls),
+              ()=>frame(step,[...data.branch,m.id]),"practiceMove");
+            choice.dataset.move=String(m.id);
+            options.append(choice);
+          }
+          panel.append(options);
+        }
+      }
     }catch{
       if(id===revision)panel.replaceChildren(node("small",L("回放中断，请重新打开年表。","Replay interrupted. Reopen History.")),btn(L("收起","Close"),close));
     }

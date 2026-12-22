@@ -109,6 +109,10 @@ pub struct Study {
     pub instance: String,
     pub run: usize,
     pub step: usize,
+    #[serde(default)]
+    pub branch: Option<Vec<u8>>,
+    #[serde(default)]
+    pub auto: bool,
 }
 impl Voyage {
     pub fn study(&self, g: &Game, q: Study) -> Option<Value> {
@@ -121,8 +125,34 @@ impl Voyage {
         }
         let next = d.moves.get(q.step).copied();
         d.moves.truncate(q.step);
-        let b = self.replay(g, &d)?;
-        Some(json!({"board":b,"next":next,"end":b.end()}))
+        let practice = q.branch.is_some();
+        if q.auto && !practice {
+            return None;
+        }
+        let mut branch = q.branch.unwrap_or_default();
+        if branch.len() > 15 {
+            return None;
+        }
+        let mut b = self.replay(g, &d)?;
+        for &m in &branch {
+            if !b.advance(m) {
+                return None;
+            }
+        }
+        if q.auto {
+            if b.depth < 3 || b.end().is_some() {
+                return None;
+            }
+            while b.end().is_none() {
+                let m = b.advice()?;
+                if !b.advance(m) {
+                    return None;
+                }
+                branch.push(m);
+            }
+        }
+        let options = if practice { b.options() } else { vec![] };
+        Some(json!({"board":b,"next":next,"end":b.end(),"branch":branch,"options":options}))
     }
     fn replay(&self, g: &Game, d: &Dive) -> Option<Board> {
         if d.moves.len() > 32 {
