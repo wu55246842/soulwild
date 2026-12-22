@@ -46,7 +46,7 @@ with tempfile.TemporaryDirectory(prefix="sw-trophy-") as tmp:
             for hero,item,rev,craft in [(1,0,3,True),(0,0,3,False),(1,0,2,False),(9,1,3,True),(1,25,3,True)]:
                 reject(call,"Enterprise",**key(now),order=dict(kind="equip",tick=now["tick"],hero=hero,item=item,revision=rev,craft=craft))
             assert call()["voyage"]==now["voyage"]
-        assert json.loads(save.read_bytes())["schema"]==36
+        assert json.loads(save.read_bytes())["schema"]==37
         with engine(exe,tmp,env) as call:
             call("Load",slot=1,backup=0)
             assert now["voyage"]==call()["voyage"] and not call()["cloud"]["stats"]["calls"]

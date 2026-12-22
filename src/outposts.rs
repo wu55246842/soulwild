@@ -3,6 +3,9 @@
 use super::*;
 use crate::voyage::Port;
 
+#[path = "petitions.rs"]
+mod petitions;
+pub(super) use petitions::details;
 const CAP: u32 = 16;
 const MAX_DAYS: u32 = 100_000_000;
 const EXPORT: [usize; COUNT] = [3, 1, 1, 0, 0, 0, 3];
@@ -14,6 +17,8 @@ const TARGET: [u32; 4] = [46, 32, 32, 24];
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub(super) struct Post {
     pub(super) island: usize,
+    #[serde(default, skip_serializing_if = "petitions::Petitions::empty")]
+    petitions: petitions::Petitions,
     mode: u8, // 0 balanced, 1 food first, 2 exports, 3 close the pier
     people: u32,
     food: u32,
@@ -37,6 +42,7 @@ impl Post {
     pub(super) fn new(island: usize) -> Self {
         Self {
             island,
+            petitions: Default::default(),
             mode: 0,
             people: 4,
             food: 4,
@@ -59,8 +65,13 @@ impl Post {
     }
     fn valid(&self) -> bool {
         let p = self;
-        p.island < COUNT
-            && p.mode < 4
+        if p.island >= COUNT || p.days > MAX_DAYS {
+            return false;
+        }
+        let Some((paid, gains)) = p.petitions.accounts(p.island, p.days) else {
+            return false;
+        };
+        p.mode < 4
             && (3..=12).contains(&p.people)
             && p.days <= MAX_DAYS
             && p.food <= 24
@@ -77,16 +88,17 @@ impl Post {
             && p.arrivals * 6 + p.stable <= p.sold.min(p.days - p.hunger)
             && p.departures <= p.hunger / 3
             && p.departures * 3 + p.lean <= p.hunger
-            && p.people + p.departures == 4 + p.arrivals
+            && p.people + p.departures == 4 + p.arrivals + gains[3]
             && p.harvest <= p.days * 6
             && p.meals <= p.days * 3
             && p.meals >= p.days - p.hunger
             && p.mined <= p.days * 5
             && p.packed <= p.days
-            && p.sold <= p.packed
-            && p.food + p.meals == 4 + p.harvest
-            && p.raw + p.packed * 3 == p.mined
-            && p.sold + p.crates == p.packed
+            && p.sold <= p.packed + gains[2]
+            && p.sold <= p.days
+            && p.food + p.meals + paid[0] == 4 + p.harvest + gains[0]
+            && p.raw + p.packed * 3 + gains[2] * 2 + paid[1] == p.mined + gains[1]
+            && p.sold + p.crates + paid[2] + gains[4] == p.packed + gains[2]
             && p.last[0] <= p.harvest
             && p.last[1] <= p.mined
             && p.last[2] <= p.packed
@@ -163,6 +175,9 @@ impl Post {
         };
         self.raw += gather;
         self.mined += gather;
+        if !hungry {
+            self.special_batch();
+        }
         let pack = u32::from(!hungry && self.raw >= 3 && self.crates < 8);
         self.raw -= pack * 3;
         self.packed += pack;
@@ -216,6 +231,7 @@ impl Chart {
             && self.posts.len() <= COUNT
             && self.posts.iter().enumerate().all(|(i, p)| {
                 p.valid()
+                    && (g.schema >= 37 || p.petitions.empty())
                     && self.known[p.island] == 7
                     && self.posts[..i].iter().all(|other| other.island != p.island)
             })
@@ -231,7 +247,16 @@ impl Voyage {
             let k = self.frontier.posts[i].island;
             let home = usize::from(HOME[k] - 1);
             let closed = !self.ports[home].route || self.advice_blocked(home, tick);
+            if self.frontier.posts[i].days == MAX_DAYS {
+                continue;
+            }
             self.frontier.posts[i].dawn(&mut self.ports[home], season == RICH[k], storm, closed);
+            self.frontier.posts[i].local_news(
+                &mut self.ports[home],
+                season == RICH[k],
+                storm,
+                closed,
+            );
         }
     }
 }
@@ -240,8 +265,8 @@ impl Voyage {
 mod tests {
     use super::*;
     use crate::{calling::Calling, storage};
-    fn start() -> Game {
-        let mut g = Game::new(741);
+    fn start(seed: u32) -> Game {
+        let mut g = Game::new(seed);
         g.schema = storage::LATEST;
         let mut v = Voyage::new("settlement".into(), true, 1);
         v.callings = Some([0, 1, 2].map(Calling::new));
@@ -255,7 +280,7 @@ mod tests {
     }
     #[test]
     fn accounts_through_suspension_hunger_and_recovery() {
-        let mut g = start();
+        let mut g = start(741);
         let v = g.voyage.as_mut().unwrap();
         for k in 0..7 {
             let mut b = Post::new(k);
@@ -309,9 +334,8 @@ mod tests {
             assert_eq!(b.lean, 0);
         }
     }
-    #[test]
-    fn seven_outposts_in_one_world() {
-        let mut g = start();
+    fn settled_world(seed: u32) -> Game {
+        let mut g = start(seed);
         let mut v = g.voyage.take().unwrap();
         // Seed the survey prerequisite and charter budget only. All exchanges
         // below use normal dawn processing, including the five other towns.
@@ -332,6 +356,11 @@ mod tests {
         }
         assert_eq!((v.ledger.food, v.ledger.wood, v.ledger.gold), (0, 0, 0));
         g.voyage = Some(v);
+        g
+    }
+    #[test]
+    fn seven_outposts_in_one_world() {
+        let mut g = settled_world(741);
         let long = std::env::var("SW_MATRIX").as_deref() == Ok("long");
         let days = if long { 180 } else { 24 };
         for d in 1..=days {
@@ -363,5 +392,89 @@ mod tests {
         next.posts[0].island = 1;
         assert!(!next.valid(&g));
         println!("OUTPOSTS {}", serde_json::json!(c.posts));
+    }
+    #[test]
+    fn responses_with_port_markets() {
+        for seed in [741, 19, 49283] {
+            exercise_market(seed)
+        }
+    }
+    fn exercise_market(seed: u32) {
+        let mut g = settled_world(seed);
+        let long = std::env::var("SW_MATRIX").as_deref() == Ok("long");
+        let days = if long { 180 } else { 18 };
+        let mut offered = [0u32; 28];
+        let mut paid = [[0u32; 2]; 28];
+        let mut success = [[0u32; 2]; 28];
+        for day in 1..=days {
+            for _ in 0..crate::climate::DAY {
+                g.step()
+            }
+            g.speed = 0;
+            let mut v = g.voyage.take().unwrap();
+            for k in 0..COUNT {
+                let b = &v.frontier.posts[k];
+                let book = serde_json::json!(b.petitions);
+                if let Some(r) = book["recent"].as_array().unwrap().last() {
+                    if r["started"].as_u64().unwrap() + 4 == day
+                        && r["result"].as_u64().unwrap() > 0
+                    {
+                        success[r["topic"].as_u64().unwrap() as usize]
+                            [r["choice"].as_u64().unwrap() as usize] += 1;
+                    }
+                }
+                let r = &book["current"];
+                if !r["choice"].is_null() || r.is_null() {
+                    continue;
+                }
+                let topic = r["topic"].as_u64().unwrap() as usize;
+                let posted = r["posted"].as_u64().unwrap() as u32;
+                if posted as u64 == day {
+                    offered[topic] += 1
+                }
+                let plan = details(k)[topic % 4];
+                let prefer = usize::from(paid[topic][0] > paid[topic][1]);
+                let food = b.food;
+                let people = b.people;
+                for choice in [prefer, 1 - prefer] {
+                    let n = 1 + choice * 3;
+                    if plan[n] == 0 && food < u32::from(plan[n + 1]) + (people + 3) / 4 {
+                        continue;
+                    }
+                    if plan[n + 2] == 5 && people == 12 {
+                        continue;
+                    }
+                    let rev = v.frontier.revision;
+                    let order = || Order::Petition {
+                        island: k,
+                        tick: g.tick,
+                        posted,
+                        topic,
+                        choice: choice as u8,
+                    };
+                    if v.explore_outer(&g, rev, order()) {
+                        paid[topic][choice] += 1;
+                        assert!(
+                            !v.explore_outer(&g, rev, order())
+                                && !v.explore_outer(&g, rev + 1, order())
+                        );
+                        break;
+                    }
+                }
+            }
+            g.voyage = Some(v);
+            if day % 6 == 0 {
+                g = storage::decode(&serde_json::to_vec(&g).unwrap()).unwrap();
+            }
+        }
+        let posts = &g.voyage.as_ref().unwrap().frontier.posts;
+        let hunger = posts.iter().map(|p| p.hunger).sum::<u32>();
+        let people = posts.iter().map(|p| p.people).sum::<u32>();
+        let sold = posts.iter().map(|p| p.sold).sum::<u32>();
+        assert!(paid.iter().flatten().sum::<u32>() > 0);
+        println!(
+            "PETITION_MARKET {}",
+            serde_json::json!({"seed":seed,"days":days,"offered":offered,"paid":paid,"benefit":success,"hunger":hunger,"people":people,"sold":sold,"posts":posts})
+        );
     }
 }

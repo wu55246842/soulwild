@@ -138,6 +138,7 @@ pub enum Order {
     Return,
     Forge { item: usize, traveler: usize },
     Salvage { traveler: usize },
+    Petition { island:usize, tick:u64, posted:u32, topic:usize, choice:u8 },
     Found { island: usize, tick: u64 },
     ManagePost { island: usize, mode:u8, tick:u64 },
 }
@@ -269,7 +270,7 @@ impl Chart {
         let islands = std::array::from_fn::<_, COUNT, _>(|k| {
             let unlocked = k == 0 || self.known[k - 1].count_ones() >= 2;
             serde_json::json!({"center":CENTERS[k],"home":HOME[k]-1,"land":LAND[k],"sites":SITES,
-                "unlocked":unlocked,"season":season==RICH[k],"cost":COST[k],"exchange":outposts::terms(k),
+                "unlocked":unlocked,"season":season==RICH[k],"cost":COST[k],"exchange":outposts::terms(k),"petitions":outposts::details(k),
                 "sequence":k.checked_sub(3).map(|i|SEQUENCES[i]),
                 "contract":self.trip.as_ref().is_some_and(|r|r.island==k && r.contract()),
                 "tide":hash(g.map.seed^(k as u32*13)^self.visits[k])%3})
@@ -441,6 +442,10 @@ impl Voyage {
         let manage=g.schema>=36 && self.may_settle();
         let c = &mut self.frontier;
         match order {
+            Order::Petition{island:k,tick,posted,topic,choice}=>{
+                if !manage || g.schema<37 || tick!=g.tick ||
+                    !c.posts.iter_mut().any(|p|p.island==k&&p.decide(topic,posted,choice)){return false}
+            }
             Order::Found{island:k,tick}=>{
                 if !manage || tick!=g.tick || k>=COUNT || c.known[k]!=7 || c.trip.is_some() ||
                    c.posts.iter().any(|p|p.island==k) || self.ledger.gold<4 || self.ledger.wood<2 || self.ledger.food<4 {return false}

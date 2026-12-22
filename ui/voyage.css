@@ -1286,3 +1286,9 @@ body[data-font="1"] #almanac,body[data-font="2"] #almanac { font-size:var(--read
 .outpost .managePost{overflow-wrap:anywhere}
 .outpost .managePost.active{opacity:1;background:#4c5736;color:#ffe2a4;border-color:#9d9c61}
 @media(max-width:630px){.outpost .outerTabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.localNews{background:#1b3c3c;gap:9px}
+.localNews>b{color:#fbd189}
+.petitionChoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:9px}
+.petitionChoices .socPanel{display:flex;flex-direction:column;justify-content:space-between}
+.petitionChoices button{white-space:normal;overflow-wrap:anywhere}

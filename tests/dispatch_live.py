@@ -24,7 +24,7 @@ with tempfile.TemporaryDirectory(prefix="sw-letters-") as tmp:
         letter=mail(initial)["pending"]
         assert not letter["reply"] and initial["villageInfo"]["dispatch"]["open"]
     baseline=json.loads(save.read_bytes())
-    assert baseline["schema"]==36
+    assert baseline["schema"]==37
     baseline["voyage"]["ledger"].update(wood=8,food=8,ore=8,herb=8,gold=21)
     for lang,choice in (("zh",0),("en",1)):
         save.write_bytes(json.dumps(baseline).encode())

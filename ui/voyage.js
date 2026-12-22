@@ -8929,6 +8929,8 @@ function voyageGuide(v){
     add(isleName(r.island),outerStatus(r),L("查看勘探","Survey"),()=>openOuter());
   }
   for(const post of v.frontier?.posts||[]){
+    const pending=post.petitions?.current;
+    if(pending&&pending.choice==null)add(isleName(post.island)+" · "+petitionName(pending),L("剩余天数 ","Days remaining ")+(pending.posted+3-post.days),L("岛上消息","Local news"),async()=>{await openOuter(post.island);page.querySelector(".localNews")?.scrollIntoView({block:"center"})});
     if(post.lean>0)add(isleName(post.island)+L(" · 商站缺粮"," · Food shortage"),L("居民 ","People ")+post.people+L(" · 连续天数 "," · Days hungry ")+post.lean,L("查看商站","Trading post"),()=>openOuter(post.island));
   }
   if(s?.forum?.open&&!s.forum.open.vote){
@@ -9183,6 +9185,86 @@ function drawOuter(now,w,h,labels){
     {b:"#21303d",s:"#ac6136",y:"#ffc263",r:"#ef604a",w:"#fff2ce"},x-4*k,Math.round(y-7*k+Math.sin(time/410)*2),k);
 }
 
+const petitionBook=[
+  ["冰河涨潮","Rising ice","浮冰挤住渡口。守夜人想把一箱铜砂压在堤脚。","Ice crowds the ferry. The watch wants a copper crate as ballast.","压住堤脚","Ballast the pier","凿冰捕鱼","Cut fishing holes"],
+  ["镜塔偏光","A crooked beam","镜塔的光偏向海面，鱼群和铜砂矿脉同时显形。","The mirror swings seaward, exposing a shoal and an ore seam.","照亮鱼群","Light the shoal","标出矿脉","Mark the seam"],
+  ["冰窖裂缝","The cracked icehouse","冻土裂开，冰窖只够抢救一批货。","A crack runs through the cold store. Only one lot can be moved in time.","存下冻鱼","Save frozen fish","送铜支援母港","Donate copper"],
+  ["长夜信号","The long night","一盏灯从海雾里靠近。船上有人想留下过冬。","A lantern approaches through fog. The crew ask to stay the winter.","收留船员","Host the crew","请教夜航","Learn night sailing"],
+  ["树屋的客人","Guests in the canopy","拾丝人带着孩子来到空心树屋，想换一点吃的。","Silk gatherers bring their children to the hollow tree for a meal.","留宿一家","Offer a home","交换萤丝","Trade for silk"],
+  ["芦苇结网","A weaver’s bargain","涨水带来整片芦苇，织工只能赶制一样东西。","Floodwater brings reeds. The weavers have time for a single order.","织鱼笼","Weave fish traps","做板材绑带","Bind panels"],
+  ["夜渡无声","The silent ferry","水雾使渡口看不清岸边。老船工建议架一道绳桥。","Fog hides the landing. The ferryman proposes a rope bridge.","架桥引渡","Rig the bridge","暂留采丝","Gather silk ashore"],
+  ["沉钟复响","The bell sounds twice","沉钟响了两次，鱼群跃出沼面，商队也听见了钟声。","The sunken bell rings twice. Fish leap and a caravan answers.","招徕商队","Invite traders","下网","Cast nets"],
+  ["隔火带","The firebreak","炭窑的火星飘向屋顶。两队人都来借木梁。","Sparks drift onto the roofs. Two crews request beams.","搭遮棚","Cover the store","补修栈桥","Brace the pier"],
+  ["温泉梯田","Hot spring terraces","泉眼分出一道支流。村民想引进育苗池或鱼塘。","A spring divides. The new channel can feed a nursery or a fishpond.","浇灌树苗","Water saplings","灌满鱼塘","Fill the fishpond"],
+  ["熔岩封路","Lava across the road","熔岩封住下坡路，高地堆满待发的木料。","Lava cuts the downhill road. Stacks of timber wait on the ridge.","沿崖架索","Rig a cliff line","就地烧炭","Char on site"],
+  ["烽台轮值","Beacon duty","烽台缺人值夜，海边的商船正在等信号。","The beacon lacks a night watch. A merchant ship waits for a signal.","请人值夜","Hire a watch","打出旗语","Signal by flag"],
+  ["回游季","The returning shoal","黄昏海面全是鱼鳞的反光，晒场快装不下了。","Silver scales fill the bay at dusk. The drying racks are almost full.","备下鱼干","Dry the catch","分给渔户","Feed families"],
+  ["鲸歌远去","Fading whale song","鲸群正在转向，渔人只来得及记下一条海流。","The whales turn. Fishers can chart just one current.","沿岸浅流","Chart the shallows","返港海流","Chart the crossing"],
+  ["晒网棚漏雨","Rain on the racks","棚布破了一个洞，渔人担心湿网会发霉。","A torn awning leaves the nets wet and prone to rot.","加高网架","Raise the racks","拆网编笼","Weave new traps"],
+  ["听潮石下","Under the tide stone","石脚下的鱼箱被藤壶包住。潮水只退一刻钟。","Barnacles cover the boxes. Low tide will last just minutes.","拆箱取鱼","Open the boxes","整箱送港","Dispatch the haul"],
+  ["逆风磨盘","The mill turns backward","风向突然反转，磨盘需要人手重新装配。","The wind reverses. Millstones must be reset by hand.","校准磨盘","Align the stones","加固磨坊","Brace the mill"],
+  ["轨道的尽头","End of the track","车站外的旧轨还能延伸到山坡或码头。","The old track could reach the hillside or the pier.","通向麦田","Reach the fields","通向码头","Reach the pier"],
+  ["粮袋失窃","A missing sack","粮袋旁留下小兽脚印，守仓人想保护剩余的口粮。","Small tracks surround a torn sack. The keeper proposes two fixes.","改用吊仓","Hang the sacks","取回散粮","Gather spilled grain"],
+  ["风车招工","Hands for the mill","两名水手会修磨轴，想用工时换食宿。","Sailors offer to repair the spindle for board and lodging.","安排住处","Settle a sailor","只修磨轴","Repair the shaft"],
+  ["雾室凝露","Mist-house dew","兰花室里凝满露水，天亮前只能收集一槽。","Dew fills the orchid house. One trough can be saved before sunrise.","送往果园","Irrigate the orchard","分给居民","Share the water"],
+  ["泉水的去处","The diverted spring","一股清泉从石下涌出。井边排起长队。","Fresh water wells up. A line forms by the spring.","开辟鱼塘","Dig a fishpond","搭建新屋","Build a home"],
+  ["行医亭的药糖","Lozenges for the clinic","医师想带一批蜜饯回母港，帮孩子咽下苦药。","The doctor asks for sweets to help children swallow bitter medicine.","优先送医","Send to the clinic","留下做口粮","Keep for meals"],
+  ["霉雨季","A damp season","阴雨已持续数日，果农们需要新的烘房。","Days of drizzle leave the growers needing a drying shed.","封好地窖","Seal the cellar","赶制蜜饯","Boil preserves"],
+  ["引雷针","The lightning rod","雷击在山脊露出一条铜矿脉，也烧坏了塔顶。","A strike reveals copper on the ridge and burns the tower roof.","沿脉开采","Follow the seam","修补塔顶","Repair the tower"],
+  ["桥上的旧缆","Cable on the bridge","桥索只剩半截。工程师可以修桥，也能改成长线钓组。","Half a cable remains. The engineer can mend the bridge or rig a longline.","连通船坞","Reconnect the dock","改制钓组","Rig the line"],
+  ["雷声下的熔炉","The thunder forge","熔炉升温。学徒想试着锻造整批铜锭。","The furnace runs hot. Apprentices want to cast a batch of ingots.","连夜开炉","Cast through the night","邀请师傅","Invite a master"],
+  ["信号房值守","A signal in the dark","母港传来急促的灯号，海边也有船只求援。","The port flashes an urgent code while boats call for help offshore.","答复母港","Answer the port","补给渔船","Resupply fishers"]
+];
+function petitionName(r){return L(...petitionBook[r.topic].slice(0,2))}
+function postNews(v,b,o,request,managed){
+  const book=b.petitions;
+  const now=book?.current;
+  const costs=[L("口粮","rations"),L("原料","raw"),L("货箱","crates")];
+  const have=[b.food,b.raw,b.crates];
+  const effects=["",
+    L("晴天多捕 2 粮","Catch 2 extra food in fair weather"),
+    L("有余粮时多采 2 原料","Gather 2 extra raw if food remains"),
+    L("通航时按原价加运一箱，可超目标","Trade one extra crate above target on open routes"),
+    L("吃饱后优先用 2 份原料加工一箱，随后照常装箱","If fed, pack one crate from 2 raw before normal packing"),
+    L("有两日余粮时接纳 1 人，仅一次","Settle one person once with two days of food"),
+    L("首次清晨补 6 粮，仅一次","Receive 6 food on the first dawn only"),
+    L("每日保住 1 粮","Recover 1 food per dawn"),
+    L("通航时加送一箱，母港免费收货，信任 +1","Donate one extra crate on open routes for +1 trust")
+  ];
+  const units=["",L("粮","food"),L("原料","raw"),L("箱","crates traded"),L("箱","crates packed"),L("人","settler"),L("粮","food"),L("粮","food"),L("箱","crates donated")];
+  const plan=r=>o.petitions[r.topic%4];
+  const desc=(r,a)=>{
+    const x=plan(r),row=petitionBook[r.topic];
+    const n=1+a*3;
+    return {name:L(row[4+a*2],row[5+a*2]),cost:costs[x[n]]+" −"+x[n+1],poor:have[x[n]]<x[n+1],effect:x[n+2]};
+  };
+  const receipt=r=>{
+    if(r.choice==null)return L("逾期，未扣款","Expired, no charge");
+    const a=desc(r,r.choice);
+    return a.name+" · "+a.cost+L(" · 实得 "," · Actual ")+r.result+" "+units[a.effect];
+  };
+  const label=L("岛上消息","Local news");
+  const card=div("socPanel localNews",node("b",label));
+  if(!now)card.append(node("small",L("暂无待处理消息","No open requests")));
+  if(now){
+    const row=petitionBook[now.topic];
+    const deadline=now.choice==null?now.posted+3:now.started+4;
+    card.append(node("b",petitionName(now)+" · "+L("还剩 ","Remaining ")+(deadline-b.days)+L(" 天"," days")),node("small",L(row[2],row[3])));
+    if(now.choice==null){
+      card.append(node("small",L("费用从当地库存扣除，持续四个清晨。满仓、封航或物资不足会影响实际效果。逾期不收费。","Pay once from local stock for four dawns. Capacity, blocked routes or shortages can limit results. Expiry is free.")));
+      const parts=div("petitionChoices");
+      for(const choice of [0,1]){
+        const a=desc(now,choice);
+        const blocked=b.mode===3&&[3,8].includes(a.effect)?L("请先复航","Reopen the pier first"):a.effect===5&&b.people>=12?L("住满了","At capacity"):a.poor?L("库存不足","Insufficient stock"):"";
+        const button=request(a.name+" · "+a.cost,{kind:"petition",island:b.island,topic:now.topic,posted:now.posted,choice,tick:game.tick},"petitionAnswer",!managed||!!blocked);
+        parts.append(div("socPanel",node("small",effects[a.effect]+(blocked?" · "+blocked:"")),button));
+      }
+      card.append(parts);
+    }else card.append(node("small",effects[desc(now,now.choice).effect]),node("b",receipt(now)));
+  }
+  for(const r of [...book?.recent||[]].reverse())card.append(node("small","D"+r.posted+" · "+petitionName(r)+" · "+receipt(r)));
+  return card;
+}
 function postGoods(k){
   return L(["冰脉铜砂","萤丝板","炭化木梁","鲸湾鱼干","风磨麦粉","兰露蜜饯","雷淬铜"][k],
     ["Glacial copper","Silkwood panels","Charred beams","Bay stockfish","Stoneground flour","Orchid preserves","Storm copper"][k]);
@@ -9214,14 +9296,17 @@ function outpostPanel(v,k,o,request){
     ...[[L("居民","People"),b.people+"/12"],[L("口粮","Food"),b.food+"/24"],[L("商站原料","Local raw"),b.raw+"/16"],[postGoods(k),b.crates+"/8"]]
       .map(([label,n])=>div("socPanel",node("small",label),node("b",n)))));
   const [fish,raw,packed,sold]=b.last;
+  const extras=b.petitions?.gains;
   text(L("最近清晨 · ","Last dawn · ")+status[b.status]+(b.lean>0?L(" · 缺粮 "," · Hungry ")+b.lean+"/3":"")+" · "+L("捕鱼 +","Food +")+fish+L(" · 采集 +"," · Raw +")+raw+L(" · 装箱 "," · Packed ")+packed+L(" · 交付 "," · Sent ")+sold);
   text(L("开站天数 ","Days ")+b.days+L(" · 缺粮 "," · Hungry ")+b.hunger+L(" · 迁入 "," · Arrivals ")+b.arrivals+L(" · 离开 "," · Departures ")+b.departures+L(" · 交付 "," · Exchanged ")+b.sold);
+  if(extras?.some(n=>n>0))text(L("消息累计 · 口粮 +","Local news totals · Food +")+extras[0]+L(" · 原料 +"," · Raw +")+extras[1]+L(" · 另装箱 "," · Special batches ")+extras[2]+L(" · 入住 "," · Settled ")+extras[3]+L(" · 另交付 "," · Extra deliveries ")+extras[4]);
   text(L("每四人每天需要 1 粮。商站自采原料，每 3 份装一箱，与勘探船分账。风暴停捕停航，连续三天缺粮会有人离开。","One daily ration per four residents. Three local raw units make a crate. Survey cargo stays separate. Gales stop fishing and shipping. Three hungry days drive one resident away."));
   text(L("换货六次且每次有两日余粮，可吸引一名新居民。缺粮会打断进度。","Six exchanges with two days of food attract one settler. Hunger resets progress.")+" "+b.stable+"/6");
   const modes=[L("均衡","Balanced"),L("优先捕鱼","Fish first"),L("优先出口","Export"),L("闭港备货","Hold")];
   const help=[L("口粮低于两日需求加 2 时增派渔民。","More fishers below two days of food plus two units."),L("不足四日口粮时全员捕鱼。","Everyone fishes below four days of food."),L("只留一名渔民，缺粮时全员捕鱼。允许母港超目标收货，最多 60。","One fisher unless supplies run low. Deliver beyond the port target, up to 60."),L("维持均衡生产，暂停换货。","Balanced production without trade.")];
   text(modes[b.mode]+" · "+help[b.mode]);
   box.append(div("outerTabs",...modes.map((name,mode)=>request((b.mode===mode?"✓ ":"")+name,{kind:"manage_post",island:k,mode,tick:game.tick},mode===b.mode?"managePost active":"managePost",!managed||mode===b.mode))));
+  box.append(postNews(v,b,o,request,managed));
   return box;
 }
 function outerBook(v){
@@ -9235,7 +9320,7 @@ function outerBook(v){
   const request=(label,order,cls,disabled=false)=>{
     const b=btn(label,async()=>{
       if(b.disabled||outerBusy)return;
-      if(order.kind==="found"&&!confirm(isleName(k)+" · "+label+"?"))return;
+      if((order.kind==="found"||order.kind==="petition")&&!confirm(isleName(k)+" · "+label+"?"))return;
       outerBusy=true;b.disabled=true;
       try{
         const ok=await command({action:"Outer",instance:v.id,generation,revision:c.revision,order});
@@ -9256,7 +9341,8 @@ function outerBook(v){
   const book=div("outerBook");
   page.replaceChildren(book);
   const tabs=div("outerTabs",...game.outer.islands.map((isle,i)=>{
-    const b=btn(isleName(i)+"　"+(isle.unlocked?nFound(i)+"/3":"◇"),()=>openOuter(i),i===k?"on":"outerPick");
+    const pending=c.posts?.find(p=>p.island===i)?.petitions?.current;
+    const b=btn(isleName(i)+"　"+(isle.unlocked?nFound(i)+"/3":"◇")+(pending&&pending.choice==null?" ✉":""),()=>openOuter(i),i===k?"on":"outerPick");
     b.dataset.island=i;return b;
   }));
   book.append(tabs);

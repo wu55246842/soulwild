@@ -77,6 +77,25 @@ def report():
     log=(root/"target/rc12-release.log").read_text(encoding="utf-8-sig")
     works=[json.loads(x.split("WORKS ",1)[1]) for x in log.splitlines() if "WORKS {" in x]
     assert len(works)==4
+    paths=[json.loads(x.split("PETITIONS ",1)[1]) for x in log.splitlines() if "PETITIONS {" in x]
+    assert len(paths)==1 and len(paths[0]["paid"])==28 and all(len(x)==2 and min(x)>0 for x in paths[0]["paid"])
+    markets=[json.loads(x.split("PETITION_MARKET ",1)[1]) for x in log.splitlines() if "PETITION_MARKET {" in x]
+    assert [m["seed"] for m in markets]==[741,19,49283]
+    for m in markets:
+        assert m["days"]==180 and len(m["posts"])==7
+        assert len(m["offered"])==len(m["paid"])==len(m["benefit"])==28
+        for k in ("hunger","sold","people"):
+            assert m[k]==sum(b[k] for b in m["posts"])
+        assert m["hunger"]<=126 and 21<=m["people"]<=84
+        for n,(count,paid,benefit) in enumerate(zip(m["offered"],m["paid"],m["benefit"])):
+            p=m["posts"][n//4]["petitions"]
+            assert count==p["offered"][n%4] and paid==p["paid"][n%4]
+            assert len(benefit)==len(paid)==2 and sum(paid)<=count
+            assert all(0<=a<=b for a,b in zip(benefit,paid))
+        for b in m["posts"]:
+            p=b["petitions"]
+            assert sum(p["offered"])==sum(map(sum,p["paid"]))+p["missed"]+int(bool(p["current"] and p["current"]["choice"] is None))
+    assert all(sum(m["benefit"][n][a] for m in markets)>0 for n in range(28) for a in range(2))
     posts=[json.loads(x.split("OUTPOSTS ",1)[1]) for x in log.splitlines() if "OUTPOSTS [" in x]
     assert len(posts)==1 and [b["island"] for b in posts[0]]==list(range(7))
     for b in posts[0]:
@@ -115,8 +134,9 @@ def report():
                      root/"tests/matrix_report.py",root/"tests/benchmark.py",root/"tests/performance_live.py",root/"tests/performance_browser.cjs",root/"Cargo.lock",root/"Cargo.toml"]):
         h.update(f.relative_to(root).as_posix().encode()+b"\0"+f.read_bytes()+b"\0")
     out={"source":h.hexdigest(),"wallClockSoak":False,"hardwareCertification":False,
+        "localNews":{"simulatedBuyers":paths[0],"realMarketsWithSurveyAndBudgetFixture":markets},
         "outpostsWithSurveyAndBudgetFixture":posts[0],"loadouts":trial,"publicWorks":works,"trades":trades,"capacity":samples,"networkModelCalls":0,"unit":"360 steps per simulated day","runs":matrix,"extended":endurance,"generations":generations,"client":perf}
-    dst=root/"knowledge_base/qa/rc220-matrix.json"
+    dst=root/"knowledge_base/qa/rc230-matrix.json"
     blob=json.dumps(out,indent=2)+"\n"
     if "--record" in sys.argv:
         dst.write_bytes(blob.encode())
