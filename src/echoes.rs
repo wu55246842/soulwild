@@ -333,7 +333,7 @@ impl Voyage {
 }
 
 #[cfg(test)]
-mod tests {
+pub(super) mod tests {
     use super::*;
     use crate::{calling::Calling, storage};
     fn reload(g: &Game) -> Game {
@@ -367,7 +367,7 @@ mod tests {
         g.voyage = Some(v);
         ok
     }
-    fn story(route: u8, seed: u32) -> Game {
+    pub(in crate::living) fn story(route: u8, seed: u32) -> Game {
         let mut g = Game::new(seed);
         g.schema = storage::LATEST;
         let mut v = Voyage::new("signals".into(), true, 1);

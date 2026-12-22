@@ -215,6 +215,10 @@ const report = {
   seconds: 15,
   runs,
 };
+if (process.argv.includes("--report-local")) {
+  assert.ok(local);
+  console.log("MIXES "+JSON.stringify(report));
+}
 if (process.argv.includes("--sampler")) {
   const parts = [1, 7, 15, 18, 23, "storm", 25, 25, 25];
   if(local)parts.push("city","night","war","raid");

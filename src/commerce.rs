@@ -482,6 +482,7 @@ impl Living {
                 if g.map.tiles[next] < 2 {
                     c.storms += u32::from(g.storm());
                     c.wait = 1 + u8::from(g.storm()) * 2 + u8::from(v.passage(c.to, g.tick));
+                    if v.ports[c.to].route && self.network.light(c.to,g.tick){c.wait-=1;}
                 }
             }
             if c.path.is_empty() {
@@ -510,6 +511,7 @@ impl Voyage {
             }
             if g.schema>=46 && l.villages.as_ref().is_some_and(|c|c.autonomous()){
                 l.echoes.dawn(self,t);
+                if g.schema>=47{l.station_dawn(self,t)}
             }
             l.kin(self, g);
             l.correspond(self, t);

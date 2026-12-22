@@ -827,3 +827,12 @@ impl Voyage {
 #[cfg(test)]
 #[path = "../tests/internal/society.rs"]
 mod tests;
+
+impl Society {
+    pub(super) fn provision_scout(&mut self,k:usize)->bool{
+        let q=&mut self.era.quest;
+        if q.party.is_some()||q.scouting[k]>=3{return false}
+        q.scouting[k]+=1;
+        true
+    }
+}

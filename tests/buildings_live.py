@@ -75,7 +75,7 @@ if __name__=="__main__":
         columns=["family","recipe","port","wood","ore","dawns"],runs=runs)
     if "--record" in sys.argv:
         from package_audit import version,save_format
-        assert not debug and save_format==46 and digest(root/f"dist/Soulwild-{version}-playtest/content/Engine.exe")==evidence["engine"]
+        assert not debug and save_format==47 and digest(root/f"dist/Soulwild-{version}-playtest/content/Engine.exe")==evidence["engine"]
         dst=root/f"knowledge_base/qa/rc{version.replace('.','').lstrip('0')}-buildings.json"
         dst.write_bytes((json.dumps(evidence,indent=2)+"\n").encode())
     print("PASS 60 distinct orders on eight isolated worlds")

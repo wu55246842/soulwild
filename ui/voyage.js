@@ -3253,6 +3253,8 @@ function scene(v) {
     ),
   );
   if (e === 25) {
+    const legacyPanel=game.villageInfo?.stationPlans&&v.living?.villages?.society;
+    if(legacyPanel)nextChapter(v);
     page.append(
       v.frontier?.trip?btn(L("先让勘探船返航，再传承","Return the survey ship before succession"),()=>openOuter()):
       btn(L("归档并传承至新一季", "Archive & begin next season"), async () => {
@@ -3261,7 +3263,7 @@ function scene(v) {
             L(
               "将本季归档，在当前槽位开启新一季？",
               "Archive this season and start the next in this slot?",
-            ),
+            )+(legacyPanel?"\n"+(v.living.network?.heir!=null?stationGoal(v):L("未选择设施，下一季将不继承五港接力设施。","No port legacy site selected. None will carry over."))+L(" 本季未完成的邀约和在建工程将结束。"," Open letters and construction end here."):""),
           )
         )
           return;
@@ -8246,6 +8248,101 @@ const echoBook=[
   ["盟约港的小印章","A Stamp for Each Port","盟约港的孩子们用果汁在药箱上按手印。每到一岛添一个，五个印子就是一次团聚。","Children at the allied port stamp medicine crates with fruit juice. Five prints, one per island, mark a reunion."],
   ["下一张空白海图","Another Blank Chart","再出发前，澄把一张白纸塞进你的行囊。她说，带足口粮，从上次没走完的台阶开始。","Before you set sail again, Cheng slips a blank sheet into your pack. “Take food. Begin at the steps we never finished.”"]
 ];
+const stationName=n=>[L("引航灯列","Beacon chain"),L("巡岛医站","Relief clinic"),L("斥候补给点","Scout lodge")][n];
+function stationGoal(v){
+  const b=v.living.network,sites=b?.sites||[],n=sites.filter(x=>x?.opened!=null).length;
+  return b?.heir!=null?L("留给下一季 · ","Next season · ")+harborName(b.heir)+" · "+stationName(sites[b.heir].kind):
+    n<3?L("建成三座设施 ","Open three sites ")+n+"/3":L("选一处已服务的设施传承","Pass on a site that has served");
+}
+function nextChapter(v){
+  const visit=v.living.echoes?.entries.at(-1),active=visit?.status<=1;
+  const title=active?echoInfo(visit.topic).title:!visit?L("明晨收到第一封信","First letter tomorrow"):
+    v.living.echoes.entries.length<24?L("明晨收到下一封信","Next letter tomorrow"):L("回看本季信件","Review your letters");
+  page.append(div("afterChapter",node("b",L("留下来，还能做什么？","Stay for another tide")),
+    btn(title+" ↗",()=>openCouncil(v,23),"readAfter"),btn(stationGoal(v)+" ↗",()=>openCouncil(v,24),"planAfter")));
+}
+function stationArt(n){
+  const c=node("canvas","");c.width=48;c.height=36;c.className="stationArt";
+  c.setAttribute("aria-hidden","true");
+  const ctx=c.getContext("2d"),p=(x,y,w,h,c)=>rect(ctx,x,y,w,h,c);
+  const dark="#20263d",tile=["#db6544","#4bc1ad","#9476d7"][n],cream="#ffdda3",sun="#ffd459";
+  ["#283653","#48567b","#a16271","#fb9959"].forEach((col,i)=>p(0,i*6,48,6,col));
+  for(const [x,y] of [[4,6],[40,8],[8,12],[31,3]])p(x,y,1,1,cream);
+  p(0,24,48,12,"#24647a");
+  for(let i=0;i<8;i++)p(i*17%41,25+(i*3)%10,6,1,i%2?"#57b8ba":"#204863");
+  p(5,27,38,3,dark);p(8,26,32,2,"#b97850");
+  for(const x of [10,34])p(x,30,3,4,dark);
+  if(n===0){
+    for(let i=0;i<7;i++){p(0,6+i,21,1,i===3?cream:"#efae51");p(i*2,6,2,1,dark);p(i*2,12,2,1,dark)}
+    p(17,6,13,21,dark);p(19,7,9,5,sun);p(21,7,4,5,"#fffdcd");
+    for(let j=0;j<6;j++)p(16+j,5-j,15-2*j,1,tile);
+    p(15,13,17,2,dark);p(19,15,9,11,cream);p(19,19,9,3,tile);p(22,23,3,4,dark);
+  }else{
+    p(11,14,26,13,dark);p(12,15,23,10,cream);
+    for(let j=0;j<9;j++)p(8+j,15-j,32-2*j,1,j===0?dark:tile);
+    p(21,18,6,9,dark);p(14,18,4,4,"#2e6f77");p(30,18,4,4,"#2e6f77");
+    if(n===1){
+      p(23,6,2,8,cream);p(19,8,4,2,"#a8ffaf");p(25,10,4,2,"#a8ffaf");
+      p(20,10,3,1,"#a8ffaf");p(25,8,3,1,"#a8ffaf");
+    }else{
+      p(34,2,1,17,dark);p(35,2,9,4,sun);p(35,6,5,1,tile);
+      for(const x of [4,36]){p(x,20,8,7,dark);p(x+1,21,6,5,"#cc793e");p(x+3,21,1,5,cream)}
+    }
+  }
+  return c;
+}
+function stationPage(v,box,action,line){
+  const b=v.living.network,{costs,extra}=game.villageInfo.stationPlans,sites=b?.sites||[];
+  const waiting=sites.findIndex(x=>x&&x.opened==null),open=sites.filter(x=>x?.opened!=null).length;
+  const notes=[
+    L("开往本港的旅人商队每个海格少等一步。","Personal convoys bound here wait one step less per sea tile."),
+    L("每晨最多用 1 药，优先救治候诊最多的通航港。最多治 2 人、健康 +4。至少留 6 药。","Use up to 1 herb at dawn to help the longest queue at an open port. Treat up to 2 and restore up to 4 health. Keep 6 herbs."),
+    L("远征队休整时，每晨可用 1 粮换本岛首领情报 +1，上限 3。至少留 18 粮。","With no raid underway, spend 1 grain at dawn for 1 boss intel here, up to 3. Keep 18 grain.")];
+  const ended=v.ending!=null;
+  box.append(node("h3",L("五港接力","Port legacy")+" · "+open+"/5"),line(stationGoal(v)),
+    line(ended?endings[v.ending][+en]+L(" 资助 "," sponsors ")+stationName(v.ending)+L("，每处少付 "," · Save ")+extra+L(" 金"," gold per site"):L("本季结局后可开工。","Start new work after this season’s ending.")),
+    line(L("每港一处，本季不可改建。全岛共用一支施工队。至少留 5 木 4 铜。停航时停工停用。","One permanent site per port this season. One shared crew. Keep 5 wood and 4 ore. Closed routes suspend work and service.")),
+    line(L("完工时信任最多 +3。建成三处后可选一处有服务记录的设施带到下一季，服务计数清零。","Gain up to 3 trust on opening. After three open, pass on one used site. Its service count resets next season.")));
+  if(waiting>=0)box.append(line(L("正在施工 · ","Building · ")+harborName(waiting)));
+  const tag={kind:"station",revision:b?.revision||0};
+  v.ports.forEach((p,k)=>{
+    const site=sites[k],card=div("socPanel stationPort",node("strong",harborName(k)+(p.route?"":L(" · 停航"," · Closed"))),
+      line(L("木 ","Wood ")+p.stock[1],L("铜 ","Ore ")+p.stock[3],L("公账 ","Fund ")+v.ledger.gold));
+    card.dataset.port=k;
+    const kinds=site?[site.kind]:ended?[v.ending,(v.ending+1)%3,(v.ending+2)%3]:[];
+    for(const n of kinds){
+      const [w,o,base,days]=costs[n],gold=base+(v.ending===n?0:extra);
+      const header=stationName(n),row=div("stationChoice",stationArt(n),div("stationDetails",node("b",header),line(notes[n])));
+      const text=row.lastChild;
+      if(!site){
+        const label=L("开工 · ","Build · ")+w+L(" 木 "," wood ")+o+L(" 铜 "," ore ")+gold+L(" 金 · "," gold · ")+days+L(" 个清晨"," dawns");
+        const refused=!p.route||waiting>=0||p.stock[1]<w+5||p.stock[3]<o+4||v.ledger.gold<gold;
+        const build=action(label,"startStation",{...tag,port:k,kind_id:n},harborName(k)+" · "+header+"\n"+label+"\n"+L("本季不可改建，确认开工？","Fixed for this season. Start work?"),refused);
+        build.dataset.kind=n;
+        text.append(build);
+        if(refused){
+          const missing=[w+5-p.stock[1],o+4-p.stock[3],gold-v.ledger.gold].map((m,i)=>m>0?m+" "+[L("木","wood"),L("铜","ore"),L("金","gold")][i]:"").filter(Boolean);
+          text.append(line(!p.route?L("等待复航","Waiting for route"):waiting>=0?L("施工队忙碌","Crew busy"):L("还缺 ","Need ")+missing.join(" · ")));
+        }
+      }else if(site.opened==null){
+        text.append(line(L("施工 ","Construction ")+site.work+" / "+days));
+      }else{
+        const count=[L("省去等待步数 ","Wait steps saved ")+site.amount,
+          L("治疗人数 ","Treated ")+site.amount+L(" · 健康恢复 "," · Health restored ")+site.health,
+          L("提供情报 ","Intel supplied ")+site.amount][n];
+        text.append(line(site.inherited?L("上季传入","Inherited"):L("已启用","Open"),count));
+        if(n===1)text.append(line(L("本港药 ","Local herbs ")+p.stock[2],L("累计耗药 ","Herbs spent ")+site.uses));
+        if(n===2)text.append(line(L("本港粮 ","Local grain ")+p.stock[0],L("当前情报 ","Current intel ")+v.living.villages.society.era.quest.scouting[k]+"/3"));
+        if(site.last!=null)text.append(line(L("最近服务 D","Last service D")+(1+Math.floor(site.last/360))));
+        if(b.heir===k)text.append(node("b",L("已选定传承","Selected for next season")));
+        else if(ended)text.append(action(L("留给下一季","Pass on"),"keepStation",{...tag,port:k,kind_id:3},
+          L("仅传承这一处设施，确认选择 ","Keep only this site for next season? ")+harborName(k),open<3||!site.uses));
+      }
+      card.append(row);
+    }
+    box.append(card);
+  });
+}
 function echoInfo(i){
   const [event,c,k,who,item,qty,task,count,trust]=game.villageInfo.echoes.rules[i];
   const [z,e,a,b]=echoBook[i],[chapter,,...choices]=story(event);
@@ -8293,7 +8390,7 @@ function echoPage(v,box,action,line){
 }
 function islandCouncil(v){
   const c=v.living.villages,s=c.society;
-  if(islandView.id!==v.id||!s||!(islandView.section===2&&islandView.number!=null)&&islandView.index>=(s?[5,s.heroes.length,c.residents.length,5,1,1,s.heroes.length,1,1,s.memorial?1:0,5,5,1,s.heroes.length,5,1,1,5,5,1,1,1,1,1][islandView.section]:1))islandView={id:v.id,section:0,index:0};
+  if(islandView.id!==v.id||!s||!(islandView.section===2&&islandView.number!=null)&&islandView.index>=(s?[5,s.heroes.length,c.residents.length,5,1,1,s.heroes.length,1,1,s.memorial?1:0,5,5,1,s.heroes.length,5,1,1,5,5,1,1,1,1,1,1][islandView.section]:1))islandView={id:v.id,section:0,index:0};
   if(islandView.section===2&&islandView.number!=null){
     const number=islandView.number;
     const next=s.memorial?s.memorial.ids.indexOf(number):number;
@@ -8632,6 +8729,7 @@ function islandCouncil(v){
       L("可以保护生态、邀请移居、资助学习、调解、调整心愿、资助商队、和谈及调整远征战术与救援。","Protect habitats, invite settlers, sponsor studies or trade, mediate, guide wishes, broker peace, set raid policy and rescue teams."),
       L("另可扩建街区、安排工程和遗产、调整政令、训练、救助商会、签约或支援战局。","Also manage urban growth, construction, wills, mandates, training, business aid, treaties and wartime support.")
     ];
+    if(game.villageInfo.stationPlans&&(v.ending!=null||v.living.network))box.append(btn(L("五港接力","Port legacy")+" ↗",()=>view(24),"openStations"));
     if(game.villageInfo.echoes)box.append(btn((v.living.echoes?.entries.at(-1)?.status<=1?"● ":"")+L("旧日邀约","After the voyage")+" ↗",()=>view(23),"openEchoes"));
     if(game.villageInfo.rangers)box.append(btn((s.rangers?.open?"● ":"")+L("荒野巡护","Wildlife patrol")+" ↗",()=>view(22),"openRangers"));
     const threats=game.villageInfo.warnings?.length||0;
@@ -8790,6 +8888,8 @@ function islandCouncil(v){
     const choices=plans.map((_,n)=>n).filter(n=>Math.floor(n/6)===group&&!local.some(b=>b.craft===n));
     box.append(div("craftGrid shopPlans",...choices.map(card)));
     box.append(btn(L("返回商会与产业","Back to trade"),()=>view(0,k),"backTrade"));
+  }else if(section===24){
+    stationPage(v,box,action,line);
   }else if(section===23){
     echoPage(v,box,action,line);
   }else if(section===22){
@@ -9519,6 +9619,7 @@ function voyageGuide(v){
   };
   if(game.grotto?.active)add(L("远征进行中","Expedition active"),L("先结束潮窟行动，再参与议事。","Finish the expedition before council actions."),L("返回潮窟","Caves"),()=>showDeck(7));
   else if(v.waiting)add(L("船队等待你的决定","Your crew awaits a choice"),L("查看选项、消耗和影响。","Review options, costs and consequences."),L("作出选择","Choose"),()=>showDeck(0));
+  if(s&&v.ending!=null&&game.villageInfo?.stationPlans)add(L("五港接力","Port legacy"),stationGoal(v),L("建设","Build"),()=>openCouncil(v,24));
   const visit=v.living?.echoes?.entries.at(-1);
   if(visit?.status<=1&&game.villageInfo?.echoes){
     const d=echoInfo(visit.topic);

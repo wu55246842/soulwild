@@ -118,6 +118,9 @@ pub(super) struct Villages {
     society: Option<society::Society>,
 }
 impl Villages {
+    pub(super) fn pack_scout(&mut self,k:usize)->bool{
+        self.society.as_mut().is_some_and(|s|s.provision_scout(k))
+    }
     pub(super) fn autonomous(&self) -> bool {
         self.society.is_some()
     }
@@ -707,6 +710,7 @@ impl Voyage {
         };
         Some(
             serde_json::json!({"cost":COST,"limit":LIMIT,"offers":offers,
+            "stationPlans":c.society.as_ref().map(|_|legacy_ports::Network::plans()),
             "echoes":c.society.as_ref().map(|_|l.echoes.info(g)),
             "maneuvers":c.society.as_ref().map(|s|s.maneuvers()),
             "rangers":c.society.as_ref().map(|s|s.ranger_terms()),

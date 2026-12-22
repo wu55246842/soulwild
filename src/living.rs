@@ -14,6 +14,8 @@ mod commerce;
 mod reflection;
 #[path="echoes.rs"]
 mod echoes;
+#[path="legacy_ports.rs"]
+mod legacy_ports;
 #[path = "ecology.rs"]
 mod ecology;
 #[path = "village.rs"]
@@ -162,6 +164,8 @@ struct Entry {
 pub struct Living {
     #[serde(default,skip_serializing_if="echoes::Echoes::empty")]
     echoes:echoes::Echoes,
+    #[serde(default,skip_serializing_if="legacy_ports::Network::empty")]
+    network:legacy_ports::Network,
     #[serde(default)]
     journals: [reflection::Journal; 3],
     #[serde(default)]
@@ -341,6 +345,7 @@ impl Voyage {
         }
         let mut l = Living {
             echoes:Default::default(),
+            network:Default::default(),
             journals: Default::default(),
             habitats: Default::default(),
             born: g.tick,
@@ -499,6 +504,7 @@ pub enum Order {
     Reserve {tick:u64,port:usize,site:usize,revision:u32,mode:u8},
     Fit { tick:u64, port:usize, craft:usize, revision:u32, batches:u32 },
     Guild { tick:u64, port:usize, craft:usize, revision:u32, open:bool },
+    Station {tick:u64,port:usize,kind_id:usize,revision:u32},
     Revisit {tick:u64, topic:usize,choice:usize,expected:usize},
     Counter {tick:u64, serial:u32, choice:usize, expected:usize},
     Tend {tick:u64,serial:u32,choice:usize},
@@ -582,6 +588,9 @@ impl Voyage {
             return false;
         }
         if self.living.as_ref().and_then(|l|l.villages.as_ref()).is_some_and(|c|!c.permits(&order)) {return false}
+        if let Order::Station{tick,port,kind_id,revision}=order{
+            return tick==g.tick&&g.schema>=47&&self.station_order(tick,port,kind_id,revision)
+        }
         if let Order::Revisit{tick,topic,choice,expected}=order{
             return tick==g.tick&&g.schema>=46&&self.accept_echo(g,topic,choice,expected)
         }
@@ -673,6 +682,7 @@ impl Voyage {
             return;
         };
         l.inherit_journals(prior);
+        l.network.inherit(&prior.network);
         if let Some(villages) = &prior.villages {
             l.villages = Some(villages.next_season(&mut l.towns, g));
             // Resolve sealed orders before the seasonal map and personal purses reset.
@@ -700,7 +710,7 @@ impl Voyage {
 impl Living {
     pub fn valid(&self, v: &Voyage, g: &Game) -> bool {
         let valid_pair = |i: usize, j: usize, k: usize| i < 3 && j < 3 && i != j && k < 5;
-        if !self.echoes.valid(v,g)||!self.journals_valid(g.tick)
+        if !self.network.valid(v,g)||!self.echoes.valid(v,g)||!self.journals_valid(g.tick)
             || !self.habitats.iter().all(|h| h.valid(g.tick)&&h.care_valid(g))
             || g.schema < 19
             || v.harbors.is_none()

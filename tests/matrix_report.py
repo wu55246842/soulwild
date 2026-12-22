@@ -124,6 +124,26 @@ def report():
         a,b=x["pair"]
         assert x["days"]==360 and not a["patrol"] and b["patrol"] and a["paid"]==0<b["paid"]<=120
         for r in x["pair"]:assert 0<=r["placed"]<=r["graduated"]<=120 and r["hungryPortDays"]<=36 and r["deliveries"]>=300
+    networks=[json.loads(x.split("NETWORK ",1)[1]) for x in log.splitlines() if "NETWORK {" in x]
+    assert [(x["seed"],x["ending"]) for x in networks]==[(741,0),(19,2),(49283,1)]
+    for city in networks:
+        orders=city["orders"]
+        sites=city["book"]["sites"]
+        assert len(sites)==len(orders)==city["book"]["revision"]==5 and {k for k,*_ in orders}==set(range(5))
+        assert orders[0][1]==city["ending"] and city["book"]["heir"] is None
+        assert [sum(x["uses"] for x in sites if x["kind"]==n) for n in range(3)]==city["uses"] and min(city["uses"])>0
+        earliest=0
+        for k,n,t,stock in orders:
+            x=sites[k]
+            assert not x["inherited"] and t>=earliest and x["kind"]==n and x["started"]==t
+            w,o,g,d=[[4,2,2,2],[3,1,3,3],[2,3,2,3]][n]
+            fee=g+2*(n!=city["ending"])
+            assert x["paid"]==[w,o,fee] and stock[0]>=w+5 and stock[1]>=o+4 and stock[2]>=fee
+            earliest=x["opened"]
+            assert x["work"]==d and t+d*360<=earliest<=city["tick"]
+            if x["uses"]:assert earliest<x["last"]<=city["tick"]
+            if n==1:assert x["uses"]<=x["amount"]+x["health"]<=x["uses"]*6
+            else:assert x["amount"]==x["uses"] and not x["health"]
     echoes=[json.loads(x.split("ECHOES ",1)[1]) for x in log.splitlines() if "ECHOES {" in x]
     assert [(a["route"],a["seed"]) for a in echoes]==list(enumerate([741,19,49283,881]))
     echo_cases=samples=echoes[-1]["samples"]
@@ -305,10 +325,10 @@ def report():
     for f in sorted([*root.glob("src/*.rs"),*root.glob("ui/*"),*root.glob("tests/internal/*.rs"),
                      root/"tests/matrix_report.py",root/"tests/benchmark.py",root/"tests/performance_live.py",root/"tests/performance_browser.cjs",root/"Cargo.lock",root/"Cargo.toml"]):
         h.update(f.relative_to(root).as_posix().encode()+b"\0"+f.read_bytes()+b"\0")
-    out={"source":h.hexdigest(),"echoRoutes":echoes,"echoSamples":echo_cases,"counterOutcomes":duels,"pairedPatrol":paired,"counterForks":counters,"rangerForks":patrols,"schoolForks":pupils,"envoyForks":envoys,"neighborForks":forks,"returnBranches":finds,"freightForks":freight,"freightService":service,"wallClockSoak":False,"hardwareCertification":False,
+    out={"source":h.hexdigest(),"portNetworks":networks,"echoRoutes":echoes,"echoSamples":echo_cases,"counterOutcomes":duels,"pairedPatrol":paired,"counterForks":counters,"rangerForks":patrols,"schoolForks":pupils,"envoyForks":envoys,"neighborForks":forks,"returnBranches":finds,"freightForks":freight,"freightService":service,"wallClockSoak":False,"hardwareCertification":False,
         "localNews":{"simulatedBuyers":paths[0],"realMarketsWithSurveyAndBudgetFixture":markets},
         "outpostsWithSurveyAndBudgetFixture":posts[0],"loadouts":trial,"publicWorks":works,"shopTools":kits,"trades":trades,"capacity":samples,"networkModelCalls":0,"unit":"360 steps per simulated day","runs":matrix,"extended":endurance,"generations":generations,"client":perf}
-    dst=root/"knowledge_base/qa/rc320-matrix.json"
+    dst=root/"knowledge_base/qa/rc330-matrix.json"
     blob=json.dumps(out,indent=2)+"\n"
     if "--record" in sys.argv:
         dst.write_bytes(blob.encode())
