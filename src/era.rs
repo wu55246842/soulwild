@@ -70,6 +70,8 @@ pub(super) struct Era {
     #[serde(default)]
     festivals: [u32; 5],
     pub(super) relations: [Relation; 3],
+    #[serde(default)]
+    pub(super) charters: charters::Charters,
     pub(super) control: [Option<usize>; 5],
     captures: u32,
     pub(super) quest: quest::Quest,
@@ -401,10 +403,23 @@ impl Society {
                 self.era.control[k] = Some(o.leader);
             }
         }
-        for (j, (a, b)) in [(0, 1), (1, 2), (2, 0)].into_iter().enumerate() {
+        let states = &mut self.era.charters;
+        states.borders(self.era.control, d);
+        for (j, (a, b)) in charters::PAIRS.into_iter().enumerate() {
             let r = &mut self.era.relations[j];
             if r.truce > 0 {
                 r.truce -= 1;
+                continue;
+            }
+            if states.pact(j,d) {
+                if d % 3 == 0 {
+                    let transfer = states.convoy(j,d,ports);
+                    if transfer > 0 {
+                        r.aid += transfer;
+                        r.standing = (r.standing + 1).min(8);
+                        r.allied = r.standing >= 4;
+                    }
+                }
                 continue;
             }
             let base = |party| {
@@ -436,8 +451,11 @@ impl Society {
                             .map(|h| h.service[k].min(20) + h.brain.gear * 3 + 1)
                             .sum::<u32>()
                             + u32::from(self.offices[k].leader == p) * 5
+                            + states.strength(j,p)
                     };
-                    let victor = if strength(a) > strength(b) { a } else { b };
+                    let power=[strength(a),strength(b)];
+                    let victor = if power[0] > power[1] { a } else { b };
+                    states.conclude(d,j,k,Some(victor),Some(power));
                     if self.era.control[k] != Some(victor) {
                         self.era.captures += 1;
                     }
@@ -469,9 +487,11 @@ impl Society {
                 let count = if r.allied { 2 } else { 1 };
                 ports[src].stock[n] -= count;
                 ports[dst].stock[n] += count;
+                states.report(d,j,dst,0,Some(src),None,Some(n),None);
                 r.aid += count;
                 r.standing += 2;
             } else if dispute {
+                states.report(d,j,dst,if scarce {1} else {2},Some(src),None,Some(n),None);
                 r.standing -= if scarce { 3 } else { 2 };
             } else {
                 r.standing += 1;
@@ -481,8 +501,10 @@ impl Society {
             if r.standing <= -4 {
                 r.war = 4;
                 r.wars += 1;
+                states.report(d,j,dst,3,Some(src),None,Some(n),None);
             }
         }
+        states.borders(self.era.control, d);
     }
 }
 
@@ -493,6 +515,7 @@ impl Society {
             || e.day > 10_000_000
             || e.deaths as usize != c.residents.len() - c.living_count()
             || e.captures > 10_000_000
+            || !e.charters.valid(e)
             || e.control.iter().flatten().any(|&p| p >= 3)
             || e.relations.iter().any(|r| {
                 r.zone >= 5

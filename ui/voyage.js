@@ -7401,7 +7401,18 @@ function islandCouncil(v){
     box.append(node("h3",L("海域势力","Coastal influence")),
       line(L("控制港口的势力为当地商会争取竞标优势。战时消耗铜矿，出港货船延迟 72 步。","Territorial control favors an affiliated bidder. War consumes ore and delays outbound freight by 72 ticks.")),
       div("eraTerritory",...era.control.map((group,k)=>btn(harborName(k)+" · "+(group==null?L("自治","Local"):parties[group]),()=>view(3,k),"eraFlag"))));
-    const pairs=[[0,1],[1,2],[2,0]];
+    const pairs=[[0,1],[1,2],[2,0]],diplomacy=era.charters;
+    if(diplomacy){
+      const names=[L("青叶邦","Greenleaf Republic"),L("海风联邦","Sea Wind Federation"),L("炉火公国","Hearth Duchy")];
+      box.append(div("realmSeats",...diplomacy.realms.map((r,i)=>div("socPanel",
+        node("b",names[i]),line(parties[i],r.founded==null?L("未建国","Unfounded"):L("建国 D","Founded D")+r.founded),
+        node("strong",r.seat==null?(r.founded==null?L("无领地","No territory"):L("流亡","In exile")):L("首府 ","Capital ")+harborName(r.seat)),
+        line(L("领港 ","Ports ")+era.control.filter(x=>x===i).length,L("鼎盛 ","Peak ")+r.peak),
+        line(L("迁都 ","Moves ")+r.moves,L("胜战 ","Victories ")+r.victories)))),
+        line(L("势力首次掌握港口便建国。失去首府时迁至其余领港，失去全部领港则流亡。地方选举决定市政。","A first port founds a state. Losing the capital moves the seat to a remaining port. Losing every port means exile. Elections set local policy.")));
+      box.append(node("h3",L("双边条约与战局","Treaties and campaigns")),
+        line(L("两国首府通航、关系非负且未休战时，可各拨 3 金签约。十二天内免战，每三天检查库存，调拨两份充裕物资。","For 3 gold per capital, two states at peace with open capitals and nonnegative standing can sign a 12-day pact. Every third dawn they may transfer two surplus goods.")));
+    }
     era.relations.forEach((r,j)=>{
       const [a,b]=pairs[j],name=parties[a]+" × "+parties[b];
       const state=r.war?L("交战","War")+" · "+harborName(r.zone)+" · "+r.war+L(" 天"," days"):r.truce?L("休战","Truce")+" · "+r.truce+L(" 天"," days"):r.allied?L("结盟","Alliance"):r.standing<0?L("紧张","Tension"):L("和平","Peace");
@@ -7409,7 +7420,33 @@ function islandCouncil(v){
         line(L("关系 ","Standing ")+r.standing,L("支援 ","Aid ")+r.aid,L("战争 ","Wars ")+r.wars,L("条约 ","Treaties ")+r.treaties,harborName(r.zone)),
         action(L("主持和谈 · 4 金","Broker peace · 4 gold"),"eraPeace",{kind:"summit",pair:j},
           name+"\n"+L("向当地支付公账 4 金，立即停战并休战八天？","Pay 4 shared gold for eight days of peace?"),r.truce>0||(!r.war&&r.standing>=0)||v.ledger.gold<4)));
+      if(diplomacy){
+        const pact=diplomacy.pacts[j],left=Math.max(0,pact.until-era.day);
+        const seats=[a,b].map(i=>diplomacy.realms[i].seat);
+        const status=left?L("互助剩余 ","Pact days left ")+left:r.truce?L("休战结束后可签约","Wait for truce to end"):r.standing<0?L("先改善关系","Improve standing first"):
+          seats.some(k=>k==null)?L("需要双方建国并有首府","Both capitals required"):seats.some(k=>!v.ports[k].route)?L("首府封航","Capital closed"):v.ledger.gold<6?L("公账不足","Need more gold"):"";
+        if(r.war){
+          const score=i=>s.heroes.filter(h=>h.party===i).reduce((sum,h)=>sum+Math.min(h.service[r.zone],20)+h.brain.gear*3+1,
+            (s.offices[r.zone].leader===i?5:0)+(pact.mobilized===i?12:0));
+          box.append(line(L("当地贡献、装备、执政和支援决定战力。平手时后者胜。","Service, gear, leadership and support determine strength. Ties favor the second side.")),
+            div("socTabs",...[a,b].map(i=>action(parties[i]+" · "+score(i)+(pact.mobilized===i?" ✓":L(" · 支援 +12"," · Back +12")),
+              "stateMuster",{kind:"muster",pair:j,party:i},parties[i]+L("，投入 3 粮 1 铜？本次战争仅能支援一方。"," — contribute 3 food and 1 ore? Only one side per war."),pact.mobilized!=null||v.ledger.food<3||v.ledger.ore<1))));
+        }else box.append(div("stateTreaty",line(status||L("可签约","Eligible"),L("累计互助 ","Shared ")+pact.shared.reduce((x,y)=>x+y,0)),
+          action(L("缔结互助约 · 6 金","Sign pact · 6 gold"),"statePact",{kind:"compact",pair:j},name+L("，支付 6 金签署互助约？"," — sign a mutual aid pact for 6 gold?"),!!status)));
+      }
     });
+    if(diplomacy){
+      box.append(node("h3",L("外交纪事","Diplomatic dispatches")));
+      const events=[L("盟友援助","Aid"),L("资源紧缺","Scarcity"),L("商路争执","Trade dispute"),L("开战","War declared"),L("胜方掌港","Port secured"),L("和谈停战","Mediated peace"),L("互助调拨 ×2","Pact shipment ×2"),L("签署互助约","Pact signed"),L("战时支援","Mobilized")];
+      if(!diplomacy.reports.length)box.append(line(L("尚无记录，每三天评估港口需求。","No dispatches yet. Ports compare needs every third dawn.")));
+      for(const e of [...diplomacy.reports].reverse()){
+        const text=["D"+e.day,events[e.kind],pairs[e.pair].map(i=>parties[i]).join(" × "),(e.source==null?"":harborName(e.source)+" → ")+harborName(e.zone)];
+        if(e.good!=null)text.push(lifeGoods()[e.good]);
+        if(e.party!=null)text.push(parties[e.party]);
+        if(e.strength)text.push(e.strength.join(" / "));
+        box.append(btn(text.join(" · "),()=>view(3,e.zone),"stateDispatch"));
+      }
+    }
   }else if(section===6){
     const total=arr=>arr.reduce((n,x)=>n+x,0);
     const stances=[L("均衡","Balanced"),L("守护","Guard"),L("强攻","Assault")];

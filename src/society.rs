@@ -17,6 +17,8 @@ mod solvency;
 #[path = "islanders.rs"]
 mod islanders;
 
+#[path = "charters.rs"]
+mod charters;
 #[path = "era.rs"]
 mod era;
 #[path = "quest.rs"]
@@ -542,6 +544,15 @@ impl Voyage {
             Order::Restructure { tick, firm } if tick == t => {
                 s.mutual.aid(&mut s.companies, &mut self.ledger, firm, s.era.day)
             }
+            Order::Compact { tick, pair } if tick == t && pair < 3 => {
+                let r = &s.era.relations[pair];
+                r.truce == 0 && r.war == 0 && r.standing >= 0 &&
+                    s.era.charters.sign(s.era.day,pair,&mut self.ports,&mut self.ledger)
+            }
+            Order::Muster { tick, pair, party } if tick == t && pair < 3 => {
+                let r = &s.era.relations[pair];
+                r.war > 0 && s.era.charters.muster(s.era.day,pair,party,r.zone,&mut self.ledger)
+            }
             Order::Summit { tick, pair } if tick == t && pair < 3 && self.ledger.gold >= 4 => {
                 let rel = &mut s.era.relations[pair];
                 if rel.truce > 0 || (rel.war == 0 && rel.standing >= 0) {
@@ -549,6 +560,7 @@ impl Voyage {
                 }
                 self.ledger.gold -= 4;
                 self.ports[rel.zone].cash += 4;
+                s.era.charters.conclude(s.era.day,pair,rel.zone,None,None);
                 rel.peace();
                 true
             }

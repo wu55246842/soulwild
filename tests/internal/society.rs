@@ -622,3 +622,70 @@ fn rescue_once_and_difficulty() {
         assert!(saved && data(&g).era.quest.bosses.iter().sum::<u32>()>0);
     }
 }
+
+#[test]
+fn capitals_pact_and_blockade() {
+    let mut g=world(19);
+    let v=g.voyage.as_mut().unwrap();
+    let s=v.living.as_mut().unwrap().villages.as_mut().unwrap().society.as_mut().unwrap();
+    s.era.control=[Some(0),Some(1),Some(0),None,None];
+    s.era.charters.borders(s.era.control,0);
+    let funds=v.ports[0].cash+v.ports[1].cash+v.ledger.gold;
+    assert!(!order(&mut g,Order::Compact{tick:0,pair:2}));
+    assert!(order(&mut g,Order::Compact{tick:0,pair:0}));
+    assert!(!order(&mut g,Order::Compact{tick:0,pair:0}));
+    let mut g=reload(&g);
+    let v=g.voyage.as_mut().unwrap();
+    assert_eq!(funds,v.ports[0].cash+v.ports[1].cash+v.ledger.gold);
+    let s=v.living.as_mut().unwrap().villages.as_mut().unwrap().society.as_mut().unwrap();
+    let c=&mut s.era.charters;
+    v.ports[0].stock[1]=35;
+    v.ports[1].stock[1]=6;
+    v.ports[1].route=false;
+    assert_eq!(c.convoy(0,3,&mut v.ports),0);
+    v.ports[1].route=true;
+    assert_eq!(c.convoy(0,3,&mut v.ports),2);
+    assert_eq!((v.ports[0].stock[1],v.ports[1].stock[1]),(33,8));
+    assert!(c.pact(0,11) && !c.pact(0,12));
+    s.era.control[0]=Some(1);
+    c.borders(s.era.control,3);
+    assert_eq!(json!(c)["realms"][0]["seat"],2);
+    assert_eq!(json!(c)["realms"][0]["moves"],1);
+}
+#[test]
+fn intervention_changes_a_real_border_and_survives_load() {
+    let mut g=world(741);
+    let v=g.voyage.as_mut().unwrap();
+    let s=v.living.as_mut().unwrap().villages.as_mut().unwrap().society.as_mut().unwrap();
+    s.era.relations[0].war=1;
+    s.era.relations[0].standing=-4;
+    s.era.relations[0].zone=0;
+    s.era.control[0]=Some(1);
+    s.era.charters.borders(s.era.control,0);
+    // Equal heroes at campaign start. Local leadership otherwise favors group 1.
+    s.offices[0].leader=1;
+    s.offices[0].policy=1;
+    let mut base=g.clone();
+    let action=|party|Order::Muster{tick:0,pair:0,party};
+    assert!(!order(&mut g,action(2)));
+    assert!(!order(&mut g,Order::Compact{tick:0,pair:0}));
+    assert!(order(&mut g,action(0)));
+    assert!(!order(&mut g,action(1)));
+    let mut g=reload(&g);
+    let mut truce=g.clone();
+    assert!(order(&mut truce,Order::Summit{tick:0,pair:0}));
+    let truce=reload(&truce);
+    assert!(!data(&truce).era.blockaded(0));
+    assert_eq!(data(&truce).era.relations[0].truce,8);
+    for (w,victor) in [(&mut g,0),(&mut base,1)]{
+        let v=w.voyage.as_mut().unwrap();
+        let s=v.living.as_mut().unwrap().villages.as_mut().unwrap().society.as_mut().unwrap();
+        s.era.day=1;
+        s.council(&mut v.ports,741);
+        assert_eq!(s.era.control[0],Some(victor));
+        assert_eq!(s.era.relations[0].truce,8);
+        let report=json!(s.era.charters);
+        assert_eq!(report["reports"].as_array().unwrap().last().unwrap()["party"],victor);
+        assert!(s.era.charters.valid(&s.era));
+    }
+}
