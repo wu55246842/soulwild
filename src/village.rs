@@ -1,4 +1,4 @@
-//! Stable resident IDs are indices into an append-only census. No personal names
+//! Stable display IDs survive compaction of archived families. No personal names
 //! or gameplay effects are generated in the client save.
 use super::*;
 #[path = "municipal.rs"]
@@ -552,6 +552,7 @@ impl Villages {
         self.migrate(towns, &mut v.ports, t, seed);
         if let Some(mut society) = self.society.take() {
             society.dawn(self, towns, v, t, seed);
+            society.archive_families(self);
             self.society = Some(society);
         }
         for (k, p) in v.ports.iter_mut().enumerate() {
@@ -598,7 +599,7 @@ impl Villages {
             return false;
         }
         let mut heads = [0; 5];
-        let mut moves = 0u64;
+        let (mut moves,archived)=self.society.as_ref().map_or((0,0),|s|s.archived());
         for (i, r) in self.residents.iter().enumerate() {
             if r.home >= 5
                 || r.origin >= 5
@@ -663,7 +664,7 @@ impl Villages {
                     .map(|d| u64::from(d.arrivals))
                     .sum::<u64>()
             && net == 0
-            && settled + 30 <= count as u64
+            && settled + 30 <= count as u64 + archived
             && !self.stories.windows(2).any(|s| s[0].tick > s[1].tick)
             && self.stories.iter().all(|s| {
                 s.tick >= self.born

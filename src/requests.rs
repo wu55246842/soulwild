@@ -124,7 +124,7 @@ impl Society {
                 self.citizens
                     .iter()
                     .map(|a| a.care)
-                    .fold(0, u32::saturating_add)
+                    .fold(self.memorial.care, u32::saturating_add)
                     / 2
             }
             7 => self

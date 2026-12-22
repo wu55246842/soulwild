@@ -37,6 +37,7 @@ impl Villages {
         if !self.expansion {
             return;
         }
+        let archived = self.society.as_ref().map_or(0, |s| s.archived().1 as u32);
         let mut counts = self.labor_counts();
         let mut alive = self.living_count();
         // One construction crew and at most two households per port per dawn.
@@ -80,7 +81,7 @@ impl Villages {
                 // Arrivals include established workers. Stagger retirement and
                 // succession across generations instead of aging a whole ward together.
                 let mut newcomer = Resident::new(k, job, t);
-                newcomer.age += hash((i as u32).wrapping_mul(613) ^ (k as u32) ^ t as u32) % 24;
+                newcomer.age += hash((i as u32 + archived).wrapping_mul(613) ^ (k as u32) ^ t as u32) % 24;
                 self.residents.push(newcomer);
                 p.stock[0] -= 2;
                 p.spent[0] += 2;

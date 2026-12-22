@@ -19,7 +19,8 @@ impl Society {
     pub(super) fn enroll(&mut self, c: &Villages, seed: u32) {
         while self.citizens.len() < c.residents.len() {
             let i = self.citizens.len();
-            let n = hash(seed ^ ((i as u32 + 1) * 719));
+            let number=self.memorial.issue(i) as u32;
+            let n = hash(seed ^ (number+1).wrapping_mul(719));
             self.citizens.push(Citizen {
                 book: Default::default(),
                 purse: 0,
@@ -155,7 +156,7 @@ impl Society {
                 let conflict = different
                     && (c.residents[a].job == c.residents[b].job
                         || ports[k].stock[0] < 9
-                        || (a + b + k) % 7 == 0);
+                        || (self.memorial.number(a) + self.memorial.number(b) + k as u32) % 7 == 0);
                 self.meet(a, b, k, t, conflict,&mut neighbors);
             }
         }
@@ -248,7 +249,7 @@ impl Society {
             self.citizens[b].dependents += 1;
             let child = c.residents.len();
             let mut newborn =
-                Resident::new(k, c.residents[if child % 2 == 0 { a } else { b }].job, t);
+                Resident::new(k, c.residents[if (child + self.memorial.count as usize) % 2 == 0 { a } else { b }].job, t);
             newborn.child = Some(0);
             newborn.age = 0;
             c.residents.push(newborn);
@@ -265,7 +266,7 @@ impl Society {
         let n = c.residents.len();
         if self.citizens.len() != n
             || self.ties.len() > 3 * n
-            || self.births > municipal::HISTORY as u32
+            || self.births > 200_000_000
             || self.debates > 100_000_000
             || self.mediations > 100_000_000
         {
@@ -304,7 +305,7 @@ impl Society {
                 births += 1;
             }
         }
-        if births != self.births {
+        if births + self.memorial.born != self.births {
             return false;
         }
         for (i, a) in self.citizens.iter().enumerate() {

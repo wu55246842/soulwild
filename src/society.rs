@@ -8,6 +8,8 @@ use crate::{
 };
 #[cfg(test)]
 use serde_json::json;
+#[path = "memorial.rs"]
+mod memorial;
 #[path = "household.rs"]
 mod household;
 #[path = "community.rs"]
@@ -170,6 +172,8 @@ struct Tie {
 pub(super) struct Society {
     #[serde(default)]
     requests:requests::Requests,
+    #[serde(default,skip_serializing_if="memorial::Memorial::empty")]
+    memorial:memorial::Memorial,
     #[serde(default)]
     era: Era,
     born: u64,
@@ -216,6 +220,7 @@ impl Society {
             parties: [0; 3],
             offices: std::array::from_fn(Office::new),
             requests: Default::default(),
+            memorial:Default::default(),
             mutual: Default::default(),
             companies: std::array::from_fn(|_| Company {
                 funds: 60,
@@ -255,6 +260,7 @@ impl Society {
     }
     pub(super) fn inherit(&mut self, g: &Game) {
         self.born = 0;
+        self.memorial.moves=0;
         self.history.clear();
         self.era.quest.party = None;
         self.era.market = Default::default();
@@ -375,6 +381,7 @@ impl Society {
                         _ => false,
                     }
             })
+            && self.memorial.valid(c.residents.len(),self.era.day,g.schema)
             && self.valid_people(c, g.tick)
             && self.offices.iter().enumerate().all(|(k,o)|o.votes.iter().map(|&n|u64::from(n)).sum::<u64>()<=u64::from(c.districts[k].beds()))
             && self.valid_requests()
@@ -417,6 +424,7 @@ impl Voyage {
         let Some(c)=l.villages.as_ref() else{return ids};
         if let Some(s)=c.society.as_ref() {
             let q = &s.era.quest;
+            let family=s.family_awards();
             for (ok, id) in [
                 (s.heroes.len() == 9, "TWELVE"),
                 (s.births > 0, "NEW_LIFE"),
@@ -425,9 +433,9 @@ impl Voyage {
                 (q.cleared.iter().any(|&n| n > 0), "DELVER"),
                 (q.bosses.iter().all(|&n| n > 0), "FIVE_CROWNS"),
                 (s.era.day >= 180, "LONG_TIDE"),
-                (s.citizens.iter().any(|p|p.parents.is_some_and(|r|r.iter().any(|&i|s.citizens[i].parents.is_some()))), "THREE_GENERATIONS"),
-                (s.citizens.iter().any(|p|p.book.graduated()), "GRADUATE"),
-                (s.citizens.iter().any(|p|p.legacy.is_some_and(|(j,n,_)|j.is_some()&&j==p.book.nominated&&n>0)), "HEIR"),
+                (family[0], "THREE_GENERATIONS"),
+                (family[1], "GRADUATE"),
+                (family[2], "HEIR"),
                 (s.mediations>0, "MEDIATOR"),
                 (s.era.charters.shared_goods(), "EMBASSY"),
                 (s.era.charters.founded_all(), "COMMONWEALTH"),

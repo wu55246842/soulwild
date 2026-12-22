@@ -72,6 +72,7 @@ fn policy_matrix() {
         "long" => 180,
         "profile" => 90,
         "endurance" => 540,
+        "generations" => 1800,
         _ => 8,
     };
     for (seed, level) in [(741, 1), (19, 2), (49283, 0)] {
@@ -79,7 +80,9 @@ fn policy_matrix() {
             if extended == "profile" && (seed != 741 || policy != 0) {
                 continue;
             }
-            if extended == "endurance" && (seed != 741 || policy != 2) {
+            if matches!(extended.as_str(), "endurance" | "generations")
+                && (seed != 741 || policy != 2)
+            {
                 continue;
             }
             let mut g = world(seed);
@@ -153,11 +156,15 @@ fn policy_matrix() {
                 .iter()
                 .fold(0u64, |x, &y| x.wrapping_mul(31).wrapping_add(u64::from(y)));
             let summary = json!({"seed":seed,"difficulty":level,"policy":(["observe","random","planner"][policy as usize]),
-                "days":days,"restarts":restarts,"actions":actions,"peak":peak,"alive":census(&g).living_count(),"history":s.citizens.len(),
+                "days":days,"restarts":restarts,"actions":actions,"peak":peak,"alive":census(&g).living_count(),"history":s.citizens.len(),"archived":s.memorial.count,
                 "hungryPortDays":food,"exposedPortDays":exposed,"deliveries":s.delivered,"bosses":s.era.quest.bosses.iter().sum::<u32>(),"defaults":defaults,
                 "posted":r["serial"],"completed":completed,"awards":v.achievements(),"maxSave":largest,
                 "stepLoopUs":durations.iter().sum::<u64>(),"dayP95Us":durations[(days as usize*95+99)/100-1],"fingerprint":format!("{checksum:016x}")});
             println!("MATRIX {summary}");
+            if days >= 1200 {
+                assert!(s.memorial.count >= 3200 && s.citizens.len() < 3200);
+                assert!(v.achievements().contains(&"THREE_GENERATIONS"));
+            }
             if days >= 180 {
                 assert!(
                     v.ending.is_some() && s.delivered >= 150 && peak >= 500 && largest < 6_000_000

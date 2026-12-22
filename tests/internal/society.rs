@@ -868,3 +868,50 @@ fn request_project_and_tamper(){
 
 #[path = "matrix.rs"]
 mod matrix;
+
+#[test]
+fn memorial_preserves_families_and_totals(){
+    let mut g=world(741);
+    assert!(order(&mut g,Order::Expand{tick:0,active:true}));
+    for _ in 0..DAY*250{g.step()}
+    let mut previous=data(&g).memorial.count;
+    for _ in 0..300{
+        for _ in 0..DAY-1{g.step()}
+        let before=data(&g);
+        let ids=if previous==0 {(0..before.citizens.len() as u32).collect::<Vec<_>>()}else{json!(before.memorial)["ids"].as_array().unwrap().iter().map(|x|x.as_u64().unwrap() as u32).collect()};
+        let live:Vec<_>=census(&g).residents.iter().enumerate().filter(|(_,r)|!r.dead).map(|(i,_)|ids[i]).collect();
+        g.step();
+        let s=data(&g);
+        if s.memorial.count>previous{
+            let page=json!(s.memorial);
+            let saved=page["ids"].as_array().unwrap();
+            assert!(live.iter().all(|i|saved.contains(&json!(i))));
+            assert_eq!(page["recent"].as_array().unwrap().len(),32);
+            println!("first archive day={} retained={} retired={}",s.era.day,s.citizens.len(),s.memorial.count);
+            if std::env::var_os("SW_MEMORIAL_FIXTURE").is_some(){
+                g.speed=0;
+                let path=std::path::Path::new("target/memorial-sample.json");
+                storage::save(path,&g,false).unwrap();
+            }
+            g=reload(&g);
+            for field in ["returned","born","count","inherited","moves"]{
+                let mut fake=json!(g);
+                let m=&mut fake["voyage"]["living"]["villages"]["society"]["memorial"];
+                m[field]=json!(m[field].as_u64().unwrap()+1);
+                assert!(storage::decode(&serde_json::to_vec(&fake).unwrap()).is_err(),"{field}");
+            }
+            let mut fake=json!(g);
+            let student=data(&g).citizens.iter().position(|a|a.book.former_tutor.is_some()).unwrap();
+            let society=&mut fake["voyage"]["living"]["villages"]["society"];
+            society["citizens"][student]["book"]["former_tutor"]=society["memorial"]["ids"][0].clone();
+            assert!(storage::decode(&serde_json::to_vec(&fake).unwrap()).is_err());
+            let mut fake=json!(g);
+            let m=&mut fake["voyage"]["living"]["villages"]["society"]["memorial"];
+            m["ids"][0]=m["ids"][1].clone();
+            assert!(storage::decode(&serde_json::to_vec(&fake).unwrap()).is_err());
+            return
+        }
+        previous=s.memorial.count;
+    }
+    panic!("no archive");
+}

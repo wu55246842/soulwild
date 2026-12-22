@@ -96,7 +96,7 @@ with tempfile.TemporaryDirectory(prefix="sw-outer-") as folder:
         assert chart(call)==now and call()["tick"]==0
         print("PASS blocked succession at sea, cargo, gear and chart transferred into a new season")
         subprocess.run(["node","tests/outer_art.cjs"],cwd=root,env=env,check=True,timeout=35)
-    assert json.loads(save.read_bytes())["schema"]==24
+    assert json.loads(save.read_bytes())["schema"]==25
     if "--browser" in sys.argv:
         for lang,slot in [("zh",2),("en",3)]:
             with engine(exe,folder,env) as call:

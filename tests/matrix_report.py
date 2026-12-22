@@ -25,6 +25,10 @@ def report():
     [endurance]=rows(root/"target/endure12.log")
     assert endurance["days"]==540 and endurance["restarts"]==36 and endurance["alive"]>=500
     assert endurance["hungryPortDays"]<=54 and endurance["maxSave"]<6000000
+    [generations]=rows(root/"target/era1800.log")
+    assert generations["days"]==1800 and generations["restarts"]==120 and generations["alive"]>=500
+    assert generations["archived"]>=3200 and generations["history"]<3200 and generations["maxSave"]<6000000
+    assert generations["hungryPortDays"]<=180 and "THREE_GENERATIONS" in generations["awards"]
     perf=json.loads((root/"target/rc12-ui.json").read_text())
     assert perf["cloudCalls"]==0 and perf["calls"]>=40 and perf["alive"]>=500
     assert perf["edgeHeadless1080"]["frames"]>=150 and perf["edgeHeadless1080"]["steps"]>0
@@ -33,8 +37,8 @@ def report():
                      root/"tests/matrix_report.py",root/"tests/benchmark.py",root/"tests/performance_live.py",root/"tests/performance_browser.cjs",root/"Cargo.lock",root/"Cargo.toml"]):
         h.update(f.relative_to(root).as_posix().encode()+b"\0"+f.read_bytes()+b"\0")
     out={"source":h.hexdigest(),"wallClockSoak":False,"hardwareCertification":False,
-        "networkModelCalls":0,"unit":"360 steps per simulated day","runs":matrix,"extended":endurance,"client":perf}
-    dst=root/"knowledge_base/qa/rc12-matrix.json"
+        "networkModelCalls":0,"unit":"360 steps per simulated day","runs":matrix,"extended":endurance,"generations":generations,"client":perf}
+    dst=root/"knowledge_base/qa/rc131-matrix.json"
     blob=json.dumps(out,indent=2)+"\n"
     if "--record" in sys.argv:
         dst.write_bytes(blob.encode())
@@ -42,6 +46,6 @@ def report():
         assert json.loads(dst.read_text())==out
     else:
         (root/"target/matrix-local.json").write_bytes(blob.encode())
-    print("PASS nine policy runs,",sum(r["restarts"] for r in matrix),"reload comparisons and 1080p client sample")
+    print("PASS nine policy runs,",sum(r["restarts"] for r in [*matrix,endurance,generations]),"reload comparisons and 1080p client sample")
 
 if __name__=="__main__":report()

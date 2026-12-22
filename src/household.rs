@@ -3,7 +3,9 @@ use super::*;
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub(super) struct FamilyBook {
-    tutor: Option<usize>,
+    pub(super) tutor: Option<usize>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(super) former_tutor: Option<u32>,
     course: Option<usize>,
     lessons: u32,
     start: Option<u32>,
@@ -40,7 +42,8 @@ impl FamilyBook {
         }
         if self.lessons > r.age.min(18)
             || self.lessons > day
-            || (self.lessons > 0) != self.tutor.is_some()
+            || (self.lessons > 0) != (self.tutor.is_some() || self.former_tutor.is_some())
+            || (self.former_tutor.is_some() && (self.tutor.is_some() || p.parents.is_none()))
         {
             return false;
         }
@@ -81,6 +84,7 @@ impl Society {
             let trade = b.course.unwrap_or(r.job);
             if let Some(j) = faculty[r.home][trade] {
                 b.tutor = Some(j);
+                b.former_tutor = None;
                 b.lessons += 1;
             }
             if r.age == 18 && b.course.is_some() && b.lessons > 0 {
@@ -126,6 +130,7 @@ impl Society {
                 b.course = Some(trade);
                 b.lessons = 0;
                 b.tutor = None;
+                b.former_tutor = None;
             }
             Order::Will { tick, person, heir } if tick == t && person < residents.len() => {
                 let r = &residents[person];

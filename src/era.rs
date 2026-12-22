@@ -232,7 +232,8 @@ impl Society {
             if r.dead {
                 continue;
             }
-            if r.child.is_none() && (d + i as u32) % 2 != 0 {
+            let serial = self.memorial.number(i);
+            if r.child.is_none() && (d + serial) % 2 != 0 {
                 continue;
             }
             r.age += 1;
@@ -241,12 +242,12 @@ impl Society {
                 self.milestone(i, 5, i);
             }
             // The port pays a named worker from its own receipts, once per rotation.
-            if (18..64).contains(&r.age) && (d + i as u32) % 7 == 0 && ports[k].cash > 18 {
+            if (18..64).contains(&r.age) && (d + serial) % 7 == 0 && ports[k].cash > 18 {
                 ports[k].cash -= 1;
                 self.citizens[i].purse += 1;
                 self.era.deposited += 1;
             }
-            if r.age < 82 + hash(seed.wrapping_add(i as u32)) % 19
+            if r.age < 82 + hash(seed.wrapping_add(serial)) % 19
                 || towns[k].residents <= 6
                 || c.residents
                     .iter()
@@ -515,7 +516,7 @@ impl Society {
         let e = &self.era;
         if e.festivals.iter().any(|&n| n > e.day)
             || e.day > 10_000_000
-            || e.deaths as usize != c.residents.len() - c.living_count()
+            || e.deaths as usize != c.residents.len() - c.living_count() + self.memorial.count as usize
             || e.captures > 10_000_000
             || !e.charters.valid(e)
             || e.control.iter().flatten().any(|&p| p >= 3)
@@ -548,13 +549,14 @@ impl Society {
         }
         let mut claims = vec![0u64; c.residents.len()];
         let mut savings = 0u64;
-        let mut commons = 0u64;
+        let mut commons = u64::from(self.memorial.returned);
         for (i, a) in self.citizens.iter().enumerate() {
             let r = &c.residents[i];
             if r.age > 20_000_000
                 || r.child != ((r.age < 18).then_some(r.age))
                 || r.dead != a.legacy.is_some()
                 || !a.book.valid(i,&self.citizens,&c.residents,e.day)
+                || a.book.former_tutor.is_some_and(|id| !self.memorial.retired(id))
                 || a.milestones.len() > 12
                 || a.milestones
                     .iter()
@@ -584,7 +586,7 @@ impl Society {
                 }
             }
         }
-        if claims.iter().sum::<u64>() != u64::from(e.inherited)
+        if claims.iter().sum::<u64>()+u64::from(self.memorial.inherited) != u64::from(e.inherited)
             || commons != u64::from(e.unclaimed)
             || savings + commons != u64::from(e.deposited)
             || self

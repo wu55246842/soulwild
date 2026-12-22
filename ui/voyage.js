@@ -1054,8 +1054,8 @@ function draw() {
       node(
         "p",
         L(
-          "旅程与沙盒分开保存。读取旧旅程将升级至格式 24。需要回退时，请先退出并备份存档目录。",
-          "Campaigns and sandbox saves are separate. Loading older voyages upgrades them to format 24. Exit and back up your save folder first if you need to roll back.",
+          "旅程与沙盒分开保存。读取旧旅程将升级至格式 25。需要回退时，请先退出并备份存档目录。",
+          "Campaigns and sandbox saves are separate. Loading older voyages upgrades them to format 25. Exit and back up your save folder first if you need to roll back.",
         ),
       ),
     );
@@ -7120,10 +7120,14 @@ function lifeBook(v){
 }
 
 let villageFocus={id:null,k:0,person:null};
-function villagerName(i){
+function censusId(i){
+  return game?.voyage?.living?.villages?.society?.memorial?.ids?.[i]??i;
+}
+function villagerName(i){return registryName(censusId(i));}
+function registryName(i){
   const first=["林","苏","白","唐","余","周","顾","沈","江","陆","秦","云"];
   const last=["禾","舟","清","岚","宁","桥","秋","川","柳","灯"];
-  if(i>=120)return villagerName(i%120)+L('·第',' · ')+(1+Math.floor(i/120))+L('支','');
+  if(i>=120)return registryName(i%120)+L('·第',' · ')+(1+Math.floor(i/120))+L('支','');
   const n=Math.floor(i/10),m=i%10;
   return L(first[n]+last[m],["He","Zhou","Qing","Lan","Ning","Qiao","Qiu","Chuan","Liu","Deng"][m]+" "+
     ["Lin","Su","Bai","Tang","Yu","Zhou","Gu","Shen","Jiang","Lu","Qin","Yun"][n]);
@@ -7178,8 +7182,10 @@ function villageBook(v){
     L("有药师时每天多产 2 药","Herbalists grow 2 extra herbs daily"),L("每天可向异港好友寄 1 份短缺物资","Send one needed supply to a friend overseas each day")];
   const k=villageFocus.k,d=c.districts[k],town=l.towns[k],p=v.ports[k];
   const residents=c.residents,here=residents.map((r,i)=>!r.dead&&r.home===k?i:-1).filter(i=>i>=0);
+  if(villageFocus.number!=null)villageFocus.person=c.society?.memorial?.ids.indexOf(villageFocus.number)??villageFocus.number;
   if(!here.includes(villageFocus.person))villageFocus.person=here[0];
   const person=villageFocus.person,r=residents[person];
+  villageFocus.number=censusId(person);
   function focus(h,i=null){villageFocus={id:v.id,k:h,person:i};draw();}
   const totalFriends=residents.filter(q=>q.rapport>=3).length/2;
   box.append(div("villageTop",node("h3",L("群岛村庄","Island villages")),
@@ -7221,7 +7227,7 @@ function villageBook(v){
       {kind:"construct",port:k,plan:n},harborName(k)+" · "+name+"\n"+cost+"\n"+L("立即扣除本港材料，开工后无法撤销。","Use local materials now? Construction cannot be undone."),full||!!d.site||short);
     return div("villagePlan",node("b",name+" "+d.built[n]+"/"+info.limit[n]),node("small",effects[n]),node("small",cost),b);
   })));
-  const detail=div("settlerInfo",div("lifeHead",villagePortrait(person,r.job),
+  const detail=div("settlerInfo",div("lifeHead",villagePortrait(censusId(person),r.job),
     div("lifeLines",node("b",villagerName(person)+" · "+(r.child!=null?L("孩子","Child"):r.age>=64?L("退休","Retired"):jobs[r.job])),node("small",(r.child!=null?L("成长 ","Growing ")+r.child+"/18":r.experience>=10?L("熟练","Skilled"):L("学徒","Apprentice"))+
       L(" · 经验 "," · XP ")+r.experience+L(" · 家乡 "," · Hometown ")+harborName(r.origin)+L(" · 搬迁 "," · Moves ")+r.moves))));
   if(c.society)detail.append(btn(L("查看家庭与人际关系","View family and relationships"),()=>openCouncil(v,2,person),"seeFamily"));
@@ -7329,8 +7335,14 @@ function drawIslanders(now,w,h,occupied=[]){
 }
 function islandCouncil(v){
   const c=v.living.villages,s=c.society;
-  if(islandView.id!==v.id||!s||islandView.index>=(s?[5,s.heroes.length,c.residents.length,5,1,1,s.heroes.length,1,1][islandView.section]:1))islandView={id:v.id,section:0,index:0};
+  if(islandView.id!==v.id||!s||!(islandView.section===2&&islandView.number!=null)&&islandView.index>=(s?[5,s.heroes.length,c.residents.length,5,1,1,s.heroes.length,1,1,s.memorial?1:0][islandView.section]:1))islandView={id:v.id,section:0,index:0};
+  if(islandView.section===2&&islandView.number!=null){
+    const number=islandView.number;
+    const next=s.memorial?s.memorial.ids.indexOf(number):number;
+    islandView.index=next>=0&&next<c.residents.length?next:0;
+  }
   const {section,index}=islandView;
+  if(section===2)islandView.number=censusId(index);
   const box=div("islandCouncil");page.append(box);
   const tick=game.tick,generation=game.generation;
   const locked=!!game.speed||game.grotto.active;
@@ -7363,7 +7375,7 @@ function islandCouncil(v){
   const products=[L("腌渍口粮","Preserved rations"),L("药饼","Herbal cakes"),L("防锈工具","Treated tools"),L("加固梁","Braced beams"),L("随行药箱","Medicine kits")];
   const subjects=[L("商会与产业","Trade"),L("核心旅人","Travelers"),L("家庭与往来","Families"),L("城镇议会","Town halls"),L("群岛年表","Chronicle"),L("势力外交","Diplomacy"),L("遗迹远征","Raids"),L("世界管理","World"),L("委托","Requests")];
   const era=s.era,q=era.quest;
-  const metrics=[[L("旅人","Travelers"),s.heroes.length+3],[L("居民","Residents"),c.residents.length-era.deaths],
+  const metrics=[[L("旅人","Travelers"),s.heroes.length+3],[L("居民","Residents"),c.residents.length+(s.memorial?.count||0)-era.deaths],
     [L("城镇","Towns"),s.offices.filter(o=>o.town).length+"/5"],[L("家庭","Marriages"),s.citizens.filter((a,i)=>a.married&&!c.residents[i].dead&&!c.residents[a.partner].dead).length/2],
     [L("新生","Births"),s.births],[L("公账","Shared gold"),v.ledger.gold]];
   box.append(div("socSummary",...metrics.map(([k,n])=>div("socMetric",line(k),node("b",""+n)))),
@@ -7479,7 +7491,7 @@ function islandCouncil(v){
   }else if(section===2){
     const i=index,a=s.citizens[i],r=c.residents[i];
     const ties=s.ties.filter(e=>e.a===i||e.b===i);
-    const card=div("socPanel",div("lifeHead",villagePortrait(i,r.job),node("strong",villagerName(i)+" · "+harborName(r.home))),
+    const card=div("socPanel",div("lifeHead",villagePortrait(censusId(i),r.job),node("strong",villagerName(i)+" · "+harborName(r.home))),
       line(r.child==null?parties[a.party]:L("成长 ","Growing ")+r.child+"/18",r.dead?L("已故","Deceased"):a.partner!=null&&c.residents[a.partner].dead?L("伴侣已故","Bereaved"):a.married?L("已婚","Married"):a.partner!=null?L("恋爱中","Dating"):r.child!=null?L("未成年","Child"):a.willing?L("单身","Single"):L("独身意愿","Prefers single life")));
     if(a.partner!=null)card.append(div("lifeHead",node("b",a.married?L("配偶","Spouse"):L("伴侣","Partner")),member(a.partner),line(a.days+L(" 天"," days"),L("照护 ","Care ")+a.care)));
     if(a.parents)card.append(div("lifeHead",node("b",L("父母","Parents")),...a.parents.map(member)));
@@ -7501,7 +7513,7 @@ function islandCouncil(v){
       if(a.parents){
         const school=div("familyStudy",node("b",L("成长与学业","Education")),
           line(b.course==null?L("家庭启蒙","Family teaching"):L("入学 D","Enrolled D")+b.start,jobs[b.course??r.job],L("课次 ","Lessons ")+b.lessons),
-          line(b.tutor==null?L("尚未上课","No lessons yet"):L("最近授课 ","Last teacher ")+villagerName(b.tutor),
+          line(b.tutor==null&&b.former_tutor==null?L("尚未上课","No lessons yet"):L("最近授课 ","Last teacher ")+(b.tutor==null?registryName(b.former_tutor):villagerName(b.tutor)),
             b.honors!=null?L("毕业经验 +","Graduation XP +")+b.honors:r.age>=18?L("按家庭方向就业","Family trade"):L("成年前不参与生产","No labor before adulthood")));
         if(r.child!=null&&b.course==null){
           school.append(line(L("2 金资助一次学业，改选行业会从头计课。满 6 岁起每天随本港教师学习，成年后从事所学职业，最多获得 8 经验。无课时保留原方向。","Sponsor one course for 2 gold. Lessons restart in that trade. From age 6 a local teacher gives daily lessons. At 18, graduates enter the trade with up to 8 XP. No lessons means keeping the family trade.")),
@@ -7528,7 +7540,11 @@ function islandCouncil(v){
     if(a.legacy)card.append(line(L("遗赠 ","Estate ")+a.legacy[1]+" → "+(a.legacy[0]==null?harborName(r.home):villagerName(a.legacy[0]))));
     for(const [day,type,j] of a.milestones)card.append(line("D"+day,lifeEvents[type],j===i||type===7?"":villagerName(j)));
     const gone=c.residents.findLastIndex(r=>r.dead);
-    box.append(line(L("在世 ","Living ")+(c.residents.length-era.deaths),L("逝者 ","Deceased ")+era.deaths,L("家族传承 ","Inherited ")+era.inherited,L("归还本港 ","Returned to ports ")+era.unclaimed));
+    box.append(line(L("在世 ","Living ")+(c.residents.length+(s.memorial?.count||0)-era.deaths),L("逝者 ","Deceased ")+era.deaths,L("家族传承 ","Inherited ")+era.inherited,L("归还本港 ","Returned to ports ")+era.unclaimed));
+    if(s.memorial){
+      const m=s.memorial;
+      box.append(btn(L("先民纪念册","Memorial register")+" · "+m.count,()=>view(9),"openMemorial"));
+    }
     if(gone>=0)box.append(btn(L("查阅逝者传记","Visit memorials"),()=>view(2,gone),"eraMemorial"));
     if(!r.dead)card.append(btn(L("返回居民名册","Open directory"),()=>{villageFocus={id:v.id,k:r.home,person:i};return showDeck(9);},"socCensus"));
     const families=s.citizens.flatMap((p,j)=>p.parents?[j]:[]);
@@ -7631,7 +7647,7 @@ function islandCouncil(v){
     const sum=arr=>arr.reduce((a,b)=>a+b,0);
     const change=c.expansion?L("停止扩建，保留居民与产业","Stop expansion and retain homes and jobs"):L("批准五港扩建","Authorize urban growth");
     box.append(node("h3",L("港城扩建","Urban growth")),
-      line(L("在世 ","Living ")+(c.residents.length-era.deaths),L("床位 ","Beds ")+sum(beds)+"/600",L("街区 ","Wards ")+sum(c.districts.map(d=>d.wards))+"/40"),
+      line(L("在世 ","Living ")+(c.residents.length+(s.memorial?.count||0)-era.deaths),L("床位 ","Beds ")+sum(beds)+"/600",L("街区 ","Wards ")+sum(c.districts.map(d=>d.wards))+"/40"),
       line(L("每港最多 8 个街区。每区花本港 4 木 2 铜，增加 12 床及渔获处理能力。每港每天最多额外接纳两人，每人消耗 2 粮。","Up to 8 wards per port. Each costs 4 local wood and 2 ore for 12 beds and extra fish processing. Each port can welcome up to two extra settlers daily for 2 food each.")),
       line(L("满 3 住宅、有农田、通航、繁荣至少 60 且余床不超过 5 时，按库存逐日施工。停止后保留街区和普通移民。","Construction requires three houses, a field, an open route, 60 prosperity, at most five free beds and enough stock. Stopping retains wards and ordinary migration.")),
       line(L("四个街区以上的渔港在晨间存粮不足 24 时增加一班。集市为居民留出两天口粮。","Ports with at least four wards add a fishing shift below 24 food at dawn. Fairs set aside two days of meals.")),
@@ -7703,6 +7719,18 @@ function islandCouncil(v){
     giants.forEach((name,k)=>box.append(div("eraQuote",node("b",name),line(harborName(k),skills[k]),line("✦ "+q.bosses[k],L("情报 ","Intel ")+q.scouting[k]+"/3"))));
     for(const [day,k,outcome,m,round] of [...q.log].reverse())box.append(div("socPanel",
       line("D"+day,harborName(k),[L("撤退","Retreated"),L("攻克遗迹","Cleared"),giants[k]+" ✓",L("主动撤离","Recalled")][outcome],round+L(" 回合"," rounds")),crew(m)));
+  }else if(section===9 && s.memorial){
+    const m=s.memorial,jobs=[L("渔农","Fisher"),L("木匠","Carpenter"),L("药师","Herbalist"),L("矿工","Miner")];
+    box.append(btn("← "+subjects[2],()=>view(2),"backFamilies"),
+      node("h3",L("先民纪念册","Memorial register")+" · "+m.count),
+      line(L("最近归档 ","Last recorded ")+"D"+m.last,L("本地出生 ","Born here ")+m.born),
+      line(L("遗产传给家人 ","Left to family ")+m.inherited,L("归还港口 ","Returned to ports ")+m.returned),
+      line(...m.home.map((total,k)=>harborName(k)+" "+total)),
+      line(L("家族成员全部离世至少 30 天后才可归档。这里展示已归档者中最近离世的 32 人。","Families enter the register at least 30 days after their last member dies. The latest 32 deaths on file are shown.")));
+    for(const [id,k,job,age,d,gold,heir] of [...m.recent].reverse())box.append(div("socPanel",
+      div("lifeHead",villagePortrait(id,job),node("b",registryName(id)+" · "+jobs[job])),
+      line("D"+d,harborName(k),L("享年 ","Lived to ")+age),
+      line(L("遗赠 ","Estate ")+gold+" → "+(heir==null?harborName(k):registryName(heir)))));
   }else if(section===8){
     const r=s.requests;
     const titles=[

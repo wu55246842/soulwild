@@ -4,14 +4,14 @@ from pathlib import Path
 from desktop_update import run,digest_saves,root,sha
 
 if not __debug__:raise RuntimeError("Enable assertions")
-old=root/"dist/Soulwild-0.12.0-preview1.zip"
-new=Path(sys.argv[1]) if len(sys.argv)>1 else root/"dist/Soulwild-0.13.0-playtest.zip"
+old=root/("dist/Soulwild-0.13.0-playtest.zip" if "--v24" in sys.argv else "dist/Soulwild-0.12.0-preview1.zip")
+new=Path(sys.argv[1]) if len(sys.argv)>1 and not sys.argv[1].startswith("--") else root/"dist/Soulwild-0.13.1-playtest.zip"
 def extract(archive,dest):
     dest.mkdir()
     with zipfile.ZipFile(archive) as z:
         blob=z.read(archive.stem+"/Engine.exe")
         if archive==old:
-            assert sha(blob)=="d65095938a0ffe1c281c6f5b4fb79a830efc5145ea8a77ff0a0f7c340cd1cd10"
+            assert sha(blob)==("49306af854c25f0ead9ae06e382c63aef831669c2d7e9aa075293966ce14a06a" if "--v24" in sys.argv else "d65095938a0ffe1c281c6f5b4fb79a830efc5145ea8a77ff0a0f7c340cd1cd10")
         else:
             assert blob==(root/"target/release/soulwild.exe").read_bytes()
         (dest/"Engine.exe").write_bytes(blob)
@@ -42,7 +42,7 @@ def main():
                 call("Load",slot=i,backup=0)
                 s=call()
                 ref=slot(safe,i)
-                assert s["slot"]==i and s["tick"]==0 and ref["schema"]==23 and s["seed"]==740+i
+                assert s["slot"]==i and s["tick"]==0 and ref["schema"]==(24 if "--v24" in sys.argv else 23) and s["seed"]==740+i
                 v=s["voyage"]
                 for key in ("id","ledger","ports","frontier","history","supplies","difficulty"):
                     assert v[key]==ref["voyage"][key]
@@ -59,7 +59,7 @@ def main():
                         assert call()["voyage"]["living"]["villages"]["expansion"]
         run(b,data,lambda c:verify(c,"new",True))
         run(b,data,lambda c:verify(c,"changed"))
-        assert all(slot(data,i)["schema"]==24 for i in slots)
+        assert all(slot(data,i)["schema"]==25 for i in slots)
         after=digest_saves(data)
         shutil.copytree(safe,rollback)
         run(a,rollback,lambda c:verify(c,"original"))

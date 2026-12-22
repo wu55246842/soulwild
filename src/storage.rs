@@ -1,7 +1,7 @@
 //! Save validation and fault recovery. Never replace a good backup with a broken primary.
 use crate::{sim::Game, world::*};
 use serde_json::json;
-pub const LATEST: u32 = 24;
+pub const LATEST: u32 = 25;
 use std::{
     collections::HashSet,
     fs,
@@ -50,10 +50,17 @@ pub fn decode(bytes: &[u8]) -> io::Result<Game> {
         }
         g.schema = 1;
     }
-    if let Some(refs) = serde_json::from_slice::<serde_json::Value>(bytes)
-        .ok()
-        .and_then(|value| value.get("route_refs").cloned())
-    {
+    // Only materialize the three navigation records on this second pass.
+    // serde skips the rest of the document without building a second census.
+    #[derive(serde::Deserialize)]
+    struct Routes{
+        #[serde(default, deserialize_with="present")]
+        route_refs:Option<serde_json::Value>,
+    }
+    fn present<'de,D:serde::Deserializer<'de>>(d:D)->Result<Option<serde_json::Value>,D::Error>{
+        serde::Deserialize::deserialize(d).map(Some)
+    }
+    if let Some(refs) = serde_json::from_slice::<Routes>(bytes).map_err(|_|invalid())?.route_refs {
         let refs = refs
             .as_array()
             .filter(|x| x.len() == 3)
@@ -296,24 +303,32 @@ fn replace_with_retry(mut replace: impl FnMut() -> io::Result<()>) -> io::Result
     replace()
 }
 fn encode(g: &Game) -> io::Result<Vec<u8>> {
-    let mut value = serde_json::to_value(g)?;
-    if g.voyage.is_some() && g.schema <= LATEST {
-        value["schema"] = json!(LATEST);
+    #[derive(serde::Serialize)]
+    struct Document<'a>{
+        #[serde(flatten)]
+        game:&'a Game,
+        route_refs:Vec<serde_json::Value>,
     }
+    let mut upgraded;
+    let game=if g.voyage.is_some() && g.schema<LATEST {
+        upgraded=g.clone();
+        upgraded.schema=LATEST;
+        &upgraded
+    }else{g};
     let id = |i| g.map.sites.get(i).map(|s: &Site| s.id).ok_or_else(invalid);
     let refs=g.agents.iter().map(|a|Ok(json!({"id":a.id,"dest":a.dest.map(id).transpose()?,"visited":a.visited.iter().copied().map(id).collect::<io::Result<Vec<_>>>()?}))).collect::<io::Result<Vec<_>>>()?;
-    value["route_refs"] = json!(refs);
-    Ok(serde_json::to_vec(&value)?)
+    Ok(serde_json::to_vec(&Document{game,route_refs:refs})?)
 }
 pub fn save(path: &Path, g: &Game, rotate: bool) -> io::Result<()> {
     let bytes = encode(g)?;
     decode(&bytes)?;
     if rotate && path.exists() {
         let old = fs::read(path)?;
-        if decode(&old).is_err() && newer(path) {
+        let valid_old=decode(&old).is_ok();
+        if !valid_old && newer(path) {
             return Err(invalid());
         }
-        if decode(&old).is_ok() && old != bytes {
+        if valid_old && old != bytes {
             let prev = backup(path, 1);
             if let Ok(v) = fs::read(&prev) {
                 // If the prior attempt stopped just before committing the primary,

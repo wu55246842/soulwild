@@ -11,7 +11,8 @@ def main():
     target=root/"target"
     target.mkdir(exist_ok=True)
     cmd=["cargo","test","--release","--offline","--locked","-j","1"]
-    for mode,test,name in [("long",[],"rc12-release"),("endurance",["policy_matrix"],"endure12")]:
+    for mode,test,name in [("long",[],"rc12-release"),("endurance",["policy_matrix"],"endure12"),
+                           ("generations",["policy_matrix"],"era1800")]:
         env["SW_MATRIX"]=mode
         with (target/(name+".log")).open("wb") as stream:
             subprocess.run([*cmd,*test,"--","--test-threads=1","--nocapture"],env=env,cwd=root,
