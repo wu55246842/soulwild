@@ -37,6 +37,46 @@ async function main(){
         frames:gaps.length,over34ms:gaps.filter(v=>v>34).length,steps:game.tick-before};
     });
     assert.ok(stats.steps>0);
+    // Trusted browser keyboard events to the first frame callback after the
+    // state and selected controls agree. This is not a display scan-out time.
+    await page.evaluate(()=>{
+      globalThis.sampleInput=({type,target})=>{
+        globalThis.inputResult=null;
+        document.addEventListener("keydown",e=>{
+          const start=e.timeStamp,tick=game.tick,speed=game.speed;
+          const frame=()=>{
+            const done=type==="traveler"
+              ?selected===target&&$("party").children[target].classList.contains("on")
+              :game.speed===target&&document.querySelector('nav button.on')?.dataset.speed===String(target);
+            if(done){
+              globalThis.inputResult={type,target,speed,tick,after:game.tick,trusted:e.isTrusted,
+                elapsedMs:+(performance.now()-start).toFixed(2)};
+            }else requestAnimationFrame(frame);
+          };
+          requestAnimationFrame(frame);
+        },{capture:true,once:true});
+      };
+    });
+    const inputs=[];
+    const key=async(type,target,code)=>{
+      await page.evaluate(args=>sampleInput(args),{type,target});
+      await page.keyboard.press(code);
+      await page.waitForFunction(()=>!!globalThis.inputResult);
+      const row=await page.evaluate(()=>inputResult);
+      assert.ok(row.trusted&&row.elapsedMs>=0);
+      inputs.push(row);
+    };
+    for(let i=0;i<4;i++){
+      await key("speed",8,"8");
+      const tick=inputs.at(-1).after;
+      await page.waitForFunction(n=>game.tick>n&&game.speed===8,tick);
+      for(let j=0;j<3;j++){
+        const next=await page.evaluate(()=>(selected+1)%3);
+        await key("traveler",next,"ArrowRight");
+      }
+      await key("speed",0,"Space");
+    }
+    stats.inputs=inputs;
     await page.evaluate(()=>openCouncil(game.voyage,2));
     await page.locator(".nextCitizen").click();
     await page.locator(".socTabs").first().locator("button").nth(8).click();

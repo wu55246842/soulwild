@@ -793,6 +793,7 @@ async fn handle(
                 "bans":g.agents.iter().map(Agent::bans).collect::<Vec<_>>(),
                 "prices":g.voyage.as_ref().map(|v|v.ports.iter().map(|p|p.prices()).collect::<Vec<_>>())});
             state["lesson"]=json!(s.lesson);
+            state["stormReview"]=json!(g.voyage.as_ref().and_then(Voyage::storm_review));
             state["playSession"]=json!(format!("{:x}",s.session));
             state["outer"]=g.voyage.as_ref().map(|v|v.frontier.info(g)).unwrap_or_default();
             state["saveHold"] = json!(!s.saving);

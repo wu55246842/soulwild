@@ -4,15 +4,15 @@ import csv,json,hashlib,os,sys,subprocess,tempfile,zipfile
 from urllib import request
 root=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(root/"desktop"))
-from steam_package import scripts,ids
+from steam_package import scripts,ids,version,save_format
 
 
 def test():
     if not __debug__:raise RuntimeError("Enable assertions")
-    archive=Path(sys.argv[1]) if len(sys.argv)>1 else root/"dist/Soulwild-0.37.3-playtest.zip"
+    archive=Path(sys.argv[1]) if len(sys.argv)>1 else root/f"dist/Soulwild-{version}-playtest.zip"
     stage=archive.parent/archive.stem
     manifest=json.loads((stage/"review.json").read_text())
-    assert manifest["version"]=="0.37.3" and manifest["saveFormat"]==50 and manifest["previewOnly"] is True
+    assert manifest["version"]==version and manifest["saveFormat"]==save_format and manifest["previewOnly"] is True
     guide=(stage/"content/PLAY.txt").read_text(encoding="utf8")
     assert f'格式 {manifest["saveFormat"]}。' in guide
     assert "--backups" in guide and "snapshot.pending" in guide

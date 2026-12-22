@@ -134,6 +134,17 @@ def report():
     assert perf["cloudCalls"]==0 and perf["calls"]>=40 and perf["alive"]>=500
     assert perf["edgeHeadless1080"]["frames"]>=150 and perf["edgeHeadless1080"]["steps"]>0
     assert perf["edgeHeadless1080"]["unchanged"]>=3
+    inputs=perf["edgeHeadless1080"]["inputs"]
+    assert len(inputs)==20
+    for n in range(0,20,5):
+        up,*moves,stop=inputs[n:n+5]
+        assert (up["type"],up["speed"],up["target"])==("speed",0,8)
+        assert (stop["type"],stop["speed"],stop["target"])==("speed",8,0)
+        assert all(r["type"]=="traveler" and r["speed"]==8 for r in moves)
+        assert [r["target"] for r in moves]==[1,2,0]
+        assert moves[0]["tick"]>up["after"]
+    assert all(r["trusted"] and 0<=r["elapsedMs"] and r["after"]>=r["tick"] for r in inputs)
+    assert all(a["after"]<=b["tick"] for a,b in zip(inputs,inputs[1:]))
     assert perf["segments"]["calls"]==40 and perf["segments"]["bytes"]>100000
     for phase in ("lock","prepare","serialize","transport","pythonParse","total"):
         timing=perf["segments"]["milliseconds"][phase]
@@ -389,7 +400,8 @@ def report():
         "localNews":{"simulatedBuyers":paths[0],"realMarketsWithSurveyAndBudgetFixture":markets},
         "crewResponse":{"seasons":crews,"hard":grid,"replay":orders},"pilotage":pilot,"drydock":dock,"fullCampaigns":long,"career":career,"earnedVia":coverage,
         "outpostsWithSurveyAndBudgetFixture":posts[0],"loadouts":trial,"publicWorks":works,"shopTools":kits,"trades":trades,"capacity":samples,"networkModelCalls":0,"unit":"360 steps per simulated day","runs":matrix,"extended":endurance,"generations":generations,"client":perf}
-    dst=root/"knowledge_base/qa/rc373-matrix.json"
+    from package_audit import version
+    dst=root/f"knowledge_base/qa/rc{version.replace('.','').lstrip('0')}-matrix.json"
     blob=json.dumps(out,indent=2)+"\n"
     if "--record" in sys.argv:
         dst.write_bytes(blob.encode())

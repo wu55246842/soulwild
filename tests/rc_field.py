@@ -40,11 +40,72 @@ def rights_table(package):
         add("project",group,version,source,"review separately",package["sources"],"")
     return rows
 
+def lab_files(package):
+    from build_lab import inspect_log
+    assert package["version"]==version and package["saveFormat"]==save_format
+    runner=(TESTS/"build_lab.py").read_bytes()
+    files=[root/"Cargo.toml",root/"Cargo.lock"]
+    files.extend(f for d in ("src","tests/internal","ui") for f in (root/d).iterdir() if f.is_file())
+    paths={f.relative_to(root).as_posix():sha(f.read_bytes()) for f in sorted(files)}
+    deps={p["name"]+" "+p["version"]:p["archiveSha256"] for p in package["componentInventory"]["cargo"]}
+    # A nocapture run can print arbitrary test output between the name and "ok".
+    log=(root/"target/rc12-release.log").read_text(encoding="utf-8-sig")
+    tests=re.findall(r"^test ([a-zA-Z0-9_:]+) \.\.\. ",log,re.M)
+    ignored=set(re.findall(r"^test ([a-zA-Z0-9_:]+) \.\.\. ignored",log,re.M))
+    assert ignored=={"tests::real_model","tests::replay_trial"}
+    assert len(set(tests))==len(tests) and len(tests)>290
+    expected={name:"ignored" if name in ignored else "ok" for name in sorted(tests)}
+    total=f"test result: ok. {len(tests)-2} passed; 0 failed; 2 ignored; 0 measured; 0 filtered out;"
+    assert total in log
+    assert "storm_review_freezes_the_original_vote_and_matches_each_departure" in log
+    sample=("\n".join("test "+k+" ... "+v for k,v in expected.items())+"\n"+total+"\n").encode()
+    assert inspect_log(sample,expected)==len(tests)-2
+    for bad in (sample.split(b"\n",1)[1],sample.replace(b" ... ok",b" ... FAILED",1),sample+sample,
+                sample.replace(b"0 failed",b"1 failed")):
+        try:inspect_log(bad,expected)
+        except ValueError:continue
+        raise AssertionError("Invalid serial or parallel log")
+    manifest=dict(version=version,engine=package["files"]["Engine.exe"],archive=package["zipSha256"],
+                  sources=paths,deps=deps,runner=sha(runner),expected=expected)
+    lab_checks(manifest,sample)
+    return {"build_lab.py":runner,"build-check.json":(json.dumps(manifest,indent=2)+"\n").encode()}
+
+def lab_checks(manifest,sample):
+    from build_lab import copy_project,isolated,review
+    def must_fail(action):
+        try:action()
+        except ValueError:return
+        raise AssertionError("Invalid comparison accepted")
+    with tempfile.TemporaryDirectory(prefix="sw-lab-check-") as path:
+        tmp=Path(path)
+        assert not any(re.search("SECRET|TOKEN|PASSWORD|KEY|STEAM|SOULWILD",n) for n in isolated(tmp))
+        for index,name in enumerate(("Cargo.lock","../outside.rs","src/deeper/mod.rs")):
+            m=dict(manifest,sources={name:"0"*64})
+            must_fail(lambda:copy_project(root,tmp/str(index),m))
+        session={k:manifest[k] for k in ("version","archive","engine")}
+        session.update(mode="build-comparison",releaseApproved=False,status="needs-independent-review",
+            manifest=sha(json.dumps(manifest,sort_keys=True).encode()),testBinary=sha(b"synthetic"),runs=[])
+        for step in ["rustc","cargo","metadata","compile","serial","parallel","serial_again"]:
+            data=sample if step.startswith(("serial","parallel")) else b"synthetic"
+            (tmp/(step+".log")).write_bytes(data)
+            session["runs"].append(dict(step=step,code=0,hex="0x00000000",digest=sha(data),casesVerified=True))
+        def check(s):
+            (tmp/"session.json").write_bytes(json.dumps(s).encode())
+            review(manifest,tmp)
+        check(session)
+        must_fail(lambda:check(dict(session,releaseApproved=True)))
+        must_fail(lambda:check(dict(session,status="incomplete")))
+        must_fail(lambda:check(dict(session,runs=session["runs"][:-1])))
+        must_fail(lambda:check(dict(session,archive="x")))
+        (tmp/"parallel.log").write_bytes(b"changed")
+        must_fail(lambda:check(session))
+
 def files_for(package):
     engine=package["files"]["Engine.exe"]
     archive=package["zipSha256"]
     out={"START.md":(TESTS/"field_notes.md").read_bytes(),"review.py":(TESTS/"field_review.py").read_bytes(),
          "soak.py":(TESTS/"field_soak.py").read_bytes()}
+    out.update(lab_files(package))
     meta=dict(version=version,engine=engine,archive=archive,saveFormat=save_format,columns={})
     for name,pin in PINS.items():
         src=(SOURCE/name).read_bytes()
@@ -57,7 +118,7 @@ def files_for(package):
                 configs=itertools.product(("zh-CN","en"),("960x640","1280x720","1280x800","1920x1080"),("100%","125%","150%"))
                 ids=[[f"V{i:02}",*row] for i,row in enumerate(configs,1)]
                 idx=header.index("three_chapters")
-                header[idx:idx]="authority 600_people housing families school guild supplies bankruptcy drydock dock_escrow pilot_controls pilot_replay crew_response crew_reward market_orders reserve_usage worker_tools volunteer_memory warning boss_orders enemy_receipt diplomacy war_help wildlife_patrol missions requests assembly outpost field_guide after_voyage port_legacy carry_site achievements pinned_goal save_hold budget_guard".split()
+                header[idx:idx]="authority 600_people housing families school guild supplies bankruptcy drydock dock_escrow first_sale map_bindings storm_study profile_restore pilot_controls pilot_replay crew_response crew_reward market_orders reserve_usage worker_tools volunteer_memory warning boss_orders enemy_receipt diplomacy war_help wildlife_patrol missions requests assembly outpost field_guide after_voyage port_legacy carry_site achievements pinned_goal save_hold budget_guard".split()
             tags=[] if name=="playtest-template.csv" else [engine,archive]
             if tags:header.extend(["engine","archive"])
             meta["columns"][name]=header
@@ -132,6 +193,8 @@ def exercise(blob,files,engine):
             if not fail:return json.loads(p.stdout)
         clocked,exited=json.loads(subprocess.check_output(["node","--v8-pool-size=1",str(TESTS/"field_clock.cjs")],cwd=tmp,timeout=12))
         verify_soak(run,folder,files)
+        checked=subprocess.check_output([sys.executable,"-B","build_lab.py","--check",root],cwd=tmp,timeout=60)
+        assert checked.decode().strip()==version+" inputs-checked"
         blank=run()
         assert len(blank["missing"])==36 and not (blank["observations"]["observed"] or blank["releaseApproved"])
         rights=folder/"rights.csv"
@@ -259,8 +322,10 @@ def verify(record=False):
     files=files_for(package)
     blob=bundle(files)
     blank=exercise(blob,files,package["files"]["Engine.exe"])
-    report=dict(blank=blank,kit=sha(blob),files={k:sha(v) for k,v in files.items()},
-        scripts={n:sha((TESTS/n).read_bytes()) for n in ("rc_field.py","field_notes.md","field_review.py","field_export.cjs","field_soak.py","field_clock.html","field_clock.cjs")},
+    lab=json.loads(files["build-check.json"])
+    report=dict(blank=blank,kit=sha(blob),labInputs=dict(sources=len(lab["sources"]),deps=len(lab["deps"]),
+        tests=len(lab["expected"]),inputsChecked=True,independentBuild=False),files={k:sha(v) for k,v in files.items()},
+        scripts={n:sha((TESTS/n).read_bytes()) for n in ("rc_field.py","field_notes.md","field_review.py","field_export.cjs","field_soak.py","field_clock.html","field_clock.cjs","build_lab.py")},
         syntheticSelfTest=True,humanParticipants=0,wallClockSoak=False,releaseApproved=False)
     target=DIR/f"rc{TAG}-field.json"
     if record:

@@ -53,3 +53,13 @@ display.csv 的每一行在对应分辨率、字号、语言下手动检查。�
 rights.csv 对应 BUILD.json 的 rights。前三列定位组件，scope 区分 Rust 目标依赖、桌面组件、运行库、构建工具、仅 Steam 预览树的运行库与项目素材。digest 分别对应组件归档、预览 DLL 或项目来源清单。notices 是该行核对过的随包声明数。构建工具和预览树的文件没有随独立包分发。declared 只转录上游元数据。复核时还需对照 ThirdParty.txt、来源材料、相应约定、厂商资料与制作记录。
 
 只填 conclusion、reviewer、evidence 三列。未查留空。已核对填 CHECKED，有问题填 HOLD，同时填写负责人代号和独立的证据代号。代号不得含实名、路径、令牌和文件内容。运行 review.py 查看待核数及暂缓项。保留人工审阅材料在受控目录，勿提交。自动统计不代表已取得授权或批准发行。
+
+## 仅供隔离构建机的 SW-0003 复验
+
+普通试玩无需 Python 或编译工具。独立构建人员另备受信的同版源码、Python 3.10 或更新版本、Windows x64 MSVC 工具链与 Rust 离线缓存。先比对套件和源码来源，使用独立的非管理员测试账号，断网，不要放置存档、平台账号或 API 凭据。对照基线使用 Rust 和 Cargo 1.75.0。另测新工具链时使用独立目录并保留版本差异。下列命令在解出的现场套件目录运行，路径按实际替换。
+
+1. `python -B build_lab.py --check D:\lab\soulwild` 核对源码、Rust 测试、界面、Cargo.lock 和本机缓存的目标依赖归档，与 build-check.json 一致才能继续。不要为通过验证修改清单。
+2. **仅在独立隔离构建机执行** `python -B build_lab.py --run-lab D:\lab\soulwild --out D:\lab\trial-A`。输出目录必须尚不存在。临时目录单任务编译一次，随后同一测试程序依次以 1、2、1 个测试线程运行。任一异常会停止。保留当前目录与系统事件记录，不要把多轮结果拼接。测试不含本地模型和既有存档回放。
+3. `python -B build_lab.py --review D:\lab\trial-A` 检查记录完整性。输出含机器路径和构建日志，留在受控机器，不要上传。独立人员另核对控制台、工具链、硬件和异常事件。运行成功也无法证明历史崩溃根因、签名或完整发行包可复现。
+
+display.csv 另检查 first_sale 的收获和首次卖货、map_bindings 的改键与重启、storm_study 的复盘压线与误期、profile_restore 的三槽备份和还原。后者只用测试账号和一次性存档。

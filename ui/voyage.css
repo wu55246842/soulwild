@@ -1517,3 +1517,28 @@ body.contrast .pilotArea,body.contrast .pilotTides span {border:2px solid #fff}
 .keyPanel small[role=status]{position:sticky;z-index:1;top:0;padding:10px;background:#204c4b;color:#ffda86;line-height:1.35}
 #paper .keyChoice {scroll-margin-top:140px}
 #paper .keyChoice:focus-visible {outline:3px solid #9af8dc}
+
+.stormStudy {display:grid;gap:6px;min-width:0;margin:4px 0;overflow-wrap:anywhere}
+.studyOpen,.studyReset {justify-self:start}
+.studyBody:not([hidden]) {display:grid;gap:10px;padding:12px;background:#123139;color:#fffae0;border:1px solid #77a697;border-radius:9px;min-width:0}
+.studyPicks {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11em),1fr));gap:5px}
+#paper .studyPlan[aria-pressed=true]{background:#ffdc8c;color:#18353a;border-color:#ffeec9}
+#paper .studyBody small {color:#c6e2d5;line-height:1.4}
+#paper .studyBody label {display:grid;gap:4px;min-width:0}
+#paper .studyBody input {width:100%;min-width:0;accent-color:#ffdb87;margin:0;cursor:pointer}
+.studyChart,.studySummary,.studyLane {display:grid;gap:6px;min-width:0}
+.studySummary {border-block:1px solid #668f89;padding:7px 0;color:#ffdf98}
+.studyLane {--wake:#84f4cd}
+.studyLane.delayed {--wake:#ffb38b}
+#paper .studyLane b {color:var(--wake)}
+.studyTrack {height:28px;position:relative;background:repeating-linear-gradient(0deg,#205064 0 3px,#21475b 3px 8px);margin-inline:10px}
+.studyWake,.studyHull,.studyCut {position:absolute}
+.studyWake {left:var(--depart);right:calc(100% - var(--arrival));top:21px;border-top:3px solid var(--wake)}
+.studyCut {left:var(--cutoff);inset-block:0;border-left:2px dashed #ffdf89}
+.studyHull {left:var(--arrival);top:16px;transform:translateX(-50%);background:var(--wake);width:20px;height:5px;clip-path:polygon(0 0,100% 0,78% 100%,15% 100%);z-index:1}
+.studyWake::after {content:"";position:absolute;bottom:8px;right:-7px;border-bottom:10px solid var(--wake);border-right:9px solid transparent;border-left:3px solid var(--wake)}
+
+#journal:has(.studyBody:not([hidden])) #tabs {position:static}
+#paper .studyBody :is(b,strong,span) {font-size:var(--reading,16px);line-height:1.3}
+#paper .studyBody .studyPicks {grid-template-columns:repeat(2,minmax(0,1fr))}
+#paper .studyPlan {white-space:normal;line-height:1.3}

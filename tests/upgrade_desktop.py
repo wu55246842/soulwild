@@ -2,6 +2,7 @@
 import json,sys,shutil,tempfile,zipfile
 from pathlib import Path
 from desktop_update import run,digest_saves,root,sha
+from package_audit import version as current_version
 
 if not __debug__:raise RuntimeError("Enable assertions")
 # Pin each shipped baseline. Only ever launch the archived engine in a disposable profile.
@@ -42,7 +43,7 @@ assert len(selected)<=1
 prior=int(selected[0][3:]) if selected else 23
 version,digest=PATCH_30 if prior==30 else BASELINES[prior]
 old=root/f"dist/Soulwild-{version}.zip"
-new=Path(sys.argv[1]) if len(sys.argv)>1 and not sys.argv[1].startswith("--") else root/"dist/Soulwild-0.37.3-playtest.zip"
+new=Path(sys.argv[1]) if len(sys.argv)>1 and not sys.argv[1].startswith("--") else root/f"dist/Soulwild-{current_version}-playtest.zip"
 
 def extract(archive,dest):
     dest.mkdir()

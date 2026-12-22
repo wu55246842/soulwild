@@ -100,8 +100,7 @@ impl Storm {
         {
             return false;
         }
-        let mut eta = [self.tick + if r.choice == 3 { 65 } else { 115 }; 2];
-        eta[f.winner] = self.tick + 40;
+        let eta = Voyage::arrivals(self.tick, r.choice, f.winner);
         if f.eta != eta || (r.choice != 2 && f.winner != usize::from(r.choice == 1)) {
             return false;
         }
@@ -154,6 +153,19 @@ fn bid(v: &Voyage, i: usize) -> bool {
     }
 }
 impl Voyage {
+    /// Hold the tie-break at departure. A later favor must never rewrite the vote.
+    /// A short window in an older log cannot prove a spare was ready.
+    pub fn storm_review(&self) -> Option<[Option<[u64; 2]>; 4]> {
+        let log = self.storm_log.as_ref()?;
+        log.result.as_ref()?;
+        let picked = self.choice(7)?;
+        Some([
+            Some(Self::arrivals(log.tick, 0, 0)),
+            Some(Self::arrivals(log.tick, 1, 1)),
+            Some(Self::arrivals(log.tick, 2, log.negotiated)),
+            (log.spare || picked == 3).then(|| Self::arrivals(log.tick, 3, 0)),
+        ])
+    }
     pub fn storm_preview(&self, g: &Game) -> Option<Storm> {
         if self.event != 7
             || !self.waiting

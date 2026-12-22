@@ -66,6 +66,9 @@ def report():
     assert docs["buildings"]["engine"]==engine
     field=docs["field"]
     assert field["blank"]["engine"]==field["smoke"]["engine"]==engine and field["blank"]["archive"]==archive
+    lab=field["labInputs"]
+    assert lab["inputsChecked"] and not lab["independentBuild"] and lab["sources"]>100
+    assert lab["tests"]>=299 and lab["deps"]==package["rust"]
     rights=field["blank"]["rights"]
     inventory=package["componentInventory"]
     assert rights["pending"]==rights["total"]==len(inventory["desktop"])+len(inventory["cargo"])+7

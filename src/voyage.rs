@@ -980,6 +980,11 @@ impl Voyage {
         self.begin_watch(g, e);
         true
     }
+    pub(crate) fn arrivals(depart: u64, choice: u8, winner: usize) -> [u64; 2] {
+        let mut eta = [depart + if choice == 3 { 65 } else { 115 }; 2];
+        eta[winner] = depart + 40;
+        eta
+    }
     pub(crate) fn boat_plan(&self, c: u8, depart: u64) -> Fleet {
         let scores = [
             3 + if self.choice(2) == Some(0) { 3 } else { 0 },
@@ -992,8 +997,7 @@ impl Voyage {
             _ => 0,
         };
         let yielded = c == 2 && self.people[2 - winner].favor[winner + 1] == 0;
-        let mut eta = [depart + if c == 3 { 65 } else { 115 }; 2];
-        eta[winner] = depart + 40;
+        let eta = Self::arrivals(depart, c, winner);
         Fleet {
             depart,
             eta,

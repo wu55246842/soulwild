@@ -288,3 +288,41 @@ fn kept_word_volunteers_and_refusal_wins() {
     g.agents[2].hp = 30;
     assert_eq!(v(&g).terms(&g, v(&g).distress().unwrap(), 2), "injured");
 }
+
+#[test]
+fn storm_review_freezes_the_original_vote_and_matches_each_departure() {
+    let mut base = start();
+    base.voyage.as_mut().unwrap().harbors = Some(Default::default());
+    sign(&mut base, 2);
+    decide(&mut base, 1);
+    advance(&mut base, |v| v.event == 7 && v.waiting);
+    assert_eq!(v(&base).storm_review(), None);
+    let routes = v(&base).options(&base);
+    for c in 0..=3 {
+        let mut game = base.clone();
+        decide(&mut game, c);
+        assert_eq!(v(&game).storm_review(), None);
+        advance(&mut game, |v| v.fleet.as_ref().unwrap().on_time.is_some());
+        let mut game = save(&game);
+        let encoded = serde_json::to_vec(&game).unwrap();
+        let trip = v(&game);
+        let review = trip.storm_review().unwrap();
+        for (index, arrival) in review.iter().enumerate() {
+            assert_eq!(serde_json::json!(arrival), routes[index]["crossing"]["eta"]);
+        }
+        let f = trip.fleet.as_ref().unwrap();
+        assert_eq!(review[c as usize].unwrap(), f.eta);
+        assert_eq!(trip.kept_word(), Some(f.on_time.unwrap()[1]));
+        assert_eq!(serde_json::to_vec(&game).unwrap(), encoded);
+        let trip = game.voyage.as_mut().unwrap();
+        trip.people[1].favor[2] = 1 - trip.people[1].favor[2].min(1);
+        trip.boats = 0;
+        assert_eq!(trip.storm_review().unwrap(), review);
+    }
+    base.voyage.as_mut().unwrap().boats = 0;
+    decide(&mut base, 0);
+    advance(&mut base, |v| v.fleet.as_ref().unwrap().on_time.is_some());
+    let mut saved = save(&base);
+    saved.voyage.as_mut().unwrap().boats = 1;
+    assert_eq!(v(&saved).storm_review().unwrap()[3], None);
+}

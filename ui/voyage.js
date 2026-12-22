@@ -1291,6 +1291,7 @@ function draw() {
   else if (tab === 2) people(v);
   else if (tab === 3) {
     page.append(node("h3", L("已发生的事", "Chronicle")));
+    if(game.stormReview)page.append(stormStudy(v));
     promiseHistory(v);
     if(v.dives?.length)caveHistory(v.dives);
     if (!v.history.length)
@@ -2884,6 +2885,77 @@ function recoveryPanel(v,offers){
   }
   page.append(panel);
 }
+function stormStudy(v){
+  const log=v.storm_log,routes=game.stormReview,actual=v.history[6].choice;
+  const box=div("stormStudy"),body=div("studyBody"),picks=div("studyPicks"),chart=div("studyChart");
+  const toggle=btn(L("复盘派船","Compare sailings"),()=>{
+    body.hidden=!body.hidden;
+    toggle.setAttribute("aria-expanded",String(!body.hidden));
+    if(!body.hidden){
+      render();
+      toggle.scrollIntoView({block:"start"});
+    }
+  },"studyOpen");
+  body.hidden=true;
+  toggle.setAttribute("aria-expanded","false");
+  box.append(toggle,body);
+  const max=log.deadline-log.tick,delay=node("input",""),time=node("span","");
+  delay.type="range";delay.min="0";delay.max=String(max);delay.step="1";delay.value="0";
+  const label=node("label","");
+  label.append(time,delay);
+  const at=L("截止 #","Cutoff #")+log.deadline;
+  const cargo=[L("药箱","Medicine"),L("灯芯","Wick")];
+  let plan=actual;
+  const buttons=boatLabels().map((name,i)=>{
+    const b=btn(name+(i===actual?L(" · 实际"," · Actual"):""),()=>{
+      plan=i;render();
+    },"studyPlan");
+    b.disabled=!routes[i];
+    picks.append(b);
+    return b;
+  });
+  const reset=btn(L("回到实际航次","Reset to actual"),()=>{
+    plan=actual;delay.value="0";render();
+  },"studyReset");
+  chart.setAttribute("aria-live","polite");
+  function render(){
+    const wait=+delay.value,real=plan===actual&&!wait;
+    time.textContent=L("假设晚出发 ","Delay departure by ")+wait+L(" 步 · 出航 #"," ticks · Depart #")+(log.tick+wait);
+    buttons.forEach((b,i)=>b.setAttribute("aria-pressed",String(i===plan)));
+    const eta=routes[plan].map(n=>n+wait);
+    const on=eta.map(t=>t<=log.deadline);
+    const result=div("studySummary",node("strong",(real?L("实录","Actual"):L("推演","What if"))+" · "+at+" · "+on.filter(Boolean).length+L("/2 准时","/2 on time")));
+    const scale=Math.max(115,Math.max(...eta)-log.tick);
+    const locate=t=>(t-log.tick)*100/scale+"%";
+    const lanes=eta.map((t,i)=>{
+      const margin=log.deadline-t;
+      const status=margin===0?L("压线抵达","At cutoff"):margin>0?
+        L("提前 ","Early by ")+margin:L("迟到 ","Late by ")+(-margin);
+      const track=div("studyTrack",div("studyWake"),div("studyHull"),div("studyCut"));
+      track.style.setProperty("--depart",locate(log.tick+wait));
+      track.style.setProperty("--arrival",locate(t));
+      track.style.setProperty("--cutoff",locate(log.deadline));
+      track.setAttribute("aria-hidden","true");
+      const line=div("studyLane"+(on[i]?"":" delayed"),
+        node("b",cargo[i]+" · #"+t+" · "+status),track);
+      if(!real)line.append(node("small",L("实际抵达 #","Actual arrival #")+v.fleet.eta[i]));
+      line.append(node("span",i===0?
+        (on[i]?L("诊所清空候诊队伍","The clinic clears its queue."):L("岸上支援前，候诊增加 3 人","Three join the queue before shore aid.")):
+        (on[i]?L("母港航线畅通","The home route stays open."):L("母港航线受损","The home route takes damage."))));
+      return line;
+    });
+    if(v.word){
+      const who=v.word.courier;
+      result.append(node("span",travelerName(who)+(on[who-1]?L(" · 守约"," · Promise kept"):L(" · 失约"," · Promise broken"))));
+    }
+    chart.replaceChildren(result,...lanes);
+  }
+  delay.oninput=render;
+  body.append(node("b",L("快船给谁？","Who gets the fast boat?")),picks,
+    node("small",routes[3]?L("双船多用一艘备用船。","The second boat uses up your spare skiff."):L("本次记录无法确认可用备用船。","No usable spare confirmed in this log.")),
+    label,chart,node("small",L("虚线是截止时刻。只推算航程与截止影响，沿用出航时的协商结果。岸上救援见实录。拖动不会改变世界。","The dashed line marks the cutoff. Estimates keep the original vote and exclude shore aid. This does not change your world.")),reset);
+  return box;
+}
 function stormReceipt(v){
   const log=v.storm_log, route=v.history[6]?.choice;
   if(!log||route==null)return;
@@ -2891,6 +2963,7 @@ function stormReceipt(v){
   const panel=div("stormReceipt",node("strong",L("风暴航次 · ","Storm sailing · ")+labels[route]),
     node("small","#"+log.tick+L(" 出航 · 截止 #"," departure · Cutoff #")+log.deadline+
       L(" · 出航时候诊 "," · Waiting at departure ")+log.queue));
+  if(r&&game.stormReview)panel.append(stormStudy(v));
   log.voices.forEach((s,i)=>{
     const row=div("insight",node("b",travelerName(i)+" · "+labels[s.plan]+(s.plan===route?
       L(" · 采纳"," · Chosen"):L(" · 未采纳"," · Passed over"))),
