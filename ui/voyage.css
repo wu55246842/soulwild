@@ -1477,3 +1477,26 @@ body.contrast .pilotArea,body.contrast .pilotTides span {border:2px solid #fff}
 .crewLane strong {grid-column:1/-1}
 #paper .crewOrder {padding:5px 2px}
 #journal:has(.crewDesk) .crewDesk {line-height:1.38}
+
+.mentorCard,.mentorChoices {display:flex;gap:7px;align-items:stretch;flex-wrap:wrap}
+.mentorCard {margin:8px 0}
+.mentorPage,.mentorPlan,.mentorResult {display:grid;gap:12px;overflow-wrap:anywhere}
+.mentorPage strong,.mentorPlan b {color:#ffda86}
+.mentorResult,.mentorPlan {background:#183e3d;border-left:4px solid #e7bd68;padding:14px}
+#paper .mentorOpen,#mentorStrip .mentorOpen {background:#254d50;color:#ffdf96;white-space:normal;flex:1;overflow-wrap:anywhere;text-align:left}
+#mentorStrip {padding:8px 16px}
+#mentorStrip .mentorOpen {width:100%;font-size:var(--reading,16px)}
+.mentorChoices button {flex:1;white-space:normal;min-width:100px}
+#paper .mentorChoices .on {border:2px solid #ffda86;background:#ffda86;color:#103030}
+#journal:has(.mentorPage) .journalHead {padding:5px 24px 1px}
+#journal:has(.mentorPage) .journalHead small {display:none}
+#journal:has(.mentorPage) #tabs {padding-block:4px;gap:5px}
+#journal:has(.mentorPage) #paper {padding-top:8px}
+.mentorPage,.mentorPlan {gap:7px;line-height:1.3}
+#paper .mentorPage :is(button,small) {line-height:1.28}
+.mentorPage strong {font-size:var(--reading,17px)}
+.mentorPlan {padding:9px}
+#paper .mentorPlan :is(b,span) {font-size:var(--reading,17px)}
+
+#paper .mentorPage button {white-space:normal}
+.mentorResult {border-color:#74d6ae}

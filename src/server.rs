@@ -185,6 +185,7 @@ impl State {
         });
         self.cloud.due.fill(Instant::now());
         self.generation += 1;
+        self.session=storage::stamp();
         self.game = game;
         self.file = path;
         self.slot = slot;
@@ -751,6 +752,7 @@ async fn handle(
                 "onDuty":(0..g.agents.len()).map(|i| s.locked(i)).collect::<Vec<_>>(),
                 "bans":g.agents.iter().map(Agent::bans).collect::<Vec<_>>(),
                 "prices":g.voyage.as_ref().map(|v|v.ports.iter().map(|p|p.prices()).collect::<Vec<_>>())});
+            state["playSession"]=json!(format!("{:x}",s.session));
             state["outer"]=g.voyage.as_ref().map(|v|v.frontier.info(g)).unwrap_or_default();
             state["saveHold"] = json!(!s.saving);
             state["achievements"] = json!(g

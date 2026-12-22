@@ -1010,11 +1010,12 @@ function draw() {
     if(v.living?.villages)$("tabs").append(btn(L("群岛","Council"),()=>showDeck(10),tab===10?"on":"councilTab"));
   }
   if(v){
-    $("tabs").append(btn(L("指南 · G","Guide · G"),()=>showDeck(11),tab===11||tab===13||tab===14||tab===15||tab===16?"on":"guideTab"));
+    $("tabs").append(btn(L("指南 · G","Guide · G"),()=>showDeck(11),tab===11||tab===13||tab===14||tab===15||tab===16||tab===17?"on":"guideTab"));
     if(game.outer&&v.frontier){
       $("tabs").append(btn(L("外岛 · O","Isles · O")+(v.frontier.trip?.phase==="ashore"?" ✦":""),()=>openOuter(),tab===12?"on":"outerTab"));
       if(tab===12)return outerBook(v);
     }
+    if(tab===17)return mentorPage(v);
     if(tab===16)return lifeboatPage(v);
     if(tab===15){
       $("caption").textContent=L("引航图 · 点亮浮标 → 驶入灯塔","Pilot · Light buoys → Lighthouse");
@@ -3541,6 +3542,7 @@ function scene(v) {
     return;
   }
   page.append(node("p", line[1]));
+  if(v.living&&!v.auto&&(mentor.task||e<=6&&!mentor.dismissed))page.append(mentorCard(v));
   if(e===24 && game.council){councilPanel(v,game.council);endingProgress(v,game.council);}
   if(game.post)postPanel(v,game.post);
   for(const m of v.mail??[])if(m.arrived!=null&&(m.event===e||postDue(m.event)===e||postDue(m.event)+1===e))page.append(postReceipt(m));
@@ -6221,6 +6223,7 @@ function journalUpdate() {
           +b.dataset.speed
         )),
     );
+  updateMentor(v);
   const dock = $("dock");
   $("mission").hidden = !v;
   if (!v) {
@@ -6256,6 +6259,7 @@ function journalUpdate() {
       tab===8 && [Math.floor(game.tick/15),game.generation,game.speed,v.event],
       tab===9 && [Math.floor(game.tick/60),game.generation,game.speed],
       tab===12 && [game.tick,game.generation,game.speed,v.frontier?.revision],
+      tab===17 && [game.generation,game.speed,mentor.task?.receipt?.tick,mentor.task?.interrupted,game.cloud?.active],
       tab===16 && [game.generation,game.speed,game.villageInfo?.lifeboat?.revision],
       tab===15 && [game.generation,game.speed,game.villageInfo?.pilotage?.revision],
       (tab===13||tab===14) && [Math.floor(game.tick/20),game.generation,game.speed],
@@ -6446,7 +6450,8 @@ function journalUpdate() {
     );
     if (journal.open && tab === 0) draw();
     if (journal.open && tab === 1) draw();
-    if (journal.open && (tab === 2||tab>=7)) draw();
+    if (journal.open && (tab === 2||tab>=7&&tab!==17)) draw();
+    if (journal.open && tab===17 && page.mentorStamp!==mentorStamp())draw();
     const notice =
       v.id +
       "-" +
@@ -10038,6 +10043,7 @@ function voyageGuide(v){
   const goals=milestonePanel(v,s,specs,earned);
   page.replaceChildren(div("islandCouncil",
     ...(goals.target?[goals.target]:[]),
+    ...(v.living&&!v.auto&&(v.event<=6||mentor.task)?[mentorCard(v)]:[]),
     btn(L("物品图鉴","Field guide")+" ↗",()=>openStock(v),"stockLink"),
     ...(game.villageInfo?.pilotage?.charts.length?[pilotLink(v)]:[]),
     ...(s&&game.saveFormat>=50&&v.history.length>=2?[lifeboatLink(v)]:[]),
@@ -11291,4 +11297,171 @@ function lifeboatPage(v){
   const brief=node("small",L("领队 + 支援　− 进度　｜　! 未处理 +1","Lead + support  − work  ·  ! left alone adds 1"));
   page.replaceChildren(div("crewDesk",header,crew,brief,lines,div("crewForecast",node("small",L("预警","Alerts")),risks),controls,text,back));
 
+}
+
+let mentor={id:null},mentorEpoch=0;
+const mentorKinds=["food","fish","herb"];
+const mentorJobs=()=>[L("采果","Pick berries"),L("钓鱼","Fish"),L("采药","Gather herbs")];
+function mentorPlace(site){
+  return tr(site.name)+" · "+harborName(site.island-1)+" ("+X(site.pos)+", "+Y(site.pos)+")";
+}
+function mentorSummary(){
+  const t=mentor.task;
+  if(!t)return L("试着给旅人一个目标","Give a traveler a goal");
+  const who=travelerName(t.index)+" · ";
+  if(t.receipt)return who+L("已有收获","Harvest recorded")+" · "+receiptText(t.receipt);
+  if(t.interrupted)return who+L("心愿已变更","Wish changed");
+  return who+mentorJobs()[t.job]+" · "+L("等待收获","In progress");
+}
+function mentorCard(v){
+  const card=div("mentorCard");
+  const open=btn(mentorSummary()+" ↗",()=>{mentor.returnTo=tab;showDeck(17)},"mentorOpen");
+  card.append(open);
+  if(tab!==11&&!mentor.task){
+    card.append(btn(L("跳过","Skip"),()=>{mentor.dismissed=true;draw();updateMentor(v)},"mentorSkip"));
+  }
+  return card;
+}
+function updateMentor(v){
+  const strip=$("mentorStrip");
+  if(!strip)return;
+  const key=v?.id+"."+game.playSession;
+  if(key!==mentor.id){
+    mentor={id:key,dismissed:false,task:null,actor:0};
+    mentorEpoch++;
+    strip.replaceChildren();
+  }
+  const t=mentor.task;
+  if(t&&!t.interrupted&&!t.receipt){
+    const a=game.agents[t.index];
+    if(a.revision!==t.revision)t.interrupted=true;
+    else{
+      const rows=game.activities?.[t.index]??[];
+      const item=[...rows].reverse().find(r=>r.tick>t.tick&&r.kind===mentorKinds[t.job]&&r.change[t.job===2?4:1]>0);
+      if(item)t.receipt=item;
+    }
+  }
+  strip.hidden=!v?.living||v.auto||game.grotto?.active||(!t&&(v.event>6||mentor.dismissed));
+  if(strip.hidden)return;
+  const text=mentorSummary()+" ↗";
+  if(strip.firstChild?.textContent===text)return;
+  strip.replaceChildren(btn(text,()=>{mentor.returnTo="";showDeck(17)},"mentorOpen"));
+}
+function mentorStamp(){
+  return JSON.stringify([mentor.id,game.generation,game.speed,game.voyage?.auto,game.voyage?.event,game.voyage?.waiting,
+    mentor.task?.receipt?.tick,mentor.task?.interrupted,game.agents.map(a=>a.revision),game.onDuty,game.cloud?.active]);
+}
+function mentorPage(v){
+  page.mentorStamp=mentorStamp();
+  if(!v.living)return showDeck(11);
+  $("caption").textContent=L("第一次带队","First assignment");
+  const current=mentor,run=++mentorEpoch;
+  const back=btn(L("返回","Back"),()=>current.returnTo===""?closeDeck():showDeck(current.returnTo===11?11:0),"mentorBack");
+  const title=node("strong",mentorSummary());
+  const group=div("mentorPage",title);
+  page.replaceChildren(group);
+  const t=current.task;
+  const follow=(i,r)=>{
+    selected=i;closeDeck();closePort();setFollow(true);
+    if(r){
+      setFollow(false);cx=X(r.pos);cy=Y(r.pos);scale=Math.max(26,scale);
+      recalled={...r,owner:i};
+    }
+    show();
+  };
+  if(t){
+    const a=game.agents[t.index],r=t.receipt;
+    const goal=mentorJobs()[t.job];
+    group.append(node("small",L("派出时刻 ","Assigned ")+"#"+t.tick+" · "+goal+" · "+L("预估首站 ","Expected ")+mentorPlace(game.sites[t.site])));
+    if(r){
+      const where=game.sites[r.site];
+      group.append(div("mentorResult",node("b",L("实际收获 ","Harvest ")+"#"+r.tick+" · "+mentorPlace(where)),
+        node("span",receiptText(r)),node("small",r.site===t.site?L("在预估首站完成。","Completed at the expected stop."):L("改道后完成。","Completed at a different site."))),
+        btn(L("定位收获地点","Locate harvest"),()=>follow(t.index,r),"mentorLocate"));
+    }else if(t.interrupted){
+      group.append(node("p",L("设定已改变，已停止追踪旧心愿。","The wish changed. Tracking has stopped.")));
+    }else{
+      const dest=game.sites[a.dest];
+      group.append(node("p",L("3　跟随旅人，等实际采集后再查看。休息、缺货和受命都可能使旅人改道。","3  Follow the traveler and check back after the harvest. Rest, shortages or assignments can change the route.")),
+        node("small",dest?L("正在前往 ","Heading to ")+mentorPlace(dest):L("暂未确定下一站。","Next stop pending.")));
+      if(v.waiting||surveyWaiting())group.append(btn(L("先处理来信，时间才会继续","Resolve the letter to advance time"),()=>showDeck(0),"mentorStory"));
+      else if(!game.speed&&!game.grotto?.active)group.append(btn(L("以正常速度继续","Resume at normal speed"),async()=>{
+        if(await command({action:"Speed",value:1})&&current===mentor)follow(t.index);
+      },"mentorRun"));
+      group.append(btn(L("跟随旅人","Follow traveler"),()=>follow(t.index),"mentorFollow"));
+    }
+    group.append(node("small",L("本次追踪仅保留至读档或关闭游戏，心愿会随存档保留。结束追踪不会撤销心愿。","Tracking ends on reload or exit. The wish stays in the save even if tracking stops.")),
+      btn(r?L("完成回看","Finish review"):L("结束追踪","Stop tracking"),()=>{
+        current.task=null;current.dismissed=true;updateMentor(v);back.click();
+      },"mentorClear"),back);
+    return;
+  }
+  if(v.auto||game.grotto?.active||v.event>6){
+    group.append(node("p",L("请在前六幕主动模式下体验，也可从地图的旅人设定修改心愿。","Available in guided play through scene six. You can also edit wishes on the map.")),back);
+    return;
+  }
+  if(game.speed){
+    group.append(btn(L("暂停并预览","Pause for a preview"),()=>command({action:"Speed",value:0}),"mentorPause"),back);
+    return;
+  }
+  const index=current.actor,a=game.agents[index];
+  const buttons=game.agents.slice(0,3).map((_,i)=>{
+    const b=btn(travelerName(i),()=>{current.actor=i;draw()},"mentorWho"+(index===i?" on":""));
+    b.setAttribute("aria-pressed",i===index?"true":"false");return b;
+  });
+  const plan=div("mentorPlan"),jobs=div("mentorChoices");
+  const locked=!!game.onDuty?.[index];
+  group.append(node("small",L("1　选一位旅人。采集目标会放在原心愿前面，每三次互动换一步。性格与禁令保持不变。","1  Choose a traveler. Add a harvest before their wish. Steps rotate every three actions. Traits and restrictions stay.")),
+    div("mentorChoices",...buttons),jobs,plan,back);
+  const identity={generation:game.generation,revision:a.revision,index};
+  let token=0;
+  const valid=()=>current===mentor&&run===mentorEpoch&&journal.open&&tab===17&&identity.generation===game.generation&&!game.speed&&!game.saveHold&&game.agents[index].revision===a.revision;
+  plan.setAttribute("aria-live","polite");
+  plan.append(node("small",locked?L("此人正在执行任务，换一位试试。","On duty. Choose another traveler."):L("选择采集目标查看预计首站。禁令、重复目标和超长心愿会禁用按钮。","Choose a harvest to preview it. Restrictions, repeated goals and lengthy wishes disable options.")));
+  for(const [job,name] of mentorJobs().entries()){
+    const prompt=name+L("再"," then ")+a.persona.prompt;
+    const persona={...a.persona,prompt};
+    const button=btn(name,async()=>{
+      if(!valid()||button.disabled)return;
+      const id=++token;
+      for(const option of jobs.children) {
+        option.classList.toggle("on",option===button);
+        option.setAttribute("aria-pressed",option===button?"true":"false");
+      }
+      plan.replaceChildren(node("small",L("正在预览…","Previewing…")));
+      try{
+        const res=await fetch("/command",{method:"POST",headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({action:"PreviewWish",...identity,persona})});
+        if(!res.ok)throw Error();
+        const p=await res.json();
+        if(!valid()||id!==token)return;
+        const first=p.first,site=game.sites.findIndex(s=>s.id===first.site);
+        if(site<0||p.stages[0]?.state!=="active"||p.stages[0].aim!==["采果","钓鱼","采药"][job])throw Error();
+        const action=btn(L("确认并追踪","Save and track"),async()=>{
+          if(!valid()||id!==token||action.disabled)return;
+          action.disabled=true;
+          group.inert=true;
+          const ok=await command({action:"Edit",...identity,persona});
+          group.inert=false;
+          if(!ok||current!==mentor||game.agents[index].revision!==identity.revision+1){
+            if(current===mentor&&journal.open&&tab===17)draw();
+            return;
+          }
+          current.task={index,revision:identity.revision+1,tick:p.tick,job,site,receipt:null};
+          selected=index;setFollow(true);show();
+          if(journal.open&&tab===17)draw();
+        },"mentorSave primary");
+        plan.replaceChildren(node("b",L("2　预计首站　","2  First stop  ")+mentorPlace(game.sites[site])+" · "+first.distance+L(" 格"," tiles")),
+          node("span",prompt),node("small",first.kind===mentorKinds[job]?L("首站与目标一致，实际路线可能改变。","The first stop fits your goal. The route may change."):L("旅人有更紧急的事，会先去别处。","The traveler has a more urgent stop first.")),action);
+        if(game.cloud?.active)plan.insertBefore(node("small",L("已开启云端。保存可能提前触发付费请求。","Cloud enabled. Saving may trigger a paid request earlier.")),action);
+      }catch{
+        if(valid()&&token===id)plan.replaceChildren(node("small",L("未能安排，试试别的目标或旅人。","Unavailable. Try another goal or traveler.")));
+      }
+    },"mentorJob");
+    const first=a.persona.prompt.split(/再| then /i)[0].trim().toLowerCase();
+    const duplicate=[["采果","pick berries"],["钓鱼","fish"],["采药","gather herbs"]][job].includes(first);
+    button.setAttribute("aria-pressed","false");
+    button.disabled=locked||!game.harvestAllowed?.[index]?.[job]||[...prompt].length>300||duplicate;
+    jobs.append(button);
+  }
 }

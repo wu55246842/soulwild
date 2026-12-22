@@ -44,7 +44,9 @@ async function main(){
     let prior="",steps=0;
     const decisions=[];
     while(++steps<90){
-      const state=await page.waitForFunction(last=>{
+      // Waiting for simulated travel is not a click timeout. Fail if the
+      // game stops making progress, with a separate upper bound per journey.
+      const untilNext=last=>{
         const v=game?.voyage;
         if(!v||game.speed||!document.querySelector("#journal[open]"))return;
         const m=game.field?.mission,c=v.encounters.at(-1);
@@ -52,8 +54,22 @@ async function main(){
           c?.event===v.event&&!c.retreat&&!c.cleared?"play":"pick";
         const key=[v.event,kind,m?.id,v.rescues.at(-1)?.stage,c?.plays.length,v.alerts.at(-1)?.moves.length].join("/");
         if(key!==last)return {key,kind,e:v.event,id:m?.id,play:c?.pattern[c?.plays.length]};
-      },prior);
+      };
+      let state;
+      const started=Date.now();
+      for(;;){
+        const tick=await page.evaluate(()=>game?.tick);
+        try {
+          state=await page.waitForFunction(untilNext,prior);
+          break;
+        } catch(err){
+          const now=await page.evaluate(()=>({tick:game?.tick,speed:game?.speed}));
+          if(err.name!=="TimeoutError"||!now.speed||!(now.tick>tick)||Date.now()-started>=25000)throw err;
+          console.error("Still traveling",scenario,prior,tick,now.tick);
+        }
+      }
       const {key,kind,e,id,play}=await state.jsonValue();
+      await state.dispose();
       prior=key;
       if(e===24||kind==="end"){
         const locks=await loc(".endingProgress").evaluateAll(rows=>rows.map(r=>r.dataset.available==="true"));

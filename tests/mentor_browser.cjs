@@ -1,0 +1,96 @@
+const {chromium}=require(process.env.SW_PLAYWRIGHT||process.cwd()+"/target/guide-browser/node_modules/playwright-core");
+const assert=require("node:assert/strict");
+async function run(){
+  const [lang,port,goal]=process.argv.slice(2);
+  const browser=await chromium.launch({channel:"msedge",headless:true,args:["--disable-gpu","--renderer-process-limit=1"]});
+  const page=await browser.newPage({viewport:{width:960,height:640}}),errors=[];
+  page.on("pageerror",e=>{console.error(e.stack);errors.push(e.message)});
+  page.setDefaultTimeout(12000);
+  try{
+    await page.addInitScript(l=>{localStorage.setItem("sw.lang",l);localStorage.setItem("sw.font","2")},lang);
+    await page.goto("http://127.0.0.1:"+port+"/");
+    await page.waitForFunction(()=>game?.voyage?.event===1);
+    const state=()=>page.evaluate(()=>({a:game.agents[0],tick:game.tick,generation:game.generation,t:mentor.task,tab,slot:game.slot}));
+    const loc=sel=>page.locator(sel);
+    const shot=label=>page.screenshot({path:"target/mentor-"+lang+"-"+label+".png"});
+    const check=async()=>{
+      const form=loc(".mentorPage");
+      const text=await form.innerText();
+      if(lang==="en")assert.doesNotMatch(text,/\p{Script=Han}/u);
+      assert.doesNotMatch(text,/undefined|NaN|\[object Object]/);
+      assert.deepEqual(await form.evaluate(el=>[el,...el.querySelectorAll("*")].filter(e=>e.clientWidth&&e.scrollWidth>e.clientWidth+1).map(e=>e.className)),[]);
+    };
+    const start=await state(),job=Number(goal)%3;
+    await page.evaluate(()=>showDeck(0));
+    await loc(".mentorSkip").click();
+    assert.equal(await loc(".mentorOpen:visible").count(),0);
+    await page.evaluate(()=>showDeck(11));
+    await loc("#paper .mentorOpen").click();
+    await loc(".mentorWho").nth(1).click();
+    assert.ok(await loc(".mentorJob").nth(1).isDisabled());
+    assert.ok(await loc(".mentorJob").nth(2).isDisabled());
+    await loc(".mentorWho").first().click();
+    await loc(".mentorJob").nth(2).click();
+    await loc(".mentorSave").waitFor();
+    await loc(".mentorBack").click();
+    const same=await state();
+    assert.deepEqual(same.a,start.a);
+    assert.equal(same.tick,start.tick);
+    await loc("#paper .mentorOpen").click();
+    await loc(".mentorJob").nth(2).click();
+    await loc(".mentorJob").nth(job).click();
+    await loc(".mentorSave").waitFor();
+    assert.equal(await loc(".mentorJob.on").innerText(),await loc(".mentorJob").nth(job).innerText());
+    await check();await shot("preview");
+    await loc(".mentorSave").click();
+    await loc(".mentorStory").waitFor();
+    const assigned=await state();
+    assert.equal(assigned.a.revision,start.a.revision+1);
+    assert.ok(assigned.a.persona.prompt.endsWith(start.a.persona.prompt));
+    assert.equal(assigned.t.job,job);
+    assert.equal(assigned.t.receipt,null);
+    if(goal==="3"){
+      await loc(".mentorFollow").click();
+      await loc("#edit").click();
+      await loc("#prompt").fill("Gather herbs");
+      await loc("#commitWish").click();
+      await page.waitForFunction(()=>mentor.task?.interrupted);
+      assert.equal((await state()).t.receipt,null);
+      await page.evaluate(()=>showDeck(11));
+      await loc("#paper .mentorOpen").click();
+      await check();
+      assert.match(await loc(".mentorPage").innerText(),/Tracking has stopped/);
+      assert.equal(await page.evaluate(()=>command({action:"Load",slot:1,backup:0})),true);
+      await page.waitForFunction(()=>!mentor.task);
+      assert.equal((await state()).a.persona.prompt,"Gather herbs");
+      assert.deepEqual(errors,[]);
+      console.log("PASS",lang,"manual edit interrupted tracking, load cleared it");
+      return;
+    }
+    await loc(".mentorStory").click();
+    await loc("#paper>.choice").last().click();
+    await page.waitForFunction(()=>game.voyage.event===2&&mentor.task?.receipt!=null,null,{timeout:18000});
+    const result=await state();
+    const r=result.t.receipt;
+    assert.ok(result.generation>start.generation);
+    assert.equal(r.kind,["food","fish","herb"][goal]);
+    assert.ok(r.tick>assigned.tick&&r.change[goal==="2"?4:1]>0);
+    await page.evaluate(()=>showDeck(11));
+    await loc("#paper .mentorOpen").click();
+    await loc(".mentorLocate").waitFor();
+    const places=(await loc(".mentorPage").innerText()).match(/\(\d+, \d+\)/g);
+    assert.equal(places.length,2);
+    assert.equal(places[0]===places[1],r.site===result.t.site);
+    await check();await shot("done");
+    await loc(".mentorLocate").click();
+    assert.deepEqual(await page.evaluate(()=>[selected,cx,cy,follow]),[0,r.pos%112,Math.floor(r.pos/112),false]);
+    await page.evaluate(()=>showDeck(11));
+    await loc("#paper .mentorOpen").click();
+    await loc(".mentorClear").click();
+    assert.equal((await state()).t,null);
+    assert.deepEqual(errors,[]);
+    console.log("PASS",lang,goal,r.tick,r.kind,r.change.join(","),r.site,result.t.site);
+  }catch(e){await page.screenshot({path:"target/mentor-error.png"});throw e}
+  finally{await browser.close()}
+}
+run().catch(e=>{console.error(e);process.exitCode=1});
