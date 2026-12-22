@@ -34,7 +34,7 @@ async function main(){
           await page.locator(".titleHarbor").waitFor();
           await check("menu");
           if(size===0)await page.screenshot({path:"target/rc-title-"+lang+"-"+width+".png"});
-          assert.match(await page.locator("#paper").innerText(),/26/);
+          assert.match(await page.locator("#paper").innerText(),/27/);
           await page.locator(".titlePlay").last().click();
           await page.locator(".startPresets").waitFor();
           const name=page.locator("#crew-name");

@@ -3,7 +3,7 @@ from pathlib import Path
 import argparse, hashlib, json, os, re, subprocess, zipfile
 
 root=Path(__file__).resolve().parents[1]
-version="0.13.2"
+version="0.14.0"
 ids=["FIRST_CHOICE","LANDFALL","TWELVE","NEW_LIFE","TRADE_WINDS","FIVE_TOWNS","DELVER","FIVE_CROWNS","LONG_TIDE","DEEP_LIGHT","CAVE_SMITH","CAVE_GIFT","THREE_DEPTHS","CHARTERED","NINE_BEACONS","RUBBING","LIFELINE","KEEP_WORD","BUILDER","UNDERTOW","NEW_SEASON","PORT_CALL","REOPEN","STORM_RUN","REFUGE","LESSON","THREE_GENERATIONS","GRADUATE","HEIR","MEDIATOR","EMBASSY","COMMONWEALTH","METROPOLIS","FIELD_MEDIC","MASTERWORK","VETERAN","SUPPLY_ORDER","PUBLIC_WORK","ALL_CAUSES","TWO_WAYS"]
 
 
@@ -73,8 +73,8 @@ def assemble(app,depot,tag):
              "Extract and run Soulwild.exe. Back up old saves, start a full voyage in an empty slot and press O to chart the outer islands.\n"
              "按 G 查看指南，在群岛议会的世界管理中批准扩建，暂停后接取港口委托。\n"
              "Press G for help. Authorize growth under Council > World. Pause to accept requests.\n"
-             "格式 26。回退请恢复升级前的完整副本，并使用对应旧程序。\n"
-             "Save format 26. For rollback, restore the complete pre-upgrade copy with the older game.\n"
+             "格式 27。回退请恢复升级前的完整副本，并使用对应旧程序。\n"
+             "Save format 27. For rollback, restore the complete pre-upgrade copy with the older game.\n"
              "%LOCALAPPDATA%\\Soulwild\\saves · Offline by default. No API key required.\n").encode()}
     runtime=(win/"steam_api64.dll").read_bytes()
     for n,b in {**files,"steam_api64.dll":runtime}.items():
@@ -105,7 +105,7 @@ def assemble(app,depot,tag):
     versioned=["desktop/Program.cs","desktop/SteamBridge.cs","desktop/Soulwild.csproj","desktop/packages.lock.json",
                "desktop/steam_package.py","desktop/achievements/catalog.csv","Cargo.toml","Cargo.lock","LICENSE"]
     versioned.extend(str(f.relative_to(root).as_posix()) for d in ("src","ui") for f in (root/d).glob("*") if f.is_file())
-    config={"version":version,"saveFormat":26,"previewOnly":True,
+    config={"version":version,"saveFormat":27,"previewOnly":True,
             "sources":{n:digest((root/n).read_bytes()) for n in sorted(versioned)},
             "root":"WinAppDataLocal","subdirectory":"Soulwild/steam/{Steam3AccountID}/saves",
             "patterns":["world.json"]+["world.slot%d.json"%n for n in range(1,4)],"recursive":False,

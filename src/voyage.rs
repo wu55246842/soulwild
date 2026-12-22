@@ -1450,6 +1450,13 @@ impl Voyage {
             }
             a.log[0].text = format!("{} · {}", s.name, a.reason);
         }
+        match (self.frontier.gear[i],s.kind.as_str()){
+            (Some(3),"fish")=>a.energy=(a.energy+6).min(100),
+            (Some(4),"wood"|"ore")=>a.energy=(a.energy+4).min(100),
+            (Some(5),"herb")=>a.hp=(a.hp+3).min(100),
+            (Some(6),"tower")=>{a.tired=a.tired.saturating_sub(4);p.goodwill(1);}
+            _=>{}
+        }
         if self.frontier.gear[i]==Some(1) && matches!(s.kind.as_str(),"wood"|"ore"|"herb"|"food") {
             a.tired=a.tired.saturating_sub(2);
         }

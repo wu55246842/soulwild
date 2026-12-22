@@ -1174,3 +1174,7 @@ body[data-font="1"] #almanac,body[data-font="2"] #almanac { font-size:var(--read
 .dutyEntry{border-left:3px solid #bd9764}
 .dutyEntry.served{border-color:#7bdab9}
 .dutyCount b{color:#a2eed2}
+
+.outerBook>.outerTabs{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
+.outerProject{display:grid;gap:5px;padding:10px 12px;border-left:3px solid #efbf6c;background:#112e32;border-radius:4px}
+.outerProject small:last-child{color:#ffe4a4;font-weight:700}

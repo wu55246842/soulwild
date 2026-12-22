@@ -21,6 +21,12 @@ with tempfile.TemporaryDirectory(prefix="sw-neighbors-") as tmp:
     if legacy:
         shutil.copyfile(root/("target/memorial-v25.json" if "--v25" in sys.argv else "target/memorial-sample.json"),save)
         fixture=json.loads(save.read_bytes())
+        if fixture["schema"]<=26:
+            old_chart=fixture["voyage"]["frontier"]
+            for column in ("visits","ready","known","rare","made","gathered"):
+                assert len(old_chart[column])==3
+                old_chart[column].extend([0]*4)
+            old_chart["projects"]=[0]*4
     with engine(exe,tmp,env) as call:
         if legacy:
             call("Load",slot=1,backup=0)

@@ -1054,8 +1054,8 @@ function draw() {
       node(
         "p",
         L(
-          "旅程与沙盒分开保存。读取旧旅程将升级至格式 26。需要回退时，请先退出并备份存档目录。",
-          "Campaigns and sandbox saves are separate. Loading older voyages upgrades them to format 26. Exit and back up your save folder first if you need to roll back.",
+          "旅程与沙盒分开保存。读取旧旅程将升级至格式 27。需要回退时，请先退出并备份存档目录。",
+          "Campaigns and sandbox saves are separate. Loading older voyages upgrades them to format 27. Exit and back up your save folder first if you need to roll back.",
         ),
       ),
     );
@@ -6600,6 +6600,22 @@ function traveler(c,x,y,i,k,pose,frame,facing=0,stride=false,draft=null,previewK
     stamp([".wmm.....mmw.","wmvvmmgmmvvmw",".mv..v.v..vm.","..v...m...v.."],-6,-8+lean);
     stamp(["..w..",".wmv.","..v.."],-2,-6+lean);
   }
+  if(kit===3){
+    pal.z="#ff83a5";pal.j="#ffe7aa";
+    stamp(["z.......z","j.......j","wz.....zw","j.......j"],-4,-10+lean);
+  }
+  if(kit===4){
+    pal.z="#d8a640";pal.j="#ffffaf";
+    stamp(["jzz.....zzj","zvj.....jvz","zz.......zz","wj.......jw"],-5,-7+lean);
+  }
+  if(kit===5){
+    pal.z="#db8bff";pal.j="#8450b6";
+    stamp([".z..z...z..","zjzjwj.zwz.","nuzujnnuzun",".nuun.nnun."],-5,-16+lean);
+  }
+  if(kit===6){
+    pal.z="#6cf1ff";pal.j="#23598a";
+    stamp(["....g","zzzzm","jwjzm","zwj.m","jj..m","....m","....m","....m","....m","....m","....m"],-9,-17+lean+wave);
+  }
   if(kit===2){
     stamp(["....g....","g..gwg..g","ogggpgggo",".ogwwwgo."],-4,-17+lean);
     pixel(5,-16+wave+lean,1,1,"g");
@@ -8041,8 +8057,8 @@ function voyageGuide(v){
     ["CAVE_SMITH","用洞窟战利品锻造装备","Forge a piece of cave gear"],
     ["CAVE_GIFT","向港口捐赠洞窟战利品","Donate a cave prize"],
     ["THREE_DEPTHS","征服全部三处潮窟","Win at all three cave sites"],
-    ["CHARTERED","带回三座外岛的调查成果","Survey all three outer islands"],
-    ["NINE_BEACONS","发现外岛全部九处地标","Discover all nine outer landmarks"],
+    ["CHARTERED","带回前三座外岛的调查成果","Survey the first three outer islands"],
+    ["NINE_BEACONS","发现前三座外岛的九处地标","Find all nine sites on the first three outer islands"],
     ["RUBBING","不使用提示完成一幅拓印","Solve a rubbing without hints"],
     ["LIFELINE","派出接应者抵达救援地点","Reach a stranded scout with a helper"],
     ["KEEP_WORD","履行一封信中的约定","Fulfill a promise from a letter"],
@@ -8081,13 +8097,17 @@ function voyageGuide(v){
 
 // Outer islands have their own walkable cells. Their harbors do not become
 // village IDs, which also keeps saved trade routes stable across upgrades.
-const isleName=k=>L(["霜镜岛","萤沼岛","赤帆岛"][k],["Frostglass","Firefly Fen","Red Sail"][k]);
-const oreName=k=>L(["冰髓晶","萤丝","余烬珀"][k],["Frost crystal","Glow silk","Ember amber"][k]);
-const relicName=k=>L(["霜镜肩甲","萤丝披风","赤帆星冠"][k],["Frost guards","Firefly cloak","Ember crown"][k]);
+const isleName=k=>L(["霜镜岛","萤沼岛","赤帆岛","鲸歌屿","风磨礁","兰雾岛","雷港"][k],["Frostglass","Firefly Fen","Red Sail","Whalesong","Windmill Cay","Orchid Mist","Thunder Quay"][k]);
+const oreName=k=>L(["冰髓晶","萤丝","余烬珀","潮音贝","风纹钢","紫露珠","雷砂"][k],["Frost crystal","Glow silk","Ember amber","Echo shell","Windsteel","Violet dew","Spark sand"][k]);
+const relicName=k=>L(["霜镜肩甲","萤丝披风","赤帆星冠","潮音耳坠","风磨护臂","兰雾花环","引雷背旗"][k],["Frost guards","Firefly cloak","Ember crown","Shell drops","Mill bracers","Orchid wreath","Storm pennant"][k]);
 const outerColors=[
   ["#b7ebfc","#70b6d5","#376e99","#f5ffff","#3390bc"],
   ["#b6dc83","#539872","#1d625c","#f7e55e","#90e58e"],
-  ["#fcbd77","#d57846","#884044","#ffeb94","#e46a36"]
+  ["#fcbd77","#d57846","#884044","#ffeb94","#e46a36"],
+  ["#f7ced7","#da779d","#854d7b","#ffefc1","#e4c2e5"],
+  ["#f5db80","#a7a650","#585e48","#fff8ce","#deb774"],
+  ["#dbbcff","#926dd1","#4b4c95","#fae2ff","#e990f1"],
+  ["#74deec","#388ca9","#294b74","#d9f8ff","#fdd15b"]
 ];
 const outerScenes=[
   [["碎冰营地","雪橇下压着一只密封药箱。","Broken sled","A sealed chest lies under a splintered sled."],
@@ -8098,11 +8118,23 @@ const outerScenes=[
    ["沉钟祠","潮水退去，露出刻有失踪者姓名的铜钟。","Sunken bell","Low water reveals a bell inscribed with the missing crew’s names."]],
   [["温泉驿站","旧驿站的水池仍受地下热泉滋养。","Steam baths","Warm water rises through cracks in a ruined bathhouse."],
    ["熔岩海门","潮沟旁搁浅着一截带有航标的桅杆。","Cinder gate","A stranded mast marks the mouth of a tidal channel."],
-   ["焚风烽台","烽台上压着一卷商船队的失航记录。","Ash beacon","A logbook tells how a merchant convoy vanished."]]
+   ["焚风烽台","烽台上压着一卷商船队的失航记录。","Ash beacon","A logbook tells how a merchant convoy vanished."]],
+  [["渔人灶","灶边的刻痕标着鲸群归来的月份。","Fisher’s hearth","Notches by the fire mark the return of the whales."],
+   ["听潮石","侧耳贴上石壁，礁石外有低沉的鲸歌。","Listening rock","A low song carries through the rock from beyond the reef."],
+   ["晒网棚","一排空筐正等着最后一网。","Net loft","Empty baskets await the last haul."]],
+  [["木轨车站","一段弯轨通向海边的堆木场。","Timber tram","A bent rail leads to a log yard by the sea."],
+   ["折翼风磨","换上铜轴，旧磨坊就能重新锯木。","Broken mill","A new axle could set the saws turning again."],
+   ["铆钉坞","木梁上烙着橡木集船匠的印章。","Rivet dock","A shipwright from Oak Market marked these beams."]],
+  [["雾室","玻璃瓶里藏着一株还活着的兰苗。","Mist house","An orchid seedling survives under a glass bell."],
+   ["山泉井","泉水流过紫色的根须，汇入药圃。","Spring well","A spring runs through violet roots into the garden."],
+   ["行医亭","药师的最后一页手记写着解毒剂的配方。","Field surgery","An antidote fills the final page of the healer’s journal."]],
+  [["信号房","远处的商船已经升起了求助旗。","Signal hut","A distant merchant ship hoists a distress flag."],
+   ["断索桥","一道斜拉索垂进急流，划出安全的转弯线。","Cable bridge","A trailing cable marks a safe turn through the rapids."],
+   ["避雷塔","塔顶的铜针仍在放出火花。","Storm spire","Sparks still flare from the copper rod."]]
 ];
 const isleScene=(k,n)=>outerScenes[k][n].slice(en?2:0,en?4:2);
-const relicBonus=k=>L(["受伤时抵消 2 点伤害，勘探船免风暴延误","采集休整减少 2 步，全队登岛体力 +2","点灯或探遗迹后恢复 5 体力"][k],
-  ["Block 2 damage. Survey ship ignores storm delays.","Gathering recovery −2 ticks. Survey stamina +2.","Recover 5 stamina after ruins or beacon work."][k]);
+const relicBonus=k=>L(["受伤时抵消 2 点伤害，勘探船免风暴延误","采集休整减少 2 步，全队登岛体力 +2","点灯或探遗迹后恢复 5 体力","捕鱼后恢复 6 体力","伐木或采矿后恢复 4 体力","采药后恢复 3 生命","点灯后休整减少 4 步，本港信任 +1"][k],
+  ["Block 2 damage. Survey ship ignores storm delays.","Gathering recovery −2 ticks. Survey stamina +2.","Recover 5 stamina after ruins or beacon work.","Fishing restores 6 energy.","Woodcutting and mining restore 4 energy.","Gathering herbs restores 3 health.","Beacon work saves 4 recovery ticks and gives the port 1 trust."][k]);
 const outerStatus=r=>r.phase==="ashore"?L("已登陆 · 等待调查","Ashore · Survey ready"):
   (r.phase==="returning"?L("返航","Homebound"):L("出航","Outbound"))+" · "+(r.phase==="returning"?r.progress:r.path.length-1-r.progress)+L(" 海格"," tiles");
 let outerIndex=0,outerWorld="",outerBusy=false;
@@ -8134,7 +8166,25 @@ function outerMini(){
 function isleGlyph(c,k,n,x,y,z){
   const [a,m,d,l,t]=outerColors[k];
   const ink={a,m,d,l,t,c:"#52c7ca",b:"#202b40",s:"#633c32",g:"#ffbb54",w:"#fff7db"};
-  const rows=n===0?[
+  const rows=k>=3?[
+    [
+      ["...g.....","..ogg..w.","..sos....",".sbbbs...",".baaasb..","..sss....","bssbssbsb"],
+      ["....a....","..aam..l.",".laam.md.","..dmmad..",".madmddm.","bdddadddb","..ccc...."],
+      ["...sss...","..sagms..",".sagggms.","ssbbbbbs.","s.waw..s.","s.awaw.s.","sssssssss"]
+    ],[
+      ["m.......m","ss.....ss",".bgggggb.",".bwwwwgb.","..bsssb..","sbsbsbsbs","..b...b.."],
+      ["..w...s..","..sw.sw..","...sgsw..","wsssgsssw","..wsgs...","..ws.ss..",".ssbggbs.","..sgggs..",".bsbbbsb."],
+      ["...bb....","...bgsssb","...bs...g","...bs...s",".sssbs..b","bgssbsssg","bssbbsssb","..ccccc.."]
+    ],[
+      ["....m....","..bwawb..",".bwawawb.","bwacacawb","baammmaab","bwmtmtmwb","bmmtttmmb","bbbbbbbbb"],
+      ["...tc....","..tcct...",".tgcccgt.","btccccctb","bssgsgssb",".bmcccmb.","..bbbbb.."],
+      ["....b....","...bg....","..bwwwb..",".bwwgwwb.","btttttttb",".s.wgw.s.",".s..w..s.","bsssssssb"]
+    ],[
+      ["..s......","..sggg...","..sgg....","..s..w...","bbabbbb..","bwwbggb..","bmmbaab..","bbbbbbbbb"],
+      ["s.......s","ss.....ss","swss.ssws","s.wsssw.s","s..ggg..s","bsbbbbbsb",".cc...cc."],
+      ["....t....","...lt....","....t....","...gtg...","..bwwwb..","...bgb...","..bmamb..","..baamb..",".bbdddbb."]
+    ]
+  ][k-3][n]:n===0?[
       ["....g....","...bwb...","..bwwab..",".bwmaamb.","bwmmbammb","bambgbmmb","bbbbsbbbb"],
       ["...mmma..",".ammmtmm.","mmtmmtaam","mtmsssmmm",".msgggsm.",".swaaws..","..sbgs.l.",".bsssbsb.","bbbsbsbbb"],
       ["..w...w..",".w...w...","..w...w..",".ssbbsss.","bscccccsb","bcwcccwcb",".sbbsssb.","..bbbbb.."]
@@ -8170,7 +8220,11 @@ function isleTerrain(c,o,k,x,y,z,time){
       const rows=[
         ["...l..","..law.","l.amw.","wlamda","aamdmd",".dddd."],
         ["..aa..",".aamm.","ammmaa",".dddm.","..s...",".ss..."],
-        ["..d...","..ta..",".datd.","dadmm.","mdsddt","dddddd"]
+        ["..d...","..ta..",".datd.","dadmm.","mdsddt","dddddd"],
+        ["....l.","a..lt.","al.t.a",".mttta","..mdm.","ddmddd"],
+        [".a..a.","aalaal",".mamm.",".smms.","..ss..","ddssdd"],
+        ["..l.t.","tlttl.",".tltt.","..mt..","m.ms.m",".dmmd."],
+        ["...l..","t..al.",".tlma.","..adm.","..dmd.","dddddd"]
       ][k];
       sprite(c,rows,{a,m,d,l,t,s:"#714c46",w:"#f6fafa"},Math.round(u-3*f),Math.round(v-4*f),f);
     }
@@ -8188,7 +8242,7 @@ function drawOuter(now,w,h,labels){
     const [x,y]=point(o.center);
     if(x< -6*scale||y< -6*scale||x>w+6*scale||y>h+6*scale)return;
     isleTerrain(ctx,o,k,x,y,scale,time);
-    if(scale>=9)labels.push([x,y-4.7*scale-3,(o.unlocked?"✦ ":"◇ ")+isleName(k)]);
+    if(scale>=9)labels.push([x,y-4.7*scale-3,(o.unlocked?"◆ ":"◇ ")+isleName(k)]);
     if(r?.island===k&&r.phase==="ashore"){
       const p=r.trail.at(-1);
       sprite(ctx,[".bbb.","byyyb",".wsw.",".rar.","brrrb",".b.b."],{b:"#192936",y:"#ffd075",r:"#d85541",s:"#f7ac89",w:"#fff",a:"#ffcf61"},
@@ -8206,7 +8260,7 @@ function outerBook(v){
   const c=v.frontier,r=c.trip,k=outerIndex,o=game.outer.islands[k],here=r?.island===k;
   const generation=game.generation,lock=game.speed!==0||game.grotto?.active;
   const cooldown=Math.max(0,c.ready[k]-game.tick);
-  const supply=["ore","herb","wood"][k],material=tr(names[supply]),cost=material+" ×1";
+  const supply=["ore","herb","wood","food","ore","herb","wood"][k],material=tr(names[supply]),cost=material+" ×1";
   const heading=(text)=>node("b",text);
   const hint=(text)=>node("small",text);
   const nFound=i=>c.known[i].toString(2).split("1").length-1;
@@ -8268,6 +8322,40 @@ function outerBook(v){
   }
   const stock=div("outerStock",heading(oreName(k)+" ×"+c.rare[k]),hint(L("公账 ","Fund ")+v.ledger.gold+L(" 金"," gold")+" · "+material+" ×"+v.ledger[supply]));
   info.append(stock);
+  if(!v.ledger[supply]&&!lock&&(!r||ashore)){
+    const good=["food","wood","herb","ore"].indexOf(supply);
+    const offer=v.ports.flatMap((p,h)=>p.stock[good]?[{h,price:game.prices[h][good]+(p.route?0:3)}]:[]).sort((a,b)=>a.price-b.price)[0];
+    const person=game.agents.findIndex((_,i)=>!rescueLocked(i)&&game.field?.mission.agent!==i&&
+      !(game.post?.active&&v.mail.at(-1).agent===i)&&v.contracts.current?.agent!==i&&
+      !(i>0&&(v.event===7||v.event===8&&!v.waiting)));
+    if(offer&&person>=0){
+      const price=offer.price,title=L("补购 ","Buy ")+cost+" · "+harborName(offer.h)+" · "+price+L(" 金"," gold");
+      const buy=btn(title,async()=>{
+        if(buy.disabled||outerBusy||!confirm(title+"?"))return;
+        buy.disabled=true;outerBusy=true;
+        try{
+          await command({action:"Trade",instance:v.id,port:offer.h,good,person,order:v.supplies,quote:price});
+          await poll();
+        }finally{outerBusy=false;if(tab===12&&game.voyage?.id===v.id)draw();}
+      },"outerBuy");
+      buy.disabled=price>v.ledger.gold;
+      info.append(buy);
+      if(buy.disabled)info.append(hint(L("公账不足，可选择免费调查。","Short on gold. A free survey is still available.")));
+    }else info.append(hint(L("暂时无法补购，可选择免费调查。","No purchase available. A free survey is still available.")));
+  }
+  if(o.sequence){
+    const plan=[
+      L("在渔人灶休整，带回 6 粮。","Rest at the hearth to bring back 6 food."),
+      L("深入调查风磨，带回 4 木 2 铜。","Excavate the mill for 4 wood and 2 ore."),
+      L("在行医亭送回记录，深入调查雾室。带回 3 药，救治最多 3 人。","Deliver the field notes and excavate the mist house. Bring back 3 herbs and treat up to 3 patients."),
+      L("在断索桥标记水道，返航时至少剩 2 体力。修复航线并增加 4 信任。","Mark the bridge channel. Keep 2 stamina for the return. Reopen the route and add 4 trust.")
+    ][k-3];
+    const done=here?r.sequence||[]:[],order=o.sequence;
+    const failed=done.some((n,i)=>n!==order[i])||(here&&(
+        k===3&&r.events[0]>0||k===4&&r.events[1]===0||k===5&&(r.events[0]===0||r.events[2]>0)||k===6&&(r.events[1]>0||r.energy<2&&r.events[0]!=null)));
+    const next=o.contract?L("返航可交付","Ready to deliver"):failed?L("本次已错过，仍可采集","Missed this trip. Materials still count."):L("调查顺序 ","Survey order ")+order.map((n,i)=>(i<done.length?"✓":"")+(n+1)).join(" → ");
+    info.append(div("outerProject",heading(harborName(o.home)+" · "+L("援助 ","Aid ")+c.projects[k-3]),hint(plan),hint(next)));
+  }
   if(game.grotto?.active){
     info.append(btn(L("请先完成潮窟行动","Finish the cave expedition first"),()=>showDeck(7)));
   }else if(game.speed){
@@ -8317,9 +8405,9 @@ function outerBook(v){
       btn(isleName(k-1)+" ↗",()=>openOuter(k-1),"outerPrev"));
   }else{
     info.append(heading(harborName(o.home)+" → "+isleName(k)),
-      hint(L(["冰峡里散落着失事勘探队的物资。","萤火照出芦苇间沉没的神祠。","火山灰下埋着一支失踪船队的线索。"][k],
-        ["Supplies from a lost expedition lie beneath the ice.","Fireflies lead to a shrine lost among reeds.","Volcanic ash hides traces of a missing convoy."][k])),
-      hint(k<2&&nFound(k)<2
+      hint(L(["冰峡里散落着失事勘探队的物资。","萤火照出芦苇间沉没的神祠。","火山灰下埋着一支失踪船队的线索。","跟着鲸群寻找新的渔场。","修好风磨，为船坞备料。","沿药师的足迹寻找解毒花。","沿着失联信号抢修港口。"][k],
+        ["Supplies from a lost expedition lie beneath the ice.","Fireflies lead to a shrine lost among reeds.","Volcanic ash hides traces of a missing convoy.","Follow the whales to new fishing grounds.","Repair the mill to supply the shipyard.","Retrace a healer’s search for an antidote.","Follow a distress signal and reopen the harbor."][k])),
+      hint(k+1<game.outer.islands.length&&nFound(k)<2
         ?L("调查两处不同地标并返航，解锁下一航线。","Survey two distinct landmarks and return to chart the next passage.")
         :nFound(k)===3
           ?L("地标已全部记录，再次出航可继续收集材料。","All sites charted. Return for more materials.")

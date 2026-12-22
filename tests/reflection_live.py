@@ -28,7 +28,13 @@ with tempfile.TemporaryDirectory(prefix="sw-reflect-") as workspace:
             call("Load",slot=1,backup=0)
             now=call()
             assert now["tick"]==before["tick"]
-            assert now["voyage"]["frontier"]==before["voyage"]["frontier"]
+            expected=before["voyage"]["frontier"].copy()
+            assert expected["trip"] is None
+            for field in ("visits","rare","gathered","made","ready","known"):
+                assert len(expected[field])==3
+                expected[field]=expected[field]+[0]*4
+            expected["projects"]=[0]*4
+            assert now["voyage"]["frontier"]==expected
             assert now["voyage"]["living"]["convoys"]==before["voyage"]["living"]["convoys"]
             assert all(not j["lessons"] for j in now["voyage"]["living"]["journals"])
         else:

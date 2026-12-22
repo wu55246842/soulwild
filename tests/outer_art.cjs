@@ -33,12 +33,12 @@ async function main(){
     assert.equal(seen.size,count,name);
     fs.writeFileSync("target/outer-"+name+".png",out.toBuffer("image/png"));
   }
-  sheet("islands",320,300,3,3,i=>{
+  sheet("islands",320,300,4,7,i=>{
     run("outerPos();function outerPos(){const p=game.outer.islands[i].center;cx=X(p);cy=Y(p);render(2400);}");
     env.cell.drawImage(canvas,320,120,320,300,0,0,320,300);
   });
-  sheet("gear",154,138,6,18,i=>{
-    run("gearPos();function gearPos(){const n=Math.floor(i/6),pose=['idle','walk','boat','ore','wood','fish'][i%6];game.voyage.frontier.gear[n]=n;rect(cell,0,0,154,138,['#183451','#164542','#462d46'][n]);rect(cell,0,106,154,32,pose==='boat'?'#256f91':'#162938');traveler(cell,62,116,n,6,pose,i%4,0,pose==='walk');}");
+  sheet("gear",154,138,6,42,i=>{
+    run("gearPos();function gearPos(){const n=Math.floor(i/6),pose=['idle','walk','boat','ore','wood','fish'][i%6];game.voyage.frontier.gear[n%3]=n;rect(cell,0,0,154,138,['#183451','#164542','#462d46'][n%3]);rect(cell,0,106,154,32,pose==='boat'?'#256f91':'#162938');traveler(cell,62,116,n%3,6,pose,i%4,0,pose==='walk');}");
   });
   // Isolate the accessory and animation from character or palette changes.
   const frame=(pose,kit,step)=>{
@@ -48,11 +48,11 @@ async function main(){
     return sprite.toBuffer("image/png");
   };
   const bare=frame("idle",null,0);
-  for(const kit of [0,1,2])assert.ok(!bare.equals(frame("idle",kit,0)));
+  for(const kit of [0,1,2,3,4,5,6])assert.ok(!bare.equals(frame("idle",kit,0)));
   for(const pose of ["walk","boat","ore","wood","fish","wolf","herb","tower"]){
     assert.ok(!frame(pose,null,0).equals(frame(pose,null,1)),pose);
   }
-  sheet("landmarks",126,104,3,9,i=>{
+  sheet("landmarks",126,104,3,21,i=>{
     run("rect(cell,0,0,126,104,'#164557');isleGlyph(cell,Math.floor(i/3),i%3,58,82,8)");
   });
   sheet("town",256,170,4,4,i=>{
@@ -68,6 +68,6 @@ async function main(){
   run("render(3700)");
   assert.ok(still.equals(canvas.toBuffer("image/png")));
   assert.deepEqual(errors,[]);
-  console.log("PASS three islands, nine landmarks, 18 equipment poses, eight animated actions, four construction stages, seasons and reduced motion");
+  console.log("PASS seven islands, 21 landmarks, 42 equipment poses, eight animated actions, four construction stages, seasons and reduced motion");
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});

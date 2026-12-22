@@ -8,30 +8,97 @@ use crate::{
 use serde::{Deserialize, Serialize};
 use std::collections::VecDeque;
 
-const CENTERS: [usize; 3] = [54 + 6 * W, 5 + 42 * W, 55 + 74 * W];
-const HOME: [u8; 3] = [1, 2, 5];
+const COUNT: usize = 7;
+const CENTERS: [usize; COUNT] = [
+    54 + 6 * W,
+    5 + 42 * W,
+    55 + 74 * W,
+    4 + 4 * W,
+    44 + 5 * W,
+    66 + 5 * W,
+    106 + 42 * W,
+];
+const HOME: [u8; COUNT] = [1, 2, 5, 2, 4, 3, 5];
+const RICH: [u8; COUNT] = [3, 0, 2, 1, 3, 0, 2];
 const DOCK: usize = 67;
 const SITES: [usize; 3] = [28, 34, 13];
-const LAND: [&str; 3] = [
+const LAND: [&str; COUNT] = [
     "000111000001111100011101110011111110001101110011111100001010100000010000000000000",
     "000010000001111100011101110011111110010101010011111110001111100000010000000000000",
     "000000000000111000001111100011111110011010110011111110001111100000010000000000000",
+    "000111000001111100011110000011111110011011110011110100000111000000010000000000000",
+    "000000000001111100011010110011010110011111110010010010011111110000010000000000000",
+    "000010000000111110001110010011111110011111010000101110001111100000010000000000000",
+    "000111100001111100011011110010010010011111110001010100001111100000010000000000000",
 ];
 const LIMIT: u32 = 100000;
-const COST: [u32; 3] = [1, 2, 2];
+const COST: [u32; COUNT] = [1, 2, 2, 2, 2, 3, 3];
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[serde(try_from = "ChartWire")]
 pub struct Chart {
-    visits: [u32; 3],
-    pub rare: [u32; 3],
-    gathered: [u32; 3],
+    visits: [u32; COUNT],
+    pub rare: [u32; COUNT],
+    gathered: [u32; COUNT],
     pub gear: [Option<usize>; 3],
-    made: [u32; 3],
-    ready: [u64; 3],
-    known: [u8; 3],
+    made: [u32; COUNT],
+    ready: [u64; COUNT],
+    known: [u8; COUNT],
     pub trip: Option<Trip>,
     pub revision: u32,
+    #[serde(default)]
+    projects: [u32; 4],
     last: Option<(usize, u8, u32, u64)>,
+}
+// Read the original three-island save as a unit. Reject partially
+// truncated columns so loss of cargo cannot look like an upgrade.
+#[derive(Deserialize)]
+struct ChartWire {
+    visits: Vec<u32>,
+    rare: Vec<u32>,
+    gathered: Vec<u32>,
+    made: Vec<u32>,
+    ready: Vec<u64>,
+    known: Vec<u8>,
+    gear: [Option<usize>; 3],
+    trip: Option<Trip>,
+    revision: u32,
+    last: Option<(usize, u8, u32, u64)>,
+    #[serde(default)]
+    projects: Option<[u32; 4]>,
+}
+impl TryFrom<ChartWire> for Chart {
+    type Error = &'static str;
+    fn try_from(w: ChartWire) -> Result<Self, Self::Error> {
+        fn expand<T: Copy + Default>(v: Vec<T>, width: usize) -> Result<[T; COUNT], &'static str> {
+            if v.len() != width {
+                return Err("partial chart");
+            }
+            let mut out = [T::default(); COUNT];
+            out[..width].copy_from_slice(&v);
+            Ok(out)
+        }
+        let width = if w.projects.is_none() { 3 } else { COUNT };
+        if width == 3
+            && (w.gear.iter().flatten().any(|&n| n >= 3)
+                || w.trip.as_ref().is_some_and(|r| r.island >= 3))
+        {
+            return Err("unknown legacy gear or route");
+        }
+        Ok(Self {
+            visits: expand(w.visits, width)?,
+            rare: expand(w.rare, width)?,
+            gathered: expand(w.gathered, width)?,
+            made: expand(w.made, width)?,
+            ready: expand(w.ready, width)?,
+            known: expand(w.known, width)?,
+            gear: w.gear,
+            trip: w.trip,
+            revision: w.revision,
+            last: w.last,
+            projects: w.projects.unwrap_or_default(),
+        })
+    }
 }
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Trip {
@@ -45,6 +112,8 @@ pub struct Trip {
     energy: u32,
     hold: u32,
     weather: u32,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    sequence: Vec<usize>,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -138,33 +207,83 @@ fn mask(events: &[Option<u8>; 3]) -> u8 {
 fn yield_for(choice: u8) -> u32 {
     [1, 2, 3][choice as usize]
 }
+const SEQUENCES: [[usize; 3]; 4] = [[0, 1, 2], [1, 0, 2], [2, 0, 1], [2, 1, 0]];
+impl Trip {
+    fn valid_sequence(&self) -> bool {
+        if self.island < 3 {
+            return self.sequence.is_empty();
+        }
+        if self.sequence.len() > 3 || self.sequence.len() != self.events.iter().flatten().count() {
+            return false;
+        }
+        let mut cursor = 0;
+        for (i, &n) in self.sequence.iter().enumerate() {
+            if n >= 3 || self.sequence[..i].contains(&n) || self.events[n].is_none() {
+                return false;
+            }
+            let Some(offset) = self.trail[cursor..].iter().position(|&v| v == SITES[n]) else {
+                return false;
+            };
+            cursor += offset + 1;
+        }
+        true
+    }
+    fn contract(&self) -> bool {
+        self.island >= 3
+            && self.sequence == SEQUENCES[self.island - 3]
+            && match self.island {
+                3 => self.events[0] == Some(0),
+                4 => self.events[1].is_some_and(|n| n > 0),
+                5 => self.events[2] == Some(0) && self.events[0].is_some_and(|n| n > 0),
+                6 => self.events[1] == Some(0) && self.energy >= 2,
+                _ => false,
+            }
+    }
+}
 impl Chart {
-    pub(crate) fn survey_awards(&self)->[bool;2]{
-        [self.known.iter().all(|&n|n!=0),self.known.iter().all(|&n|n.count_ones()==3)]
+    pub(crate) fn survey_awards(&self) -> [bool; 2] {
+        [
+            self.known[..3].iter().all(|&n| n != 0),
+            self.known[..3].iter().all(|&n| n.count_ones() == 3),
+        ]
     }
     pub fn next_season(&self) -> Self {
         let mut c = self.clone();
         // A new seed resets the shoreline and the regeneration clock.
-        c.ready = [0; 3];
+        c.ready = [0; COUNT];
         c.last = None;
         c.trip = None;
         c
     }
     pub fn info(&self, g: &Game) -> serde_json::Value {
         let season = crate::climate::at(g.tick).index;
-        let islands = std::array::from_fn::<_, 3, _>(|k| {
+        let islands = std::array::from_fn::<_, COUNT, _>(|k| {
             let unlocked = k == 0 || self.known[k - 1].count_ones() >= 2;
             serde_json::json!({"center":CENTERS[k],"home":HOME[k]-1,"land":LAND[k],"sites":SITES,
-                "unlocked":unlocked,"season":season==[3,0,2][k],"cost":COST[k],
+                "unlocked":unlocked,"season":season==RICH[k],"cost":COST[k],
+                "sequence":k.checked_sub(3).map(|i|SEQUENCES[i]),
+                "contract":self.trip.as_ref().is_some_and(|r|r.island==k && r.contract()),
                 "tide":hash(g.map.seed^(k as u32*13)^self.visits[k])%3})
         });
         serde_json::json!({"islands":islands,"dock":DOCK,"endurance":20+2*kit_count(&self.gear,1)})
     }
     fn valid(&self, g: &Game) -> bool {
-        if self.revision > 100_000_000 || self.gear.iter().flatten().any(|&i| i >= 3) {
+        if g.schema < 27
+            && (self.visits[3..].iter().any(|&n| n != 0)
+                || self.trip.as_ref().is_some_and(|r| r.island >= 3))
+        {
             return false;
         }
-        for k in 0..3 {
+        if self.projects.iter().enumerate().any(|(i, &v)| {
+            v > self.visits[i + 3]
+                || v > 0 && (self.known[i + 3] != 7 || self.gathered[i + 3] < v.saturating_mul(3))
+        }) {
+            return false;
+        }
+        if self.revision > 100_000_000 || self.gear.iter().flatten().any(|&i| i >= COUNT) {
+            return false;
+        }
+        for k in 0..COUNT {
             let n = self.visits[k];
             if n > LIMIT
                 || self.known[k] > 7
@@ -180,7 +299,7 @@ impl Chart {
             }
         }
         if self.last.is_some_and(|(k, flags, qty, t)| {
-            k >= 3
+            k >= COUNT
                 || flags > 7
                 || qty > 9
                 || t > g.tick
@@ -191,7 +310,7 @@ impl Chart {
         }
         let Some(r) = &self.trip else { return true };
         let k = r.island;
-        if k >= 3
+        if k >= COUNT
             || self.visits[k] >= LIMIT
             || r.start > g.tick
             || self.ready[k] > r.start
@@ -202,6 +321,7 @@ impl Chart {
             || r.trail
                 .windows(2)
                 .any(|p| !adjacent(p[0]).any(|n| n == p[1]))
+            || !r.valid_sequence()
             || r.energy > 30
             || r.energy + r.trail.len() as u32
                 != 21 + 2 * kit_count(&self.gear, 1) + 4 * u32::from(r.events[0] == Some(0))
@@ -260,6 +380,28 @@ impl Chart {
                     if r.events[2] == Some(0) {
                         ports[usize::from(HOME[k] - 1)].goodwill(2);
                     }
+                    if r.contract() {
+                        let p = &mut ports[usize::from(HOME[k] - 1)];
+                        match k {
+                            3 => {
+                                p.stock[0] = (p.stock[0] + 6).min(999999);
+                            }
+                            4 => {
+                                p.stock[1] = (p.stock[1] + 4).min(999999);
+                                p.stock[3] = (p.stock[3] + 2).min(999999);
+                            }
+                            5 => {
+                                p.treat(3);
+                                p.stock[2] = (p.stock[2] + 3).min(999999);
+                            }
+                            6 => {
+                                p.route = true;
+                                p.goodwill(4);
+                            }
+                            _ => unreachable!(),
+                        }
+                        self.projects[k - 3] += 1;
+                    }
                     self.visits[k] += 1;
                     self.rare[k] += r.hold;
                     self.gathered[k] += r.hold;
@@ -289,7 +431,7 @@ impl Voyage {
         let c = &mut self.frontier;
         match order {
             Order::Sail { island: k } => {
-                if k >= 3
+                if k >= COUNT
                     || c.trip.is_some()
                     || c.ready[k] > g.tick
                     || c.visits[k] >= LIMIT
@@ -314,6 +456,7 @@ impl Voyage {
                     events: [None; 3],
                     hold: 0,
                     weather: 0,
+                    sequence: vec![],
                 });
             }
             Order::Salvage { traveler } => {
@@ -327,7 +470,7 @@ impl Voyage {
                 c.made[item] -= 1;
             }
             Order::Forge { item, traveler } => {
-                if item >= 3
+                if item >= COUNT
                     || traveler >= 3
                     || c.trip.is_some()
                     || c.rare[item] < 3
@@ -367,8 +510,9 @@ impl Voyage {
                         let mut outcome = choice;
                         if choice == 1 {
                             let supply = match k {
-                                0 => &mut self.ledger.ore,
-                                1 => &mut self.ledger.herb,
+                                0 | 4 => &mut self.ledger.ore,
+                                1 | 5 => &mut self.ledger.herb,
+                                3 => &mut self.ledger.food,
                                 _ => &mut self.ledger.wood,
                             };
                             if *supply == 0 {
@@ -376,8 +520,7 @@ impl Voyage {
                             }
                             *supply -= 1;
                             let tide = hash(g.map.seed ^ (k as u32 * 13) ^ c.visits[k]) % 3;
-                            if crate::climate::at(g.tick).index == [3, 0, 2][k] || n as u32 == tide
-                            {
+                            if crate::climate::at(g.tick).index == RICH[k] || n as u32 == tide {
                                 outcome = 2;
                             }
                         }
@@ -385,6 +528,9 @@ impl Voyage {
                         // dispatch for home. The latter two pay out on the return leg.
                         if n == 0 && choice == 0 {
                             r.energy += 4;
+                        }
+                        if k >= 3 {
+                            r.sequence.push(n)
                         }
                         r.events[n] = Some(outcome);
                         r.hold += yield_for(outcome);
@@ -444,7 +590,7 @@ mod tests {
     fn routes_and_coasts() {
         for seed in [0, 741, 19, 49283, u32::MAX].into_iter().chain(1..60) {
             let m = Map::generate(seed);
-            for k in 0..3 {
+            for k in 0..COUNT {
                 let path = crossing(&m, k);
                 assert!(
                     path.len() > 1 && path.iter().all(|&n| m.tiles[n] < 2),
@@ -520,7 +666,7 @@ mod tests {
             g = reload(&g);
         }
         assert_eq!(chart(&g).gear, [Some(0), Some(1), Some(2)]);
-        assert_eq!(chart(&g).known, [7; 3]);
+        assert_eq!(chart(&g).known, [7, 7, 7, 0, 0, 0, 0]);
         for _ in 0..720 {
             g.step()
         }
@@ -553,7 +699,7 @@ mod tests {
             assert!(order(&mut g, Order::Investigate { choice: 0 }));
         }
         let v = g.voyage.as_ref().unwrap();
-        assert_eq!(v.frontier.next_season().rare, [0; 3]);
+        assert_eq!(v.frontier.next_season().rare, [0; COUNT]);
         assert!(order(&mut g, Order::Return));
         let v = g.voyage.as_mut().unwrap();
         let before = v.ports[0].trust;
@@ -563,13 +709,16 @@ mod tests {
         }
         assert_eq!(v.ports[0].trust, before + 2);
         assert!(v.frontier.trip.is_none());
-        assert_eq!(v.frontier.next_season().rare, [3, 0, 0]);
-        assert_eq!(v.frontier.next_season().known, [7, 0, 0]);
-        assert_eq!(v.frontier.next_season().ready, [0; 3]);
+        assert_eq!(v.frontier.next_season().rare, [3, 0, 0, 0, 0, 0, 0]);
+        assert_eq!(v.frontier.next_season().known, [7, 0, 0, 0, 0, 0, 0]);
+        assert_eq!(v.frontier.next_season().ready, [0; COUNT]);
     }
     #[test]
     fn relics_apply_in_the_main_world() {
-        for (item, kind) in ["wolf", "ore", "ruin"].iter().enumerate() {
+        for (item, kind) in ["wolf", "ore", "ruin", "fish", "wood", "herb", "tower"]
+            .iter()
+            .enumerate()
+        {
             let run = |kit| {
                 let mut g = world(741);
                 let v = g.voyage.as_mut().unwrap();
@@ -586,9 +735,98 @@ mod tests {
                 [a.hp, a.tired as i32, a.energy]
             };
             let mut expected = run(None);
-            expected[item] += [2, -2, 5][item];
+            expected[[0, 1, 2, 2, 2, 0, 1][item]] += [2, -2, 5, 6, 4, 3, -4][item];
             assert_eq!(run(Some(item)), expected);
         }
+    }
+    #[test]
+    fn relief_contracts_require_the_right_order_and_settle_once() {
+        for k in 3..COUNT {
+            let mut g = world(741);
+            let v = g.voyage.as_mut().unwrap();
+            for j in 0..k {
+                v.frontier.visits[j] = 1;
+                v.frontier.gathered[j] = 3;
+                v.frontier.rare[j] = 3;
+                v.frontier.known[j] = 7;
+            }
+            assert!(order(&mut g, Order::Sail { island: k }));
+            sail(&mut g);
+            for n in SEQUENCES[k - 3] {
+                assert!(
+                    order(&mut g, Order::Walk { cell: SITES[n] }),
+                    "island {k} site {n}"
+                );
+                let choice = u8::from(matches!((k, n), (4, 1) | (5, 0)));
+                assert!(order(&mut g, Order::Investigate { choice }));
+                g = reload(&g);
+            }
+            let mut wrong = chart(&g).trip.clone().unwrap();
+            assert!(wrong.contract());
+            wrong.sequence.swap(0, 1);
+            assert!(!wrong.contract());
+            let mut bad = serde_json::json!(g);
+            bad["voyage"]["frontier"]["trip"]["sequence"] = serde_json::json!([0, 0, 1]);
+            assert!(storage::decode(&serde_json::to_vec(&bad).unwrap()).is_err());
+            assert!(order(&mut g, Order::Return));
+            g = reload(&g);
+            let v = g.voyage.as_mut().unwrap();
+            let h = usize::from(HOME[k] - 1);
+            v.ports[h].patients = 5;
+            v.ports[h].route = false;
+            let before = v.ports[h].clone();
+            let count = v.frontier.trip.as_ref().unwrap().path.len();
+            for _ in 0..count + 2 {
+                g.tick += 1;
+                v.frontier.step(g.tick, false, &mut v.ports)
+            }
+            let p = &v.ports[h];
+            assert_eq!(v.frontier.projects[k - 3], 1);
+            match k {
+                3 => assert_eq!(p.stock[0], before.stock[0] + 6),
+                4 => {
+                    assert_eq!(p.stock[1], before.stock[1] + 4);
+                    assert_eq!(p.stock[3], before.stock[3] + 2)
+                }
+                5 => {
+                    assert_eq!(p.stock[2], before.stock[2] + 3);
+                    assert_eq!(p.patients, 2)
+                }
+                6 => assert!(p.route),
+                _ => unreachable!(),
+            }
+            g = reload(&g);
+            assert!(order(
+                &mut g,
+                Order::Forge {
+                    item: k,
+                    traveler: 0
+                }
+            ));
+            g = reload(&g);
+            assert!(order(&mut g, Order::Salvage { traveler: 0 }));
+            assert_eq!(chart(&g).projects[k - 3], 1);
+        }
+    }
+    #[test]
+    fn legacy_chart_keeps_the_ship_and_rejects_mixed_columns() {
+        let mut g = world(741);
+        assert!(order(&mut g, Order::Sail { island: 0 }));
+        g.step();
+        let mut x = serde_json::json!(g);
+        x["schema"] = 26.into();
+        let c = &mut x["voyage"]["frontier"];
+        c.as_object_mut().unwrap().remove("projects");
+        for key in ["visits", "rare", "gathered", "made", "ready", "known"] {
+            c[key].as_array_mut().unwrap().truncate(3);
+        }
+        let old = storage::decode(&serde_json::to_vec(&x).unwrap()).unwrap();
+        assert_eq!(serde_json::json!(chart(&old)), serde_json::json!(chart(&g)));
+        x["voyage"]["frontier"]["rare"]
+            .as_array_mut()
+            .unwrap()
+            .push(0.into());
+        assert!(storage::decode(&serde_json::to_vec(&x).unwrap()).is_err());
     }
     #[test]
     fn old_saves_and_bad_commands() {
@@ -598,7 +836,7 @@ mod tests {
         old["voyage"].as_object_mut().unwrap().remove("frontier");
         g = storage::decode(&serde_json::to_vec(&old).unwrap()).unwrap();
         assert_eq!(g.schema, storage::LATEST);
-        assert_eq!(chart(&g).rare, [0; 3]);
+        assert_eq!(chart(&g).rare, [0; COUNT]);
         g.speed = 1;
         assert!(!order(&mut g, Order::Sail { island: 0 }));
         g.speed = 0;
