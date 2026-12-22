@@ -1248,3 +1248,29 @@ body[data-font="1"] #almanac,body[data-font="2"] #almanac { font-size:var(--read
 .supplyGrid .trophyArt {width:54px;height:54px}
 .supplyCard small {text-wrap:pretty}
 .supplyLog b {color:#ffe3a5}
+
+.itemLedger .stockHeader,.itemLedger .stockTools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
+.itemLedger .stockHeader h3{font-size:1.22em;margin:0}
+.itemLedger .stockTools input,.itemLedger .stockTools select{flex:1 1 150px;max-width:100%;min-width:0;letter-spacing:normal;font:inherit;padding:9px 12px;color:#f8eed4;background:#102d31;border:1px solid #557a70;border-radius:8px}
+.itemLedger .stockTools input{flex-grow:3}
+.itemLedger .stockTools input::placeholder{color:#94b1a8}
+.itemLedger .stockTools input:focus,.itemLedger .stockTools select:focus{outline:2px solid #efbb67}
+.itemLedger [aria-pressed=true],.islandCouncil .stockLink{background:#3a5740;color:#ffe7ae;border-color:#8a9c71}
+.itemLedger .stockList{display:grid;gap:8px}
+.itemLedger .inventoryRow{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:12px;border:1px solid #32615e;background:#103335;border-radius:10px;padding:10px 12px}
+.itemLedger .stockText{display:grid;gap:3px;overflow-wrap:anywhere}
+.itemLedger .stockText b,.itemLedger .stockStamp{color:#ffda9b}
+.itemLedger .stockStamp{display:grid;place-items:center;font-size:1.35em}
+.itemLedger .stockStamp canvas{max-width:52px;max-height:52px;image-rendering:pixelated}
+.itemLedger .stockText small{font-size:.87em;line-height:1.45}
+.itemLedger .stockText small:last-child{color:#b8dad1}
+.itemLedger .stockHeader button{min-width:80px}
+@media(max-width:590px){.itemLedger .inventoryRow{grid-template-columns:44px minmax(0,1fr)}.itemLedger .stockOpen{grid-column:1/-1}}
+
+.trophyCard:focus,.depotCard:focus{outline:2px solid #efbb67;outline-offset:2px}
+
+.itemLedger{gap:9px}
+.itemLedger .stockFilter{display:flex;flex-wrap:wrap;gap:5px}
+.itemLedger .stockFilter button{font-size:.87em;padding:6px 8px;flex:auto}
+.goods .rescueReturn{grid-column:1/-1}
+@media(max-height:740px){#journal:has(.itemLedger){padding:13px 18px}.itemLedger .stockTools input,.itemLedger .stockTools select{padding:6px 8px}}

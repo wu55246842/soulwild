@@ -989,7 +989,7 @@ function draw() {
   if (!v && (tab < 4 || tab>=7)) tab = 4;
   if(v&&tab>=7&&tab<11&&!game.grotto)tab=0;
   if(game.grotto?.active && tab<3)tab=7;
-  $("caption").textContent = tab === 6 ? L("启航", "Set sail") : tab===7?L("潮窟远征","Tide caves"):tab===8?L("五港生计","Livelihoods"):tab===9?L("村庄与居民","Village life"):tab===10?L("群岛议事厅","Island council"):tab===12?L("外岛航图","Outer chart"):tab===11?L("航行指南","Voyage guide"):tabs()[tab];
+  $("caption").textContent = tab === 6 ? L("启航", "Set sail") : tab===7?L("潮窟远征","Tide caves"):tab===8?L("五港生计","Livelihoods"):tab===9?L("村庄与居民","Village life"):tab===10?L("群岛议事厅","Island council"):tab===13?L("物品图鉴","Field guide"):tab===12?L("外岛航图","Outer chart"):tab===11?L("航行指南","Voyage guide"):tabs()[tab];
   $("tabs").replaceChildren(
     ...tabs()
       .map((s, i) => btn(s, () => showDeck(i), i === tab ? "on" : ""))
@@ -1009,11 +1009,12 @@ function draw() {
     if(v.living?.villages)$("tabs").append(btn(L("群岛","Council"),()=>showDeck(10),tab===10?"on":"councilTab"));
   }
   if(v){
-    $("tabs").append(btn(L("指南 · G","Guide · G"),()=>showDeck(11),tab===11?"on":"guideTab"));
+    $("tabs").append(btn(L("指南 · G","Guide · G"),()=>showDeck(11),tab===11||tab===13?"on":"guideTab"));
     if(game.outer&&v.frontier){
       $("tabs").append(btn(L("外岛 · O","Isles · O")+(v.frontier.trip?.phase==="ashore"?" ✦":""),()=>openOuter(),tab===12?"on":"outerTab"));
       if(tab===12)return outerBook(v);
     }
+    if(tab===13)return inventoryPage(v);
     if(tab===11)return voyageGuide(v);
   }
   if(v&&game.grotto){
@@ -4422,7 +4423,11 @@ function supplyChoices(v, t) {
     L("药草", "herbs"),
     L("铜矿", "ore"),
   ][good];
-  const prices = v.ports
+  const prices=marketOffers(v,good,need);
+  return { need, good, name, prices };
+}
+function marketOffers(v,good,need){
+  return v.ports
     .map((p, k) => ({
       k,
       price: game.prices[k][good] + (p.route ? 0 : 3),
@@ -4434,7 +4439,27 @@ function supplyChoices(v, t) {
         a.price - b.price ||
         a.k - b.k,
     );
-  return { need, good, name, prices };
+}
+let returnToRaid=null;
+function buyFromGuide(k,good,raid=false){
+  port=k;
+  returnToRaid=raid?game.voyage.id:null;
+  return showDeck(1).then(()=>{
+    const row=$("marketGood"+good);
+    row?.scrollIntoView?.({block:"center"});
+  });
+}
+function rescueSupply(v){
+  const need=Math.max(0,2-v.ledger.herb);
+  const stock=marketOffers(v,2,Math.max(1,need)).find(a=>a.left>0);
+  const box=div("socPanel rescueSupply",node("b",L("救援备药","Rescue supplies")+" · "+v.ledger.herb+" / 2"),
+    node("small",L("每场可救援一次，消耗公账药草。港仓的药草须先买入。","One rescue per fight uses shared herbs. Buy from a port to add to shared cargo.")));
+  if(need)box.append(node("small",L("还缺 ","Short by ")+need+L(" 药草"," herbs")));
+  if(stock&&!game.grotto?.active){
+    const b=btn(harborName(stock.k)+" · "+stock.left+L(" 份 · 每份 "," in stock · ")+stock.price+L(" 金 · 去市场"," gold each · Market")+" ↗",()=>buyFromGuide(stock.k,2,true),"buyRescueHerbs");
+    box.append(b);
+  }else if(!stock)box.append(node("small",L("五港均已售罄","All ports sold out")));
+  return box;
 }
 async function openPrivate(id) {
   shoppingFor = null;
@@ -4625,6 +4650,12 @@ function market(v) {
       buy,
     );
     row.id = "marketGood" + i;
+    if(i===2&&returnToRaid===v.id&&v.living?.villages?.society){
+      row.append(btn(L("返回远征","Back to raids")+" · "+v.ledger.herb+" / 2",()=>{
+        returnToRaid=null;
+        openCouncil(game.voyage,6);
+      },"rescueReturn"));
+    }
     if (
       shoppingFor?.world === v.id &&
       v.pledges &&
@@ -6187,6 +6218,7 @@ function journalUpdate() {
       tab===8 && [Math.floor(game.tick/15),game.generation,game.speed,v.event],
       tab===9 && [Math.floor(game.tick/60),game.generation,game.speed],
       tab===12 && [game.tick,game.generation,game.speed,v.frontier?.revision],
+      tab===13 && [Math.floor(game.tick/20),game.generation,game.speed],
       tab===11 && [Math.floor(game.tick/12),game.generation,game.speed,game.achievements],
       tab===10 && [Math.floor(game.tick/30),game.generation,game.speed],
       game.council,
@@ -7751,8 +7783,8 @@ function islandCouncil(v){
   const policies=[L("济民","Care"),L("通商","Trade"),L("安居","Housing")];
   const parties=[L("青叶社","Greenleaf"),L("海风盟","Sea Wind"),L("炉火会","Hearth")];
   const firms=[L("金穗商行","Amber Grain"),L("月桂药商","Laurel"),L("铁帆商会","Iron Sail")];
-  const items=[L("谷粉","Flour"),L("草木油","Herbal oil"),L("铜钉","Copper nails"),L("木匣","Wood cases"),L("海盐","Sea salt")];
-  const products=[L("腌渍口粮","Preserved rations"),L("药饼","Herbal cakes"),L("防锈工具","Treated tools"),L("加固梁","Braced beams"),L("随行药箱","Medicine kits")];
+  const items=tradeInputs();
+  const products=tradeOutputs();
   const subjects=[L("商会与产业","Trade"),L("核心旅人","Travelers"),L("家庭与往来","Families"),L("城镇议会","Town halls"),L("群岛年表","Chronicle"),L("势力外交","Diplomacy"),L("遗迹远征","Raids"),L("世界管理","World"),L("委托","Requests")+(s.mail?.pending&&!s.mail.pending.reply?" ✉":"")+(s.forum?.open&&!s.forum.open.vote?" ◆":"")];
   const era=s.era,q=era.quest;
   const metrics=[[L("旅人","Travelers"),s.heroes.length+3],[L("居民","Residents"),c.residents.length+(s.memorial?.count||0)-era.deaths],
@@ -7774,7 +7806,7 @@ function islandCouncil(v){
       selector(ports,index,0),btn(L("专职工坊","Specialist shops")+" · "+(s.guild||[]).filter(b=>b.k===index).length+"/6 ↗",()=>view(11,index),"openShops"));
     const k=index,o=s.offices[k],prev=(k+4)%5,next=(k+1)%5;
     const goods=lifeGoods(),raw=[0,2,3,1,0][k],local=[0,2,3,1,2][k];
-    const benefit=[L("补充 4 粮","Adds 4 food"),L("救治两人或繁荣 +2","Treats two or adds 2 prosperity"),L("回收 2 铜","Recovers 2 ore"),L("补充 2 木","Adds 2 wood"),L("补充 2 药","Adds 2 herbs")];
+    const benefit=tradeUses();
     const stock=v.ports[k].stock,reserve=[8,3,4,2];
     const supply=(n,cost)=>{
       const workers=c.residents.filter(r=>!r.dead&&r.age<64&&r.child==null&&r.home===k&&r.job===n).length;
@@ -8099,6 +8131,7 @@ function islandCouncil(v){
       box.append(h);
     }else if(academy?.rest)box.append(line(L("专注生产中，不自动派队。","Production focus is active. Raids are on hold.")));
     else box.append(line(L("休整或等待通航、队员和粮食","Resting or waiting for routes, crew and supplies"),L("最早出发 D","Earliest departure D")+Math.max(4,q.ready)));
+    if(academy&&!p?.rescued)box.append(rescueSupply(v));
     box.append(node("b",L("战术","Tactics")+" · "+stances[q.stance]),
       line(L("守护抵挡开场重击并提前撤退，强攻可打断第三轮重击。败退后全队共享情报，每级攻击 +7、受伤 −5，胜利后清零。暂停且队伍休整时可调整。","Guard blocks the opener and retreats early. Assault interrupts the third strike. Retreats grant shared intel, +7 attack and −5 damage taken per tier until victory. Pause between expeditions to switch.")),
       div("socTabs",...stances.map((v,i)=>action(v,"eraStance",{kind:"strategy",stance:i},L("更改后续战术为 ","Set future tactics to ")+v+"?",!!p||q.stance===i))));
@@ -8219,7 +8252,7 @@ function islandCouncil(v){
       line("D"+d,harborName(k),L("享年 ","Lived to ")+age),
       line(L("遗赠 ","Estate ")+gold+" → "+(heir==null?harborName(k):registryName(heir)))));
   }else if(section===17){
-    const catalogue=game.villageInfo.armory,materials=[L("礁晶","Reef crystal"),L("风鸣石","Gale stone"),L("铁髓","Iron core"),L("荆棘芽","Briar bud"),L("月鳞","Moon scale")];
+    const catalogue=game.villageInfo.armory,materials=raidOres();
     const bag=q.satchel||{made:Array(30).fill(0),used:Array(30).fill(0),armed:null,revision:0,log:[]};
     const name=n=>L(supplyBook[n][0],supplyBook[n][1]);
     const busy=!!q.party;
@@ -8388,7 +8421,7 @@ function islandCouncil(v){
     const hero=index,arm=q.armory||{owned:0,equipped:Array(9).fill(null),revision:0};
     const held=arm.equipped[hero],catalog=game.villageInfo.armory;
     const names=trophyBook.map(row=>L(row[0],row[1]));
-    const material=[L("礁晶","Reef crystal"),L("风鸣石","Gale stone"),L("铁髓","Iron core"),L("荆棘芽","Briar bud"),L("月鳞","Moon scale")];
+    const material=raidOres();
     box.append(btn("← "+subjects[6],()=>view(6,hero),"backToRaids"),
       node("h3",L("战利品工坊","Trophy workshop")),
       line(L("守卫胜利 +1，首领胜利 +3。每处遗迹有自己的材料。最早的胜场也计入，重做同一件装备不会增加副本。","Earn 1 shard per guard or 3 per boss at that ruin, including past wins. Each piece is unique.")),
@@ -8674,6 +8707,189 @@ function firstVoyageHelp(v,s){
   list.append(btn(L("收起入门指南","Hide getting started"),()=>{keep("learn."+v.id,"0");draw()},"learnHide"));
   return [list];
 }
+// Read-only inventory. Never duplicate stock in a save. A port filter affects
+// physical warehouse stock only, not shared stores or gear held by a traveler.
+const tradeInputs=()=>[L("谷粉","Flour"),L("草木油","Herbal oil"),L("铜钉","Copper nails"),L("木匣","Wood cases"),L("海盐","Sea salt")];
+const tradeOutputs=()=>[L("腌渍口粮","Preserved rations"),L("药饼","Herbal cakes"),L("防锈工具","Treated tools"),L("加固梁","Braced beams"),L("随行药箱","Medicine kits")];
+const tradeUses=()=>[L("补充 4 粮","Adds 4 food"),L("救治两人或繁荣 +2","Treats two or adds 2 prosperity"),L("回收 2 铜","Recovers 2 ore"),L("补充 2 木","Adds 2 wood"),L("补充 2 药","Adds 2 herbs")];
+const raidOres=()=>[L("礁晶","Reef crystal"),L("风鸣石","Gale stone"),L("铁髓","Iron core"),L("荆棘芽","Briar bud"),L("月鳞","Moon scale")];
+function stockRows(v,port){
+  const s=v.living?.villages?.society,q=s?.era.quest,f=v.frontier,info=game.villageInfo,rows=[];
+  const add=(group,id,title,qty,origin,detail,link,art)=>rows.push({group,id,title,qty,origin,detail,link,art});
+  const goods=lifeGoods(),council=(section,k=0)=>()=>openCouncil(game.voyage,section,k);
+  const ports=v.ports.map((_,k)=>k).filter(k=>port<0||k===port);
+  const list=(ns,count)=>ns.map(k=>harborName(k)+" ×"+count(k)).join(" · ");
+  const portLink=(k,i)=>()=>buyFromGuide(k,i);
+  const jump=(section,index,attr,id,group=0)=>async()=>{
+    islandView={id:game.voyage.id,section,index,group};
+    await showDeck(10);
+    const item=page.querySelector("[data-"+attr+"='"+id+"']");
+    if(item){
+      item.tabIndex=-1;
+      item.focus({preventScroll:true});
+      item.scrollIntoView({block:"center"});
+    }
+  };
+  goods.forEach((title,i)=>{
+    const amount=k=>v.ports[k].stock[i],wallet=v.ledger[["food","wood","herb","ore"][i]];
+    add(1,"goods"+i,title,ports.reduce((n,k)=>n+amount(k),0),list(ports,amount),
+      L("公账另有 ","Shared cargo, separate ")+wallet,portLink(ports[0],i));
+  });
+  if(s){
+    const inputs=tradeInputs(),products=tradeOutputs(),benefits=tradeUses(),ores=raidOres();
+    inputs.forEach((title,k)=>{
+      const to=(k+1)%5,o=s.offices[k],next=s.offices[to];
+      const stock=(port<0||port===k?o.intermediate:0)+(port<0||port===to?next.imported:0);
+      add(1,"semi"+k,title,stock,harborName(k)+" · "+goods[[0,2,3,1,0][k]]+" ×2 → "+title,
+        harborName(k)+" ×"+o.intermediate+" → "+harborName(to)+" ×"+next.imported+" · "+products[to],council(0,port===to?to:k));
+      add(1,"final"+k,products[k],port<0||port===k?o.goods:0,harborName(k)+" · "+inputs[(k+4)%5]+" + "+goods[[0,2,3,1,2][k]],
+        benefits[k]+" · "+L("已用 ","Used ")+o.used,council(0,k));
+    });
+    for(const [n,row] of depotBook.entries()){
+      const bins=(s.stores||[]).filter(b=>ports.includes(b.k)&&b.site===n);
+      const amt=b=>b.made+b.gifts-b.used;
+      const source=bins.find(b=>amt(b)>0)?.k??bins[0]?.k??ports[0];
+      const [, , ,a,b]=info.reserves[n];
+      const open=jump(14,source,"depot",n,1+Math.floor(n/8));
+      const where=bins.map(b=>harborName(b.k)+" ×"+amt(b)).join(" · ");
+      add(2,"store"+n,L(row[2],row[3]),bins.reduce((v,b)=>v+amt(b),0),L(row[0],row[1])+" · "+goods[a]+" + "+goods[b],
+          [L(row[4],row[5]),where].filter(Boolean).join(" · "),open,()=>depotArt(n));
+    }
+    const bag=q.satchel,arm=q.armory;
+    const ore=info.armory;
+    ores.forEach((title,k)=>add(3,"shard"+k,title,ore.stock[k],harborName(k),
+       L("守卫 +1，首领 +3。打造装备和补给共用。","Guard +1, boss +3. Shared by trophies and supplies."),council(17,k)));
+    trophyBook.forEach(([cn,enName,a,b],n)=>{
+      const owner=arm?.equipped.indexOf(n)??-1;
+      add(4,"trophy"+n,L(cn,enName),Number(!!(arm?.owned&(1<<n))),ores[Math.floor(n/5)]+" ×"+ore.cost[n%5]+(owner>=0?" · "+islanderName(owner):""),
+        L(a,b),jump(13,Math.max(0,owner),"item",n),()=>trophyIcon(n));
+    });
+    supplyBook.forEach(([cn,enName,a,b],n)=>{
+      const k=Math.floor(n/6);
+      add(5,"dose"+n,L(cn,enName),bag?bag.made[n]-bag.used[n]:0,ores[k]+" ×"+ore.provisions[n%6]+(bag?.armed===n?L(" · 已装入"," · Armed"):""),
+        L(a,b),jump(17,k,"supply",n),()=>supplyArt(n));
+    });
+  }
+  const equipment=[L("护甲","Armor"),L("救援索","Rope"),L("探灯","Lamp")];
+  ["armor","rope","lamp"].forEach((key,i)=>{
+    const remaining=v.people.map(p=>p[key]);
+    const source=port<0?marketOffers(v,[3,1,2][i],[2,2,1][i])[0].k:port;
+    const material=goods[[3,1,2][i]]+" ×"+[2,2,1][i];
+    add(8,"gear"+i,equipment[i],remaining.reduce((a,b)=>a+b,0),
+      L("剩余次数 · ","Uses left · ")+remaining.map((q,n)=>travelerName(n)+" ×"+q).join(" · "),
+      material+L(" · 市场购入增加 3 次 · "," · Buy 3 uses at market · ")+storyGear(["plate","line","lantern"][i]),
+      ()=>buyFromGuide(source,i+4));
+  });
+  if(f&&game.outer)for(let k=0;k<f.rare.length;k++){
+    const open=()=>openOuter(k);
+    add(6,"mineral"+k,oreName(k),f.rare[k],isleName(k),L("调查后返港入库，用于打造","Survey and return to craft")+" "+relicName(k),open);
+    const owners=f.gear.flatMap((x,i)=>x===k?[travelerName(i)]:[]);
+    add(6,"outer"+k,relicName(k),owners.length,oreName(k)+" ×3"+(owners.length?" · "+owners.join(" · "):""),relicBonus(k),open);
+  }
+  if(game.grotto){
+    const cores=game.grotto.cores,open=()=>showDeck(7),forge=L("潮核锻坊","Tide forge");
+    add(7,"core",L("潮核","Tide core"),cores.filter(a=>!a.made).length,forge,L("潮窟胜利后可锻造一次","One craft after a cave victory"),open);
+    for(const tool of ["plate","line","lantern"]){
+      const forged=cores.filter(a=>a.made?.tool===tool);
+      add(7,tool,toolName(tool),forged.length,forge+(forged.length?" · "+forged.map(q=>travelerName(q.made.owner)).join(" · "):""),
+          storyGear(tool),open,()=>toolIcon(tool,!!forged[0]?.rare));
+    }
+  }
+  return rows;
+}
+let stockView=null;
+function openStock(v,reset=false){
+  if(reset||!stockView||stockView.id!==v.id)stockView={id:v.id,group:0,port:-1,held:false,query:"",offset:0};
+  return showDeck(13);
+}
+function inventoryPage(v){
+  if(!stockView||stockView.id!==v.id)return openStock(v,true);
+  const state=stockView;
+  const lang=en?"en":"zh";
+  const old=page.querySelector(".itemLedger");
+  if(old&&old.dataset.lang===lang&&old.ledgerState===state){
+    $("caption").textContent=old.dataset.caption;
+    old.refresh();return;
+  }
+  const title=L("物品图鉴","Field guide");
+  const search=node("input","");
+  search.type="search";
+  search.placeholder=L("查名称、用途或来源","Search name, effect or source");
+  search.setAttribute("aria-label",search.placeholder);
+  search.value=state.query;
+
+  const holdings=node("small","");
+  holdings.setAttribute("aria-live","polite");
+  const filters=div("socTabs stockFilter");
+  const list=div("stockList");
+  const prev=btn(L("上一页","Previous"),()=>turn(-1),"stockPrev");
+  const more=btn(L("下一页","Next"),()=>turn(1),"stockNext");
+  const hold=btn(L("只看持有","In stock"),()=>{state.held=!state.held;reset()},"stockOwned");
+  const where=node("select","");
+  where.setAttribute("aria-label",L("港仓范围","Port stock"));
+  [L("五港合计","All ports"),...v.ports.map((_,k)=>harborName(k))].forEach((label,i)=>{
+    const o=node("option",label);o.value=String(i-1);where.append(o)
+  });
+  where.value=String(state.port);
+  const latest=()=>game.voyage?.id===state.id?game.voyage:null;
+  const groups=[L("全部","All"),L("商贸","Trade"),L("储备","Stores"),L("战利品","Shards"),L("装备","Trophies"),L("补给","Supplies"),L("外岛","Isles"),L("潮窟","Caves"),L("行装","Gear")];
+  const size=8;
+  const panel=div("islandCouncil itemLedger",
+    div("stockTools",btn(L("← 指南","← Guide"),()=>showDeck(11),"stockBack"),search,where,hold),filters,
+    node("small",L("港口筛选只影响商贸和城镇储备的现货数，不含在途货物。其余物品显示全队持有量，含已佩戴装备。","Port selection only changes trade and public stock. Shipments are excluded. Other counts cover the whole party, including equipped gear.")),
+    div("stockHeader",prev,holdings,more),list);
+  panel.dataset.lang=lang;
+  panel.ledgerState=state;
+  const buttons=groups.map((label,i)=>{
+    const b=btn(label,()=>{state.group=i;reset()},"stockGroup");
+    filters.append(b);return b;
+  });
+  let last="";
+  const render=()=>{
+    const voyage=latest();
+    if(!voyage)return;
+    const all=stockRows(voyage,state.port);
+    const needle=state.query.trim().toLowerCase();
+    const matched=all.filter(r=>(!state.held||r.qty>0)&&[r.title,r.detail,r.origin].some(s=>s.toLowerCase().includes(needle)));
+    const rows=matched.filter(r=>state.group===0||state.group===r.group);
+    state.offset=Math.min(Math.max(0,state.offset),Math.max(0,Math.ceil(rows.length/size)-1)*size);
+    const view=rows.slice(state.offset,state.offset+size);
+    const counts=groups.map((_,j)=>matched.filter(r=>j===0||r.group===j).length);
+    const key=JSON.stringify([state.group,state.offset,state.held,counts,view]);
+    if(key===last)return;
+    last=key;
+    panel.dataset.caption=title+" · "+all.length;
+    $("caption").textContent=panel.dataset.caption;
+    hold.setAttribute("aria-pressed",String(state.held));
+    buttons.forEach((b,j)=>{
+      b.hidden=j!==0&&!all.some(x=>x.group===j);
+      b.textContent=groups[j]+" "+counts[j];
+      b.setAttribute("aria-pressed",String(j===state.group));
+    });
+    const end=state.offset+view.length;
+    prev.disabled=state.offset===0;
+    more.disabled=end>=rows.length;
+    holdings.textContent=rows.length?(state.offset+1)+"–"+end+" / "+rows.length:L("没有匹配项","No matching items");
+    const cards=view.map(r=>{
+      const badge=r.art?r.art():node("b",["","⚓","◈","✦","◆","✚","✧","◇","✥"][r.group]);
+      const open=btn(L("前往","Open")+" ↗",()=>{if(latest())r.link()},"stockOpen");
+      open.setAttribute("aria-label",r.title+" · "+open.textContent);
+      if(game.grotto?.active&&(r.group===8||r.id.startsWith("goods")))open.disabled=true;
+      const row=div("inventoryRow",div("stockStamp",badge),div("stockText",node("b",r.title+" ×"+r.qty+(r.group===8?L(" 次"," uses"):"")),node("small",r.origin),node("small",r.detail)),open);
+      row.dataset.entry=r.id;row.dataset.qty=r.qty;
+      return row;
+    });
+    if(!cards.length)cards.push(btn(L("清除筛选条件","Clear all filters"),()=>openStock(voyage,true),"stockClear"));
+    list.replaceChildren(...cards);
+  };
+  const turn=n=>{state.offset+=n*size;render();journal.scrollTop=0};
+  const reset=()=>{state.offset=0;render()};
+  search.oninput=()=>{state.query=search.value;reset()};
+  where.onchange=()=>{state.port=Number(where.value);reset()};
+  panel.refresh=render;
+  page.replaceChildren(panel);
+  render();
+}
 function voyageGuide(v){
   const s=v.living?.villages?.society;
   const q=s?.era.quest, raid=q?.party, calls=[];
@@ -8704,6 +8920,13 @@ function voyageGuide(v){
   if(v.frontier?.trip){
     const r=v.frontier.trip;
     add(isleName(r.island),outerStatus(r),L("查看勘探","Survey"),()=>openOuter());
+  }
+  if(s?.forum?.open&&!s.forum.open.vote){
+    const m=s.forum.open;
+    add(harborName(m.k)+" · "+forumStories()[m.n][0],L("公议截止于清晨 D","Vote by dawn on D")+(m.day+3),L("查看公议","Assembly"),()=>openCouncil(v,16),m.k);
+  }
+  if(s)for(const [d,k,n] of game.villageInfo?.warnings||[]){
+    add(harborName(k)+" · "+disasterName(n),L("预警 · D","Warning · D")+d,L("查看防护","Protection"),()=>openCouncil(v,15),k);
   }
   if(s?.mail?.pending&&!s.mail.pending.reply){
     const l=s.mail.pending;
@@ -8760,6 +8983,7 @@ function voyageGuide(v){
     ["TWO_WAYS","用两种方式完成同类委托","Resolve one request type both ways"]
   ];
   page.replaceChildren(div("islandCouncil",
+    btn(L("物品图鉴","Field guide")+" ↗",()=>openStock(v),"stockLink"),
     node("h3",L("当前要事","Priorities")),...calls,
     ...firstVoyageHelp(v,s),
     node("h3",L("本航程成就","Voyage achievements")+" · "+earned.size+" / "+specs.length),

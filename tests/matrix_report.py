@@ -77,6 +77,19 @@ def report():
     log=(root/"target/rc12-release.log").read_text(encoding="utf-8-sig")
     works=[json.loads(x.split("WORKS ",1)[1]) for x in log.splitlines() if "WORKS {" in x]
     assert len(works)==4
+    branches=[json.loads(x.split("LOADOUT ",1)[1]) for x in log.splitlines() if "LOADOUT {" in x]
+    assert len(branches)==1
+    trial=branches[0]
+    assert trial["opportunities"]>0 and trial["dayLimit"]==240
+    assert all(0<x<=trial["dayLimit"]+3 for x in trial["day"])
+    herbs,price=trial["vinePurchase"]
+    assert 0<=herbs<=2 and (herbs==price==0 or price>=herbs>0)
+    for key in ("tries","round","firstSeed","won","day"):
+        assert len(trial[key])==30
+    assert all(1<=x<=trial["opportunities"] for x in trial["tries"])
+    assert all(1<=x<=12 for x in trial["round"])
+    assert all(x in (741,19,49283) for x in trial["firstSeed"])
+    assert all(isinstance(x,bool) for x in trial["won"])
     for n,x in enumerate(works):
         assert x["group"]==n and x["days"]==180 and len(x["built"])==len(x["used"])==8
         assert all(0<b<=5 and 0<=u<=180*b for b,u in zip(x["built"],x["used"]))
@@ -95,8 +108,8 @@ def report():
                      root/"tests/matrix_report.py",root/"tests/benchmark.py",root/"tests/performance_live.py",root/"tests/performance_browser.cjs",root/"Cargo.lock",root/"Cargo.toml"]):
         h.update(f.relative_to(root).as_posix().encode()+b"\0"+f.read_bytes()+b"\0")
     out={"source":h.hexdigest(),"wallClockSoak":False,"hardwareCertification":False,
-        "publicWorks":works,"trades":trades,"capacity":samples,"networkModelCalls":0,"unit":"360 steps per simulated day","runs":matrix,"extended":endurance,"generations":generations,"client":perf}
-    dst=root/"knowledge_base/qa/rc210-matrix.json"
+        "loadouts":trial,"publicWorks":works,"trades":trades,"capacity":samples,"networkModelCalls":0,"unit":"360 steps per simulated day","runs":matrix,"extended":endurance,"generations":generations,"client":perf}
+    dst=root/"knowledge_base/qa/rc211-matrix.json"
     blob=json.dumps(out,indent=2)+"\n"
     if "--record" in sys.argv:
         dst.write_bytes(blob.encode())

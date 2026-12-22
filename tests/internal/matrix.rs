@@ -513,3 +513,162 @@ fn public_works_campaign() {
     assert!(built.iter().sum::<u32>()>=12);
     if long {assert!(built.iter().all(|&n|n>0))}
 }
+
+// At each departure point branch the real save. Use earned materials, try
+// each still-unseen supply and restore the untouched baseline afterwards.
+// Branches are independent counterfactuals, not a claim of 30 uses in one run.
+#[test]
+fn alternate_loadouts() {
+    let long = std::env::var("SW_MATRIX").as_deref() == Ok("long");
+    let days = if long { 240 } else { 60 };
+    let mut hits = [0u32; 30];
+    let mut tries = [0u32; 30];
+    let mut first = [0u32; 30];
+    let mut wins = [false; 30];
+    let mut use_day = [0u64; 30];
+    let mut rescue_cost = None;
+    let mut seen = 0;
+    for (seed, difficulty) in [(741, 1), (19, 2), (49283, 0)] {
+        if !long && seed != 741 {
+            continue;
+        }
+        let mut g = world(seed);
+        g.voyage.as_mut().unwrap().difficulty = difficulty;
+
+        for _ in 0..days * DAY {
+            let tick = g.tick;
+            if tick % 60 != 59 || data(&g).era.quest.party.is_some() {
+                g.step();
+                continue;
+            }
+            let q = &data(&g).era.quest;
+            let battles = q.cleared.iter().chain(&q.bosses).sum::<u32>();
+            if battles == 0 {
+                g.step();
+                continue;
+            }
+            let mut branch = g.clone();
+            g.step();
+            if data(&g).era.quest.party.is_none() {
+                continue;
+            }
+            seen += 1;
+            branch.speed = 0;
+            let info = data(&branch).armory_info();
+            let opponent = json!(data(&g).era.quest.party);
+            let boss = opponent["boss"] == true;
+            let k = opponent["k"].as_u64().unwrap() as usize;
+            for item in 0usize..30 {
+                if hits[item] > 0
+                    || info["stock"][item / 6].as_u64().unwrap()
+                        < info["provisions"][item % 6].as_u64().unwrap()
+                {
+                    continue;
+                }
+                if item % 6 == 4 && (!boss || k != item / 6) {
+                    continue;
+                }
+                if !boss && matches!(item, 1 | 5 | 11 | 14 | 15 | 17 | 26 | 27 | 28) {
+                    continue;
+                }
+                let stance = match item {
+                    2 => 1,
+                    9 | 13 => 2,
+                    25 => 0,
+                    _ => (seen + item) % 3,
+                };
+                let mut t = branch.clone();
+                if stance != 0 {
+                    assert!(order(&mut t, Order::Strategy { tick, stance }));
+                }
+                assert!(order(
+                    &mut t,
+                    Order::Pack {
+                        tick,
+                        item,
+                        revision: 0,
+                        craft: true
+                    }
+                ));
+                tries[item] += 1;
+                let mut rescue = 0;
+                let gold = t.voyage.as_ref().unwrap().ledger.gold;
+                let herbs = t.voyage.as_ref().unwrap().ledger.herb;
+                // Rescue needs shared herbs, not warehouse stock. Pay the
+                // current market quote through the same trade as the player.
+                if item == 20 {
+                    let v = t.voyage.as_mut().unwrap();
+                    for _ in v.ledger.herb..2 {
+                        let mut ports = [0, 1, 2, 3, 4];
+                        ports.sort_by_key(|&k| v.ports[k].prices()[2] + 3*u32::from(!v.ports[k].route));
+                        if !ports.into_iter().any(|k| {
+                            let price = v.ports[k].prices()[2] + 3*u32::from(!v.ports[k].route);
+                            (0..3).any(|i|v.trade(k,2,i,price))
+                        }) {break}
+                    }
+                }
+                let cash=&t.voyage.as_ref().unwrap().ledger;
+                let quote=(cash.herb-herbs,gold-cash.gold);
+                for _ in 0..=3 * DAY {
+                    t.step();
+                    let party = &data(&t).era.quest.party;
+                    if party.is_none() {
+                        break;
+                    }
+                    if item == 20 && t.tick % 5 == 0 {
+                        let p = json!(party);
+                        let round = p["round"].as_u64().unwrap() as u32;
+                        if round > rescue {
+                            rescue = round;
+                            let tick = t.tick;
+                            t.speed = 0;
+                            let started = p["started"].as_u64().unwrap();
+                            order(
+                                &mut t,
+                                Order::AidTeam {
+                                    tick,
+                                    started,
+                                    round,
+                                    retreat: false,
+                                },
+                            );
+                        }
+                    }
+                }
+                let result = json!(data(&t).era.quest);
+                assert!(result["party"].is_null());
+                let bag = &result["satchel"];
+                if bag["used"][item] == 1 {
+                    let dose = &bag["log"][0];
+                    hits[item] = dose["round"].as_u64().unwrap() as u32;
+                    first[item] = seed;
+                    use_day[item] = dose["day"].as_u64().unwrap();
+                    assert!(dose["result"].as_array().unwrap().iter().any(|x|x.as_u64().unwrap()>0));
+                    if item==20{rescue_cost=Some(quote)}
+                    let battles = result["log"].as_array().unwrap();
+                    wins[item] = battles.last().unwrap()[2] != 0;
+                    assert!(hits[item] > 0 && dose["item"] == item && dose["k"] == k);
+                    assert_eq!(json!(data(&reload(&t)).era.quest),result);
+                } else {
+                    assert_eq!(bag["armed"], item);
+                    assert!(bag["log"].as_array().unwrap().is_empty());
+                }
+            }
+            if (!long && hits[0]>0) || hits.iter().all(|&r| r > 0) {
+                break;
+            }
+        }
+        assert!(json!(data(&g).era.quest)["satchel"].is_null());
+        if hits.iter().all(|&r| r > 0) {
+            break;
+        }
+    }
+    println!(
+        "LOADOUT {}",
+        json!({"dayLimit":days,"day":use_day,"vinePurchase":rescue_cost,"opportunities":seen,"tries":tries,"round":hits,"firstSeed":first,"won":wins})
+    );
+    assert!(hits[0] > 0);
+    if long {
+        assert!(hits.iter().all(|&n| n > 0));
+    }
+}
