@@ -229,6 +229,12 @@ pub struct Entry {
 // A presentation receipt never enters the save, the planner, or a model prompt.
 #[derive(Serialize, Clone, Debug)]
 pub struct Activity {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub market: Option<crate::voyage::Settlement>,
+    #[serde(skip)]
+    pub routed: bool,
+    #[serde(skip)]
+    pub revision: u64,
     pub tick: u64,
     pub pos: usize,
     pub kind: String,
@@ -286,6 +292,9 @@ impl Agent {
         let after = self.balances();
         self.activities.truncate(4);
         self.activities.push_front(Activity {
+            market: None,
+            routed: false,
+            revision: self.revision,
             tick,
             pos: self.pos,
             kind: kind.into(),
@@ -893,6 +902,35 @@ pub struct Game {
     pub agents: Vec<Agent>,
 }
 impl Game {
+    // A suggestion replaces only the current route. No teleport, payment or
+    // bypassing cooldowns. A later assignment or a new wish may redirect it.
+    pub(crate) fn return_to_port(&mut self, index: usize, port: usize, tick: u64, good: usize) -> bool {
+        let Some(a) = self.agents.get_mut(index) else { return false };
+        let available = match good {
+            0 => a.bag.food.saturating_sub(2),
+            2 => a.bag.herb,
+            _ => return false,
+        };
+        if port >= 5 || available == 0 || tick > self.tick || a.hp < 43 || a.feelings.remaining > 0 {
+            return false;
+        }
+        let Some(item) = a.activities.iter().find(|r| r.site.is_some()) else { return false };
+        if item.tick != tick || item.revision != a.revision || item.routed || !matches!((good,item.kind.as_str()),(0,"food"|"fish") | (2,"herb"))
+            || item.change[if good == 0 { 1 } else { 4 }] <= 0 {
+            return false;
+        }
+        let Some((site, stop)) = self.map.sites.iter().enumerate().find(|(_,s)|
+            s.island as usize == port+1 && s.kind == "village" && s.ready <= self.tick)
+            else { return false };
+        let path = self.map.path(a.pos, stop.pos);
+        if path.first().copied().unwrap_or(a.pos) != stop.pos { return false; }
+        a.activities.iter_mut().find(|r| r.site.is_some()).unwrap().routed = true;
+        a.dest = Some(site);
+        a.path = path;
+        a.reason = "按约返港交货".into();
+        a.note(self.tick, "按约返港交货");
+        true
+    }
     pub fn new(seed: u32) -> Self {
         let map = Map::generate(seed);
         let agents = [
@@ -991,8 +1029,9 @@ impl Game {
                 a.feelings.update(crate::feelings::Cause::Storm, self.tick);
             }
             if let Some((bag, before)) = arrival {
+                let mut market = None;
                 if let Some(v) = &mut voyage {
-                    v.after_action(i, a, &self.map, self.tick, (count, bag, hp));
+                    market = v.after_action(i, a, &self.map, self.tick, (count, bag, hp));
                     if let Some(id) = a.last_action {
                         v.wild_harvest(&mut self.map.sites[id], self.tick);
                     }
@@ -1005,6 +1044,7 @@ impl Game {
                         &site.kind
                     };
                     a.record_activity(self.tick, kind, Some(id), before);
+                    a.activities.front_mut().unwrap().market = market;
                     if kind == "village" {
                         a.feelings.update(crate::feelings::Cause::Port, self.tick);
                     }

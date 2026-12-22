@@ -21,6 +21,6 @@ P0 与 P1 是对潜在影响的保守分级。负责方向仅表示分工，尚�
 ## 核对与变更
 
 1. 版本化的自动证据留在 knowledge_base/qa。维护 issues.json，每项保留复现步骤、预期、实际、影响、处置、责任方向和文档来源。新现场问题先在套件的 defects.csv 登记，去标识化评估后再进入台账，禁止提交现场原件和个人资料。
-2. 产生十一份自动记录后运行 `python -B tests/rc_readiness.py --record`。它会先运行完整交叉核对，随后生成该版本的 readiness.json 索引，包含各项 SHA-256、独立复测缺项、应用包和引擎标识。运行 `python -B tests/rc_readiness.py` 可复核索引与本地记录是否一致，运行 `python -B tests/rc_evidence.py` 可重新核对实包和构建资料。
+2. 产生十二份自动记录后运行 `python -B tests/rc_readiness.py --record`。它会先运行完整交叉核对，随后生成该版本的 readiness.json 索引，包含各项 SHA-256、独立复测缺项、应用包和引擎标识。运行 `python -B tests/rc_readiness.py` 可复核索引与本地记录是否一致，运行 `python -B tests/rc_evidence.py` 可重新核对实包和构建资料。
 3. 回归测试检查台账删除、重复编号、非法分级、错误路径、复测错配和证据复用。只允许有可复核材料的记录更新状态。不能只改登记表绕过事故保留检查。审核完成时保留原始历史，连同独立复核证据和签验变更一起评审。
 4. 本地脚本固定不放行。R01 到 R11 均保留人工审查任务，未分配 Steam App ID 与 Depot ID 时只做本机模拟。

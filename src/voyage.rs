@@ -5,6 +5,25 @@ use crate::{
 };
 use serde::{Deserialize, Serialize};
 
+// Display-only record, captured inside market settlement before port services
+// consume supplies. Never used to charge the account or grant cargo.
+#[derive(Serialize, Clone, Debug)]
+pub struct Settlement {
+    sold: [u32; 5],
+    unsold: [u32; 5],
+    gifts: u32,
+    sale: u32,
+    grant: u32,
+    ration: u32,
+    dues: u32,
+    public: u32,
+    personal: u32,
+    stock_before: [u32; 5],
+    stock_after: [u32; 5],
+    treated: u32,
+    trust: i32,
+}
+
 #[derive(Serialize, Deserialize, Clone, Default, Debug, PartialEq, Eq)]
 pub struct Cargo {
     pub wood: u32,
@@ -1307,10 +1326,11 @@ impl Voyage {
         map: &Map,
         t: u64,
         before: (u64, Bag, i32),
-    ) {
+    ) -> Option<Settlement> {
         if before.0 == a.decisions {
-            return;
+            return None;
         }
+        let mut receipt = None;
         let shared_before = self.ledger.gold;
         let s = map.sites.iter().find(|s| s.pos == a.pos).unwrap();
         if s.kind == "village" {
@@ -1358,6 +1378,9 @@ impl Voyage {
             }
         }
         if s.kind == "village" {
+            let stock_before = p.stock;
+            let trust = p.trust;
+            let patients = p.patients;
             let b = &before.1;
             let gifts = (a.bag.renown - b.renown) / 3;
             let goods = [
@@ -1397,6 +1420,12 @@ impl Voyage {
             p.cash -= grant;
             let wage = sale + grant;
             let dues = wage / 4;
+            receipt = Some(Settlement {
+                sold: std::array::from_fn(|k| goods[k] - unsold[k]),
+                unsold, gifts, sale, grant, ration, dues, public: 0, personal: 0,
+                stock_before, stock_after: p.stock,
+                treated: patients - p.patients, trust: p.trust - trust,
+            });
             self.ledger.gold += dues;
             a.bag.gold = b.gold + wage - dues;
             a.reason = format!(
@@ -1470,6 +1499,10 @@ impl Voyage {
             list[i].record(s, a, &before.1, t);
         }
         self.route_wages(i, a, before.1.gold, shared_before);
+        if let Some(r) = &mut receipt {
+            r.personal = a.bag.gold.saturating_sub(before.1.gold);
+            r.public = self.ledger.gold.saturating_sub(shared_before);
+        }
         self.life_action(i,s,a,&before.1);
         self.log_echo(i,s,a,t);
         if s.kind == "village" {
@@ -1481,6 +1514,7 @@ impl Voyage {
                 (a.bag.renown - before.1.renown) / 3,
             );
         }
+        receipt
     }
     fn ships_available(&self) -> bool {
         !self.sailing()

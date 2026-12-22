@@ -77,6 +77,7 @@ def main():
     args=parser.parse_args()
     if args.record:assert not args.debug and args.single is None
     bundle=root/"dist"/f"Soulwild-{version}-playtest.zip"
+    initial_archive=None if args.debug else digest(bundle)
     if args.debug:raw=(root/"target/debug/soulwild.exe").read_bytes()
     else:
         with zipfile.ZipFile(bundle) as z:raw=z.read(bundle.stem+"/Engine.exe")
@@ -98,6 +99,7 @@ def main():
             rows=[r for _,r in sorted(item for batch in pool.map(lane,[False,True]) for item in batch)]
     if args.single is not None:return
     archive=digest(bundle) if not args.debug else None
+    assert archive==initial_archive, "Package changed during screen tests"
     doc=dict(version=version,saveFormat=save_format,engine=sha(raw),archive=archive,
         headlessEdge=True,accelerated=True,humanReview=False,listeningTest=False,runs=rows,
         scripts={n:digest(root/"tests"/n) for n in ("screen_browser.cjs","rc_screen.py")})

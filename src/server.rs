@@ -30,6 +30,8 @@ struct Progress {
 struct State {
     // Browser refresh token only. It never becomes part of a save.
     session:u128,
+    // One-shot tutorial pause, never persisted or sent to the model.
+    lesson: Option<(usize,u64,usize,u64)>,
     changes:u64,
     cloud: cloud::Cloud,
     progress: Vec<Progress>,
@@ -69,6 +71,29 @@ impl State {
                 a.mind = fallback;
             }
         }
+    }
+    fn pause_lesson(&mut self) -> bool {
+        let Some((i,revision,goal,until))=self.lesson else {return false};
+        let a=&self.game.agents[i];
+        if self.game.tick>until || a.revision!=revision || self.game.voyage.as_ref().map_or(true,|v|v.auto) {
+            self.lesson=None;
+            return false;
+        }
+        if let Some(r)=a.activities.front() {
+            let hit=match goal {
+                0=>r.kind=="food"&&r.change[1]>0,
+                1=>r.kind=="fish"&&r.change[1]>0,
+                2=>r.kind=="herb"&&r.change[4]>0,
+                _=>r.market.is_some(),
+            };
+            if r.tick==self.game.tick && hit {
+                self.game.speed=0;
+                self.lesson=None;
+                self.changes+=1;
+                return true;
+            }
+        }
+        false
     }
     fn step(&mut self) {
         let before = self
@@ -186,6 +211,7 @@ impl State {
         self.cloud.due.fill(Instant::now());
         self.generation += 1;
         self.session=storage::stamp();
+        self.lesson=None;
         self.game = game;
         self.file = path;
         self.slot = slot;
@@ -225,7 +251,8 @@ async fn simulate(state: Shared) {
             };
             let stage = s.game.voyage.as_ref().map(phase);
             s.step();
-            if s.game.tick % 12 == 0 || stage != s.game.voyage.as_ref().map(phase) {
+            let stopped=s.pause_lesson();
+            if stopped || s.game.tick % 12 == 0 || stage != s.game.voyage.as_ref().map(phase) {
                 s.save()
             }
             if s.game.speed == 0 {
@@ -638,11 +665,24 @@ enum Command {
         revision: u32,
         choice: u8,
     },
+    EndLesson { index: usize, revision: u64, generation: u64 },
     Edit {
+        #[serde(default)]
+        lesson: Option<usize>,
         index: usize,
         persona: Persona,
         revision: u64,
         generation: u64,
+    },
+    ReturnToPort {
+        index: usize,
+        port: usize,
+        generation: u64,
+        revision: u64,
+        tick: u64,
+        instance: String,
+        harvest: u64,
+        good: usize,
     },
     PreviewWish {
         index: usize,
@@ -752,6 +792,7 @@ async fn handle(
                 "onDuty":(0..g.agents.len()).map(|i| s.locked(i)).collect::<Vec<_>>(),
                 "bans":g.agents.iter().map(Agent::bans).collect::<Vec<_>>(),
                 "prices":g.voyage.as_ref().map(|v|v.ports.iter().map(|p|p.prices()).collect::<Vec<_>>())});
+            state["lesson"]=json!(s.lesson);
             state["playSession"]=json!(format!("{:x}",s.session));
             state["outer"]=g.voyage.as_ref().map(|v|v.frontier.info(g)).unwrap_or_default();
             state["saveHold"] = json!(!s.saving);
@@ -1299,6 +1340,7 @@ async fn handle(
                         s.hold_for_save();
                         return Ok(json_reply(json!({"saved":false})));
                     }
+                    if g.voyage.as_ref().is_some_and(|v|v.auto){s.lesson=None;}
                     if receipt.is_some() || visit {
                         s.generation += 1;
                     }
@@ -1368,6 +1410,25 @@ async fn handle(
                     s.saving = true;
                     return Ok(json_reply(json!({"saved":true})));
                 }
+                Ok(Command::ReturnToPort { index, port, generation, revision, tick, instance, harvest, good })
+                    if s.generation == generation && s.game.tick == tick && s.game.speed == 0
+                        && s.game.voyage.as_ref().is_some_and(|v| v.id == instance && v.living.is_some() && !v.auto)
+                        && s.game.agents.get(index).is_some_and(|a| a.revision == revision)
+                        && !s.locked(index) =>
+                {
+                    let mut game = s.game.clone();
+                    if !game.return_to_port(index, port, harvest, good) {
+                        return Ok(bad());
+                    }
+                    if storage::save(&s.file, &game, true).is_err() {
+                        s.hold_for_save();
+                        return Ok(json_reply(json!({"saved":false})));
+                    }
+                    s.game = game;
+                    s.generation += 1;
+                    s.lesson=Some((index,revision,3,tick+360));
+                    return Ok(json_reply(json!({"saved":true})));
+                }
                 Ok(Command::PreviewWish {
                     index,
                     persona,
@@ -1383,7 +1444,14 @@ async fn handle(
                         s.game.agents[index].wish_preview(persona, &s.game),
                     ));
                 }
+                Ok(Command::EndLesson {index, revision, generation})
+                    if s.generation==generation && s.lesson.is_some_and(|(i,r,_,_)|i==index&&r==revision) =>
+                {
+                    s.lesson=None;
+                    return Ok(json_reply(json!({"saved":true})));
+                }
                 Ok(Command::Edit {
+                    lesson,
                     index,
                     persona,
                     revision,
@@ -1395,12 +1463,19 @@ async fn handle(
                     && revision == s.game.agents[index].revision =>
                 {
                     let mut game = s.game.clone();
+                    if lesson.is_some_and(|job|job>=3||game.speed!=0||
+                        !game.voyage.as_ref().is_some_and(|v|!v.auto&&v.living.is_some()&&v.event<=6)) {
+                        return Ok(bad());
+                    }
                     game.agents[index].change(persona, tick);
                     if storage::save(&s.file, &game, true).is_err() {
                         s.hold_for_save();
                         return Ok(json_reply(json!({"saved":false})));
                     }
                     s.game = game;
+                    if let Some(job)=lesson {
+                        s.lesson=Some((index,revision+1,job,tick+360));
+                    } else if s.lesson.is_some_and(|(i,_,_,_)|i==index) { s.lesson=None; }
                     s.progress[index].tracking.interrupt("edit");
                     s.cloud.due[index] = Instant::now();
                     s.saving = true;
@@ -1496,6 +1571,7 @@ pub async fn run(port: u16, file: PathBuf, brain_port: Option<u16>) {
     }
     let shared = Arc::new(Mutex::new(State {
         session:storage::stamp(),
+        lesson:None,
         changes:0,
         cloud,
         since,

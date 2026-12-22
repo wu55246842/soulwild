@@ -1,4 +1,4 @@
-"""Reconcile the eleven local evidence files against the exact engine, QA drivers and source tree.
+"""Reconcile the twelve local evidence files against the exact engine, QA drivers and source tree.
 Does not sign, authorize release, launch a game, access user profiles or use online services.
 """
 import hashlib,json,subprocess,sys
@@ -47,6 +47,8 @@ def verify():
     r=story["rollback"]
     assert r["attempts"]==3 and r["after"]==[3,3,2] and r["recovered"] and r["replayRejected"] and r["beforeGold"]-r["afterGold"]==5
     check_screen(read("screen"),h,package["zipSha256"])
+    from rc_paired import validate as check_paired
+    check_paired(read("paired"),h,package["zipSha256"])
     budget=read("budget")
     assert budget["engine"]==h and budget["archive"]==package["zipSha256"]
     assert budget["script"]==digest("rc_budget.py") and budget["version"]==version and budget["saveFormat"]==save_format

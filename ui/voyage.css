@@ -1500,3 +1500,20 @@ body.contrast .pilotArea,body.contrast .pilotTides span {border:2px solid #fff}
 
 #paper .mentorPage button {white-space:normal}
 .mentorResult {border-color:#74d6ae}
+
+.mentorPrices{display:grid;grid-template-columns:repeat(auto-fit,minmax(286px,1fr));gap:7px}
+#paper .mentorBid {display:grid;gap:4px;text-align:left;font-size:var(--reading,17px)}
+#paper .mentorPage>b {font-size:var(--reading,17px);color:#ffda86}
+#paper .mentorBid span:first-child {font-weight:bold}
+#paper .mentorBid span:last-child {font-size:0.88em}
+#paper .mentorBid.on {color:#102e2a;background:#ffda86}
+#paper .mentorResult :is(span,b) {font-size:var(--reading,17px)}
+
+.keyPanel {display:grid;gap:12px;padding-block:12px}
+.keyGrid {display:grid;grid-template-columns:repeat(auto-fit,minmax(202px,1fr));gap:8px}
+#paper .keyChoice,#paper .keyReset {font-size:var(--reading,16px);white-space:normal;text-align:left;min-height:42px}
+#paper .keyChoice.on {background:#ffda86;color:#123436}
+#journal:has(.keyPanel) #tabs {position:static}
+.keyPanel small[role=status]{position:sticky;z-index:1;top:0;padding:10px;background:#204c4b;color:#ffda86;line-height:1.35}
+#paper .keyChoice {scroll-margin-top:140px}
+#paper .keyChoice:focus-visible {outline:3px solid #9af8dc}

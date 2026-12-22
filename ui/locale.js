@@ -166,6 +166,7 @@ const glossary = {
   返回村庄补给: "Restocking at a village",
   "补给不足，寻找食物": "Low supplies, seeking food",
   "背包已满，回村交易": "Bag full, returning to trade",
+  按约返港交货: "Returning to the chosen port",
   带着物资返回村庄: "Bringing supplies home",
   修灯塔需要两份木材: "Need two wood for the beacon",
   采集灯芯需要的铜矿: "Mining copper for the wick",

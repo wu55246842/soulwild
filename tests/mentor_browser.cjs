@@ -69,10 +69,11 @@ async function run(){
     }
     await loc(".mentorStory").click();
     await loc("#paper>.choice").last().click();
-    await page.waitForFunction(()=>game.voyage.event===2&&mentor.task?.receipt!=null,null,{timeout:18000});
+    await page.waitForFunction(()=>game.speed===0&&mentor.task?.receipt!=null,null,{timeout:18000});
     const result=await state();
     const r=result.t.receipt;
-    assert.ok(result.generation>start.generation);
+    assert.equal(result.tick,r.tick);
+    assert.equal(result.tab,17);
     assert.equal(r.kind,["food","fish","herb"][goal]);
     assert.ok(r.tick>assigned.tick&&r.change[goal==="2"?4:1]>0);
     await page.evaluate(()=>showDeck(11));
@@ -86,6 +87,48 @@ async function run(){
     assert.deepEqual(await page.evaluate(()=>[selected,cx,cy,follow]),[0,r.pos%112,Math.floor(r.pos/112),false]);
     await page.evaluate(()=>showDeck(11));
     await loc("#paper .mentorOpen").click();
+    assert.equal(await loc(".mentorBid").count(),5);
+    await loc(".mentorBid").nth(1).click();
+    await loc(".mentorBid").first().click();
+    await check();await shot("quotes");
+    const request=page.waitForRequest(req=>req.method()==="POST"&&req.postDataJSON()?.action==="ReturnToPort");
+    await loc(".mentorSend").click();
+    const order=(await request).postDataJSON();
+    await page.waitForFunction(()=>mentor.task.home===0);
+    const assignedPort=await state();
+    assert.equal(assignedPort.tick,r.tick);
+    assert.deepEqual(assignedPort.a.bag,result.a.bag);
+    assert.deepEqual(assignedPort.a.persona,result.a.persona);
+    assert.equal(assignedPort.a.tired,result.a.tired);
+    const replay=await page.evaluate(async body=>{
+      body.generation=game.generation;
+      const res=await fetch("/command",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+      return res.status;
+    },order);
+    assert.equal(replay,400);
+    for(let tries=0;tries<4;tries++){
+      if((await state()).t.settled)break;
+      if(await loc(".mentorStory").count()){
+        await loc(".mentorStory").click();
+        await loc("#paper>.choice:enabled").first().click();
+      }else await loc(".mentorRun").click();
+      await page.waitForFunction(tick=>game.tick>tick&&!game.speed, (await state()).t.receipt.tick,{timeout:15000});
+      await page.evaluate(()=>showDeck(11));
+      await loc("#paper .mentorOpen").click();
+    }
+    const settled=await state(),s=settled.t.settled,m=s.market;
+    assert.equal(settled.tick,s.tick);
+    assert.equal(s.change[0],m.personal);
+    assert.equal(m.stock_after[order.good]-m.stock_before[order.good],m.sold[order.good]+m.gifts);
+    const receipt=loc(".mentorResult").first();
+    assert.match(await receipt.innerText(),/→/);
+    assert.ok(await receipt.evaluate(e=>e.getBoundingClientRect().bottom<e.closest("dialog").getBoundingClientRect().bottom));
+    assert.equal(await page.evaluate(()=>game.sites[mentor.task.settled.site].island),1);
+    assert.ok(m.personal+m.public<=m.sale+m.grant);
+    assert.ok(m.sold[goal==="2"?2:0]+m.gifts>0);
+    assert.equal(await loc(".mentorPort").count(),1);
+    await check();await shot("market");
+    console.log("Trade",goal,s.tick,m);
     await loc(".mentorClear").click();
     assert.equal((await state()).t,null);
     assert.deepEqual(errors,[]);

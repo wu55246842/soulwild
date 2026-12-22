@@ -9,7 +9,7 @@ prefix="rc"+version.replace(".","").lstrip("0")+"-"
 gaps={
     "R01":("windows field","两台干净设备独立安装、运行、清理与保存验证"),
     "R02":("story screen offline field","断网真人通关、时长分布及原始记录"),
-    "R03":("story events buildings matrix","关系选择与替代路径体验复核"),
+    "R03":("story events buildings matrix paired","关系选择与替代路径体验复核"),
     "R04":("field","十位独立玩家的 8、7、6 三项结果与改版对照"),
     "R05":("story windows","隔离机真实空间耗尽、系统中断和恢复复核"),
     "R06":("matrix field","最低设备确认及 1080p 实际呈现和输入轨迹"),
@@ -19,7 +19,7 @@ gaps={
     "R10":("package assets windows","人工授权、签名及更新回退审核"),
     "R11":("field story budget matrix","独立事故复核、现场缺陷清单与负责人签验"),
 }
-categories=set("package windows story buildings offline budget screen field assets matrix events".split())
+categories=set("package windows story buildings offline budget screen field assets matrix events paired".split())
 
 def sha(data):return hashlib.sha256(data).hexdigest()
 
@@ -58,7 +58,7 @@ def report():
     assert all(re.fullmatch("[0-9a-f]{64}",h) for h in [engine,archive])
     assert package["manualRightsReview"]=="pending" and not package["signed"]
     assert package["realSteamReview"]=="pending"
-    for name in ("windows","story","offline","screen","assets","budget"):
+    for name in ("windows","story","offline","screen","assets","budget","paired"):
         doc=docs[name]
         assert doc["version"]==version and doc["saveFormat"]==save_format
         assert doc["zipSha256" if name=="windows" else "archive"]==archive
