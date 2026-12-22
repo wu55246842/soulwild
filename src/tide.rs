@@ -2,6 +2,7 @@
 use super::*;
 #[derive(Clone, Debug, Serialize, PartialEq, Eq)]
 pub(super) struct Board {
+    pub bell: bool,
     pub tool: Option<Tool>,
     pub rare: bool,
     pub triggered: bool,
@@ -33,6 +34,7 @@ impl Board {
             12 - level as usize
         };
         let mut b = Self {
+            bell: false,
             tool: None,
             rare: false,
             triggered: false,
@@ -56,6 +58,12 @@ impl Board {
         };
         b.update();
         b
+    }
+    pub(super) fn ring(&mut self) {
+        self.bell = true;
+        self.max_foe += 3;
+        self.foe = self.max_foe;
+        self.update();
     }
     fn update(&mut self) {
         // Each construct has a different pulse. Later phases hit harder.

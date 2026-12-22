@@ -20,6 +20,8 @@ pub struct Dive {
     pub team: [usize; 2],
     pub event: u8,
     pub tick: u64,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub bell: bool,
     pub moves: Vec<u8>,
     pub outcome: Option<End>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -56,7 +58,8 @@ pub struct Prize {
 }
 impl Board {
     fn prize(&self, seed: u32, split: Split) -> Prize {
-        let value = 4 + self.site as u32 * 2 + u32::from(self.level + self.pearls);
+        let pearls = self.pearls + if self.bell { 4 } else { 0 };
+        let value = 4 + self.site as u32 * 2 + u32::from(self.level + pearls);
         let mut r = Prize {
             port: island(seed, self.site),
             split,
@@ -69,10 +72,10 @@ impl Board {
             Split::Sell => r.gold = value,
             Split::Supply => {
                 r.ore = 1 + self.site as u32;
-                r.herbs = 1 + u32::from(self.pearls) / 3;
+                r.herbs = 1 + u32::from(pearls) / 3;
             }
             Split::Gift => {
-                r.herbs = 2 + u32::from(self.pearls) / 2;
+                r.herbs = 2 + u32::from(pearls) / 2;
                 r.trust = (value / 2) as i32;
             }
         }
@@ -87,6 +90,7 @@ pub enum Action {
     Claim { run: usize, split: Split },
     Forge { offer: Craft },
     Equip { run: Option<usize> },
+    Bell { enabled: bool },
     Leave,
 }
 fn island(seed: u32, site: usize) -> usize {
@@ -108,6 +112,12 @@ impl Voyage {
             self.difficulty,
             d.team.map(|i| roles[i].role),
         );
+        if d.bell {
+            if g.schema < 18 {
+                return None;
+            }
+            b.ring();
+        }
         if let Some(k) = d.equipped {
             let c = self.dives.get(k)?.craft.as_ref()?;
             b.tool = Some(c.tool);
@@ -219,6 +229,7 @@ impl Voyage {
                     team: [i, j],
                     event: self.event,
                     tick: g.tick,
+                    bell: false,
                     moves: vec![],
                     outcome: None,
                     bonds: None,
@@ -285,6 +296,16 @@ impl Voyage {
             }
             Action::Forge { offer } => return self.forge(g, offer),
             Action::Equip { run } => return self.equip(run),
+            Action::Bell { enabled } => {
+                if g.schema < 18 || !self.diving() {
+                    return false;
+                }
+                let d = self.dives.last_mut().unwrap();
+                if !d.moves.is_empty() || d.bell == enabled {
+                    return false;
+                }
+                d.bell = enabled;
+            }
             Action::Leave => {
                 if !self.diving() {
                     return false;

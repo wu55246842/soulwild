@@ -1,7 +1,7 @@
 //! Save validation and fault recovery. Never replace a good backup with a broken primary.
 use crate::{sim::Game, world::*};
 use serde_json::json;
-pub const LATEST: u32 = 17;
+pub const LATEST: u32 = 18;
 use std::{
     collections::HashSet,
     fs,

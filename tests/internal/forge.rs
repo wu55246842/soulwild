@@ -64,7 +64,7 @@ fn old_victory_can_be_forged_once_after_upgrade() {
     g.schema = 16;
     g.voyage = Some(v);
     let mut loaded = storage::decode(&serde_json::to_vec(&g).unwrap()).unwrap();
-    assert_eq!(loaded.schema, 17);
+    assert_eq!(loaded.schema, storage::LATEST);
     let mut v = loaded.voyage.take().unwrap();
     let offer = v.recipe(&loaded, 0, 1, Tool::Line).unwrap();
     let mut invalid = offer.clone();
@@ -145,4 +145,30 @@ fn plate_absorbs_only_first_unblocked_hit_and_line_only_first_dive() {
         assert!(b.advance(2));
         assert_eq!(b.life, left - 3);
     }
+}
+
+#[test]
+fn bell_requires_current_save_and_locks_at_first_fork() {
+    let (mut g, mut v) = win(false);
+    v.dives.clear();
+    let team = [0, v.partner(&g, 0).unwrap()];
+    assert!(v.dive_order(&g, Action::Enter { team, site: 0 }));
+    let toggle = |enabled| Action::Bell { enabled };
+    assert!(v.dive_order(&g, toggle(true)));
+    assert!(!v.dive_order(&g, toggle(true)));
+    g.schema = 17;
+    assert!(!v.dives_valid(&g));
+    g.schema = 18;
+    assert!(v.dive_order(&g, toggle(false)));
+    let base = v.replay(&g, &v.dives[0]).unwrap();
+    assert!(v.dive_order(&g, toggle(true)));
+    let raised = v.replay(&g, &v.dives[0]).unwrap();
+    assert_eq!(raised.foe, base.foe + 3);
+    assert_eq!(
+        raised.prize(741, Split::Sell).gold,
+        base.prize(741, Split::Sell).gold + 4
+    );
+    assert!(v.dive_order(&g, Action::Move { turn: 0, choice: 0 }));
+    assert!(!v.dive_order(&g, toggle(false)));
+    assert!(v.dives_valid(&g));
 }

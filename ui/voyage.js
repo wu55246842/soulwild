@@ -889,8 +889,8 @@ function draw() {
   page.replaceChildren();
   if (tab === 4) {
     banner(0);
-    page.append(node("small",L("旅程读档会写入格式 17，旧版无法读取。请先退出并备份存档目录，或在空槽开始。",
-      "Loading a voyage upgrades it to format 17. Older builds cannot open it. Exit and back up your saves first, or use an empty slot.")));
+    page.append(node("small",L("旅程读档会写入格式 18，旧版无法读取。请先退出并备份存档目录，或在空槽开始。",
+      "Loading a voyage upgrades it to format 18. Older builds cannot open it. Exit and back up your saves first, or use an empty slot.")));
     page.append(
       node("h3", L("风栖群岛", "Windrest Isles")),
       node(
@@ -5186,6 +5186,11 @@ function caveLoadout(v,c,camp){
 function caveTurn(v,c,camp){
   const b=c.board;
   camp.append(caveArt(b,c.runs.at(-1).team));
+  if(b.turn===0){
+    camp.append(caveAction(v,b.bell?L("收钟 · 恢复普通路线","Silence bell · normal route"):L("敲响深潮钟 · 挑战精英","Ring the deep bell · elite"),{kind:"bell",enabled:!b.bell},"bellToggle"),
+      node("small",L("守卫强度 +3。胜利时额外 4 颗潮珠计入战利品。首次选路后锁定，失败照常消耗尝试次数。","Guardian strength +3. Win for 4 extra pearls at settlement. Locks at the first fork. Defeat still uses an attempt.")));
+  }
+  if(b.bell)camp.append(node("b",L("深潮挑战 · 胜利额外 4 珠","Deep tide · +4 pearls on victory")));
   caveLoadout(v,c,camp);
   const dives=c.runs.at(-1).moves.slice(0,3).filter(m=>m===1).length;
   const hint=dives>=2||b.depth===3?"":
@@ -5228,7 +5233,7 @@ function caveHistory(runs){
   for(const d of [...runs].reverse()){
     const names=d.team.map(i=>travelerName(i)).join(" + ");
     const outcome={won:L("胜利","Victory"),lost:L("败退","Defeat"),left:L("撤回","Withdrew")}[d.outcome]||L("进行中","In progress");
-    section.append(node("small","#"+d.tick+" · "+caveName(d.site)+" · "+names+" · "+outcome+" · "+d.moves.length+L(" 回合"," turns")+
+    section.append(node("small","#"+d.tick+" · "+caveName(d.site)+" · "+names+(d.bell?L(" · 深潮"," · Deep tide"):"")+" · "+outcome+" · "+d.moves.length+L(" 回合"," turns")+
       (d.bonds?L(" · 双方信任 +"," · Trust +")+d.bonds.join(" / +"):"")+
       (d.prize?" · "+prizeLabel(d.prize):d.outcome==="won"?L(" · 待领取"," · Claim pending"):"")+
       (d.craft?" · #"+d.craft.tick+" "+travelerName(d.craft.owner)+" · "+toolName(d.craft.tool)+" −"+cargo(d.craft.cost):"")+
