@@ -9,9 +9,18 @@ from steam_package import scripts,ids
 
 def test():
     if not __debug__:raise RuntimeError("Enable assertions")
-    archive=Path(sys.argv[1]) if len(sys.argv)>1 else root/"dist/Soulwild-0.12.0-playtest.zip"
+    archive=Path(sys.argv[1]) if len(sys.argv)>1 else root/"dist/Soulwild-0.13.0-playtest.zip"
     stage=archive.parent/archive.stem
     manifest=json.loads((stage/"review.json").read_text())
+    assert manifest["version"]=="0.13.0" and manifest["saveFormat"]==24 and manifest["previewOnly"] is True
+    assert manifest["root"]=="WinAppDataLocal" and not manifest["recursive"]
+    assert manifest["subdirectory"]=="Soulwild/steam/{Steam3AccountID}/saves"
+    assert manifest["patterns"]==["world.json","world.slot1.json","world.slot2.json","world.slot3.json"]
+    assert set(manifest["sha256"])=={"Soulwild.exe","Engine.exe","steam_api64.dll","PLAY.txt","LICENSE.txt","ThirdParty.txt"}
+    assert {"desktop/Program.cs","desktop/SteamBridge.cs","desktop/achievements/catalog.csv","src/server.rs","ui/voyage.js"}<=manifest["sources"].keys()
+    for path,digest in manifest["sources"].items():
+        file=(root/path).resolve()
+        assert file.is_relative_to(root) and hashlib.sha256(file.read_bytes()).hexdigest()==digest
     assert hashlib.sha256(archive.read_bytes()).hexdigest()==manifest["zipSha256"]
     assert set(p.name for p in (stage/"content").iterdir())==set(manifest["sha256"])
     for name,digest in manifest["sha256"].items():
@@ -44,6 +53,9 @@ def test():
         with zipfile.ZipFile(archive) as z:
             expected={"LICENSE.txt","ThirdParty.txt","PLAY.txt","Engine.exe","Soulwild.exe"}
             assert set(z.namelist())=={archive.stem+"/"+n for n in expected}
+            assert len(z.namelist())==len(expected)
+            for name in expected:
+                assert hashlib.sha256(z.read(archive.stem+"/"+name)).hexdigest()==manifest["sha256"][name]
             z.extractall(base)
         game=base/archive.stem
         env={k:v for k,v in os.environ.items() if k in ("SYSTEMROOT","WINDIR","PATH")}

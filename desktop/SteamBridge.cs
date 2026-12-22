@@ -36,7 +36,70 @@ internal sealed class Awards {
         }
         writing.Clear();
     }
+    // Cache only unconfirmed catalog IDs. Store outside saves so account
+    // snapshots never enter an unrelated profile or a cloud file pattern.
+    internal string[] Pending() => Catalog.Where(pending.Contains).ToArray();
+    internal void Restore(string path){
+        try{
+            if(!File.Exists(path))return;
+            var file=new FileInfo(path);
+            if(file.Length>4096||file.Attributes.HasFlag(FileAttributes.ReparsePoint))return;
+            var ids=JsonSerializer.Deserialize<string[]>(File.ReadAllBytes(path));
+            // A prior process may have updated Steam's local cache but never
+            // received confirmation of StoreStats. Re-submit those IDs.
+            if(ids!=null){
+                Observe(ids);
+                dirty.UnionWith(pending);
+            }
+        }catch(Exception ex) when(ex is IOException or UnauthorizedAccessException or JsonException){}
+    }
+    internal bool Persist(string path){
+        string? tmp=null;
+        try {
+            var next=Pending();
+            if(next.Length==0){
+                if(File.Exists(path))File.Delete(path);
+                return true;
+            }
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            tmp=path+"."+Guid.NewGuid().ToString("N")+".tmp";
+            using(var stream=new FileStream(tmp,FileMode.CreateNew,FileAccess.Write,FileShare.None)){
+                JsonSerializer.Serialize(stream,next);
+                stream.Flush(true);
+            }
+            File.Move(tmp,path,true);
+            tmp=null;
+            return true;
+        }catch(Exception ex) when(ex is IOException or UnauthorizedAccessException){return false;}
+        finally{
+            if(tmp!=null)try{File.Delete(tmp);}catch(IOException){}catch(UnauthorizedAccessException){}
+        }
+    }
+    internal static bool DiskCheck() {
+        var home=Directory.CreateTempSubdirectory("sw-queue-");
+        try{
+            string path=Path.Combine(home.FullName,"101","pending.json");
+            string other=Path.Combine(home.FullName,"202","pending.json");
+            var first=new Awards();
+            first.Observe(new[]{"ALL_CAUSES","DELVER","BAD","DELVER"});
+            if(!first.Flush(_=>false,_=>true,()=>true)||!first.Persist(path))return false;
+            var retry=new Awards();
+            retry.Restore(other);
+            if(retry.Pending().Length!=0)return false;
+            retry.Restore(path);
+            if(!retry.Pending().SequenceEqual(new[]{"DELVER","ALL_CAUSES"}))return false;
+            if(!retry.Flush(_=>true,_=>true,()=>true))return false;
+            retry.Complete(true);
+            if(!retry.Persist(path)||File.Exists(path))return false;
+            File.WriteAllText(path,"{");
+            retry.Restore(path);
+            File.WriteAllText(path,"[\"BAD\",\"TWELVE\"]");
+            retry.Restore(path);
+            return retry.Pending().SequenceEqual(new[]{"TWELVE"});
+        } finally {home.Delete(true);}
+    }
     internal static bool Check() {
+        if(Catalog.Length!=40 || Catalog.Distinct().Count()!=40 || !DiskCheck())return false;
         var q=new Awards();
         int sets=0,stores=0;
         bool flush()=>q.Flush(id=>id=="TWELVE"||sets>0,id=>{sets++;return true;},()=>++stores>1);
@@ -75,12 +138,30 @@ internal sealed class SteamBridge : IDisposable {
             timer.Tick+=Tick;
         } catch(Exception){ Account=0; }
     }
-    public void Ready(){ if(Account!=0)timer.Start(); }
+    string? cache;
+    string[] persisted=Array.Empty<string>();
+    void SavePending(){
+        if(cache==null)return;
+        var next=awards.Pending();
+        if(!persisted.SequenceEqual(next)&&awards.Persist(cache))persisted=next;
+    }
+    public void Ready(){
+        if(Account==0)return;
+        // Boot invokes this after the save root preflight has validated the profile.
+        var local=Environment.GetEnvironmentVariable("LOCALAPPDATA");
+        if(!string.IsNullOrEmpty(local)){
+            cache=Path.Combine(local,"Soulwild","steam",Account.ToString(),"achievements.pending.json");
+            awards.Restore(cache);
+            persisted=awards.Pending();
+        }
+        timer.Start();
+    }
     void Received(SteamId id,Result result){
         if(id.Value==SteamClient.SteamId.Value)stats=result==Result.OK;
     }
     void Stored(Result result){
         awards.Complete(result==Result.OK);
+        SavePending();
         storeDeadline=0;
         if(result!=Result.OK){stats=false;refresh=Environment.TickCount64+30000;}
     }
@@ -101,16 +182,19 @@ internal sealed class SteamBridge : IDisposable {
                 var earned=await http.GetFromJsonAsync<string[]>("http://127.0.0.1:4390/achievements");
                 if(disposed||!timer.Enabled||SteamClient.SteamId.AccountId!=Account)return;
                 awards.Observe(earned??Array.Empty<string>());
+                SavePending();
                 if(stats&&SteamClient.IsLoggedOn&&awards.Flush(
                     id=>new Achievement(id).State,
                     id=>new Achievement(id).Trigger(false),SteamUserStats.StoreStats))
                     storeDeadline=Environment.TickCount64+30000;
+                SavePending();
             } finally {reading=false;}
         }catch(HttpRequestException){}catch(OperationCanceledException){}catch(JsonException){}
         catch(Exception){if(!disposed)timer.Stop();}
     }
     public void Dispose(){
         disposed=true;
+        SavePending();
         timer.Dispose();
         http.Dispose();
         if(!started)return;

@@ -3,7 +3,7 @@ from pathlib import Path
 import argparse, hashlib, json, os, re, subprocess, zipfile
 
 root=Path(__file__).resolve().parents[1]
-version="0.12.0"
+version="0.13.0"
 ids=["FIRST_CHOICE","LANDFALL","TWELVE","NEW_LIFE","TRADE_WINDS","FIVE_TOWNS","DELVER","FIVE_CROWNS","LONG_TIDE","DEEP_LIGHT","CAVE_SMITH","CAVE_GIFT","THREE_DEPTHS","CHARTERED","NINE_BEACONS","RUBBING","LIFELINE","KEEP_WORD","BUILDER","UNDERTOW","NEW_SEASON","PORT_CALL","REOPEN","STORM_RUN","REFUGE","LESSON","THREE_GENERATIONS","GRADUATE","HEIR","MEDIATOR","EMBASSY","COMMONWEALTH","METROPOLIS","FIELD_MEDIC","MASTERWORK","VETERAN","SUPPLY_ORDER","PUBLIC_WORK","ALL_CAUSES","TWO_WAYS"]
 
 
@@ -52,6 +52,9 @@ def scripts(app=None,depot=None):
 
 def assemble(app,depot,tag):
     pipe=scripts(app,depot)
+    if len(set(ids))!=40 or len(ids)!=40:raise ValueError("Invalid catalog")
+    if not (root/"desktop/Soulwild.csproj").read_text().count("<Version>"+version+"</Version>")==1:
+        raise ValueError("Launcher version mismatch")
     if not re.fullmatch(r"[a-z0-9-]+",tag):raise ValueError("Invalid build tag")
     name="Soulwild-"+version+"-"+tag
     dst=root/"dist"/name
@@ -65,13 +68,24 @@ def assemble(app,depot,tag):
         if any('"'+i+'"' not in text for i in ids):raise ValueError(path)
     files={"Soulwild.exe":launcher.read_bytes(),"Engine.exe":(root/"target/release/soulwild.exe").read_bytes(),
            "LICENSE.txt":(root/"LICENSE").read_bytes(),"ThirdParty.txt":notices(),
-           "PLAY.txt":("Soulwild 0.12.0 / Windows x64 · WebView2 Runtime\n"
+           "PLAY.txt":(f"Soulwild {version} / Windows x64 · WebView2 Runtime\n"
              "解压后运行 Soulwild.exe。请先备份旧存档，选择空槽开启完整旅程，按 O 进入外岛航图。\n"
              "Extract and run Soulwild.exe. Back up old saves, start a full voyage in an empty slot and press O to chart the outer islands.\n"
+             "按 G 查看指南，在群岛议会的世界管理中批准扩建，暂停后接取港口委托。\n"
+             "Press G for help. Authorize growth under Council > World. Pause to accept requests.\n"
+             "格式 24。回退请恢复升级前的完整副本，并使用对应旧程序。\n"
+             "Save format 24. For rollback, restore the complete pre-upgrade copy with the older game.\n"
              "%LOCALAPPDATA%\\Soulwild\\saves · Offline by default. No API key required.\n").encode()}
-    for n,b in files.items():
-        if re.search(rb"sk-(?:or-)?[a-zA-Z0-9_-]{24,}",b) or any(str(p).encode(enc) in b
-                for p in (root,Path.home()) for enc in ("utf8","utf-16-le")):raise ValueError(n)
+    runtime=(win/"steam_api64.dll").read_bytes()
+    for n,b in {**files,"steam_api64.dll":runtime}.items():
+        if any(str(p).encode(enc) in b for p in (root,Path.home()) for enc in ("utf8","utf-16-le")):
+            raise ValueError(n)
+        token=rb"(?i)sk-(?:or-)?[a-z0-9_-]{20,}|gh[pousr]_[a-z0-9_]{20,}|github_pat_[a-z0-9_]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY|Bearer [a-z0-9_.-]{23,}"
+        # Scan ASCII and both alignments of UTF-16LE/BE without joining
+        # unrelated NUL-terminated binary symbols into artificial strings.
+        if re.search(token,b):raise ValueError(n)
+        for part in re.finditer(rb"(?:[\x20-\x7e]\0){19,}[\x20-\x7e]",b):
+            if re.search(token,part.group()[::2]):raise ValueError(n)
     digest=lambda b:hashlib.sha256(b).hexdigest()
     content=dst/"content"
     content.mkdir(parents=True)
@@ -83,12 +97,17 @@ def assemble(app,depot,tag):
         for n,b in files.items():
             if z.read(name+"/"+n)!=b:raise ValueError(n)
     # Valve's runtime stays outside the standalone ZIP and version control.
-    (content/"steam_api64.dll").write_bytes((win/"steam_api64.dll").read_bytes())
+    (content/"steam_api64.dll").write_bytes(runtime)
     if app:(content/"soulwild.steam.json").write_text(json.dumps({"appId":app}))
     (dst/"scripts").mkdir()
     (dst/"output").mkdir()
     (dst/"scripts"/("app_build.vdf" if app else "app_build.vdf.in")).write_text(pipe)
-    config={"root":"WinAppDataLocal","subdirectory":"Soulwild/steam/{Steam3AccountID}/saves",
+    versioned=["desktop/Program.cs","desktop/SteamBridge.cs","desktop/Soulwild.csproj","desktop/packages.lock.json",
+               "desktop/steam_package.py","desktop/achievements/catalog.csv","Cargo.toml","Cargo.lock","LICENSE"]
+    versioned.extend(str(f.relative_to(root).as_posix()) for d in ("src","ui") for f in (root/d).glob("*") if f.is_file())
+    config={"version":version,"saveFormat":24,"previewOnly":True,
+            "sources":{n:digest((root/n).read_bytes()) for n in sorted(versioned)},
+            "root":"WinAppDataLocal","subdirectory":"Soulwild/steam/{Steam3AccountID}/saves",
             "patterns":["world.json"]+["world.slot%d.json"%n for n in range(1,4)],"recursive":False,
             "achievements":ids,"launch":"Soulwild.exe","sha256":{p.name:digest(p.read_bytes()) for p in content.iterdir()},
             "zipSha256":digest(archive.read_bytes())}

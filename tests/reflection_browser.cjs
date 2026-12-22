@@ -23,7 +23,7 @@ async function main(){
       };
       await check(book);
       await book.evaluate(e=>e.scrollIntoView({block:"center"}));
-      await book.screenshot({path:"target/rc-journal-"+lang+".png"});
+      await page.screenshot({path:"target/rc-journal-"+lang+".png"});
       await page.locator(".councilTab").click();
       await page.locator(".socTabs").first().locator("button").nth(1).click();
       await page.getByText(lang==="zh"?"核验吻合":"Confirmed",{exact:false}).first().waitFor();

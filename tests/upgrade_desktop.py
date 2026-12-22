@@ -1,0 +1,70 @@
+"""Run a reversible migration on isolated Windows desktop profiles only."""
+import json,sys,shutil,tempfile,zipfile
+from pathlib import Path
+from desktop_update import run,digest_saves,root,sha
+
+if not __debug__:raise RuntimeError("Enable assertions")
+old=root/"dist/Soulwild-0.12.0-preview1.zip"
+new=Path(sys.argv[1]) if len(sys.argv)>1 else root/"dist/Soulwild-0.13.0-playtest.zip"
+def extract(archive,dest):
+    dest.mkdir()
+    with zipfile.ZipFile(archive) as z:
+        blob=z.read(archive.stem+"/Engine.exe")
+        if archive==old:
+            assert sha(blob)=="d65095938a0ffe1c281c6f5b4fb79a830efc5145ea8a77ff0a0f7c340cd1cd10"
+        else:
+            assert blob==(root/"target/release/soulwild.exe").read_bytes()
+        (dest/"Engine.exe").write_bytes(blob)
+
+def main():
+    with tempfile.TemporaryDirectory(prefix="sw-migrate-") as tmp:
+        base=Path(tmp)
+        a,b,data,safe,rollback=[base/k for k in ("old","candidate","live","backup","restored")]
+        extract(old,a)
+        extract(new,b)
+        slots=(1,2,3)
+        def begin(call):
+            for i in slots:
+                call("Begin",slot=i,seed=740+i,roles=[0,1,2],auto=False,difficulty=i-1,
+                     expeditions=True,livelihoods=True,villages=True,society=True)
+                s=call()
+                assert not s["speed"] and not s["steam"]
+                call("Trade",instance=s["voyage"]["id"],person=0,port=0,order=0,
+                    quote=s["voyage"]["ports"][0]["quote"][0],good=0)
+                assert call()["voyage"]["supplies"]==1
+        run(a,data,begin)
+        shutil.copytree(data,safe)
+        before=digest_saves(safe)
+        def slot(home,i):
+            return json.loads((home/f"Soulwild/saves/world.slot{i}.json").read_bytes())
+        def verify(call,version,change=False):
+            for i in slots:
+                call("Load",slot=i,backup=0)
+                s=call()
+                ref=slot(safe,i)
+                assert s["slot"]==i and s["tick"]==0 and ref["schema"]==23 and s["seed"]==740+i
+                v=s["voyage"]
+                for key in ("id","ledger","ports","frontier","history","supplies","difficulty"):
+                    assert v[key]==ref["voyage"][key]
+                if version=="original":
+                    assert v==ref["voyage"]
+                else:
+                    c=v["living"]["villages"]
+                    assert c["mode"]==2 and c["expansion"]==(version=="changed")
+                    assert not c["society"]["requests"]["serial"]
+                    assert all(not j["lessons"] for j in v["living"]["journals"])
+                    if change:
+                        call("Enterprise",instance=v["id"],generation=s["generation"],
+                             order=dict(kind="expand",tick=0,active=True))
+                        assert call()["voyage"]["living"]["villages"]["expansion"]
+        run(b,data,lambda c:verify(c,"new",True))
+        run(b,data,lambda c:verify(c,"changed"))
+        assert all(slot(data,i)["schema"]==24 for i in slots)
+        after=digest_saves(data)
+        shutil.copytree(safe,rollback)
+        run(a,rollback,lambda c:verify(c,"original"))
+        assert digest_saves(data)==after and digest_saves(safe)==before
+        run(b,data,lambda c:verify(c,"changed"))
+        assert all(before[f"world.slot{i}.json"]!=after[f"world.slot{i}.json"] for i in slots)
+        print("PASS three-slot desktop upgrade, edits, reboot, separate rollback and return")
+if __name__=="__main__":main()

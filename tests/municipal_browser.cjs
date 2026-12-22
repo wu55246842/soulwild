@@ -46,7 +46,7 @@ async function main(){
       assert.ok(!await page.evaluate(()=>game.voyage.living.villages.expansion));
       await accept(grow);
       await page.waitForFunction(()=>game.voyage.living.villages.expansion);
-      await book.screenshot({path:"target/rc-world-"+lang+".png"});
+      await page.screenshot({path:"target/rc-world-"+lang+".png"});
       await mode(0);
       assert.deepEqual(errors,[]);
       await page.close();
