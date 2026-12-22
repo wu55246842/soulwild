@@ -249,7 +249,12 @@ impl Villages {
         if labor[0] > 0 {
             out[0] += 1 + 2 * b[1] as u32;
             // Additional docks let urban fishers land the catch beyond farm capacity.
-            if self.districts[k].wards>0 {out[0]+=(labor[0]/3).min(24);}
+            if self.districts[k].wards>0 {
+                // Expanded docks run a second shift only when grain falls
+                // below the reserve. Catch still scales with active workers.
+                let shift=if p.stock[0]<24 && self.districts[k].wards>=4 {2}else{3};
+                out[0]+=(labor[0]/shift).min(24);
+            }
         }
         if labor[2] > 0 {
             out[2] += 2 * b[2] as u32;

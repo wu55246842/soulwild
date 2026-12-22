@@ -385,12 +385,14 @@ impl Society {
             return;
         }
         let mut spent = 0;
-        for (n, keep) in [15u32, 9, 8, 6].into_iter().enumerate() {
+        let grain=(2*(1+towns[k].residents/8)).max(15);
+        for (n, keep) in [grain, 9, 8, 6].into_iter().enumerate() {
             let qty = p.stock[n].saturating_sub(keep).min([30, 17, 15, 12][n]);
             p.stock[n] -= qty;
             p.spent[n] += u64::from(qty);
             spent += qty;
         }
+        if spent==0{return}
         self.era.festivals[k] += 1;
         p.goodwill((spent / 12) as i32);
         towns[k].health = (towns[k].health + (spent / 8) as i32).min(100);

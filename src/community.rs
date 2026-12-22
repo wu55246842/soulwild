@@ -1,6 +1,20 @@
 use super::*;
 use std::collections::HashSet;
 
+// A resident has at most six ties. Index them once per dawn, retaining
+// insertion order in Society::ties and never serializing this scratch space.
+#[derive(Default,Clone)]
+struct Neighbors {
+    links: [usize;6],
+    used: usize,
+}
+impl Neighbors {
+    fn push(&mut self, i:usize) {
+        self.links[self.used]=i;
+        self.used+=1;
+    }
+}
+
 impl Society {
     pub(super) fn enroll(&mut self, c: &Villages, seed: u32) {
         while self.citizens.len() < c.residents.len() {
@@ -30,6 +44,7 @@ impl Society {
             .is_some_and(|a| a.married || a.partner.is_some())
     }
     pub(super) fn related(&self, a: usize, b: usize) -> bool {
+        if a!=b && self.citizens[a].parents.is_none() && self.citizens[b].parents.is_none(){return false}
         // Parent indices precede the child. Reject any common ancestor.
         let ancestry = |i: usize| {
             let mut seen = vec![false; self.citizens.len()];
@@ -50,17 +65,14 @@ impl Society {
             .zip(ancestry(b))
             .any(|(x, y)| x && y)
     }
-    fn meet(&mut self, a: usize, b: usize, k: usize, t: u64, conflict: bool) {
+    fn meet(&mut self, a: usize, b: usize, k: usize, t: u64, conflict: bool, neighbors:&mut [Neighbors]) {
         let (a, b) = (a.min(b), a.max(b));
-        let idx = if let Some(i) = self.ties.iter().position(|p| p.a == a && p.b == b) {
+        let idx = if let Some(i) = neighbors[a].links[..neighbors[a].used].iter().copied().find(|&i|self.ties[i].a==a && self.ties[i].b==b) {
             i
         } else {
-            if [a, b]
-                .iter()
-                .any(|&id| self.ties.iter().filter(|p| p.a == id || p.b == id).count() >= 6)
-            {
-                return;
-            }
+            if neighbors[a].used>=6||neighbors[b].used>=6 {return}
+            neighbors[a].push(self.ties.len());
+            neighbors[b].push(self.ties.len());
             self.ties.push(Tie {
                 a,
                 b,
@@ -119,6 +131,11 @@ impl Society {
                 }
             }
         }
+        let mut neighbors=vec![Neighbors::default();self.citizens.len()];
+        for (i,tie) in self.ties.iter().enumerate(){
+            neighbors[tie.a].push(i);
+            neighbors[tie.b].push(i);
+        }
         for k in 0..5 {
             let local: Vec<_> = c
                 .residents
@@ -139,7 +156,7 @@ impl Society {
                     && (c.residents[a].job == c.residents[b].job
                         || ports[k].stock[0] < 9
                         || (a + b + k) % 7 == 0);
-                self.meet(a, b, k, t, conflict);
+                self.meet(a, b, k, t, conflict,&mut neighbors);
             }
         }
         // Courtship needs reciprocity and repeated meetings, independently
@@ -303,7 +320,7 @@ impl Society {
                     || a.days != self.citizens[j].days
                     || (a.married && a.days < 4)
                     || c.residents[i].home != c.residents[j].home
-                    || self.related(i, j)
+                    || (i<j && self.related(i, j))
                     || (!c.residents[i].dead
                         && !c.residents[j].dead
                         && !self

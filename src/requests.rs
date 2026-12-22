@@ -255,7 +255,6 @@ impl Society {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
     #[test]
     fn reserve_and_refund() {
         let mut g = super::super::tests::world(741);

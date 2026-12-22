@@ -7634,6 +7634,7 @@ function islandCouncil(v){
       line(L("在世 ","Living ")+(c.residents.length-era.deaths),L("床位 ","Beds ")+sum(beds)+"/600",L("街区 ","Wards ")+sum(c.districts.map(d=>d.wards))+"/40"),
       line(L("每港最多 8 个街区。每区花本港 4 木 2 铜，增加 12 床及渔获处理能力。每港每天最多额外接纳两人，每人消耗 2 粮。","Up to 8 wards per port. Each costs 4 local wood and 2 ore for 12 beds and extra fish processing. Each port can welcome up to two extra settlers daily for 2 food each.")),
       line(L("满 3 住宅、有农田、通航、繁荣至少 60 且余床不超过 5 时，按库存逐日施工。停止后保留街区和普通移民。","Construction requires three houses, a field, an open route, 60 prosperity, at most five free beds and enough stock. Stopping retains wards and ordinary migration.")),
+      line(L("四个街区以上的渔港在晨间存粮不足 24 时增加一班。集市为居民留出两天口粮。","Ports with at least four wards add a fishing shift below 24 food at dawn. Fairs set aside two days of meals.")),
       action(change,"worldExpand",{kind:"expand",active:!c.expansion},change+"? "+L("自动使用本港库存，建好的街区长期保留。","Uses port supplies automatically. Built wards persist.")));
     c.districts.forEach((d,k)=>{
       const p=v.ports[k],t=v.living.towns[k],free=beds[k]-t.residents;

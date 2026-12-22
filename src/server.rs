@@ -683,7 +683,7 @@ async fn handle(
             let g = &s.game;
             let mut state = json!({"tick":g.tick,"speed":g.speed,"agents":g.agents,"sites":g.map.sites,"storm":g.storm(),"seed":g.map.seed,"saved":s.saving,"thinking":s.thinking,"model":s.model,"generation":s.generation,
                 "cloud":{"active":s.cloud.active(),"limit":s.cloud.limit,"stats":s.cloud.stats,"router":s.cloud.router,"exhausted":s.cloud.exhausted(),"budget":cloud::BUDGET},
-                "progress":s.progress,"since":s.since,"slot":s.slot,"voyage":g.voyage,"desktop":std::env::args().any(|a|a=="--desktop"),
+                "progress":s.progress,"since":s.since,"slot":s.slot,"desktop":std::env::args().any(|a|a=="--desktop"),
                 "options":g.voyage.as_ref().map(|v|v.options(g)),
                 "tactics":g.voyage.as_ref().and_then(|v|v.tactics_info(g)),
                 "rounds":g.voyage.as_ref().and_then(|v|v.rounds_info(g)),
@@ -752,7 +752,17 @@ async fn handle(
                         Some(info)
                     })
                     .unwrap_or_default();
-            json_reply(state)
+            // Serialize the largest part of the response directly. A Value tree
+            // for hundreds of resident biographies dominated the simulation lock.
+            #[derive(Serialize)]
+            struct Snapshot<'a>{
+                voyage: &'a Option<Voyage>,
+                #[serde(flatten)]
+                rest: serde_json::Value,
+            }
+            let body=serde_json::to_vec(&Snapshot{voyage:&g.voyage,rest:state}).expect("state JSON");
+            drop(s);
+            reply(200,"application/json",body)
         }
         (&Method::POST, "/command" | "/cave-study") => {
             let study = req.uri().path() == "/cave-study";

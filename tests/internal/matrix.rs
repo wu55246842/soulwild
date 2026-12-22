@@ -1,0 +1,173 @@
+//! Black-box daily interventions. No network, no access to desktop saves.
+use super::*;
+use std::time::Instant;
+
+fn choose(g: &mut Game, policy: u32, seed: u32, day: u32) -> u32 {
+    let tick = g.tick;
+    let dice = hash(seed ^ day.wrapping_mul(1039));
+    let r = json!(data(g).requests);
+    let mut commands = 0;
+    let a = &r["open"];
+    if !a.is_null() {
+        let serial = a["serial"].as_u64().unwrap() as u32;
+        let accepted = a["accepted"] == true;
+        let n = a["kind"].as_u64().unwrap();
+        let route = if policy == 1 {
+            dice % 4
+        } else if !accepted {
+            1
+        } else {
+            2
+        };
+        if route < 3 && request(g, serial, route as u8) {
+            commands += 1
+        } else if policy == 2
+            && day == a["posted"].as_u64().unwrap() as u32 + 5
+            && request(g, serial, 0)
+        {
+            commands += 1
+        }
+        if policy == 2 && n == 9 {
+            if let Some((a, b)) = data(g)
+                .ties
+                .iter()
+                .find(|e| e.peace <= tick && e.trust.iter().any(|x| *x <= -4))
+                .map(|e| (e.a, e.b))
+            {
+                commands += u32::from(order(g, Order::Mediate { tick, a, b }));
+            }
+        }
+    }
+    if day % 5 == 0 && policy != 0 {
+        let port = (dice / 13 % 5) as usize;
+        let stance = if policy == 1 {
+            (dice / 7 % 3) as usize
+        } else {
+            2
+        };
+        let choice = if policy == 1 {
+            (dice / 37 % 3) as usize
+        } else if g.voyage.as_ref().unwrap().ports[port].stock[0] < 14 {
+            0
+        } else {
+            1
+        };
+        commands += u32::from(order(g, Order::Strategy { tick, stance }));
+        commands += u32::from(order(
+            g,
+            Order::Mandate {
+                tick,
+                port,
+                policy: choice,
+            },
+        ));
+    }
+    commands
+}
+
+#[test]
+fn policy_matrix() {
+    let extended = std::env::var("SW_MATRIX").unwrap_or_default();
+    let days = match extended.as_str() {
+        "long" => 180,
+        "profile" => 90,
+        "endurance" => 540,
+        _ => 8,
+    };
+    for (seed, level) in [(741, 1), (19, 2), (49283, 0)] {
+        for policy in 0..3 {
+            if extended == "profile" && (seed != 741 || policy != 0) {
+                continue;
+            }
+            if extended == "endurance" && (seed != 741 || policy != 2) {
+                continue;
+            }
+            let mut g = world(seed);
+            g.voyage.as_mut().unwrap().difficulty = level;
+            assert!(order(
+                &mut g,
+                Order::Expand {
+                    tick: 0,
+                    active: true
+                }
+            ));
+            let mut actions = 0;
+            let mut food = 0u32;
+            let mut exposed = 0;
+            let mut durations = vec![];
+            let mut peak = 0;
+            let mut largest = 0;
+            let mut restarts = 0;
+            for d in 1..=days {
+                let start = Instant::now();
+                for _ in 0..DAY {
+                    g.step()
+                }
+                durations.push(start.elapsed().as_micros() as u64);
+                assert_eq!(g.tick, u64::from(d) * DAY);
+                g.speed = 0;
+                if policy != 0 {
+                    actions += choose(&mut g, policy, seed, d)
+                }
+                let v = g.voyage.as_ref().unwrap();
+                let l = v.living.as_ref().unwrap();
+                // hungry is cumulative. Also keep the conservative count of
+                // dawns since a settlement first missed a meal.
+                food = l.towns.iter().map(|t| t.hungry).sum();
+                exposed += l.towns.iter().filter(|t| t.hungry > 0).count();
+                peak = peak.max(census(&g).living_count());
+                if d % 15 == 0 || d == days {
+                    let raw = serde_json::to_vec(&g).unwrap();
+                    largest = largest.max(raw.len());
+                    let mut loaded = storage::decode(&raw)
+                        .unwrap_or_else(|_| panic!("bad save {seed} policy {policy} day {d}"));
+                    let mut control = g.clone();
+                    for _ in 0..120 {
+                        loaded.step();
+                        control.step()
+                    }
+                    assert!(
+                        serde_json::to_vec(&loaded).unwrap()
+                            == serde_json::to_vec(&control).unwrap(),
+                        "restart mismatch {seed} policy {policy} day {d}"
+                    );
+                    g = storage::decode(&raw).unwrap();
+                    restarts += 1;
+                }
+            }
+            durations.sort_unstable();
+            let s = data(&g);
+            let r = json!(s.requests);
+            let defaults = json!(s.mutual)["accounts"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|a| a["defaults"].as_u64().unwrap())
+                .sum::<u64>();
+            let v = g.voyage.as_ref().unwrap();
+            let completed = r["serial"].as_u64().unwrap()
+                - r["expired"].as_u64().unwrap()
+                - u64::from(!r["open"].is_null());
+            let checksum = serde_json::to_vec(&g)
+                .unwrap()
+                .iter()
+                .fold(0u64, |x, &y| x.wrapping_mul(31).wrapping_add(u64::from(y)));
+            let summary = json!({"seed":seed,"difficulty":level,"policy":(["observe","random","planner"][policy as usize]),
+                "days":days,"restarts":restarts,"actions":actions,"peak":peak,"alive":census(&g).living_count(),"history":s.citizens.len(),
+                "hungryPortDays":food,"exposedPortDays":exposed,"deliveries":s.delivered,"bosses":s.era.quest.bosses.iter().sum::<u32>(),"defaults":defaults,
+                "posted":r["serial"],"completed":completed,"awards":v.achievements(),"maxSave":largest,
+                "stepLoopUs":durations.iter().sum::<u64>(),"dayP95Us":durations[(days as usize*95+99)/100-1],"fingerprint":format!("{checksum:016x}")});
+            println!("MATRIX {summary}");
+            if days >= 180 {
+                assert!(
+                    v.ending.is_some() && s.delivered >= 150 && peak >= 500 && largest < 6_000_000
+                );
+                assert!(exposed <= days as usize / 10 && food <= days / 10);
+                assert!(census(&g).living_count() >= 500);
+                if policy > 0 {
+                    assert!(completed > 0);
+                }
+            }
+        }
+    }
+}

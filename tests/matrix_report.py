@@ -1,0 +1,47 @@
+"""Validate release matrix output before updating the public evidence."""
+import hashlib,json,re,sys
+from pathlib import Path
+
+if not __debug__:raise RuntimeError("Enable assertions")
+root=Path(__file__).resolve().parents[1]
+def rows(path):
+    log=path.read_text(encoding="utf-8-sig")
+    assert "test result: ok." in log
+    return [json.loads(line.split("MATRIX ",1)[1]) for line in log.splitlines() if "MATRIX {" in line]
+
+def report():
+    matrix=rows(root/"target/rc12-release.log")
+    expected={(s,p) for s in (741,19,49283) for p in ("observe","random","planner")}
+    assert len(matrix)==9 and {(r["seed"],r["policy"]) for r in matrix}==expected
+    for row in matrix:
+        assert row["days"]==180 and row["restarts"]==12
+        assert 500<=row["peak"]<=600 and row["peak"]>=row["alive"]>=500
+        assert row["deliveries"]>=150 and row["hungryPortDays"]<=18 and row["exposedPortDays"]<=18
+        assert row["completed"]<=row["posted"] and row["dayP95Us"]>0
+        assert all(name in row["awards"] for name in ("LANDFALL","LONG_TIDE","TRADE_WINDS"))
+        assert 0<row["maxSave"]<6000000 and re.fullmatch("[0-9a-f]{16}",row["fingerprint"])
+        if row["policy"]=="observe":assert row["actions"]==row["completed"]==0
+        else:assert row["actions"]>0 and row["completed"]>0
+    [endurance]=rows(root/"target/endure12.log")
+    assert endurance["days"]==540 and endurance["restarts"]==36 and endurance["alive"]>=500
+    assert endurance["hungryPortDays"]<=54 and endurance["maxSave"]<6000000
+    perf=json.loads((root/"target/rc12-ui.json").read_text())
+    assert perf["cloudCalls"]==0 and perf["calls"]>=40 and perf["alive"]>=500
+    assert perf["edgeHeadless1080"]["frames"]>=150 and perf["edgeHeadless1080"]["steps"]>0
+    h=hashlib.sha256()
+    for f in sorted([*root.glob("src/*.rs"),*root.glob("ui/*"),*root.glob("tests/internal/*.rs"),
+                     root/"tests/matrix_report.py",root/"tests/benchmark.py",root/"tests/performance_live.py",root/"tests/performance_browser.cjs",root/"Cargo.lock",root/"Cargo.toml"]):
+        h.update(f.relative_to(root).as_posix().encode()+b"\0"+f.read_bytes()+b"\0")
+    out={"source":h.hexdigest(),"wallClockSoak":False,"hardwareCertification":False,
+        "networkModelCalls":0,"unit":"360 steps per simulated day","runs":matrix,"extended":endurance,"client":perf}
+    dst=root/"knowledge_base/qa/rc12-matrix.json"
+    blob=json.dumps(out,indent=2)+"\n"
+    if "--record" in sys.argv:
+        dst.write_bytes(blob.encode())
+    elif "--check" in sys.argv:
+        assert json.loads(dst.read_text())==out
+    else:
+        (root/"target/matrix-local.json").write_bytes(blob.encode())
+    print("PASS nine policy runs,",sum(r["restarts"] for r in matrix),"reload comparisons and 1080p client sample")
+
+if __name__=="__main__":report()

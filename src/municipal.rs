@@ -77,7 +77,11 @@ impl Villages {
                     (0..4).min_by_key(|&j| (counts[k][j], p.stock[j])).unwrap()
                 };
                 let i = self.residents.len();
-                self.residents.push(Resident::new(k, job, t));
+                // Arrivals include established workers. Stagger retirement and
+                // succession across generations instead of aging a whole ward together.
+                let mut newcomer = Resident::new(k, job, t);
+                newcomer.age += hash((i as u32).wrapping_mul(613) ^ (k as u32) ^ t as u32) % 24;
+                self.residents.push(newcomer);
                 p.stock[0] -= 2;
                 p.spent[0] += 2;
                 town.consumed[0] += 2;
