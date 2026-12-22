@@ -750,6 +750,7 @@ impl Voyage {
                 | Order::Train { .. }
                 | Order::Temper { .. }
                 | Order::AidTeam { .. }
+                | Order::Drydock { .. }
                 | Order::Restructure { .. }
                 | Order::Summit { .. }
                 | Order::Strategy { .. }

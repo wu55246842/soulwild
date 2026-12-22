@@ -868,6 +868,8 @@ fn request_project_and_tamper(){
 
 #[path = "matrix.rs"]
 mod matrix;
+#[path="drydock.rs"]
+mod drydock;
 #[path = "badges.rs"]
 mod badges;
 #[path = "waybills.rs"]

@@ -518,6 +518,7 @@ pub enum Order {
     Govern { tick:u64, mode:u8 },
     Expand { tick:u64, active:bool },
     Protect { tick:u64, port:usize },
+    Drydock { tick:u64, revision:u32, plan:u8, firm:usize },
     Restructure { tick:u64, firm:usize },
     School { tick:u64, student:usize, trade:usize },
     Will { tick:u64, person:usize, heir:Option<usize> },

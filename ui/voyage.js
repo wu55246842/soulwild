@@ -8388,9 +8388,56 @@ function echoPage(v,box,action,line){
     box.append(receipt);
   }
 }
+function drydockPage(v,s,box,action,view,line,firms){
+  const m=s.mutual,d=m.dock,day=s.era.day,cash=v.ledger;
+  const elapsed=d?day-d.start:0,ready=!d||elapsed>=30,done=!!d&&elapsed>=24;
+  const open=ready&&!m.accounts.some(a=>a.suspended);
+  const revision=d?.revision||0;
+  const board=div("socPanel drydock",
+    node("strong",L("潮汐船坞","Tidewater drydock")+" · "+(d?L("第 ","Season ")+d.rounds+L(" 季",""):L("自选挑战","Optional challenge"))),
+    line("D"+day,L("公账木材 ","Wood ")+cash.wood,L("铜矿 ","Ore ")+cash.ore,L("金币 ","Gold ")+cash.gold),
+    line(L("三家商会依次检修，每家 8 天。进坞时最多保留 14 金周转，余款出坞归还。坞内暂停投标，每日另付 2 金。旧订单仍能到港收款。","Three firms, eight days each. A docked firm keeps up to 14 gold, pays 2 extra daily and cannot bid. Existing orders still pay on arrival. Its deposit returns on exit.")),
+    line(L("每家从开季到验收未停业，五港信任和该商会各港信誉各加 1，受上限限制。三家全过再回收 3 木材和 2 铜矿。","Each firm without a default from season start through inspection gains 1 standing and adds 1 trust at each port, up to the caps. Pass all three to reclaim 3 wood and 2 ore.")));
+  if(d){
+    board.append(line(L("全过季数 ","Clean seasons ")+d.clean,done?(d.passed.every(Boolean)?L("本季全过，材料已回收","All passed · materials reclaimed"):L("本季结束，未回收材料","Season ended · no salvage")):L("本季进度 ","Progress ")+elapsed+"/24",
+      L("下次开季最早 D","Next start from D")+(d.start+30)));
+  }
+  if(ready)board.append(line(open?L("选择先入坞的商会，明日起检。开季后不能取消。","Choose who goes first. Work starts tomorrow. Once started, the season cannot be cancelled."):L("等三家全部复业才能开季。","All firms must reopen first.")));
+  if(!done)board.append(line(L("入坞前可选一次备料或外聘，立即扣款。未准备停标 7 天，备料 4 天，外聘 2 天。每季只能外聘一家。","Prepare before entry. Pay once, immediately. Bidding stops for 7 days by default, 4 with materials, or 2 with hired hands. One hire per season.")));
+  const cards=div("slipList");
+  for(let j=0;j<3;j++){
+    const i=((d?.first||0)+j)%3,firm=s.companies[i],a=m.accounts[i];
+    const incoming=s.fleet.filter(f=>f.firm===i).reduce((sum,f)=>sum+f.bid,0);
+    const submit=(label,cls,plan,prompt,disabled)=>action(label,cls,{kind:"drydock",firm:i,revision,plan},firms[i]+" · "+prompt,disabled);
+    const card=div("socPanel slip",node("b",firms[i]),
+      line(L("现金 ","Cash ")+firm.funds,L("在途税前 ","Incoming gross ")+incoming),
+      line(L("贷款 ","Debt ")+(a.borrowed-a.returned-a.written_off),L("累计停业 ","Defaults ")+a.defaults));
+    if(d){
+      const start=d.start+j*8+1,plan=d.plans[i],end=start+[7,4,2][plan];
+      const prior=d.surveyed[i],passed=d.passed[i];
+      const text=prior?(passed?L("通过","Passed"):L("未通过","Failed")):
+        day<start?L("等待入坞","Scheduled"):day<end?L("检修中","Docked"):L("等待验收","Awaiting review");
+      const header=node("strong",text);
+      header.className=prior?(passed?"clearSlip":"lostSlip"):day>=start?"activeSlip":"";
+      card.append(header,line("D"+start+" – D"+(start+7),[L("常规","Standard"),L("已备料","Supplied"),L("已外聘","Hired")][plan]),
+        line(L("出坞 D","Exit D")+end,L("冻结 ","Held ")+d.held[i]+"/"+d.deposits[i]),
+        line(L("本季验收前停业 ","Defaults to review ")+((d.after[i]??a.defaults)-d.before[i])));
+      if(!plan&&day<start){
+        card.append(submit(L("备料 · 3 木 2 铜","Supply · 3 wood 2 ore"),"supplySlip",1,L("立即交付 3 木材与 2 铜矿？","Pay 3 wood and 2 ore now?"),cash.wood<3||cash.ore<2),
+          submit(d.plans.includes(2)?L("外援已派出","Crew booked"):L("外聘 · 24 金","Hire · 24 gold"),"hireSlip",2,L("立即支付 24 金？这会用掉本季唯一的外聘名额。","Spend 24 gold and use this season’s only hired crew?"),cash.gold<24||d.plans.includes(2)));
+      }
+    }
+    if(ready)card.append(submit(L("从这里开季","Start here"),"startSlip",0,L("开始 24 天检修季？有停业风险，无法中途取消。","Begin a 24-day season? Firms may default. You cannot cancel."),!open));
+    if(a.suspended)card.append(line(L("停业中，复业不会提前出坞。","Insolvent. Aid won't shorten dock time.")),
+        action(L("复业 · 12 金","Reopen · 12 gold"),"aidSlip",{kind:"restructure",firm:i},firms[i]+L("，从公账支付 12 金复业？"," · Pay 12 gold to reopen?"),firm.funds>=4||m.aid_day===day||cash.gold<12));
+    cards.append(card);
+  }
+  board.append(cards,btn(L("返回商会与产业","Back to trade"),()=>view(0),"backTrade"));
+  box.append(board);
+}
 function islandCouncil(v){
   const c=v.living.villages,s=c.society;
-  if(islandView.id!==v.id||!s||!(islandView.section===2&&islandView.number!=null)&&islandView.index>=(s?[5,s.heroes.length,c.residents.length,5,1,1,s.heroes.length,1,1,s.memorial?1:0,5,5,1,s.heroes.length,5,1,1,5,5,1,1,1,1,1,1][islandView.section]:1))islandView={id:v.id,section:0,index:0};
+  if(islandView.id!==v.id||!s||!(islandView.section===2&&islandView.number!=null)&&islandView.index>=(s?[5,s.heroes.length,c.residents.length,5,1,1,s.heroes.length,1,1,s.memorial?1:0,5,5,1,s.heroes.length,5,1,1,5,5,1,1,1,1,1,1,1][islandView.section]:1))islandView={id:v.id,section:0,index:0};
   if(islandView.section===2&&islandView.number!=null){
     const number=islandView.number;
     const next=s.memorial?s.memorial.ids.indexOf(number):number;
@@ -8445,6 +8492,10 @@ function islandCouncil(v){
   const askLink=()=>btn(L("邻里来问","Neighbors ask")+(s.questions?.open?(s.questions.open.answer?" ◷":" ✉"):"")+" ↗",()=>view(19),"openQuestions");
   const circleLink=k=>btn(L("邻里互助","Neighbors")+" · "+circle.length+"/60 ↗",()=>view(10,k),"openCircle");
   if(section===0){
+    if(v.event===25&&s.mutual){
+      const d=s.mutual.dock,n=d?era.day-d.start:0;
+      box.append(btn(L("潮汐船坞","Tidewater drydock")+" · "+(!d?L("自选挑战","Optional challenge"):n>=24?L("已验收","Reviewed"):n+"/24")+" ↗",()=>view(25),"openSlip"));
+    }
     const count=s.bills?.active.filter(b=>b&&b.payment==null).length||0;
     box.append(btn(L("商船货单","Freight orders")+" · "+count+" ↗",()=>view(18,index),"openBills"),node("h3",L("五港工坊","Port workshops")),
       line(L("送达 ","Delivered ")+s.delivered,L("在途 ","In transit ")+s.fleet.length,L("预留货款 ","Escrow ")+s.escrow),
@@ -8477,14 +8528,14 @@ function islandCouncil(v){
         line(L("余额 ","Reserve ")+m.reserve,L("累计公款救助 ","Total public aid ")+m.support),
         line(L("每日仓租 2 金，每艘在途船另付 1 金。无船且现金不足 4 金时可借 12 金。欠款未清再陷困境将停业、减半信誉，三日后尝试复业。","Daily rent is 2 gold plus 1 per ship at sea. Idle firms below 4 gold can borrow 12. Another shortfall before repayment halves standing and closes bidding for at least three days.")),
         div("mutualBook",...m.accounts.map((a,i)=>div("socPanel firmAccount",node("b",firms[i]),
-          node("strong",a.suspended?L("停业重整","Insolvent"):L("营业中","Trading")),
+          node("strong",a.suspended?L("停业重整","Insolvent"):m.dock?.blocked===i?L("进坞检修","Docked"):L("营业中","Trading")),
           line(L("累计代付工钱 ","Wages covered ")+(a.payroll||0)),
           line(L("今日实付 ","Rent today ")+a.last_fee,L("累计 ","Total ")+a.dues,L("减免 ","Waived ")+a.arrears),
           line(L("待还 ","Owed ")+(a.borrowed-a.returned-a.written_off),L("已还 ","Repaid ")+a.returned,L("核销 ","Written off ")+a.written_off),
           line(L("停业 ","Closures ")+a.defaults,L("重开 ","Restarts ")+a.restarts,L("救助 ","Aid ")+a.grants),
           a.suspended?line(L("尝试复业还需 ","Review in ")+a.suspended+L(" 天"," days")):line(L("结余超过 10 金时每日最多还 4 金","Up to 4 repaid daily from cash above 10")),
           action(L("救助 12 金","Rescue · 12"),"socRestructure",{kind:"restructure",firm:i},
-            L("从公账支付 12 金，让商会立即复业？每天限一家。","Spend 12 shared gold to reopen this firm now? One per day.")+" "+firms[i],
+            L("从公账支付 12 金，让商会立即复业？每天限一家，检修期仍须等到出坞。","Spend 12 shared gold to reopen this firm now? One per day. Dock time still applies.")+" "+firms[i],
             !a.suspended||s.companies[i].funds>=4||m.aid_day===era.day||v.ledger.gold<12)))));
     }
     for(const f of s.fleet)box.append(line(firms[f.firm],items[f.from],harborName(f.from)+" → "+harborName((f.from+1)%5),
@@ -8888,6 +8939,8 @@ function islandCouncil(v){
     const choices=plans.map((_,n)=>n).filter(n=>Math.floor(n/6)===group&&!local.some(b=>b.craft===n));
     box.append(div("craftGrid shopPlans",...choices.map(card)));
     box.append(btn(L("返回商会与产业","Back to trade"),()=>view(0,k),"backTrade"));
+  }else if(section===25&&v.event===25&&s.mutual){
+    drydockPage(v,s,box,action,view,line,firms);
   }else if(section===24){
     stationPage(v,box,action,line);
   }else if(section===23){

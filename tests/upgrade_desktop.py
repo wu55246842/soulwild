@@ -14,7 +14,8 @@ BASELINES={
     28: ("0.15.0-playtest", "90dbcfdbc51bf3a829e43ed6e70c77d1604f844bb6f5bb3b96f4fd9bf5117c94"),
     29: ("0.15.1-playtest", "30977044e1cce2935acb29bfaebb2b38783e9c0c42f6ee5aefcbac1a80cf877e"),
 }
-SCHEMA=47
+SCHEMA=48
+BASELINES[47]=("0.34.1-playtest","93cbde126bd63ea00a07991df9161230ba25510c226c3ef7016729d1cc4e76e4")
 BASELINES[46]=("0.32.0-playtest","63b300b17f0a2ac5573abf88585c9adefbc3b1b537e7fe08ea5b9c1bd71b6736")
 BASELINES[45]=("0.31.0-playtest","509de547adbce7fd5be2a2173847aa6ee6d805cd22cf1aa3d222c15d6ee594f0")
 BASELINES[44]=("0.30.0-playtest","2f8bddfffdd767703db52a1940c2363cdcdc2396c4e897da3e1197c1957135fd")
@@ -33,14 +34,13 @@ BASELINES[32]=("0.18.0-playtest","6b7b1f9143c5f2910246ada55eae402aa4534397e17f52
 BASELINES[31]=("0.17.0-playtest","28e6799b5f3364b5a3bb164ba6985705f25997f50b299176c33208bd4db20578")
 BASELINES[30]=("0.16.0-playtest","9f4730fa1b380f2ea66ad558733e5642898862a228d6e980a6d9e1b0dcb3df9e")
 PATCH_30=("0.16.1-playtest","6669483090b9683fe695c84b5d6964573753b4ccd16169a4714dbd33afe03f47")
-PATCH_47=("0.34.0-playtest","cfc0ba2504ad62fdff64d862fff481197ef7c7e613ac23e3e192d0446b9f59ce")
 assert set(BASELINES)==set(range(23,SCHEMA))
 selected=[arg for arg in sys.argv[1:] if arg.startswith("--v")]
 assert len(selected)<=1
 prior=int(selected[0][3:]) if selected else 23
-version,digest=PATCH_30 if prior==30 else PATCH_47 if prior==47 else BASELINES[prior]
+version,digest=PATCH_30 if prior==30 else BASELINES[prior]
 old=root/f"dist/Soulwild-{version}.zip"
-new=Path(sys.argv[1]) if len(sys.argv)>1 and not sys.argv[1].startswith("--") else root/"dist/Soulwild-0.34.1-playtest.zip"
+new=Path(sys.argv[1]) if len(sys.argv)>1 and not sys.argv[1].startswith("--") else root/"dist/Soulwild-0.35.0-playtest.zip"
 
 def extract(archive,dest):
     dest.mkdir()

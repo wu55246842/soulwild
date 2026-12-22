@@ -28,3 +28,14 @@ display.csv 的每一行在对应分辨率、字号、语言下手动检查。�
 - `python -B soak.py --isolated-lab-24h GAME.zip` 核对引擎和游戏包摘要，使用独立目录中的引擎，开启群岛自治、扩建、旁观、委派和终章后认捐。仅监听本机 4391 端口。每小时约十二次采样。运行期间让系统保持唤醒。不要启动同端口的第二个引擎。要提前结束，可在打印的本次目录放置名为 stop-requested 的空文件。中断的记录不得合并、续记或算作通过。
 - `python -B soak.py --review 本次目录/samples.jsonl` 离线复核。每次必须使用原套件。需要同一进程覆盖至少 86400 秒、正常和加速运行、暂停、定期读回、完整旅程和最终冷启动。没有直接测量渲染帧、音频或物理断网。保留原始日志与设备记录，并单独在桌面程序复核最终存档和截图。开始任何桌面验证前备份工作目录，并使用独立副本。
 - 返回 short-smoke-only 只代表短测。investigate 需要追查内存变化。needs-human-review 表示记录完整，仍需复核系统事件、内存趋势与设备条件。脚本不会批准发行。错误退出、缺行、重启、换版或恢复不一致时，保留整个目录并登记缺陷。
+
+## 缺陷与复测
+
+遇到失败，在设备或显示表保留 FAIL、匿名证据号和缺陷号。用 defects.csv 记录问题，失败样本与修复后的新样本分开存放。每行填写下列字段。
+
+- id 形如 SW-0012。severity 取 P0、P1、P2 或 P3。丢档、密钥、失控扣款和无法启动属于 P0。阻断主线、重复结算和重要反馈错误属于 P1。能绕行的次要异常用 P2，轻微表现问题用 P3。
+- state 初始为 OPEN。修复后标 FIXED，保留为待复测。复测通过后在新副本标 RETESTED，填写 retest_version 和新的 retest_evidence。被失败记录引用的缺陷不得原地改成已通过。
+- case 填 A、B、V01 到 V24、P01 到 P10、LAB 或 GAME。owner 与 evidence 用不含个人信息的代号。steps、expected、actual、impact、action 依次写复现步骤、预期、实际、影响与处置。不要填入聊天记录或任何凭据。
+- engine 和 archive 分别复制 BUILD.json 中对应的两项摘要。新版本复测新建配套表，旧版原始记录不变。清单中出现 blocking、unlinkedFailures、failed、partial 或 missing 时逐项回看，不能用空表证明没有缺陷。
+
+显示测试在终章后进入群岛的商会页，选择潮汐船坞。核对取消操作、备料、外聘、冻结、到期退款和重新打开游戏后的结果，分别填写 drydock 与 dock_escrow。

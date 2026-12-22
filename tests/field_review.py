@@ -29,6 +29,42 @@ def number(x,zero=False):
 def ref(s):
     return bool(re.fullmatch("[a-zA-Z0-9][a-zA-Z0-9_-]{0,47}",s))
 
+def defects(folder,failed):
+    name="defects.csv"
+    with (folder/name).open(encoding="utf-8-sig",newline="") as f:
+        data=csv.DictReader(f,strict=True)
+        assert data.fieldnames==BUILD["columns"][name]
+        items=list(data)
+    seen=set()
+    evidence=set()
+    blockers=[]
+    pending=[]
+    cleared=[]
+    for item in items:
+        assert None not in item and None not in item.values()
+        code=item["id"]
+        assert re.fullmatch(r"SW-[0-9]{4,7}",code) and code not in seen
+        seen.add(code)
+        assert item["severity"] in ("P0","P1","P2","P3")
+        assert item["state"] in ("OPEN","FIXED","RETESTED")
+        assert item["case"] in {"A","B","LAB","GAME"}|IDS|{f"V{n:02}" for n in range(1,25)}
+        assert all(ref(item[k]) for k in ("owner","evidence"))
+        assert all(item[k].strip() for k in ("steps","expected","actual","impact","action"))
+        assert item["engine"]==ENGINE and item["archive"]==BUILD["archive"]
+        assert item["evidence"].lower() not in evidence
+        evidence.add(item["evidence"].lower())
+        if item["state"]=="RETESTED":
+            assert item["retest_version"]==VERSION and ref(item["retest_evidence"])
+            assert item["retest_evidence"].lower() not in evidence and code not in failed
+            evidence.add(item["retest_evidence"].lower())
+            cleared.append(code)
+        else:
+            assert not item["retest_version"] and not item["retest_evidence"]
+            pending.append(code)
+            if item["severity"] in ("P0","P1"):blockers.append(code)
+    return dict(total=len(items),unlinkedFailures=sorted(failed-seen),pending=pending,reportedRetested=cleared,
+                blocking=blockers,reviewedByOwner=False)
+
 def summarize(folder):
     score,by_id=observations(folder)
     devices=read(folder,"devices.csv",{"A","B"})
@@ -38,6 +74,7 @@ def summarize(folder):
                 displayRecords=0,completedSessions=0,failed=[],partial=[],missing=[],activeMinutes=[],
                 inTargetDuration=0,releaseApproved=False,independenceVerified=False)
     valid_devices=set()
+    failure_ids=set()
     evidence=set()
     for rows,start,stop,offset,target in [
         (devices,"standard_account","preserved_saves",1,"deviceRecords"),
@@ -59,6 +96,7 @@ def summarize(folder):
             if "FAIL" in flags:
                 report["failed"].append(code)
                 if not ref(row["defect"]) or not token:report["partial"].append(code)
+                failure_ids.add(row["defect"] or "missing-"+code)
                 continue
             ok=not row["defect"] and all(row[k].strip() for k in cols if k!="defect")
             if rows is devices:
@@ -92,6 +130,7 @@ def summarize(folder):
         report["inTargetDuration"]+=int(240<=total<=360)
         report["completedSessions"]+=1
         report["activeMinutes"].append(round(total,2))
+    report["defects"]=defects(folder,failure_ids)
     report["withoutCompletedJourney"]=sorted(set(by_id)-linked)
     return report
 

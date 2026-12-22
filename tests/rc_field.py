@@ -40,7 +40,7 @@ def files_for(package):
                 configs=itertools.product(("zh-CN","en"),("960x640","1280x720","1280x800","1920x1080"),("100%","125%","150%"))
                 ids=[[f"V{i:02}",*row] for i,row in enumerate(configs,1)]
                 idx=header.index("three_chapters")
-                header[idx:idx]="authority 600_people housing families school guild supplies bankruptcy market_orders reserve_usage worker_tools volunteer_memory warning boss_orders enemy_receipt diplomacy war_help wildlife_patrol missions requests assembly outpost field_guide after_voyage port_legacy carry_site achievements pinned_goal save_hold budget_guard".split()
+                header[idx:idx]="authority 600_people housing families school guild supplies bankruptcy drydock dock_escrow market_orders reserve_usage worker_tools volunteer_memory warning boss_orders enemy_receipt diplomacy war_help wildlife_patrol missions requests assembly outpost field_guide after_voyage port_legacy carry_site achievements pinned_goal save_hold budget_guard".split()
             tags=[] if name=="playtest-template.csv" else [engine,archive]
             if tags:header.extend(["engine","archive"])
             meta["columns"][name]=header
@@ -49,6 +49,8 @@ def files_for(package):
             text=src.decode("utf8").replace("0.10.0-preview.5",version).replace(PIN,engine)
             text=text.replace(PIN[:8],engine[:8]).replace(PIN[:8].upper(),engine[:8].upper())
             out["frames.py" if name=="frames_090.py" else name]=text.encode()
+    meta["columns"]["defects.csv"]="id severity state case owner steps expected actual impact action evidence retest_version retest_evidence engine archive".split()
+    out["defects.csv"]=encode([meta["columns"]["defects.csv"]])
     out["BUILD.json"]=(json.dumps(meta,indent=2)+"\n").encode()
     return out
 
@@ -168,6 +170,30 @@ def exercise(blob,files,engine):
                 setval("boss_orders","FAIL")
                 file.write_bytes(encode(grid))
                 assert run()["failed"]==["V01"] and not run()["displayRecords"]
+                setval("defect","SW-0012")
+                file.write_bytes(encode(grid))
+                assert run()["defects"]["unlinkedFailures"]==["SW-0012"]
+                defect=folder/"defects.csv"
+                header=next(csv.reader(io.StringIO(files["defects.csv"].decode())))
+                row=["SW-0012","P1","FIXED","V01","QA","select","works","failed","story","fix","Q3","","",engine,json.loads(files["BUILD.json"])["archive"]]
+                defect.write_bytes(encode([header,row]))
+                assert run()["defects"]["blocking"]==["SW-0012"] and not run()["defects"]["unlinkedFailures"]
+                defect.write_bytes(encode([header,row,row]))
+                run(fail=True)
+                row[2]="RETESTED"
+                row[11:13]=[version,"Q4"]
+                defect.write_bytes(encode([header,row]))
+                run(fail=True)
+                setval("defect","")
+                setval("boss_orders","PASS")
+                file.write_bytes(encode(grid))
+                assert run()["defects"]["reportedRetested"]==["SW-0012"]
+                for idx,val in [(1,"UNKNOWN"),(13,PIN),(11,"0.0"),(12,"q3"),(4,""),(9,"")]:
+                    bad=row.copy()
+                    bad[idx]=val
+                    defect.write_bytes(encode([header,bad]))
+                    run(fail=True)
+                defect.write_bytes(files["defects.csv"])
                 del grid[0][7]
                 file.write_bytes(encode(grid))
                 run(fail=True)
@@ -203,9 +229,20 @@ def verify(record=False):
             [log]=folder.glob("soak-*/samples.jsonl")
             report["smoke"]=json.loads(subprocess.check_output([sys.executable,"-B","soak.py","--review",log],cwd=tmp,timeout=12))
             report["smoke"]["engine"]=package["files"]["Engine.exe"]
+            # Only the disposable, offline smoke run. Never ingest lab profiles or participant data.
+            report["smokeLog"]=log.read_bytes().decode("ascii")
         target.write_bytes((json.dumps(report,indent=2)+"\n").encode())
     stored=json.loads(target.read_bytes())
     smoke=stored.pop("smoke")
+    raw=stored.pop("smokeLog").encode("ascii")
+    report.pop("smokeLog",None)
+    assert sha(raw)==smoke["log"]
+    with tempfile.TemporaryDirectory(prefix="sw-smoke-audit-") as tmp:
+        folder=Path(tmp)
+        for name in ("BUILD.json","soak.py"):(folder/name).write_bytes(files[name])
+        (folder/"recheck.jsonl").write_bytes(raw)
+        reviewed=json.loads(subprocess.check_output([sys.executable,"-B","soak.py","--review","recheck.jsonl"],cwd=tmp,timeout=12))
+        assert dict(reviewed,engine=package["files"]["Engine.exe"])==smoke
     report.pop("smoke",None)
     assert smoke["engine"]==package["files"]["Engine.exe"] and re.fullmatch("[0-9a-f]{64}",smoke["log"])
     assert smoke["status"]=="short-smoke-only" and not smoke["releaseApproved"]

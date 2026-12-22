@@ -10,11 +10,11 @@ pub(super) struct Account {
     returned: u32,
     written_off: u32,
     arrears: u32,
-    defaults: u32,
+    pub(super) defaults: u32,
     suspended: u8,
     restarts: u32,
     grants: u32,
-    last_fee: u32,
+    pub(super) last_fee: u32,
     #[serde(default, skip_serializing_if = "is_zero")]
     pub(super) payroll: u32,
 }
@@ -40,7 +40,7 @@ impl Account {
         .iter()
         .all(|&n| n <= 500_000_000)
             && self.suspended <= 3
-            && self.last_fee <= 7
+            && self.last_fee <= 9
             && self.last_fee <= self.dues
             && self.grants / DRAW <= self.restarts
             && u64::from(self.written_off) <= u64::from(self.defaults) * u64::from(DRAW)
@@ -60,6 +60,8 @@ pub(super) struct Mutual {
     support: u32,
     pub(super) accounts: [Account; 3],
     aid_day: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(super) dock: Option<drydock::Season>,
 }
 impl Mutual {
     pub(super) fn valid(&self, companies: &[Company; 3], day: u32) -> bool {
@@ -74,11 +76,12 @@ impl Mutual {
         let mut inflow = 0u64;
         let mut outflow = u64::from(self.reserve);
         let mut grants = 0;
-        for (a, b) in self.accounts.iter().zip(companies) {
+        for (i, (a, b)) in self.accounts.iter().zip(companies).enumerate() {
             inflow += u64::from(a.dues) + u64::from(a.returned);
             outflow += u64::from(a.borrowed);
             grants += u64::from(a.grants);
             if u64::from(b.funds)
+                + u64::from(self.dock.as_ref().map_or(0, |d| d.held[i]))
                 + u64::from(b.purchases)
                 + u64::from(b.taxes)
                 + u64::from(a.dues)
@@ -109,7 +112,10 @@ impl Mutual {
             .max_by_key(|&i| companies[i].funds)
     }
     pub(super) fn bidding(&self, i: usize) -> bool {
-        self.accounts[i].suspended == 0
+        self.accounts[i].suspended == 0 && !self.docked(i)
+    }
+    fn docked(&self, i: usize) -> bool {
+        self.dock.as_ref().is_some_and(|d| d.blocked == Some(i))
     }
     pub(super) fn aid(
         &mut self,
@@ -138,12 +144,13 @@ impl Mutual {
     pub(super) fn settle(&mut self, companies: &mut [Company; 3], fleet: &[Freight], day: u32) {
         // Pay dues before allocating loans so tenders cannot use the same coin twice.
         for (i, b) in companies.iter_mut().enumerate() {
+            let slip = if self.docked(i) { 2 } else { 0 };
             let a = &mut self.accounts[i];
             a.last_fee = 0;
             if a.suspended > 0 {
                 continue;
             }
-            let due = 2 + fleet.iter().filter(|f| f.firm == i).count() as u32;
+            let due = 2 + slip + fleet.iter().filter(|f| f.firm == i).count() as u32;
             let paid = b.funds.min(due);
             b.funds -= paid;
             a.last_fee = paid;

@@ -36,6 +36,8 @@ mod community;
 mod industry;
 #[path = "solvency.rs"]
 mod solvency;
+#[path = "drydock.rs"]
+mod drydock;
 #[path = "islanders.rs"]
 mod islanders;
 
@@ -420,7 +422,9 @@ impl Society {
         let at_war = std::array::from_fn(|i| self.era.relations[i].war > 0);
         self.council(&mut v.ports, seed);
         self.think(&v.ports, t);
+        self.dock_dawn();
         self.mutual.settle(&mut self.companies, &self.fleet, self.era.day);
+        self.survey_report(&mut v.ports,&mut v.ledger);
         self.produce(c, towns, &mut v.ports, t);
         if v.event==25{self.incident_dawn(towns,&mut v.ports,habitats,t,at_war);}
         self.forum_dawn(seed,t,v.event==25,c,towns,&mut v.ports,habitats);
@@ -469,6 +473,7 @@ impl Society {
             && self.valid_requests()
             && self.mail.valid(self.era.day,g.schema) && self.valid_receipts()
             && self.valid_trade(g.tick)
+            && self.valid_dock(g)
             && self.valid_heroes(g)
             && self.validate_era(c, g)
     }
@@ -709,6 +714,8 @@ impl Voyage {
             }
             Order::Counsel{tick,serial,choice} if tick==t && g.schema>=41 =>s.questions.reply(s.era.day,serial,choice),
             Order::Suggest {tick,number,task} if tick==t=>s.suggest(number,task),
+            Order::Drydock {tick, revision, plan, firm} if tick==t && g.schema>=48 && self.event==25 =>
+                s.dock_order(revision,plan,firm,&mut self.ledger),
             Order::Restructure { tick, firm } if tick == t => {
                 s.mutual.aid(&mut s.companies, &mut self.ledger, firm, s.era.day)
             }

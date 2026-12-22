@@ -353,15 +353,28 @@ def report():
     assert sorted(map(int,trades))==[0,6,12,16,18,20]
     assert [sum(r[j] for r in trades.values()) for j in range(8)]==samples[-1]["days"]
     long,career,coverage=campaign_checks(log)
+    dock=[json.loads(x.split("DOCK ",1)[1]) for x in log.splitlines() if "DOCK {" in x]
+    assert len(dock)==12 and {(r["seed"],r["plan"]) for r in dock}=={(s,p) for s in (741,19,49283) for p in range(4)}
+    for r in dock:
+        d=r["dock"]
+        p=r["plan"]
+        assert d["start"]==30 and d["first"]==0 and all(d["surveyed"]) and not any(d["held"])
+        assert d["plans"]==[p%2,2*(p//2),0] and r["closed"]==[[7,4,2][n] for n in d["plans"]]
+        assert r["paid"]==[3*(p%2),2*(p%2),24*(p//2)]
+        assert r["defaults"]==sum(d["after"])-sum(d["before"])
+        assert d["clean"]==int(all(d["passed"])) and r["delivered"]>=75 and r["suspendedDays"]>=r["defaults"]
+    for seed in (741,19,49283):
+        a,b,c,d=sorted((r for r in dock if r["seed"]==seed),key=lambda r:r["plan"])
+        assert d["defaults"]<min(b["defaults"],c["defaults"])<=max(b["defaults"],c["defaults"])<a["defaults"]
     h=hashlib.sha256()
     for f in sorted([*root.glob("src/*.rs"),*root.glob("ui/*"),*root.glob("tests/internal/*.rs"),
                      root/"desktop/achievements/catalog.csv",root/"tests/matrix_report.py",root/"tests/benchmark.py",root/"tests/performance_live.py",root/"tests/performance_browser.cjs",root/"Cargo.lock",root/"Cargo.toml"]):
         h.update(f.relative_to(root).as_posix().encode()+b"\0"+f.read_bytes()+b"\0")
     out={"source":h.hexdigest(),"portNetworks":networks,"echoRoutes":echoes,"echoSamples":echo_cases,"counterOutcomes":duels,"pairedPatrol":paired,"counterForks":counters,"rangerForks":patrols,"schoolForks":pupils,"envoyForks":envoys,"neighborForks":forks,"returnBranches":finds,"freightForks":freight,"freightService":service,"wallClockSoak":False,"hardwareCertification":False,
         "localNews":{"simulatedBuyers":paths[0],"realMarketsWithSurveyAndBudgetFixture":markets},
-        "fullCampaigns":long,"career":career,"earnedVia":coverage,
+        "drydock":dock,"fullCampaigns":long,"career":career,"earnedVia":coverage,
         "outpostsWithSurveyAndBudgetFixture":posts[0],"loadouts":trial,"publicWorks":works,"shopTools":kits,"trades":trades,"capacity":samples,"networkModelCalls":0,"unit":"360 steps per simulated day","runs":matrix,"extended":endurance,"generations":generations,"client":perf}
-    dst=root/"knowledge_base/qa/rc341-matrix.json"
+    dst=root/"knowledge_base/qa/rc350-matrix.json"
     blob=json.dumps(out,indent=2)+"\n"
     if "--record" in sys.argv:
         dst.write_bytes(blob.encode())

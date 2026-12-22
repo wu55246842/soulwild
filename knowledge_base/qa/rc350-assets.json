@@ -1,0 +1,412 @@
+{
+  "version": "0.35.0",
+  "saveFormat": 48,
+  "archive": "e8e4cab5f56391e726a123edf3654af5b90350dab50f9d2918e7448abbb4848b",
+  "engine": "d04f9cd8938f48cfaac07ce6181346d9d43b946b35d75a5026d071cc6f88c1b5",
+  "scripts": {
+    "tests/rc_assets.py": "21000bdaa97c3436b254ae618b2f2ef5edd1c0df31d802e17d17562f68be2389",
+    "tests/audio.cjs": "930cf6b83cac9614f47e6e4fdd7b37583026655f3f613e72841d8e3ac6b10ad3",
+    "tests/harbor_art.cjs": "a0d775a63ae1bbc5abb138f7409ebe1020b46f09835ff86f973b38efa627288a",
+    "desktop/award_art.cjs": "d0605619d612223e465c51c6354c9d2a3df762fef59b3676a40941f091ed6ecf"
+  },
+  "media": {
+    "ui": {
+      "index.html": "ec9f32dbcdb276ec2f2b8d9b0e5e7ce5cb624d313bb8a56eea27c03f2992deb7",
+      "locale.js": "8c1238b3448387d35b92712b503bf244142a016b400af23ce0cbdc80b5e22603",
+      "story.js": "634f44046c959920abaa6fa7e4a5ca41692d07aa302a01a115a3fd0cced772fe",
+      "voyage.css": "0c0ac04d5fba3e77f1058ee93575a8e3aca9210390b3a7d202c99cf67cfc5eb8",
+      "voyage.js": "ab3545b68846565363a1dabfa1816a0e00e59fc724960535b475b7e5c8f17d8b"
+    },
+    "systemFontReferences": [
+      "Microsoft YaHei UI",
+      "STSong",
+      "Georgia",
+      "monospace",
+      "sans-serif",
+      "serif"
+    ],
+    "previewAchievementImages": {
+      "ALL_CAUSES.png": "429796a828a3a32402a423ffecc0fce9872db5d8d041b5c9dd3b36fa2cb4fac9",
+      "ALL_CAUSES_locked.png": "8fded92373e655a3aa87bb15036d91adaff21ec40df472663aba275c15d05b93",
+      "BUILDER.png": "8b3ff7d3e6e725cb5bca91c29358cd3afe122d18a65a63847e71efe6d3d63f6f",
+      "BUILDER_locked.png": "ffbb57f68d21f3d42498be038b69ddecea2f0f910037ea6e432e60abf3016d3f",
+      "CAVE_GIFT.png": "474130e12876d1258c359efaba3bf1562669f836984bc6eff20e17b59a7ba3f9",
+      "CAVE_GIFT_locked.png": "da044a64e1bc07db26fbe7804075c68f5683e52c9661ab4b487a4fae75de855f",
+      "CAVE_SMITH.png": "a50c9cd0bf172a367a16667fd5984fa8e1a9e3ecb7824567cca138c4c8dac395",
+      "CAVE_SMITH_locked.png": "05254a0085afbb86e496bfd9e7dbbbe447260cf068065506a8c4a0fe290d975c",
+      "CHARTERED.png": "a60e0d169f242b406f1574f5a6fe92a3d630763c48630640ebdd15f349c867d5",
+      "CHARTERED_locked.png": "82f903553ae89e54b43e5070996989ee6ca9049d0d25144273aba66a4e67974b",
+      "COMMONWEALTH.png": "5f698e941e5477f9c252fd14aaf519fbe08c83cdd42e9bddf7bbfe0b2d8bfdb2",
+      "COMMONWEALTH_locked.png": "63c22356fba8ade193f97587ff5a06c888468db508b6493ea24ce69b1da53d2b",
+      "DEEP_LIGHT.png": "7c9095bd3b62cc0daa4333441d5951fb5a13902429fc8797fba9e9abbc96a833",
+      "DEEP_LIGHT_locked.png": "5b52676583e2a497bd01f5ca0ffc76839a063d88512f3eccf3fc69caca9c09ef",
+      "DELVER.png": "8b155771ec5685854aa5d8ebf5dd6a6354ed76834dee271802647e88454ba009",
+      "DELVER_locked.png": "74ee40f9e4c0935ebd2868237035eed640052eef0ef21e51044f40c976f8f109",
+      "EMBASSY.png": "c2fe81fe1ceeaea692d7233d826f4579a2fb2975eebfbd447d679ce603654697",
+      "EMBASSY_locked.png": "5f05fc06038bfde6f359f1b3ea9f2ca05810f38392de02ef3db150d5e17debe2",
+      "FIELD_MEDIC.png": "77b61ef33a3ebd76efc156981fe37134c4a2162114acfc7af6c54448a21c07f1",
+      "FIELD_MEDIC_locked.png": "bda2fe83cd814c7f5ffb1d1cfe44c16429c26fc4603bbff53a78433d66b54899",
+      "FIRST_CHOICE.png": "81365c6922342bb2c90bf505edb618a36ef8a0866c497a2d9961962cdb9cb9c1",
+      "FIRST_CHOICE_locked.png": "65f53961b6e7da2e9c5472380cd51a72cb623e15222d8c221e0f37555bf9fdfa",
+      "FIVE_CROWNS.png": "004af0cbba73d09772a9c465f8ea31f72472b365954b071b9ff927ab1f85459d",
+      "FIVE_CROWNS_locked.png": "3ecac84e9b8b009bfa6e5782432a9b1ffbdb5e0be0a3e9a9668757554fb85a50",
+      "FIVE_TOWNS.png": "509e70aa725f09811ab28840229a973ebfb98c4b177b30fe7811dfd59abe1ed5",
+      "FIVE_TOWNS_locked.png": "b79cadfb1f047ab9da03a04aa6b27d99b1aee583db34c68f776ba0ec431d66c7",
+      "GRADUATE.png": "36849de5480ba67a6ac1417929999470587c402acc08a044c32d41f94b30e258",
+      "GRADUATE_locked.png": "1f9edf6a6bebbe5efdef7a0812bf51c5bb4e6e115f4357b3dcff1f9d57c6a516",
+      "HEIR.png": "9e971e18c5e79687531c619006eb976fda95b073d22cd82115639d4dff81d9a4",
+      "HEIR_locked.png": "3797b1325dd4a01ee0ae5a78e918d14d21de3e73db4e91eda0610bc7a43b9bd5",
+      "KEEP_WORD.png": "de27d238c69d7b72ed300a3c3dd65c7254bf71ec4f08bcdcdf6bdfd773d030e3",
+      "KEEP_WORD_locked.png": "3d9b9ec33c28d2da166d82f193eff9ed2617ae8c52a51938147b8c0827a8732d",
+      "LANDFALL.png": "524315afbffe9cb8bd2e2f16af42e0553e359f9fc0decc61024fd9e769b08e81",
+      "LANDFALL_locked.png": "67ab15659438aee333656e38d6d70afac4a5073cda9abe90c8614a2ef2525234",
+      "LESSON.png": "3820cddf416249b74a4f129d7ed64d0d0d392bb542d55ab9d7d4066c917b1def",
+      "LESSON_locked.png": "982d10fd992abb9733a773c519b7891e526f2e007660254325a98304204cd41d",
+      "LIFELINE.png": "881184f7556005f8ccc737d01eceb25eb2385400eb56f7882aa0c692be94e897",
+      "LIFELINE_locked.png": "d59972b1497b0a1d3aa9afafc869192d1535c28fdb327971c79928f4a26b4cbd",
+      "LONG_TIDE.png": "e6e5bf371fcb0c681b279d1760bead38a037828fa95d142fca857ce5e30b0466",
+      "LONG_TIDE_locked.png": "601c615dd158d57443ae0926d527ac4ec7a5ee66226aeabdd552ae74e5a70366",
+      "MASTERWORK.png": "02deea30f76118000ef9033e525f2ac24764e76e9e3c39e4988cda5a316065ec",
+      "MASTERWORK_locked.png": "4dd37215e3eb63fb94b5c74719b2139832994be9d7d0fe2a10be626d0944865c",
+      "MEDIATOR.png": "39c43ede3cb5081b553ee0b47d8eb2de6639f8493c8dfc2bff9ae0d161562f32",
+      "MEDIATOR_locked.png": "38d649335fb1cc550d211bba96172fe27360d1dfe5d38294b79fc97a2681702e",
+      "METROPOLIS.png": "3a4e8ea96927540cee80154bcb79b67572d8d41666dbad3e53caf7268da9547a",
+      "METROPOLIS_locked.png": "92789ded27ba273081571b07a1621563990867717b6f432f64de93bf101110ca",
+      "NEW_LIFE.png": "76d94bbc5e885116d22fd4f1c45be3d144c5192216756d1154d58c420c44b175",
+      "NEW_LIFE_locked.png": "51277d0d332669950bcaa942c7ed7339404b05e9240df47a887c78c1a0d40067",
+      "NEW_SEASON.png": "280c728f983db8c043f1490bb8fe0e11274d336e54ca954266fe9dfa3ace89c1",
+      "NEW_SEASON_locked.png": "3fcc9c8541267a28b2fa609e58e36aea49b574d47b5730199e0f9c2abddc2fc5",
+      "NINE_BEACONS.png": "e0e50b0776dc98984a9cc7ce943d6930817b8bd5bec38c9cc6f56406020f9673",
+      "NINE_BEACONS_locked.png": "e8be02580596ab13ebae19b1a2c5ef38a133f441e0a4da4e3c5465ae1ea9d68e",
+      "PORT_CALL.png": "cf5f6cc0179ee0b5718c14a4e992c18df66e703ba32ac04e4b7ee65899c41524",
+      "PORT_CALL_locked.png": "f165fcdfe67e1c8d16407e08f1a54c98ef870674c777d526107e0b396406028c",
+      "PUBLIC_WORK.png": "9b47dd6fd317fef2c1fba945370eb10de48b0e2bb24a5a32d609227536398e78",
+      "PUBLIC_WORK_locked.png": "b95db36dc4e3f0b0d07130b9465a6323bfd3246fec5b2a320cf5b6d7885d18bd",
+      "REFUGE.png": "3f259c8ea34399b60ea962ca124c12d08f634f61cedf32875cc35ef79aeccc75",
+      "REFUGE_locked.png": "9f8a8549acbc55f9846fc70583568b4979a9523cfd30e5773dbec28977619389",
+      "REOPEN.png": "8380817f3154242b9baf6438c7afa203e83098cd27f97e9333e869df1d6fc94b",
+      "REOPEN_locked.png": "bbf6ced912fbcc596a5e50b7f7f5f196967b3c3071cac9a340e21e063ea7e472",
+      "RUBBING.png": "1008e75d98d937a9dc0ec0d8bffb50474b2bd12f9a7289b456f7d85fad2bab0d",
+      "RUBBING_locked.png": "bd5635c667f5b9169402585d905e57e17d063306beb829fac11ba57f53a8ea81",
+      "STORM_RUN.png": "f09adc8d57024fae5152999dc90c1e91dfc9e722cec98a6fc1fbb4c395e54185",
+      "STORM_RUN_locked.png": "b12b93be6fb7573225ad6d1645d2800a1aa5611f57bd423643a26e97a72b8eba",
+      "SUPPLY_ORDER.png": "b98bcea28aae6bbbd4101c6952620a8c1777c4ffddfe983edc77409a522e24b1",
+      "SUPPLY_ORDER_locked.png": "5808ce888c4e944d664c16684505815482c188c708486131d8ce505739a255d3",
+      "THREE_DEPTHS.png": "295fe59877a04c4349cc36e902216e299fd36c545b5dc3b8f04084d91b91bec9",
+      "THREE_DEPTHS_locked.png": "117002d3411207c0402774af9e75e829ee86455bf3c8a805e542afb0372bf35c",
+      "THREE_GENERATIONS.png": "b2bf7b50f98a32ed8407bdcc274efa86d7dcc9d30732a296f7ae95960a70bea3",
+      "THREE_GENERATIONS_locked.png": "81f5dfe91c61bd3e234b44757dd51a3b15a01a00d5181d906b9f16289159176c",
+      "TRADE_WINDS.png": "85e803bd1370af71271e33a63f70629377e682cf20e07b0e45514bb1ab4b7f5e",
+      "TRADE_WINDS_locked.png": "b4878085da8512fb685af285ca483cabdc63a3ef42b297fcbac0b03c476d8b4c",
+      "TWELVE.png": "bf003c633dd519f3baa45eebfec38469a1323b2e00becd402bbcbfa1e820bc1b",
+      "TWELVE_locked.png": "69d0937cdd85ef760275b61bb7ac526b591d874e457fc56323eca9c7ff67834e",
+      "TWO_WAYS.png": "412c11ceee4ed826b2ba490ee04a678e3b75d6e92d6ae5788a35a864c4782ee9",
+      "TWO_WAYS_locked.png": "6a812a4d261687b59654894dde8ecf1545f2b4149c3c7ea7da212b6d6f451ace",
+      "UNDERTOW.png": "38412e2cdfdfb3d82ed0890dd2f2c57f1fbd548e7279e50ddeb98ec06f021386",
+      "UNDERTOW_locked.png": "dafb97680b0e2ca8108b572bbf4e11e94e1c30b456f2e6cd7c4d8551562ebd84",
+      "VETERAN.png": "1ceffcca1fb135119bd83f20e94de624261ca202f80d06c145ee8696bf96704d",
+      "VETERAN_locked.png": "77bd48d218543690efeaa06d29354b2192a80454026934376f7125bc5c3e8930",
+      "catalog.png": "9a17649a06cbc79d58fb4b2eec70e336a8d2ec769d6d46e1c31235aeba8b8af0"
+    },
+    "achievementLabels": "32e313c1a47d0e61e7e65e7e0b056687c745764d3445d4c0121943cee2c4cea6",
+    "catalog": [
+      "FIRST_CHOICE",
+      "LANDFALL",
+      "TWELVE",
+      "NEW_LIFE",
+      "TRADE_WINDS",
+      "FIVE_TOWNS",
+      "DELVER",
+      "FIVE_CROWNS",
+      "LONG_TIDE",
+      "DEEP_LIGHT",
+      "CAVE_SMITH",
+      "CAVE_GIFT",
+      "THREE_DEPTHS",
+      "CHARTERED",
+      "NINE_BEACONS",
+      "RUBBING",
+      "LIFELINE",
+      "KEEP_WORD",
+      "BUILDER",
+      "UNDERTOW",
+      "NEW_SEASON",
+      "PORT_CALL",
+      "REOPEN",
+      "STORM_RUN",
+      "REFUGE",
+      "LESSON",
+      "THREE_GENERATIONS",
+      "GRADUATE",
+      "HEIR",
+      "MEDIATOR",
+      "EMBASSY",
+      "COMMONWEALTH",
+      "METROPOLIS",
+      "FIELD_MEDIC",
+      "MASTERWORK",
+      "VETERAN",
+      "SUPPLY_ORDER",
+      "PUBLIC_WORK",
+      "ALL_CAUSES",
+      "TWO_WAYS"
+    ],
+    "skylineSheet": "e2c00ae572eb7186e06d044576c30cac795d591fe7005ea78c10edcefaf337d3",
+    "referenceOnly": {
+      "ui": "ab3545b68846565363a1dabfa1816a0e00e59fc724960535b475b7e5c8f17d8b",
+      "mode": "reference waveform, not device output",
+      "sampleRate": 48000,
+      "seconds": 15,
+      "runs": {
+        "scene1": {
+          "notes": 23,
+          "waves": 3,
+          "peak": 0.018081822201384337,
+          "rms": 0.002493636932866093,
+          "pitches": [
+            293.6647679174076,
+            73.4161919793519,
+            440,
+            587.3295358348151,
+            659.2551138257398,
+            880
+          ]
+        },
+        "scene7": {
+          "notes": 23,
+          "waves": 3,
+          "peak": 0.01609019270578571,
+          "rms": 0.0024985526570753002,
+          "pitches": [
+            220,
+            55,
+            329.6275569128699,
+            440,
+            391.99543598174927,
+            349.2282314330039
+          ]
+        },
+        "scene15": {
+          "notes": 23,
+          "waves": 3,
+          "peak": 0.018141795678403308,
+          "rms": 0.00250453559662075,
+          "pitches": [
+            391.99543598174927,
+            97.99885899543732,
+            493.8833012561241,
+            587.3295358348151,
+            783.9908719634985,
+            659.2551138257398
+          ]
+        },
+        "scene18": {
+          "notes": 23,
+          "waves": 3,
+          "peak": 0.01816142957006718,
+          "rms": 0.0025024138697450717,
+          "pitches": [
+            195.99771799087463,
+            48.99942949771866,
+            293.6647679174076,
+            391.99543598174927,
+            493.8833012561241,
+            587.3295358348151
+          ]
+        },
+        "scene23": {
+          "notes": 23,
+          "waves": 3,
+          "peak": 0.016098487302761155,
+          "rms": 0.002502346624965868,
+          "pitches": [
+            164.81377845643496,
+            41.20344461410874,
+            246.94165062806206,
+            329.6275569128699,
+            246.94165062806206,
+            195.99771799087463
+          ]
+        },
+        "scenestorm": {
+          "notes": 23,
+          "waves": 3,
+          "peak": 0.02165186491862285,
+          "rms": 0.0029517881470241167,
+          "pitches": [
+            146.8323839587038,
+            36.70809598967595,
+            220,
+            293.6647679174076,
+            349.2282314330039,
+            261.6255653005986
+          ]
+        },
+        "ending0": {
+          "notes": 23,
+          "waves": 3,
+          "peak": 0.019023370595776357,
+          "rms": 0.002496556804482552,
+          "pitches": [
+            293.6647679174076,
+            73.4161919793519,
+            369.9944227116344,
+            440,
+            587.3295358348151,
+            554.3652619537442
+          ]
+        },
+        "ending1": {
+          "notes": 23,
+          "waves": 3,
+          "peak": 0.016666743416841174,
+          "rms": 0.0025085926709828015,
+          "pitches": [
+            261.6255653005986,
+            65.40639132514966,
+            329.6275569128699,
+            391.99543598174927,
+            523.2511306011972,
+            659.2551138257398
+          ]
+        },
+        "ending2": {
+          "notes": 23,
+          "waves": 3,
+          "peak": 0.018116921975309883,
+          "rms": 0.0024843824901171277,
+          "pitches": [
+            329.6275569128699,
+            82.40688922821748,
+            391.99543598174927,
+            493.8833012561241,
+            659.2551138257398,
+            783.9908719634985
+          ]
+        },
+        "city": {
+          "notes": 50,
+          "waves": 3,
+          "peak": 0.20781765204865482,
+          "rms": 0.022360544655788874,
+          "pitches": [
+            261.6255653005986,
+            65.40639132514966,
+            1046,
+            523,
+            784,
+            196
+          ]
+        },
+        "night": {
+          "notes": 47,
+          "waves": 3,
+          "peak": 0.2167570120048177,
+          "rms": 0.019235897642841268,
+          "pitches": [
+            329.6275569128699,
+            82.40688922821748,
+            523,
+            784,
+            196,
+            493.8833012561241
+          ]
+        },
+        "war": {
+          "notes": 47,
+          "waves": 3,
+          "peak": 0.24791153111660205,
+          "rms": 0.019143037644975738,
+          "pitches": [
+            110,
+            55,
+            523,
+            784,
+            196,
+            164.81377845643496
+          ]
+        },
+        "raid": {
+          "notes": 47,
+          "waves": 3,
+          "peak": 0.25107076062962064,
+          "rms": 0.01949254566889364,
+          "pitches": [
+            146.8323839587038,
+            73.4161919793519,
+            523,
+            784,
+            196,
+            220
+          ]
+        },
+        "allMax": {
+          "notes": 38,
+          "waves": 3,
+          "peak": 0.24765008648580333,
+          "rms": 0.022262518140525312,
+          "pitches": [
+            220,
+            55,
+            523,
+            784,
+            196,
+            329.6275569128699
+          ]
+        },
+        "noMusic": {
+          "notes": 0,
+          "waves": 3,
+          "peak": 0.011560341566801071,
+          "rms": 0.0013274576249107546,
+          "pitches": []
+        },
+        "noSea": {
+          "notes": 23,
+          "waves": 0,
+          "peak": 0.01284612569843165,
+          "rms": 0.0021116402998823994,
+          "pitches": [
+            293.6647679174076,
+            73.4161919793519,
+            440,
+            587.3295358348151,
+            659.2551138257398,
+            880
+          ]
+        },
+        "noChimes": {
+          "notes": 23,
+          "waves": 3,
+          "peak": 0.018081822201384337,
+          "rms": 0.002493636932866093,
+          "pitches": [
+            293.6647679174076,
+            73.4161919793519,
+            440,
+            587.3295358348151,
+            659.2551138257398,
+            880
+          ]
+        },
+        "muted": {
+          "notes": 0,
+          "waves": 0,
+          "peak": 0,
+          "rms": 0,
+          "pitches": []
+        },
+        "hidden": {
+          "notes": 0,
+          "waves": 0,
+          "peak": 0,
+          "rms": 0,
+          "pitches": []
+        }
+      }
+    },
+    "hardwareListening": false,
+    "rightsReview": false
+  },
+  "releaseApproved": false
+}

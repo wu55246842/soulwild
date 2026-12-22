@@ -58,7 +58,7 @@ with tempfile.TemporaryDirectory(prefix="sw-stations-") as tmp:
         assert sites(call())[k]["kind"]==1
         reject(call,"Enterprise",**key(call()),order=issue(a,k,1,0))
         reject(call,"Enterprise",**key(call()),order=issue(a,(k+1)%5,1,1))
-    assert json.loads(save.read_bytes())["schema"]==47
+    assert json.loads(save.read_bytes())["schema"]==48
     with engine(exe,tmp,env) as call:
         call("Load",slot=1,backup=0)
         for revision,n in enumerate([2,0],1):

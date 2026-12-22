@@ -23,7 +23,7 @@ def main():
             assert len(initial["voyage"]["living"]["villages"]["residents"]) == 60
         raw = save.read_bytes()
         old = json.loads(raw)
-        assert old["schema"] == 47
+        assert old["schema"] == 48
         old["schema"] = 19
         del old["voyage"]["living"]["villages"]
         save.write_bytes(json.dumps(old).encode())

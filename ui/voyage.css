@@ -1406,3 +1406,12 @@ body[data-font="1"] #almanac,body[data-font="2"] #almanac { font-size:var(--read
 #saveHold h2 {margin-top:0;color:#ffce8e}
 #saveHoldStatus {color:#ffce8e}
 #saveHold::backdrop {background:#071a1cad}
+
+.slipList {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,182px),1fr));gap:9px}
+#paper .drydock {background:linear-gradient(145deg,#133c43,#0d282b);border-color:#68bea2}
+#paper .slip {border-top:3px solid #edc77a;overflow-wrap:anywhere}
+#paper .slip button {white-space:normal;overflow-wrap:anywhere;max-width:100%}
+#paper .slip .clearSlip {color:#8de9b5}
+#paper .slip .activeSlip {color:#9ad8fc}
+#paper .slip .lostSlip {color:#ffaf94}
+body.contrast #paper .slip strong {color:white}
