@@ -546,12 +546,12 @@ impl Villages {
         self.residents.push(Resident::new(k, job, t));
         self.record(t, 5, k, job, Some(i));
     }
-    pub(super) fn dawn(&mut self, towns: &mut [Town; 5], v: &mut Voyage, t: u64, seed: u32) {
+    pub(super) fn dawn(&mut self, towns: &mut [Town; 5], v: &mut Voyage, t: u64, seed: u32, aftermath:[u8;5]) {
         self.socialize(t);
         self.relief(towns, &mut v.ports, t);
         self.migrate(towns, &mut v.ports, t, seed);
         if let Some(mut society) = self.society.take() {
-            society.dawn(self, towns, v, t, seed);
+            society.dawn(self, towns, v, t, seed, aftermath);
             society.archive_families(self);
             self.society = Some(society);
         }
@@ -701,7 +701,7 @@ impl Voyage {
         };
         Some(
             serde_json::json!({"cost":COST,"limit":LIMIT,"offers":offers,
-            "dispatch":c.society.as_ref().and_then(|s|s.dispatch_offer(&self.ports)),
+            "dispatch":c.society.as_ref().and_then(|s|s.dispatch_offer(&self.ports,&l.towns,c)),
             "guild":c.society.as_ref().map(|s|s.blueprints()),
             "beds":c.districts.iter().map(|d|d.beds()).collect::<Vec<_>>()}),
         )

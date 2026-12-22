@@ -7434,7 +7434,7 @@ function harborLetters(){
     [L("帆布病房","A sailcloth ward"),L("鱼市收摊后，帆匠把旧帆挂在两根桅杆间。医师想在这里开夜诊，也可以把草药分到每条街。","The sailmaker has hung a spare sail over the empty fish market. Pay for a night clinic or send herbs door to door."),L("值夜的医师交回了灯。","The night doctor returned the lamp."),L("药包系在了每条巷子的门环上。","Herb bundles hang from door knockers in every lane.")],
     [L("捞起破网","Torn nets"),L("满载的船在礁石上扯破了网。雇渔船赶下一潮，或送木料做一座谁都能用的补网架。","A laden trawler tore its nets on the reef. Charter a boat for the next tide or build a public mending rack."),L("鱼获赶在早市前入库。","The catch reached the warehouse before market."),L("架上挂着七户人家的网。","Seven families have hung up their nets.")],
     [L("盐沼白花","Marsh blossoms"),L("白花只在退潮时露头。采药人愿意趁夜赶去，家里的老人则盼着一顿热饭。","Low tide exposes the white flowers. Send pickers out at night or take hot meals to their elders."),L("篮底的花还沾着泥。","Mud still clings to the last blossoms."),L("老人们围着灶台讲起了往事。","The elders traded stories by the stove.")],
-    [L("漂木湾","Driftwood Bay"),L("封航留下满湾断桅。岸边木匠想捞起能用的梁，收到铜料的修船队则能补好救生艇。","Broken masts drift into the closed bay. Hire salvagers for lumber or send ore for lifeboat fittings."),L("木匠刨掉了木梁上的盐霜。","The carpenters planed the salt from the beams."),L("救生艇上的桨架重新铆紧了。","The lifeboat’s oarlocks are secure again.")],
+    [L("漂木湾","Driftwood Bay"),L("湾里漂着许多断桅。岸边木匠想捞起能用的梁，收到铜料的修船队则能补好救生艇。","Broken masts drift into the bay. Hire salvagers for lumber or send ore for lifeboat fittings."),L("木匠刨掉了木梁上的盐霜。","The carpenters planed the salt from the beams."),L("救生艇上的桨架重新铆紧了。","The lifeboat’s oarlocks are secure again.")],
     [L("井底铜绿","Verdigris"),L("老矿井露出一条绿线。付钱重开浅层矿道，或送坑木把受伤的探路人抬出来。","A green seam appears in the old mine. Fund a shallow cut or send timbers to carry out an injured explorer."),L("第一辆矿车出了井。","The first ore cart rolled into daylight."),L("担架越过了最后一道坡。","The stretcher cleared the final slope.")],
     [L("最后一班岗","The last watch"),L("瞭望员把归船认成了礁石。雇人替班让旅人歇息，或给轮值的街坊送去药茶。","A lookout mistook a returning ship for a reef. Pay a relief watch or brew tea for the neighborhood patrol."),L("换班铃终于响了。","The relief bell sounded."),L("茶壶在塔下传了一圈。","The kettle made a round beneath the tower.")],
     [L("界石两边","Across the border"),L("战事隔开了赶集的人。可托信使传递家书，若水路重开，也可送口粮让向导另探小道。","Fighting has split the market crowd. Hire couriers for family letters or, once passage opens, provision a scouting party."),L("界石两边都有人来取信。","People came for letters from both sides."),L("向导留下了一串石标。","The guides left a line of cairns.")],
@@ -7918,7 +7918,7 @@ function islandCouncil(v){
       line(L("每港每天各一次。送粮调拨 2 粮，诊疗用 1 药救 1 人，带徒给同行 1 经验，和解使双方信任各增 4 并休争两天。","One shift per duty per port daily. Ship 2 food, spend 1 herb to treat a patient, teach a colleague for 1 XP, or add 4 trust each and call a two-day truce.")));
     const town=v.living.towns[index],p=v.ports[index],target=Math.max(18,2*(1+Math.floor(town.residents/8)));
     box.append(line(L("本港存粮 ","Local food ")+p.stock[0],L("低于 ","Request below ")+target+L(" 求援，达到 "," · Send from ")+(target+6)+L(" 可送粮",""),L("待诊 ","Waiting ")+p.patients,L("药材 ","Herbs ")+p.stock[2]),
-      line(L("至少留 3 药。满 12 人、日产出至少 8 的港口每五天安排一次体检，已有患者优先。","Keep 3 herbs in reserve. Ports with 12+ residents and 8+ daily output schedule a checkup every five days. Patients come first.")));
+      line(L("至少留 3 药。满 12 人、日产出至少 8 的港口每五天安排 1 人体检，每满 36 人再加 1 人。已有患者优先。","Keep 3 herbs in reserve. Ports with 12+ residents and 8+ daily output schedule one checkup every five days, plus one per 36 residents. Patients come first.")));
     const list=circle.map(m=>[m,s.memorial?s.memorial.ids.indexOf(m.id):m.id]).filter(([,i])=>c.residents[i]?.home===index).sort(([a],[b])=>a.id-b.id);
     if(!list.length)box.append(line(L("次日清晨将招募本港的成年居民。","Local adults volunteer at the next dawn.")));
     const grid=div("neighborGrid");
@@ -7961,7 +7961,8 @@ function islandCouncil(v){
           line(L("预计上限 · 若已无需援助，则尝试增加 1 点信任。","Maximum gains. If the need passes, the port can gain 1 trust instead.")));
         const data={kind:"reply",serial:l.serial};
         costs.forEach((cost,i)=>{
-          const text=cost+" → "+effect(effects[i]);
+          const now=offer.current[i],cap=effects[i][1];
+          const text=cost+" → "+effect(effects[i])+" · "+(now?L("当前可用 ","Useful now ")+now+"/"+cap:L("目前无需求","No current need"));
           entry.append(action(text,i?"mailGoods":"mailGold",{...data,choice:i},title+"\n"+text+"\n"+L("现在从公账支付，两天后查看实际成果？","Pay from shared stores now and check back in two days?"),i?closed||amount<qty:v.ledger.gold<gold||!offer.room));
         });
         entry.append(action(L("谢绝 · 不扣款","Decline · No cost"),"mailDecline",{...data,choice:2},L("谢绝这封来信？","Decline this letter?")));

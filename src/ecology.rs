@@ -63,6 +63,14 @@ impl Habitat {
                     && e.loss <= IMPACT[e.kind].iter().sum::<u8>()
             })
     }
+    // 1 = flood debris, 2 = herb damage, 0 = no qualifying incident.
+    pub(super) fn aftermath(&self,t:u64)->u8{
+        match self.disturbance.filter(|d| d.loss>0 && (t/DAY).saturating_sub(d.day)<6){
+            Some(d) if d.kind==0=>1,
+            Some(d) if matches!(d.kind,1|3)=>2,
+            _=>0,
+        }
+    }
     fn protect(&mut self, t: u64) -> bool {
         if self.protected_until > t {
             return false;
@@ -207,6 +215,8 @@ mod tests {
             let mut protected = normal.clone();
             assert!(protected.protect(0));
             normal.hit(kind, DAY);
+            assert_eq!(normal.aftermath(6*DAY),[1,2,0,2][kind]);
+            assert_eq!(normal.aftermath(7*DAY),0);
             protected.hit(kind, DAY);
             assert!(normal.disturbance.unwrap().loss > protected.disturbance.unwrap().loss);
             assert_eq!(protected.spared, 1);

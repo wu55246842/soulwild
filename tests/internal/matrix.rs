@@ -17,8 +17,16 @@ fn choose(g: &mut Game, policy: u32, seed: u32, day: u32) -> u32 {
         let choices = if policy == 1 {
             vec![(dice % 4) as u8]
         } else {
-            let mut choices = vec![1];
-            if g.voyage.as_ref().unwrap().ledger.gold >= 18 {
+            let v = g.voyage.as_ref().unwrap();
+            let l = v.living.as_ref().unwrap();
+            let offer = data(g)
+                .dispatch_offer(&v.ports, &l.towns, census(g))
+                .unwrap();
+            let mut choices = vec![];
+            if offer["current"][1] != 0 {
+                choices.push(1)
+            }
+            if v.ledger.gold >= 18 && offer["current"][0] != 0 {
                 choices.push(0)
             }
             choices

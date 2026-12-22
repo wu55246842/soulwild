@@ -34,6 +34,7 @@ async function main(){
     await page.screenshot({path:"target/rc-letter-"+stage+"-"+lang+".png"});
     if(stage==="answer"){
       const answer=panel.locator(lang==="zh"?".mailGold":".mailGoods");
+      assert.match(await answer.innerText(),/当前可用|目前无需求|Useful now|No current need/);
       const initial=await page.evaluate(()=>game.voyage.ledger);
       page.once("dialog",d=>d.dismiss());
       await answer.click();

@@ -145,11 +145,15 @@ impl Society {
     pub(in crate::living::village) fn dispatch_offer(
         &self,
         ports: &[Port; 5],
+        towns: &[Town; 5],
+        c: &Villages,
     ) -> Option<serde_json::Value> {
         let l = self.mail.pending.as_ref()?;
         let [gold, good, qty, a, b] = CASES[l.n];
+        let k = l.k;
+        let current = [a, b].map(|e| self.capacity(e as usize, k, c, &towns[k], &ports[k]));
         Some(
-            serde_json::json!({"gold":gold,"good":good,"qty":qty,"effects":[[a,AMOUNT[a as usize]],[b,AMOUNT[b as usize]]],
+            serde_json::json!({"gold":gold,"good":good,"qty":qty,"current":current,"effects":[[a,AMOUNT[a as usize]],[b,AMOUNT[b as usize]]],
             "open":ports[l.k].route && !self.era.blockaded(l.k),"room":ports[l.k].cash<1_000_000-gold}),
         )
     }
@@ -197,12 +201,12 @@ impl Society {
         }
         true
     }
-    fn relevant(&self, n: usize, k: usize, p: &Port, t: &Town) -> bool {
+    fn relevant(&self, n: usize, k: usize, p: &Port, t: &Town, impact: u8) -> bool {
         match n {
             0 => p.patients > 0,
             1 => p.stock[0] < 22 + t.residents / 4,
-            2 => p.stock[2] < 15 + t.residents / 5,
-            3 => !p.route,
+            2 => impact == 2 || p.stock[2] < 15 + t.residents / 5,
+            3 => !p.route || impact == 1,
             4 => p.stock[3] < 12,
             5 => self
                 .heroes
@@ -230,6 +234,7 @@ impl Society {
         c: &mut Villages,
         towns: &mut [Town; 5],
         ports: &mut [Port; 5],
+        aftermath: [u8; 5],
     ) {
         let d = self.era.day;
         if let Some(l) = &self.mail.pending {
@@ -253,20 +258,21 @@ impl Society {
             return;
         }
         let salt = hash(seed ^ d.wrapping_mul(137));
-        // Filter by local need. Prefer a new theme before revisiting the last four.
+        // Filter by local need. Prioritize short-lived emergencies and rotate away from recent topics.
         let Some((n, k)) = (0..CASES.len())
             .flat_map(|n| (0..5).map(move |k| (n, k)))
-            .filter(|&(n, k)| self.relevant(n, k, &ports[k], &towns[k]))
+            .filter(|&(n, k)| self.relevant(n, k, &ports[k], &towns[k], aftermath[k]))
             .min_by_key(|&(n, k)| {
                 let age = self
                     .mail
                     .recent
                     .iter()
                     .rev()
-                    .take(4)
+                    .take(9)
                     .position(|r| r.letter.n == n)
-                    .unwrap_or(4);
-                (4 - age, hash(salt ^ (5 * n + k) as u32))
+                    .unwrap_or(9);
+                let urgent = matches!(n, 0 | 2 | 3 | 6) && age >= 6;
+                (!urgent, 9 - age, hash(salt ^ (5 * n + k) as u32))
             })
         else {
             return;
@@ -280,6 +286,42 @@ impl Society {
             reply: None,
         });
     }
+    // This is a snapshot, not a reservation. The two-day project uses the actual recipients at settlement.
+    fn capacity(&self, e: usize, k: usize, c: &Villages, t: &Town, p: &Port) -> u32 {
+        let room = match e {
+            0..=3 => 999_999u32.saturating_sub(p.stock[e]),
+            4 => (100 - p.trust).max(0) as u32,
+            5 => (100 - t.health).max(0) as u32,
+            6 => p.patients,
+            7 => 3u32.saturating_sub(self.era.quest.scouting[k]),
+            8 | 9 => self
+                .heroes
+                .iter()
+                .enumerate()
+                .filter(|(i, h)| h.home == k && !self.era.quest.on_team(*i))
+                .map(|(_, h)| {
+                    (100 - if e == 8 { h.agent.hp } else { h.agent.energy }).max(0) as u32
+                })
+                .max()
+                .unwrap_or(0),
+            10 => self
+                .era
+                .relations
+                .iter()
+                .filter(|r| r.zone == k)
+                .map(|r| (8 - r.standing) as u32)
+                .max()
+                .unwrap_or(0),
+            _ => c
+                .residents
+                .iter()
+                .filter(|r| r.home == k && !r.dead && r.child.is_none() && r.age < 64)
+                .map(|r| 10u32.saturating_sub(r.experience))
+                .max()
+                .unwrap_or(0),
+        };
+        AMOUNT[e].min(room)
+    }
     fn project(
         &mut self,
         e: usize,
@@ -288,7 +330,7 @@ impl Society {
         t: &mut Town,
         p: &mut Port,
     ) -> (usize, u32) {
-        let amount = AMOUNT[e];
+        let amount = self.capacity(e, k, c, t, p);
         let gain = match e {
             0..=3 => {
                 let n = amount.min(999_999u32.saturating_sub(p.stock[e]));
@@ -372,6 +414,44 @@ mod tests {
     use super::super::tests::world;
     use super::*;
     #[test]
+    fn disaster_and_checkup_precede_normal_topics_and_funded_help_meets_the_queue() {
+        for (hazard, n) in [(0, 0), (1, 3), (2, 2)] {
+            let mut g = world(741);
+            let v = g.voyage.as_mut().unwrap();
+            let l = v.living.as_mut().unwrap();
+            let c = l.villages.as_mut().unwrap();
+            let mut s = c.society.take().unwrap();
+            for p in &mut v.ports {
+                p.patients = 0;
+                p.stock[2] = 60;
+                p.route = true;
+            }
+            let mut damage = [0; 5];
+            damage[3] = hazard;
+            s.era.day = 2;
+            if hazard == 0 {
+                l.towns[3].residents = 120;
+                l.towns[3].output = [2; 4];
+                s.checkups(&l.towns, &mut v.ports);
+                assert_eq!(v.ports[3].patients, 4);
+            }
+            s.mail_dawn(741, c, &mut l.towns, &mut v.ports, damage);
+            let ltr = s.mail.pending.as_ref().unwrap();
+            assert_eq!((ltr.k, ltr.n), (3, n));
+            if hazard == 0 {
+                let mut cash = Cargo {
+                    gold: 4,
+                    ..Default::default()
+                };
+                assert!(s.answer(1, 0, &mut v.ports, &mut cash));
+                s.era.day = 4;
+                s.mail_dawn(741, c, &mut l.towns, &mut v.ports, damage);
+                assert_eq!(v.ports[3].patients, 0);
+                assert_eq!(s.mail.recent[0].effect, Some((6, 4)));
+            }
+        }
+    }
+    #[test]
     fn all_projects_use_real_funds_and_resolve_once() {
         for (n, [gold, good, qty, a, b]) in CASES.into_iter().enumerate() {
             for choice in 0..2 {
@@ -403,6 +483,11 @@ mod tests {
                 let mut wallet = Cargo::default();
                 assert!(!s.answer(1, choice, &mut v.ports, &mut wallet));
                 assert_eq!(s.mail.pending.as_ref().unwrap().reply, None);
+                let preview = s.dispatch_offer(&v.ports, &l.towns, c).unwrap();
+                assert_eq!(
+                    preview["current"],
+                    json!([AMOUNT[a as usize], AMOUNT[b as usize]])
+                );
                 wallet.gold = gold;
                 match good {
                     0 => wallet.food = qty,
@@ -422,11 +507,11 @@ mod tests {
                 );
                 assert!(s.mail.valid(2, 30) && !s.mail.valid(2, 29));
                 s.era.day = 3;
-                s.mail_dawn(741, c, &mut l.towns, &mut v.ports);
+                s.mail_dawn(741, c, &mut l.towns, &mut v.ports, [0; 5]);
                 assert!(s.mail.pending.is_some());
                 s.era.day = 4;
-                s.mail_dawn(741, c, &mut l.towns, &mut v.ports);
-                s.mail_dawn(741, c, &mut l.towns, &mut v.ports);
+                s.mail_dawn(741, c, &mut l.towns, &mut v.ports, [0; 5]);
+                s.mail_dawn(741, c, &mut l.towns, &mut v.ports, [0; 5]);
                 let e = if choice == 0 { a } else { b } as usize;
                 assert_eq!(s.mail.recent.len(), 1);
                 assert_eq!(
@@ -476,7 +561,7 @@ mod tests {
             v.ports[0].patients = 0;
             for d in posted + 1..=posted + 5 {
                 s.era.day = d;
-                s.mail_dawn(19, c, &mut l.towns, &mut v.ports);
+                s.mail_dawn(19, c, &mut l.towns, &mut v.ports, [0; 5]);
                 assert!(s.mail.valid(d, 30));
             }
         }

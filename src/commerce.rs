@@ -33,6 +33,10 @@ impl Town {
             p.stock[n] += made;
             let want = if n == 0 {
                 1 + self.residents / 8
+            } else if n==2 && work.is_some() {
+                // Distribute one extra herb per 36 residents.
+                // Keep a treatment reserve and never consume supplies that do not exist.
+                u32::from(self.residents>=12)+(self.residents/36).min(p.stock[n].saturating_sub(6))
             } else {
                 u32::from(self.residents >= 12)
             };
@@ -501,7 +505,8 @@ impl Voyage {
                 l.towns[k].day(p, k, t, work);
             }
             if let Some(villages) = &mut l.villages {
-                villages.dawn(&mut l.towns, self, t, g.map.seed);
+                let aftermath=std::array::from_fn(|k|l.habitats[k].aftermath(t));
+                villages.dawn(&mut l.towns, self, t, g.map.seed, aftermath);
             }
             l.kin(self, g);
             l.correspond(self, t);
@@ -520,5 +525,22 @@ impl Voyage {
             l.dispatch(self, g, i);
         }
         self.living = Some(l);
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn urban_herb_distribution_preserves_five_after_basic_consumption(){
+    let mut v=Voyage::new("reserve".into(),false,1);
+    let p=&mut v.ports[3];
+    let mut t=Town{residents:120,health:95,..Default::default()};
+    for (stock,used) in [(0,0),(4,1),(6,1),(7,2),(9,4),(30,4)]{
+        p.stock[2]=stock;
+        let spent=p.spent[2];
+        t.day(p,3,360,Some([0;4]));
+        assert_eq!(t.output[2],0);
+        assert_eq!(t.consumed[2],used);
+        assert_eq!(p.stock[2],stock-used);
+        assert_eq!(p.spent[2]-spent,u64::from(used));
     }
 }

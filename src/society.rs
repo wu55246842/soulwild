@@ -317,6 +317,7 @@ impl Society {
         v: &mut Voyage,
         t: u64,
         seed: u32,
+        aftermath: [u8;5],
     ) {
         self.enroll(c, seed);
         self.generation(c, towns, &mut v.ports, seed);
@@ -367,6 +368,7 @@ impl Society {
             }
         }
         self.checkups(towns,&mut v.ports);
+        self.mail_dawn(seed,c,towns,&mut v.ports,aftermath);
         self.shifts(c,towns,&mut v.ports);
         self.volunteer(c,towns,&mut v.ports,t,seed);
         self.govern(c, towns, &mut v.ports, t);
@@ -376,7 +378,6 @@ impl Society {
         self.mutual.settle(&mut self.companies, &self.fleet, self.era.day);
         self.produce(c, towns, &mut v.ports, t);
         self.post_work(seed,&mut v.ports);
-        self.mail_dawn(seed,c,towns,&mut v.ports);
     }
     pub(super) fn valid(&self, c: &Villages, g: &Game) -> bool {
         self.born >= c.born

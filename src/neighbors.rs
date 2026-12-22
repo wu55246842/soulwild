@@ -213,7 +213,8 @@ impl Society {
                 && (self.era.day + k as u32) % 5 == 0
                 && t.output.iter().sum::<u32>() >= 8
             {
-                ports[k].patients = 1;
+                // Larger wards share a visit but each patient is counted once.
+                ports[k].patients = 1 + t.residents / 36;
             }
         }
     }

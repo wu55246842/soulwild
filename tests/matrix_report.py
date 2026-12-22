@@ -50,13 +50,16 @@ def report():
     assert samples[-1]["shifts"]==measured["shifts"]==samples[-1]["days"][5]
     assert samples[-1]["pay"]==measured["wages"] and samples[-1]["carrierPay"]==measured["carrierPay"]
     assert all(sum(s["days"][1:])==s["live"] for s in samples)
+    trades={k:json.loads(row) for k,row in re.findall(r"TRADE (\d+) (\[[0-9, ]+\])",log)}
+    assert sorted(map(int,trades))==[0,6,12,16,18,20]
+    assert [sum(r[j] for r in trades.values()) for j in range(8)]==samples[-1]["days"]
     h=hashlib.sha256()
     for f in sorted([*root.glob("src/*.rs"),*root.glob("ui/*"),*root.glob("tests/internal/*.rs"),
                      root/"tests/matrix_report.py",root/"tests/benchmark.py",root/"tests/performance_live.py",root/"tests/performance_browser.cjs",root/"Cargo.lock",root/"Cargo.toml"]):
         h.update(f.relative_to(root).as_posix().encode()+b"\0"+f.read_bytes()+b"\0")
     out={"source":h.hexdigest(),"wallClockSoak":False,"hardwareCertification":False,
-        "capacity":samples,"networkModelCalls":0,"unit":"360 steps per simulated day","runs":matrix,"extended":endurance,"generations":generations,"client":perf}
-    dst=root/"knowledge_base/qa/rc160-matrix.json"
+        "trades":trades,"capacity":samples,"networkModelCalls":0,"unit":"360 steps per simulated day","runs":matrix,"extended":endurance,"generations":generations,"client":perf}
+    dst=root/"knowledge_base/qa/rc161-matrix.json"
     blob=json.dumps(out,indent=2)+"\n"
     if "--record" in sys.argv:
         dst.write_bytes(blob.encode())

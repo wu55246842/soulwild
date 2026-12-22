@@ -6,7 +6,7 @@
 
 ## Windows x64 桌面试玩
 
-**0.16.0 内部试玩**　见[十三阶段进展与限制](knowledge_base/54-rc.md)。本地包 `dist/Soulwild-0.16.0-playtest.zip` 需要 Windows x64 和 WebView2 Runtime。退出旧程序并备份 `%LOCALAPPDATA%\Soulwild\saves`，解压到新目录，运行 Soulwild.exe。进入「群岛生活」后按 G 查看指南，按 O 打开[七岛航图](knowledge_base/53-frontier.md)，前往「群岛 → 世界管理」批准扩建，暂停后可在「群岛 → 商会与产业」建设[专职工坊](knowledge_base/55-trades.md)，在「委托」接单、处理[港口来信](knowledge_base/56-letters.md)，在「群岛 → 世界管理 → 邻里互助」查看居民选择与送出三天建议。默认离线，无需密钥或 Steam 登录。已升级至存档格式 30，回退要用旧程序和升级前的完整存档副本。
+**0.16.1 内部试玩**　见[十三阶段进展与限制](knowledge_base/54-rc.md)。本地包 `dist/Soulwild-0.16.1-playtest.zip` 需要 Windows x64 和 WebView2 Runtime。退出旧程序并备份 `%LOCALAPPDATA%\Soulwild\saves`，解压到新目录，运行 Soulwild.exe。进入「群岛生活」后按 G 查看指南，按 O 打开[七岛航图](knowledge_base/53-frontier.md)，前往「群岛 → 世界管理」批准扩建，暂停后可在「群岛 → 商会与产业」建设[专职工坊](knowledge_base/55-trades.md)，在「委托」接单、处理[港口来信](knowledge_base/56-letters.md)，在「群岛 → 世界管理 → 邻里互助」查看居民选择与送出三天建议。默认离线，无需密钥或 Steam 登录。已升级至存档格式 30，回退要用旧程序和升级前的完整存档副本。
 
 **0.12.0 试玩版**　解压本地 Windows x64 试玩包，运行 `Soulwild.exe`，需要 WebView2。进入完整旅程按 **O** 打开[外岛航图](knowledge_base/53-frontier.md)，派船探索霜镜岛、萤沼岛和赤帆岛。升级前请先备份存档。
 
