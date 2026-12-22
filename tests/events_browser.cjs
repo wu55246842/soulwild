@@ -31,8 +31,8 @@ async function main(){
      return {rows,topic:p.topic,deadline:p.posted+3,total:rows.length,
        work:s.requests.open?.posted,mail:s.mail?.pending?.posted};
    });
-   assert.equal(result.total,85);
-   assert.equal(new Set(result.rows.map(r=>r.title)).size,85);
+   assert.equal(result.total,106);
+   assert.equal(new Set(result.rows.map(r=>r.title)).size,106);
    const report=result.rows.find(r=>r.id==="4-"+result.topic);
    assert.ok(report.when.endsWith("D"+result.deadline));
    if(result.work)assert.ok(result.rows.some(r=>r.group===1&&r.when.endsWith("D"+(result.work+6))));
@@ -53,14 +53,14 @@ async function main(){
      all.push(...await panel.locator("[data-event]").evaluateAll(els=>els.map(e=>e.dataset.event)));
      if(await panel.locator(".eventNext").isDisabled())break;
      await panel.locator(".eventNext").click();
-   }while(all.length<=85);
-   assert.equal(new Set(all).size,85);
+   }while(all.length<=106);
+   assert.equal(new Set(all).size,106);
    await panel.locator(".eventActive").click();
    assert.equal(await panel.locator(".liveEvent").count(),result.rows.filter(r=>r.when).length);
    const input=panel.locator("input");
    await input.fill("<none>");
    await panel.locator(".eventClear").click();
-   for(const [group,id,section] of [[1,"1-3",8],[2,"2-1",12],[3,"3-15",16],[4,report.id,0],[5,"5-0",15]]){
+   for(const [group,id,section] of [[1,"1-3",8],[2,"2-1",12],[3,"3-15",16],[4,report.id,0],[5,"5-0",15],[6,"6-0",0]]){
      await panel.locator(".eventGroup").nth(group).click();
      const title=result.rows.find(r=>r.id===id).title;
      await input.fill(title);
@@ -68,6 +68,7 @@ async function main(){
      assert.ok(await input.evaluate(el=>el===document.activeElement));
      await page.locator('[data-event="'+id+'"] .eventGo').click();
      if(group===4)await page.locator(".localNews").waitFor();
+     else if(group===6)await page.locator("[data-find=\'0\']").waitFor();
      else assert.equal(await page.evaluate(()=>tab===10&&islandView.section),section);
      await guide();
      await page.locator(".eventLink").click();

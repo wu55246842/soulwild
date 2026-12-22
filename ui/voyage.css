@@ -1302,3 +1302,8 @@ body[data-font="1"] #almanac,body[data-font="2"] #almanac { font-size:var(--read
 .eventIndex .stockText strong{color:#9fe6b2;font-size:.88em}
 .eventIndex .eventGo,.eventLink{background:#285555;color:#ffedcd}
 @media(max-width:590px){.eventIndex .eventGo{grid-column:1/-1}}
+
+.findCard {display:grid;gap:6px;min-width:0;padding:10px;border-top:1px solid #457065;overflow-wrap:anywhere}
+.findCard:focus {background:#254844;outline:2px solid #ffdb88;border-radius:7px}
+.findCard button,.findRecover {white-space:normal;height:auto;line-height:1.45}
+.findRecover,.findUse {color:#ffe49a}

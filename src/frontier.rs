@@ -10,6 +10,8 @@ use std::collections::VecDeque;
 
 #[path="outposts.rs"]
 mod outposts;
+#[path="finds.rs"]
+mod finds;
 const COUNT: usize = 7;
 const CENTERS: [usize; COUNT] = [
     54 + 6 * W,
@@ -39,6 +41,8 @@ const COST: [u32; COUNT] = [1, 2, 2, 2, 2, 3, 3];
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 #[serde(try_from = "ChartWire")]
 pub struct Chart {
+    #[serde(default,skip_serializing_if="finds::Locker::empty")]
+    finds:finds::Locker,
     visits: [u32; COUNT],
     pub rare: [u32; COUNT],
     gathered: [u32; COUNT],
@@ -58,6 +62,8 @@ pub struct Chart {
 // truncated columns so loss of cargo cannot look like an upgrade.
 #[derive(Deserialize)]
 struct ChartWire {
+    #[serde(default)]
+    finds:finds::Locker,
     visits: Vec<u32>,
     rare: Vec<u32>,
     gathered: Vec<u32>,
@@ -92,6 +98,7 @@ impl TryFrom<ChartWire> for Chart {
             return Err("unknown legacy gear or route");
         }
         Ok(Self {
+            finds:w.finds,
             visits: expand(w.visits, width)?,
             rare: expand(w.rare, width)?,
             gathered: expand(w.gathered, width)?,
@@ -121,6 +128,8 @@ pub struct Trip {
     weather: u32,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     sequence: Vec<usize>,
+    #[serde(default, skip_serializing_if="Option::is_none")]
+    find:Option<usize>,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -135,6 +144,8 @@ pub enum Order {
     Sail { island: usize },
     Walk { cell: usize },
     Investigate { choice: u8 },
+    Recover { item:usize,tick:u64 },
+    Distribute { item:usize,gift:bool,tick:u64 },
     Return,
     Forge { item: usize, traveler: usize },
     Salvage { traveler: usize },
@@ -270,7 +281,7 @@ impl Chart {
         let islands = std::array::from_fn::<_, COUNT, _>(|k| {
             let unlocked = k == 0 || self.known[k - 1].count_ones() >= 2;
             serde_json::json!({"center":CENTERS[k],"home":HOME[k]-1,"land":LAND[k],"sites":SITES,
-                "unlocked":unlocked,"season":season==RICH[k],"cost":COST[k],"exchange":outposts::terms(k),"petitions":outposts::details(k),
+                "unlocked":unlocked,"season":season==RICH[k],"cost":COST[k],"exchange":outposts::terms(k),"petitions":outposts::details(k),"finds":finds::terms(k),
                 "sequence":k.checked_sub(3).map(|i|SEQUENCES[i]),
                 "contract":self.trip.as_ref().is_some_and(|r|r.island==k && r.contract()),
                 "tide":hash(g.map.seed^(k as u32*13)^self.visits[k])%3})
@@ -278,7 +289,7 @@ impl Chart {
         serde_json::json!({"islands":islands,"dock":DOCK,"endurance":20+2*kit_count(&self.gear,1)})
     }
     fn valid(&self, g: &Game) -> bool {
-        if !self.posts_valid(g){return false}
+        if !self.finds.valid(self,g.schema)||!self.posts_valid(g){return false}
         if g.schema < 27
             && (self.visits[3..].iter().any(|&n| n != 0)
                 || self.trip.as_ref().is_some_and(|r| r.island >= 3))
@@ -334,7 +345,8 @@ impl Chart {
                 .any(|p| !adjacent(p[0]).any(|n| n == p[1]))
             || !r.valid_sequence()
             || r.energy > 30
-            || r.energy + r.trail.len() as u32
+            || !r.valid_find(self.known[k],&self.finds)
+            || r.energy + r.spent_energy() + r.trail.len() as u32
                 != 21 + 2 * kit_count(&self.gear, 1) + 4 * u32::from(r.events[0] == Some(0))
             || r.events
                 .iter()
@@ -413,6 +425,7 @@ impl Chart {
                         }
                         self.projects[k - 3] += 1;
                     }
+                    if let Some(i)=r.find {self.finds.landed[i]+=1;}
                     self.visits[k] += 1;
                     self.rare[k] += r.hold;
                     self.gathered[k] += r.hold;
@@ -442,6 +455,14 @@ impl Voyage {
         let manage=g.schema>=36 && self.may_settle();
         let c = &mut self.frontier;
         match order {
+            Order::Recover{item,tick}=>{
+                if g.schema<39 || g.tick!=tick || item>=21 || !c.trip.as_mut().is_some_and(|r|
+                    r.recover(item,c.known[item/3],&c.finds,&mut self.ledger)){return false}
+            }
+            Order::Distribute{item,gift,tick}=>{
+                if g.schema<39 || g.tick!=tick || c.trip.is_some() ||
+                    !c.finds.distribute(item,gift,&mut self.ledger,&mut self.ports){return false}
+            }
             Order::Petition{island:k,tick,posted,topic,choice}=>{
                 if !manage || g.schema<37 || tick!=g.tick ||
                     !c.posts.iter_mut().any(|p|p.island==k&&p.decide(topic,posted,choice)){return false}
@@ -484,6 +505,7 @@ impl Voyage {
                     hold: 0,
                     weather: 0,
                     sequence: vec![],
+                    find:None,
                 });
             }
             Order::Salvage { traveler } => {
@@ -578,6 +600,7 @@ impl Voyage {
 mod tests {
     use super::*;
     use crate::storage;
+    mod finds_tests {include!("../tests/internal/finds.rs");}
     fn world(seed: u32) -> Game {
         let mut g = Game::new(seed);
         g.schema = storage::LATEST;

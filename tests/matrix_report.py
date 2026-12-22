@@ -77,6 +77,11 @@ def report():
     log=(root/"target/rc12-release.log").read_text(encoding="utf-8-sig")
     works=[json.loads(x.split("WORKS ",1)[1]) for x in log.splitlines() if "WORKS {" in x]
     assert len(works)==4
+    [finds]=[json.loads(x.split("FINDS ",1)[1]) for x in log.splitlines() if "FINDS [{" in x]
+    assert len(finds)==21
+    for i,f in enumerate(finds):
+        assert f["item"]==i and f["visit"]==2 and f["tick"]>720
+        assert f["home"]==[0,1,4,1,3,2,4][i//3] and f["trust"]==f["terms"][-1]
     paths=[json.loads(x.split("PETITIONS ",1)[1]) for x in log.splitlines() if "PETITIONS {" in x]
     assert len(paths)==1 and len(paths[0]["paid"])==28 and all(len(x)==2 and min(x)>0 for x in paths[0]["paid"])
     markets=[json.loads(x.split("PETITION_MARKET ",1)[1]) for x in log.splitlines() if "PETITION_MARKET {" in x]
@@ -142,10 +147,10 @@ def report():
     for f in sorted([*root.glob("src/*.rs"),*root.glob("ui/*"),*root.glob("tests/internal/*.rs"),
                      root/"tests/matrix_report.py",root/"tests/benchmark.py",root/"tests/performance_live.py",root/"tests/performance_browser.cjs",root/"Cargo.lock",root/"Cargo.toml"]):
         h.update(f.relative_to(root).as_posix().encode()+b"\0"+f.read_bytes()+b"\0")
-    out={"source":h.hexdigest(),"wallClockSoak":False,"hardwareCertification":False,
+    out={"source":h.hexdigest(),"returnBranches":finds,"wallClockSoak":False,"hardwareCertification":False,
         "localNews":{"simulatedBuyers":paths[0],"realMarketsWithSurveyAndBudgetFixture":markets},
         "outpostsWithSurveyAndBudgetFixture":posts[0],"loadouts":trial,"publicWorks":works,"shopTools":kits,"trades":trades,"capacity":samples,"networkModelCalls":0,"unit":"360 steps per simulated day","runs":matrix,"extended":endurance,"generations":generations,"client":perf}
-    dst=root/"knowledge_base/qa/rc241-matrix.json"
+    dst=root/"knowledge_base/qa/rc250-matrix.json"
     blob=json.dumps(out,indent=2)+"\n"
     if "--record" in sys.argv:
         dst.write_bytes(blob.encode())

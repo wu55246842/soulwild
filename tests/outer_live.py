@@ -93,7 +93,7 @@ def verify_journeys(exe,folder,env,save):
         assert chart(call)==now and call()["tick"]==0
         print("PASS blocked succession at sea, cargo, gear and chart transferred into a new season")
         subprocess.run(["node","tests/outer_art.cjs"],cwd=root,env=env,check=True,timeout=35)
-    assert json.loads(save.read_bytes())["schema"]==38
+    assert json.loads(save.read_bytes())["schema"]==39
 
 def missing_ore(exe,folder,env,save):
     with engine(exe,folder,env) as call:

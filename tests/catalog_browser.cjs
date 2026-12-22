@@ -20,11 +20,11 @@ async function main(){
       const wrong=all.filter((x,i)=>!Number.isInteger(x.qty)||x.qty<0||!x.title||!x.origin||!x.detail||
         /undefined|NaN|null/.test([x.title,x.origin,x.detail].join(" "))||
         (x.group<=2||x.group===9?local.reduce((n,a)=>n+a[i].qty,0)!==x.qty:!local.every(a=>a[i].qty===x.qty)));
-      return {wrong,total:all.length,groups:Array.from({length:9},(_,i)=>all.filter(x=>x.group===i+1).length),
+      return {wrong,total:all.length,groups:Array.from({length:10},(_,i)=>all.filter(x=>x.group===i+1).length),
         ids:new Set(all.map(x=>x.id)).size,first:v.ports[2].stock[0],name:all[0].title,outer:!!game.outer};
     });
     assert.deepEqual(result.wrong,[]);
-    assert.deepEqual(result.groups,[full?14:4,full?32:0,full?5:0,full?25:0,full?30:0,result.outer?(full?21:14):0,4,3,full?24:0]);
+    assert.deepEqual(result.groups,[full?14:4,full?32:0,full?5:0,full?25:0,full?30:0,result.outer?(full?21:14):0,4,3,full?24:0,result.outer?21:0]);
     assert.equal(result.total,result.ids);
     const search=panel.locator("input");
     const cards=panel.locator("[data-entry]");
@@ -57,7 +57,7 @@ async function main(){
     if(full){
       await panel.locator(".stockGroup").nth(5).click();
       await page.screenshot({path:"target/catalog-"+lang+".png"});
-      for(const [id,expected] of [["kit21","craft"],["dose29","supply"],["trophy24","item"],["store31","depot"],["shard3",17],["semi0",0],["outer3",12],["crate0",12],["plate",7],["gear2",1]]){
+      for(const [id,expected] of [["find20","find"],["kit21","craft"],["dose29","supply"],["trophy24","item"],["store31","depot"],["shard3",17],["semi0",0],["outer3",12],["crate0",12],["plate",7],["gear2",1]]){
         const name=await page.evaluate(id=>stockRows(game.voyage,-1).find(r=>r.id===id).title,id);
         await panel.locator(".stockGroup").first().click();
         await search.fill(name);

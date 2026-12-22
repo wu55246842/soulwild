@@ -8817,6 +8817,10 @@ function stockRows(v,port){
   });
   if(f&&game.outer)for(let k=0;k<f.rare.length;k++){
     const open=()=>openOuter(k);
+    for(let i=k*3;i<k*3+3;i++){
+      const d=findInfo(v,i);
+      add(10,"find"+i,d.name,d.qty,d.spot+" · "+d.how+" → "+d.cost,d.use+" / "+d.gift,d.open);
+    }
     if(s){
       const post=f.posts?.find(x=>x.island===k),o=game.outer.islands[k];
       const [input,,output,qty]=o.exchange;
@@ -8883,7 +8887,7 @@ function inventoryPage(v){
   });
   where.value=String(state.port);
   const latest=()=>game.voyage?.id===state.id?game.voyage:null;
-  const groups=[L("全部","All"),L("商贸","Trade"),L("储备","Stores"),L("战利品","Shards"),L("装备","Trophies"),L("补给","Supplies"),L("外岛","Isles"),L("潮窟","Caves"),L("行装","Gear"),L("工坊工具","Shop tools")];
+  const groups=[L("全部","All"),L("商贸","Trade"),L("储备","Stores"),L("战利品","Shards"),L("装备","Trophies"),L("补给","Supplies"),L("外岛","Isles"),L("潮窟","Caves"),L("行装","Gear"),L("工坊工具","Shop tools"),L("回访","Finds")];
   const size=8;
   const panel=div("islandCouncil itemLedger",
     div("stockTools",btn(L("← 指南","← Guide"),()=>showDeck(11),"stockBack"),search,where,hold),filters,
@@ -8922,7 +8926,7 @@ function inventoryPage(v){
     more.disabled=end>=rows.length;
     holdings.textContent=rows.length?(state.offset+1)+"–"+end+" / "+rows.length:L("没有匹配项","No matching items");
     const cards=view.map(r=>{
-      const badge=r.art?r.art():node("b",["","⚓","◈","✦","◆","✚","✧","◇","✥"][r.group]);
+      const badge=r.art?r.art():node("b",["","⚓","◈","✦","◆","✚","✧","◇","✥","⚒","❖"][r.group]);
       const open=btn(L("前往","Open")+" ↗",()=>{if(latest())r.link()},"stockOpen");
       open.setAttribute("aria-label",r.title+" · "+open.textContent);
       if(game.grotto?.active&&(r.group===8||r.id.startsWith("goods")))open.disabled=true;
@@ -9365,7 +9369,7 @@ function outerBook(v){
   const request=(label,order,cls,disabled=false)=>{
     const b=btn(label,async()=>{
       if(b.disabled||outerBusy)return;
-      if((order.kind==="found"||order.kind==="petition")&&!confirm(isleName(k)+" · "+label+"?"))return;
+      if(["found","petition","recover","distribute"].includes(order.kind)&&!confirm(isleName(k)+" · "+label+"?"))return;
       outerBusy=true;b.disabled=true;
       try{
         const ok=await command({action:"Outer",instance:v.id,generation,revision:c.revision,order});
@@ -9468,6 +9472,7 @@ function outerBook(v){
     else info.append(btn(L("继续时间 · 3 倍速","Resume at 3×"),()=>command({action:"Speed",value:3}),"outerResume"));
   };
   if(here){
+    if(r.find!=null)info.append(heading(L("已装船 · ","Aboard · ")+findInfo(v,r.find).name));
     info.append(heading(outerStatus(r)),hint(L("货舱 ","Hold ")+r.hold+" · "+L("风暴延误 ","Storm delays ")+r.weather));
     if(ashore){
       info.append(hint(L("点击地图格子行进，每格消耗 1 体力。剩余 ","Click land to walk. One stamina per tile. Left ")+r.energy));
@@ -9484,6 +9489,14 @@ function outerBook(v){
       if(n>=0){
         const [title,scene]=isleScene(k,n);
         info.append(heading(title),hint(scene));
+        const item=3*k+n,d=findInfo(v,item);
+        if(d.known&&r.find==null){
+          info.append(heading(d.title+" · "+d.name),hint(d.story),hint(d.how+" → "+d.cost));
+          if(r.events[n]!=null){
+            if(d.why)info.append(hint(d.why));
+            else info.append(request(L("装船 · ","Load · ")+d.name+" · "+d.cost,{kind:"recover",item,tick:game.tick},"findRecover"));
+          }
+        }
         if(r.events[n]==null){
           const light=L(["营地休整 · 体力 +4","标记水道 · 返程免风暴延误","送回记录 · 母港信任 +2"][n],
               ["Rest · +4 stamina","Mark safe passage home","Deliver log · +2 trust at home"][n]);
@@ -9520,7 +9533,7 @@ function outerBook(v){
     if(cooldown)passage();
   }
   info.append(btn(L("在地图上查看","Locate on map"),focus,"outerLocate"));
-  book.append(div("outerSplit",left,info),outpostPanel(v,k,o,request));
+  book.append(div("outerSplit",left,info),outpostPanel(v,k,o,request),findLocker(v,k,request));
   book.append(div("outerForge",heading(relicName(k)+"　"+oreName(k)+" ×3"),hint(relicBonus(k)),
     hint(L("下方可预览试穿效果。每人一件，拆解返还全部材料。仅限在港时更换。","Preview fit below. One per traveler. Salvage refunds all materials. Refit only while docked.")),
     div("outerTabs",...game.agents.map((a,i)=>{
@@ -9845,7 +9858,7 @@ const eventHints=[
     ["已装过箱且仍有存货","At least one crate packed and still holding cargo"]
   ]
 ];
-const eventGroups=()=>[L("全部","All"),L("委托","Requests"),L("港口来信","Letters"),L("公议","Assembly"),L("商站","Posts"),L("灾情","Hazards")];
+const eventGroups=()=>[L("全部","All"),L("委托","Requests"),L("港口来信","Letters"),L("公议","Assembly"),L("商站","Posts"),L("灾情","Hazards"),L("回访","Finds")];
 function eventRows(v){
   const s=v.living?.villages?.society;
   if(!s)return [];
@@ -9890,6 +9903,11 @@ function eventRows(v){
     add(5,n,hazards.title(n),L("结局后 · 可能损失上限","After the ending · Maximum impact"),threat+L(" · 遭遇 "," · Recorded ")+(s.incidents?.events[n]||0),
       forecast.join(" / "),section(15));
   }
+  if(v.frontier&&game.outer)findBook.forEach((_,i)=>{
+    const d=findInfo(v,i);
+    add(6,i,d.title,L("回访 · ","Revisit · ")+d.spot+" · "+d.how+" → "+d.cost,
+      d.story+" · "+d.name+" · "+d.use+" / "+d.gift,d.status,d.open);
+  });
   return rows;
 }
 let eventView=null;
@@ -9947,7 +9965,7 @@ function eventPage(v){
     next.disabled=state.offset+pageSize>=count;
     stats.textContent=count?(state.offset+1)+"–"+(state.offset+slice.length)+" / "+count:L("没有匹配项","No matches");
     const cards=slice.map(r=>{
-      const badge=r.group===5?hazardArt(Number(r.id.split("-")[1])):node("b",["","⚓","✉","◆","⚑"][r.group]);
+      const badge=r.group===5?hazardArt(Number(r.id.split("-")[1])):node("b",["","⚓","✉","◆","⚑","⚠","❖"][r.group]);
       const go=btn(L("前往","Open")+" ↗",()=>{if(game.voyage?.id===state.id)r.link()},"eventGo");
       go.setAttribute("aria-label",r.title+" · "+go.textContent);
       const text=div("stockText",node("b",r.title+" · "+names[r.group]),node("small",r.condition),node("small",r.detail));
@@ -9963,4 +9981,75 @@ function eventPage(v){
   panel.refresh=render;
   page.replaceChildren(panel);
   render();
+}
+
+const findBook=[
+  ["失温的信使","The shivering courier","信使攥着最后一剂药。用药救他，带走那只冻住的药瓶。","Spend a herb to help a stranded courier and take his frozen vial.","冻封药瓶","Frozen vial"],
+  ["冰面下的锚声","Tapping under the ice","冰下传来船锚碰撞声。沿旧水道轻装寻回脱落的锚链。","Follow the sheltered channel and recover a length of chain under the ice.","冰锚链","Ice chain"],
+  ["未署名的航线","The unsigned course","出高价收购镜塔铭文的拓本，辨读其中的返航坐标。","Buy a rubbing of the mirror tower inscriptions to decipher a route home.","镜塔拓片","Mirror rubbing"],
+  ["萤群换巢","A new nest","树屋的梁柱已朽。搭好新巢，收取留在旧巢的茧。","Build a dry nest and collect discarded cocoons from the rotting beams.","空萤茧","Glow husks"],
+  ["无人牵的渡船","A rope without a ferryman","船索断了。追上小船，找回装在浮标中的储物筒。","Chase the drifting boat and retrieve a waterproof tube inside the buoy.","浮标筒","Buoy capsule"],
+  ["钟下的供盘","Beneath the bell","退潮后，守祠人愿拿盐渍口粮换一顿热饭。","The keeper will trade pickled stores for a hot meal at low tide.","守祠盐篓","Keeper’s salt basket"],
+  ["失压的温泉","The silent springs","泉眼不再冒汽。用铜箍封住裂口，收集溢出的矿盐。","Seal a vent with an ore collar and gather the mineral salts left by the leak.","温泉结晶","Spring crystals"],
+  ["烧红的龙骨","The glowing keel","废船下埋着耐火木。等潮水浸凉，撬下一截龙骨。","Wait for the tide to cool a wreck before prying loose a section of fire-hardened keel.","耐火龙骨","Charred keel"],
+  ["最后一道烽烟","A final smoke signal","风把飞灰吹进哨兵的眼睛。为他敷药，换取完好的火种。","Treat a lookout injured by hot ash. He offers a live ember in a clay box.","蓄火罐","Ember pot"],
+  ["不能熄的火","Keep the hearth lit","替搁浅的渔家添柴，他们将最后一锅鱼汤装进竹筒。","Fuel a stranded family's stove. They pack the last pot of broth into bamboo flasks.","竹筒鱼羹","Bamboo broth"],
+  ["浅滩鲸歌","Whales in the shallows","沿低鸣寻找困在潮池的小鲸。引它入水，拾起被冲下的鲸须。","Follow a calf’s call, lead it out of a tidal pool and collect washed-up baleen.","漂鲸须","Drift baleen"],
+  ["晒网棚的赌约","The net mender’s wager","补网人认为断绳还能救。给他铜针，看他把破网织成兜。","Supply a copper needle and watch a net mender turn torn mesh into a sling.","编绳兜","Braided sling"],
+  ["空车倒滑","Runaway tram","沿轨追上失控的空车，拉紧手闸，取下断裂的制动块。","Catch a runaway tram and set its handbrake. Salvage the damaged brake shoe.","铜闸瓦","Brake shoe"],
+  ["风磨换齿","A missing tooth","用一份木料试出齿距，磨坊主把剩下的一组齿送给船队。","Cut a wooden template. The miller gives you the spare cogs once the gears mesh.","榆木齿轮","Elm cogs"],
+  ["船匠的印记","The shipwright’s mark","找到给铆钉坞打样的老工匠，付工钱取走一包样件。","Pay the retired dock smith for the rivets stamped with his old mark.","试样铆钉","Sample rivets"],
+  ["雾中的花粉","Pollen in the mist","给苗床铺上药草防虫，雾散后装好第一批种子。","Protect the seedbed with herbs and gather the first seeds as the mist lifts.","雾兰籽","Mist orchid seeds"],
+  ["倒流的井","The backward spring","循水声潜入井底，疏通根系，取回一只封着泉水的瓶子。","Clear roots below the waterline. A sealed flask rises with the spring.","紫泉水","Violet water"],
+  ["缺页的药方","The missing page","用口粮招待归来的药师，换取他补写的药方。","Offer the returning healer a meal. He writes out the missing page.","解毒方笺","Antidote slip"],
+  ["陌生的旗语","An unfamiliar flag","信号房的旗手饿得无力挥旗。分他一餐，学会他独有的旗语。","Share a meal with the exhausted lookout and learn his code for signaling another ship.","旗语卡","Signal card"],
+  ["急流上的结","A knot over the rapids","在桥的断口换上新铜扣，回收浸过油的旧索。","Fit a new copper shackle at the break and recover a length of oiled cable.","浸油缆","Oiled cable"],
+  ["雷击后的蓝光","Blue after lightning","搜索雷击留下的蓝光，趁潮涨前把熔砂装进陶罐。","Follow a blue glint in the sand. Collect lightning glass before the tide comes in.","雷熔砂","Lightning glass"]
+];
+function findInfo(v,i){
+  const k=Math.floor(i/3),n=i%3,o=game.outer.islands[k],c=v.frontier,r=c.trip;
+  const [a,price,fee,crew,take,port,give,trust]=o.finds[n];
+  const [zh,enName,zs,es,zi,ei]=findBook[i],name=L(zi,ei);
+  const goods=[...lifeGoods(),L("金","Gold"),L("体力","Stamina")];
+  const known=!!(c.known[k]&(1<<n)),local=r?.island===k&&r.phase==="ashore";
+  const here=local&&r.trail.at(-1)===o.sites[n],done=local?r.events[n]:null;
+  const available=price===5?r?.energy:v.ledger[["food","wood","herb","ore","gold"][price]];
+  const qty=c.finds?c.finds.landed[i]-c.finds.gifts[i]-c.finds.crew[i]:0;
+  const spot=isleName(k)+" · "+isleScene(k,n)[0];
+  const how=[L("轻装调查","Light survey"),L("深入调查","Excavate"),L("任意调查","Either survey")][a];
+  const cost=goods[price]+" ×"+fee;
+  const home=v.ports[o.home],over=home.stock[port]+give>60;
+  const use=L("入公账","Keep")+" · "+goods[crew]+" +"+take;
+  const gift=harborName(o.home)+" · "+goods[port]+" +"+give+L(" · 信任 +"," · Trust +")+Math.min(trust,Math.max(0,100-home.trust));
+  const why=!known?L("首次调查后需返港","First survey and return required"):
+    r?.find===i?L("已装船","Aboard"):
+    qty>=3?L("仓满，先分配","Locker full"):
+    r?.find!=null?L("本航次已有货物","Skiff full"):
+    done==null?how:
+    a!==2&&a!==Number(done>0)?L("调查方式不符，下次回访再试","Wrong survey. Try again next trip"):
+    !here?L("返回地标取货","Return to the site"):
+    available<fee?L("物资或体力不足","Insufficient supplies or stamina"):"";
+  const status=!why?L("可装船","Ready to load"):r?.find===i?why:(!r&&qty>0?L("待分配 ×","In port ×")+qty:"");
+  const open=async()=>{
+    await openOuter(k);
+    const el=page.querySelector('[data-find="'+i+'"]');
+    if(el){el.focus({preventScroll:true});el.scrollIntoView({block:"center"})}
+  };
+  return {title:L(zh,enName),story:L(zs,es),name,known,spot,how,cost,use,gift,qty,over,why,status,open};
+}
+function findLocker(v,k,request){
+  const box=div("outerForge findLocker",node("b",L("地标回访","Return surveys")),
+    node("small",L("调查地标并返港，再次到访时按提示调查，另付装船费用。每航次一件，每种最多存三件。返港后可分配给船队或母港。","Survey and return first. On a later trip survey as shown, then pay to load one find. Store three per type. Allocate to crew or home port when docked.")));
+  for(let i=k*3;i<k*3+3;i++){
+    const d=findInfo(v,i),card=div("findCard",node("b",d.name+" ×"+d.qty+" / 3 · "+d.title),
+      node("small",d.spot+" · "+d.how+" → "+d.cost+" · "+(d.status||d.why)),node("small",d.story));
+    card.dataset.find=i;card.tabIndex=-1;
+    if(d.qty&&!v.frontier.trip){
+      const order={kind:"distribute",item:i,tick:game.tick};
+      card.append(request(d.use,{...order,gift:false},"findUse"),
+        request(d.gift+(d.over?L(" · 仓满"," · Full"):""),{...order,gift:true},"findGift",d.over));
+    }else card.append(node("small",d.use+" / "+d.gift));
+    box.append(card);
+  }
+  return box;
 }
