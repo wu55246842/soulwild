@@ -27,8 +27,10 @@ def exercise(exe,profile,duplicate):
         barrier=profile/"check.slot1.json.pending"
         barrier.mkdir()
         try:
-            for _ in range(3):
-                req=request.Request(origin+"/command",json.dumps(data).encode(),{"Content-Type":"application/json","Origin":origin})
+            for attempt in range(3):
+                failed=get()
+                retry=dict(action="RetrySave",slot=1,generation=failed["generation"]) if failed.get("saveHold") else data
+                req=request.Request(origin+"/command",json.dumps(retry).encode(),{"Content-Type":"application/json","Origin":origin})
                 with http.open(req,timeout=5) as res:
                     assert not json.load(res)["saved"]
                 assert slot.read_bytes()==original
@@ -37,6 +39,10 @@ def exercise(exe,profile,duplicate):
                 row["attempts"]+=1
         finally:
             barrier.rmdir()
+        failed=get()
+        if failed.get("saveHold"):
+            send("RetrySave",slot=1,generation=failed["generation"])
+            assert get()["voyage"]["ledger"]["gold"]==gold
         send(**data)
         send(**data,expected=400)
         assert get()["voyage"]["ledger"]["gold"]==gold-5

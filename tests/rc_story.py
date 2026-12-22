@@ -1,7 +1,7 @@
 """Offline main-story and relationship acceptance using the current Windows ZIP.
 Reuse the original player choice scripts with an isolated runner and a pinned current engine.
 """
-import argparse,hashlib,json,os,tempfile,zipfile
+import argparse,hashlib,json,os,subprocess,tempfile,zipfile
 from pathlib import Path
 import story_options,letters,interruption,rollback_write
 import upgrade
@@ -36,7 +36,7 @@ def execute():
         path.write_bytes(blob)
         return path
     evidence=dict(version=version,saveFormat=save_format,archive=sha(archive),engine=expected,
-        scripts={n:sha(root/"tests"/n) for n in ("rc_story.py","story_options.py","letters.py","upgrade.py","isolated_port.py","interruption.py","rollback_write.py","rescue_resume.py")})
+        scripts={n:sha(root/"tests"/n) for n in ("rc_story.py","story_options.py","letters.py","upgrade.py","isolated_port.py","interruption.py","rollback_write.py","rescue_resume.py","save_hold_browser.cjs")})
     with tempfile.TemporaryDirectory(prefix="sw-main-story-") as tmp:
         work=Path(tmp)
         (work/"knowledge_base").mkdir()
@@ -49,6 +49,11 @@ def execute():
             result=json.loads((work/f"knowledge_base/preview-{name}.json").read_bytes())
             assert result["engine"]==expected
             evidence[name]=result
+        env={k:v for k,v in os.environ.items() if k.upper() in ("SYSTEMROOT","WINDIR","PATH","PROGRAMFILES","PROGRAMFILES(X86)","USERPROFILE","TEMP","TMP","SW_PLAYWRIGHT")}
+        output=subprocess.check_output(["node","--v8-pool-size=1","tests/save_hold_browser.cjs",unpack(archive,work/"save-hold")],
+                                       env=env,cwd=root,timeout=110)
+        evidence["saveHold"]=[json.loads(line) for line in output.splitlines()]
+        assert [r["lang"] for r in evidence["saveHold"]]==["zh","en"]
         rollback_write.run=run
         evidence["rollback"]=rollback_write.exercise(unpack(archive,work/"rollback"),work/"profile",False)
     assert evidence["rollback"]["recovered"] and evidence["rollback"]["attempts"]==3

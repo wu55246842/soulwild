@@ -320,9 +320,15 @@ fn encode(g: &Game) -> io::Result<Vec<u8>> {
     Ok(serde_json::to_vec(&Document{game,route_refs:refs})?)
 }
 pub fn save(path: &Path, g: &Game, rotate: bool) -> io::Result<()> {
+    save_with(path, g, rotate, atomic)
+}
+fn save_with(
+    path: &Path, g: &Game, rotate: bool,
+    mut commit: impl FnMut(&Path, &[u8]) -> io::Result<()>,
+) -> io::Result<()> {
     let bytes = encode(g)?;
     decode(&bytes)?;
-    if rotate && path.exists() {
+    if rotate && regular(path)? {
         let old = fs::read(path)?;
         let valid_old=decode(&old).is_ok();
         if !valid_old && newer(path) {
@@ -330,21 +336,33 @@ pub fn save(path: &Path, g: &Game, rotate: bool) -> io::Result<()> {
         }
         if valid_old && old != bytes {
             let prev = backup(path, 1);
-            if let Ok(v) = fs::read(&prev) {
+            if regular(&prev)? {
+                let v = fs::read(&prev)?;
                 // If the prior attempt stopped just before committing the primary,
                 // bak1 already contains the current primary. Rotating it again
                 // would destroy the last distinct fallback in bak2.
                 if old == v {
-                    return atomic(path, &bytes);
+                    return commit(path, &bytes);
                 }
                 if decode(&v).is_ok() {
-                    atomic(&backup(path, 2), &v)?;
+                    let last = backup(path, 2);
+                    // Preserve incompatible backups before reusing their slots.
+                    // Abort on I/O errors so unreadable history isn't silently overwritten.
+                    if regular(&last)? {
+                        let raw = fs::read(&last)?;
+                        if decode(&raw).is_err() {
+                            preserve(&last)?;
+                        }
+                    }
+                    commit(&last, &v)?;
+                } else {
+                    preserve(&prev)?;
                 }
             }
-            atomic(&prev, &old)?;
+            commit(&prev, &old)?;
         }
     }
-    atomic(path, &bytes)
+    commit(path, &bytes)
 }
 pub fn summary(base: &Path) -> serde_json::Value {
     json!((0..=3).map(|id|{
@@ -404,6 +422,72 @@ mod tests {
         assert!(recover(&path).is_err());
         assert_eq!(fs::read(&path).unwrap(), future);
         fs::remove_file(path).unwrap();
+    }
+    #[test]
+    fn incompatible_backups_are_archived_before_reuse() {
+        for level in [1, 2] {
+            let dir = std::env::temp_dir().join(format!("sw-newer-{}", stamp()));
+            fs::create_dir(&dir).unwrap();
+            let p = dir.join("slot.json");
+            let mut g = Game::new(741);
+            for _ in 0..3 {
+                save(&p, &g, true).unwrap();
+                g.step();
+            }
+            let mut future = serde_json::to_value(&g).unwrap();
+            future["schema"] = json!(LATEST+1);
+            let raw = serde_json::to_vec(&future).unwrap();
+            let slot = backup(&p, level);
+            fs::write(&slot, &raw).unwrap();
+            save(&p, &g, true).unwrap();
+            assert_eq!(read(&p).unwrap().tick, 3);
+            assert_eq!(read(&backup(&p, 1)).unwrap().tick, 2);
+            let preserved = fs::read_dir(&dir).unwrap().map(|f| f.unwrap().path())
+                .filter(|p| p.extension().unwrap().to_string_lossy().starts_with("preserved-"))
+                .filter(|p| fs::read(p).unwrap() == raw).count();
+            assert_eq!(preserved, 1);
+            fs::remove_dir_all(dir).unwrap();
+        }
+    }
+    #[test]
+    fn full_disk_during_each_rotation_stage_can_retry() {
+        for stage in 0..3 {
+            let dir = std::env::temp_dir().join(format!("sw-capacity-{}", stamp()));
+            fs::create_dir(&dir).unwrap();
+            let p = dir.join("slot.json");
+            let mut g = crate::server::full_campaign(741, 1);
+            for _ in 0..3 {
+                save(&p, &g, true).unwrap();
+                g.step();
+            }
+            let before = fs::read(&p).unwrap();
+            let mut index = 0;
+            let mut fragment = vec![];
+            let err = save_with(&p, &g, true, |target, bytes| {
+                index += 1;
+                if index != stage+1 {
+                    return atomic(target, bytes);
+                }
+                fragment = bytes[..bytes.len()/2].to_vec();
+                let mut f = fs::OpenOptions::new().write(true).create_new(true).open(pending(target))?;
+                f.write_all(&fragment)?;
+                f.sync_all()?;
+                Err(io::Error::from_raw_os_error(112))
+            }).unwrap_err();
+            assert_eq!(err.raw_os_error(), Some(112));
+            assert_eq!(index, stage+1);
+            assert_eq!(fs::read(&p).unwrap(), before);
+            assert!(candidate(&p).is_err());
+            for level in 1..=2 {
+                read(&backup(&p, level)).unwrap();
+            }
+            save(&p, &g, true).unwrap();
+            assert_eq!(read(&p).unwrap().tick, 3);
+            assert_eq!(read(&backup(&p, 1)).unwrap().tick, 2);
+            assert_eq!(read(&backup(&p, 2)).unwrap().tick, 1);
+            assert!(fs::read_dir(&dir).unwrap().any(|f| fs::read(f.unwrap().path()).unwrap() == fragment));
+            fs::remove_dir_all(dir).unwrap();
+        }
     }
     #[test]
     fn brief_file_contention_retries_but_full_disk_does_not() {

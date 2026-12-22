@@ -395,6 +395,7 @@ fn no_request_when_checkpoint_or_world_write_fails(){
         fs::create_dir(&dir).unwrap();
         s.file=dir.join("test.json");
         assert!(s.cloud.configure(["sk-or-","local-test"].concat(),90));
+        s.game.speed = 8;
         let fault=if world{s.file.clone()}else{s.file.with_extension("trial.json")};
         fs::create_dir(&fault).unwrap();
         assert!(s.cloud_request(0,"".into()).is_none());
@@ -403,6 +404,11 @@ fn no_request_when_checkpoint_or_world_write_fails(){
         assert_eq!(s.cloud.stats.calls,0);
         if world {assert!(!s.file.with_extension("trial.json").exists())}
         assert!(!s.cloud.pending());
+        assert_eq!(s.game.speed, 0);
+        fs::remove_dir(&fault).unwrap();
+        s.save();
+        assert!(s.saving && !s.cloud.active());
+        assert_eq!(storage::read(&s.file).unwrap().speed, 0);
         fs::remove_dir_all(dir).unwrap();
     }
 }

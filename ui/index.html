@@ -707,6 +707,12 @@
         按回报累计，未回报费用时暂停。每次预留 0.002 美元，预计超过 0.05 美元就停止新请求。普通重启重置统计。百炼按标价估算。更换服务商需重启。用尽额度后旅人仍会自主行动。</small
       >
     </dialog>
+    <dialog id="saveHold" aria-labelledby="saveHoldTitle" aria-describedby="saveHoldHelp">
+      <h2 id="saveHoldTitle"></h2>
+      <p id="saveHoldHelp"></p>
+      <p id="saveHoldStatus" role="status"></p>
+      <button id="retrySave" class="primary"></button>
+    </dialog>
     <dialog id="bye">
       <h2>旅人已安顿，进度已保存</h2>
       <p>可关闭此页。再次启动 Soulwild 后，刷新页面继续旅程。</p>
@@ -1887,6 +1893,7 @@
         updatePortCard();
         updateTrail(a);
         updateActivities();
+        updateSaveHold(g);
         localize();
       }
       let seq = 0,
@@ -1962,6 +1969,36 @@
           if (id === seq) refreshing = false;
         }
       }
+      function updateSaveHold(g) {
+        const dialog=$("saveHold");
+        if(g.saved!==false){
+          if(dialog.open)dialog.close();
+          return;
+        }
+        $("saveHoldTitle").textContent=L("保存失败，世界已暂停","Save failed. World paused.");
+        $("saveHoldHelp").textContent=L("请保持游戏打开。检查磁盘空间和存档目录的写入权限，再重试保存。重试仅保存当前状态，不会重放指令，也不会重新连接云端。",
+          "Keep the game open. Check free disk space and write access, then retry. This saves the current world without repeating actions or reconnecting cloud services.");
+        $("retrySave").textContent=L("重试保存","Retry save");
+        if(!dialog.open){
+          $("saveHoldStatus").textContent="";
+          dialog.showModal();
+        }
+      }
+      $("saveHold").oncancel=e=>e.preventDefault();
+      $("retrySave").onclick=async()=>{
+        const button=$("retrySave");
+        if(button.disabled||game?.saved!==false)return;
+        button.disabled=true;
+        $("saveHoldStatus").textContent=L("正在保存…","Saving…");
+        try{
+          const ok=await command({action:"RetrySave",slot:game.slot,generation:game.generation});
+          if(ok)toast(L("已保存，核对进度后可继续。","Saved. Review your progress before resuming."));
+          else {
+            await poll();
+            $("saveHoldStatus").textContent=L("仍无法保存。请检查磁盘或关闭占用存档的程序后重试。","Could not save. Check the disk or close other apps using the save, then try again.");
+          }
+        }finally{button.disabled=false}
+      };
       async function command(data) {
         try {
           const r = await fetch("/command", {
@@ -1973,6 +2010,7 @@
           const saved = (await r.json()).saved;
           if (data.action === "Quit") {
             if (!saved) {
+              await poll();
               toast("存档失败，游戏仍在运行");
               return false;
             }
@@ -1984,6 +2022,7 @@
             return true;
           }
           if (!saved) {
+            await poll();
             toast("存档写入失败，请重试");
             return false;
           }

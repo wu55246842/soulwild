@@ -36,6 +36,13 @@ def verify():
     assert story["letters"]["replayBlocked"] and not story["letters"]["calls"]
     i=story["interruption"]
     assert i["primaryUnchanged"] and i["temporaryWriteRejected"] and i["herbsAdded"]==4 and i["calls"]==0
+    assert "save_hold_browser.cjs" in story["scripts"]
+    assert [r["lang"] for r in story["saveHold"]]==["zh","en"]
+    for hold in story["saveHold"]:
+        assert hold["tick"]>0 and hold["cloudCalls"]==0 and hold["purchases"]==1
+        assert hold["goldBefore"]-hold["goldAfter"]==hold["price"]>0
+        assert hold["rejectedStaleRetries"]==2 and hold["rejectedOtherActions"]==3
+        assert hold["stayedPaused"] and hold["failedPurchaseNotReplayed"] and hold["initialSaveUnchanged"]
     r=story["rollback"]
     assert r["attempts"]==3 and r["after"]==[3,3,2] and r["recovered"] and r["replayRejected"] and r["beforeGold"]-r["afterGold"]==5
     check_screen(read("screen"),h,package["zipSha256"])

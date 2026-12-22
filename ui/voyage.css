@@ -1401,3 +1401,8 @@ body[data-font="1"] #almanac,body[data-font="2"] #almanac { font-size:var(--read
 .pinnedGoal .goalClear {margin-left:auto}
 .pinnedGoal .goalGo {justify-self:start;background:#ffcf81;color:#153838}
 #paper .pinnedGoal small {color:#cae3d9;line-height:1.5;overflow-wrap:anywhere}
+
+#saveHold {width:min(470px,90vw);padding:24px;line-height:1.5;border:2px solid #f2bb76;background:#143735;color:#eff8ea}
+#saveHold h2 {margin-top:0;color:#ffce8e}
+#saveHoldStatus {color:#ffce8e}
+#saveHold::backdrop {background:#071a1cad}

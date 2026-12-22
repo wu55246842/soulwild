@@ -45,6 +45,9 @@ def check_profile(exe,folder):
                 result["faults"].append([t,cmd["action"],cmd.get("kind")])
             finally:
                 barrier.rmdir()
+            failed=get()
+            if failed.get("saveHold"):
+                send("RetrySave",slot=1,generation=failed["generation"])
         send(**cmd)
         assert (t,wanted)==checked(),cmd["action"]
         replay.append(cmd)

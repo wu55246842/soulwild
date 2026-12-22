@@ -26,7 +26,8 @@ def encode(rows):
 def files_for(package):
     engine=package["files"]["Engine.exe"]
     archive=package["zipSha256"]
-    out={"START.md":(TESTS/"field_notes.md").read_bytes(),"review.py":(TESTS/"field_review.py").read_bytes()}
+    out={"START.md":(TESTS/"field_notes.md").read_bytes(),"review.py":(TESTS/"field_review.py").read_bytes(),
+         "soak.py":(TESTS/"field_soak.py").read_bytes()}
     meta=dict(version=version,engine=engine,archive=archive,saveFormat=save_format,columns={})
     for name,pin in PINS.items():
         src=(SOURCE/name).read_bytes()
@@ -39,7 +40,7 @@ def files_for(package):
                 configs=itertools.product(("zh-CN","en"),("960x640","1280x720","1280x800","1920x1080"),("100%","125%","150%"))
                 ids=[[f"V{i:02}",*row] for i,row in enumerate(configs,1)]
                 idx=header.index("three_chapters")
-                header[idx:idx]="authority 600_people housing families school guild supplies bankruptcy market_orders reserve_usage worker_tools volunteer_memory warning boss_orders enemy_receipt diplomacy war_help wildlife_patrol missions requests assembly outpost field_guide after_voyage port_legacy carry_site achievements budget_guard".split()
+                header[idx:idx]="authority 600_people housing families school guild supplies bankruptcy market_orders reserve_usage worker_tools volunteer_memory warning boss_orders enemy_receipt diplomacy war_help wildlife_patrol missions requests assembly outpost field_guide after_voyage port_legacy carry_site achievements pinned_goal save_hold budget_guard".split()
             tags=[] if name=="playtest-template.csv" else [engine,archive]
             if tags:header.extend(["engine","archive"])
             meta["columns"][name]=header
@@ -58,6 +59,39 @@ def bundle(files):
             z.writestr(zipfile.ZipInfo(name),blob,zipfile.ZIP_DEFLATED)
     return data.getvalue()
 
+def verify_soak(run,folder,files):
+    # Synthetic parser tests only. These never leave the temp directory.
+    build=json.loads(files["BUILD.json"])
+    events=[]
+    def add(stage,t,**data):
+        events.append(dict(stage=stage,run="synthetic",seconds=t,time=1600000000+t,**data))
+    add("start",0,mode="lab",version=build["version"],archive=build["archive"],
+        engine=build["engine"],script=sha(files["soak.py"]))
+    for n in range(289):
+        point=dict(tick=n*200,history=24,snapshot=str(n),saved=True,calls=0,cloud=False,expanded=True)
+        add("sample",1+300*n,n=n,pid=100,memory=512000,speed=[1,3,8][n%3] if n<288 else 0,
+            shipped=n,jobs=n,delivered=n,quests=[3]*3,boards=5,rescues=3,surveys=6,guildDays=1,
+            guildGold=240,active=550,kept=4,accepted=4,**point)
+        if n%12==11:add("reload",3+300*n,n=n,pid=100,matched=True,pause=1.2,**point)
+    add("cold",86405,pid=101,matched=True,**point)
+    add("end",86406)
+    path=folder/"synthetic.jsonl"
+    def check(rows,fail=False):
+        path.write_text("".join(json.dumps(r)+"\n" for r in rows),encoding="utf8")
+        return run("soak.py","--review",path,fail=fail)
+    sample=check(events)
+    assert sample["status"]=="needs-human-review" and not sample["releaseApproved"] and sample["reloads"]==24
+    for i,field,value in [(0,"archive","wrong"),(4,"calls",1),(1,"pid",55),(3,"run","other"),(-2,"snapshot","bad")]:
+        check([*events[:i],dict(events[i],**{field:value}),*events[i+1:]],True)
+    check(events[:-1],True)
+    check([e for e in events if e["stage"]!="reload"],True)
+    check([dict(e,seconds=e["seconds"]/2,time=1600000000+e["seconds"]/2) for e in events],True)
+    check([dict(e,stage="failure") if e["stage"]=="end" else e for e in events],True)
+    rising=[dict(e,memory=e["memory"]+e["n"]*1024) if e["stage"]=="sample" else e for e in events]
+    assert check(rising)["status"]=="investigate"
+    events[0]["mode"]="smoke"
+    check(events,True)
+
 def exercise(blob,files,engine):
     # All input and exports live in scratch space. Archive is never updated from here.
     with tempfile.TemporaryDirectory(prefix="sw-field-") as tmp:
@@ -71,6 +105,7 @@ def exercise(blob,files,engine):
             p=subprocess.run([sys.executable,"-B",name,*args],cwd=tmp,capture_output=True,timeout=12)
             assert bool(p.returncode)==fail,p.stderr[-450:]
             if not fail:return json.loads(p.stdout)
+        verify_soak(run,folder,files)
         blank=run()
         assert len(blank["missing"])==36 and not (blank["observations"]["observed"] or blank["releaseApproved"])
         js=(TESTS/"field_export.cjs").read_text(encoding="utf8")
@@ -154,14 +189,28 @@ def verify(record=False):
     blob=bundle(files)
     blank=exercise(blob,files,package["files"]["Engine.exe"])
     report=dict(blank=blank,kit=sha(blob),files={k:sha(v) for k,v in files.items()},
-        scripts={n:sha((TESTS/n).read_bytes()) for n in ("rc_field.py","field_notes.md","field_review.py","field_export.cjs")},
-        syntheticSelfTest=True,humanParticipants=0,releaseApproved=False)
+        scripts={n:sha((TESTS/n).read_bytes()) for n in ("rc_field.py","field_notes.md","field_review.py","field_export.cjs","field_soak.py")},
+        syntheticSelfTest=True,humanParticipants=0,wallClockSoak=False,releaseApproved=False)
     target=DIR/f"rc{TAG}-field.json"
     if record:
         if not DEST.exists():DEST.write_bytes(blob)
         assert DEST.read_bytes()==blob,"Existing kit differs. Preserve it separately before generating a new kit."
+        with tempfile.TemporaryDirectory(prefix="sw-short-") as tmp:
+            folder=Path(tmp)
+            for name in ("BUILD.json","soak.py"):(folder/name).write_bytes(files[name])
+            game=root/"dist"/package["archive"]
+            subprocess.run([sys.executable,"-B","soak.py","--smoke",game],cwd=tmp,timeout=70,check=True,capture_output=True)
+            [log]=folder.glob("soak-*/samples.jsonl")
+            report["smoke"]=json.loads(subprocess.check_output([sys.executable,"-B","soak.py","--review",log],cwd=tmp,timeout=12))
+            report["smoke"]["engine"]=package["files"]["Engine.exe"]
         target.write_bytes((json.dumps(report,indent=2)+"\n").encode())
-    assert DEST.read_bytes()==blob and json.loads(target.read_bytes())==report
+    stored=json.loads(target.read_bytes())
+    smoke=stored.pop("smoke")
+    report.pop("smoke",None)
+    assert smoke["engine"]==package["files"]["Engine.exe"] and re.fullmatch("[0-9a-f]{64}",smoke["log"])
+    assert smoke["status"]=="short-smoke-only" and not smoke["releaseApproved"]
+    assert smoke["samples"]==5 and smoke["reloads"]==4 and smoke["cloudCalls"]==0 and smoke["tick"]>0
+    assert DEST.read_bytes()==blob and stored==report
     print("PASS",version,"offline field kit, 2 devices, 24 screen configurations, 10 empty slots, only synthetic checks",report["kit"])
 
 if __name__=="__main__":

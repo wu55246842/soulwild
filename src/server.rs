@@ -111,33 +111,44 @@ impl State {
             if !self.saving || !self.cloud.active() {
                 // The request builder is dropped without making an HTTP call.
                 self.cloud.stats.calls-=1;
-                self.cloud.stop();
-                self.switch();
                 self.cloud.stats.error="监控存档失败，已暂停请求".into();
                 return None;
             }
         }
         Some(request)
     }
+    // A failed write cannot be fixed by continuing the simulation. Keep the
+    // in-memory world available and never restart a paid session on retry.
+    fn hold_for_save(&mut self) {
+        self.game.speed = 0;
+        self.saving = false;
+        self.changes += 1;
+        if self.cloud.active() {
+            self.cloud.stop();
+            self.switch();
+        }
+    }
     fn save(&mut self) {
         let result = storage::save(&self.file, &self.game, true);
         if let Err(e) = &result {
             eprintln!("Save error: {e}")
         }
+        let monitor = self.cloud.router && (self.cloud.active() || self.cloud.stats.calls > 0);
         self.saving = result.is_ok();
-        if self.cloud.router && (self.cloud.active() || self.cloud.stats.calls > 0) {
+        if !self.saving {
+            self.hold_for_save();
+        }
+        if monitor {
             if !self.saving {
                 // Keep the checkpoint paired with the last committed world.
-                self.cloud.stop();
                 self.cloud.stats.error = "监控存档失败，已暂停请求".into();
                 return;
             }
             let snapshot = json!({"tick":self.game.tick,"since":self.since,"stats":self.cloud.checkpoint(),"limit":self.cloud.limit,"progress":self.progress});
             if storage::atomic(&self.file.with_extension("trial.json"),snapshot.to_string().as_bytes()).is_err()
             {
-                self.cloud.stop();
                 self.cloud.stats.error = "监控存档失败，已暂停请求".into();
-                self.saving = false;
+                self.hold_for_save();
             }
         }
     }
@@ -649,6 +660,7 @@ enum Command {
         limit: u32,
     },
     Disconnect,
+    RetrySave { generation: u64, slot: u8 },
     Quit,
 }
 fn reply(code: u16, mime: &str, data: impl Into<Body>) -> Response<Body> {
@@ -689,6 +701,9 @@ async fn handle(
         }
         (&Method::GET, "/achievements") => {
             let s = state.lock().await;
+            if !s.saving {
+                return Ok(json_reply(json!([])));
+            }
             json_reply(json!(s
                 .game
                 .voyage
@@ -737,6 +752,7 @@ async fn handle(
                 "bans":g.agents.iter().map(Agent::bans).collect::<Vec<_>>(),
                 "prices":g.voyage.as_ref().map(|v|v.ports.iter().map(|p|p.prices()).collect::<Vec<_>>())});
             state["outer"]=g.voyage.as_ref().map(|v|v.frontier.info(g)).unwrap_or_default();
+            state["saveHold"] = json!(!s.saving);
             state["achievements"] = json!(g
                 .voyage
                 .as_ref()
@@ -836,10 +852,16 @@ async fn handle(
             s.changes+=1;
             let tick = s.game.tick;
             let request = serde_json::from_slice::<Command>(&data);
+            // Multiple windows can still have enabled controls when one window
+            // reports an I/O error. Reject new actions until a checkpoint succeeds.
+            if !s.saving && !matches!(&request, Ok(Command::Quit | Command::RetrySave { .. })) {
+                return Ok(bad());
+            }
             if s.game.voyage.as_ref().is_some_and(|v| v.diving())
                 && !matches!(
                     &request,
                     Ok(Command::Dive { .. }
+                        | Command::RetrySave { .. }
                         | Command::Quit
                         | Command::Load { .. }
                         | Command::Disconnect
@@ -865,7 +887,7 @@ async fn handle(
                         return Ok(bad());
                     }
                     if storage::save(&s.file, &game, true).is_err() {
-                        s.saving = false;
+                        s.hold_for_save();
                         return Ok(json_reply(json!({"saved":false})));
                     }
                     s.saving = true;
@@ -1272,7 +1294,7 @@ async fn handle(
                     g.voyage = Some(v);
                     if let Err(e) = storage::save(&s.file, &g, true) {
                         eprintln!("Campaign save failed at step {}: {e}", g.tick);
-                        s.saving = false;
+                        s.hold_for_save();
                         return Ok(json_reply(json!({"saved":false})));
                     }
                     if receipt.is_some() || visit {
@@ -1302,6 +1324,13 @@ async fn handle(
                     s.cloud.stop();
                     s.switch();
                 }
+                Ok(Command::RetrySave { generation, slot })
+                    if !s.saving && generation == s.generation && slot == s.slot =>
+                {
+                    s.game.speed = 0;
+                    s.save();
+                    return Ok(json_reply(json!({"saved":s.saving})));
+                }
                 Ok(Command::Quit) => {
                     s.save();
                     if s.saving {
@@ -1330,7 +1359,7 @@ async fn handle(
                         return Ok(bad());
                     }
                     if storage::save(&s.file, &game, true).is_err() {
-                        s.saving = false;
+                        s.hold_for_save();
                         return Ok(json_reply(json!({"saved":false})));
                     }
                     s.game = game;
@@ -1366,7 +1395,7 @@ async fn handle(
                     let mut game = s.game.clone();
                     game.agents[index].change(persona, tick);
                     if storage::save(&s.file, &game, true).is_err() {
-                        s.saving = false;
+                        s.hold_for_save();
                         return Ok(json_reply(json!({"saved":false})));
                     }
                     s.game = game;

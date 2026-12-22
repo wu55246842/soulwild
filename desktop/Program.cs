@@ -127,7 +127,7 @@ internal sealed class GameWindow : Form {
             saved=response.IsSuccessStatusCode&&(await response.Content.ReadAsStringAsync()).Contains("\"saved\":true");
         } catch(HttpRequestException){} catch(TaskCanceledException){}
         shuttingDown=false;
-        if(!saved) saved=MessageBox.Show("Save failed. Exit anyway? 保存失败，仍要退出吗？","Soulwild",MessageBoxButtons.YesNo)==DialogResult.Yes;
+        if(!saved) saved=MessageBox.Show("Save failed. Exit anyway? 保存失败，仍要退出吗？","Soulwild",MessageBoxButtons.YesNo,MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2)==DialogResult.Yes;
         if(saved && !IsDisposed) BeginInvoke(Close);
     }
 }

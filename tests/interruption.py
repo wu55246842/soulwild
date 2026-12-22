@@ -27,6 +27,9 @@ def main():
             assert slot.read_bytes()==before
             assert get()["voyage"]["history"]==[]
             pending.rmdir()
+            failed=get()
+            if failed.get("saveHold"):
+                send("RetrySave",slot=1,generation=failed["generation"])
             send("Decide",**payload)
             for _ in range(200):
                 if get()["voyage"]["waiting"]:
