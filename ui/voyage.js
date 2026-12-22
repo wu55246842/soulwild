@@ -7245,11 +7245,18 @@ function islandCouncil(v){
     const k=index,o=s.offices[k],prev=(k+4)%5,next=(k+1)%5;
     const goods=lifeGoods(),raw=[0,2,3,1,0][k],local=[0,2,3,1,2][k];
     const benefit=[L("补充 4 粮","Adds 4 food"),L("救治两人或繁荣 +2","Treats two or adds 2 prosperity"),L("回收 2 铜","Recovers 2 ore"),L("补充 2 木","Adds 2 wood"),L("补充 2 药","Adds 2 herbs")];
+    const stock=v.ports[k].stock,reserve=[8,3,4,2];
+    const supply=(n,cost)=>{
+      const workers=c.residents.filter(r=>!r.dead&&r.age<64&&r.child==null&&r.home===k&&r.job===n).length;
+      const missing=Math.max(0,reserve[n]+cost-stock[n]);
+      return line(L("工人 ","Workers ")+workers,L("保留 ","Reserve ")+reserve[n],
+        !workers?L("缺工","No workers"):missing?L("还缺 ","Need ")+goods[n]+" ×"+missing:L("原料充足","Input ready"));
+    };
     const pipeline=div("socPipeline",
       div("socPanel",node("b",L("本港特产","Specialty")),node("strong",goods[raw]+" ×2 → "+items[k]),
-        line(L("累计生产 ","Made ")+o.made,L("待售 ","Stock ")+o.intermediate),line("→ "+harborName(next)+" · "+o.exported+L(" 批"," shipments"))),
+        o.intermediate>=8?line(L("仓满，等待出口","Full, awaiting export")):supply(raw,2),line(L("累计生产 ","Made ")+o.made,L("待售 ","Stock ")+o.intermediate),line("→ "+harborName(next)+" · "+o.exported+L(" 批"," shipments"))),
       div("socPanel",node("b",L("进口加工","Finishing")),node("strong",items[prev]+" + "+goods[local]+" → "+products[k]),
-        line(harborName(prev)+" → "+o.received,L("余量 ","Stock ")+o.imported),line(L("成品 ","Finished ")+o.processed,L("已用 ","Used ")+o.used),line(benefit[k])),
+        o.goods>=6?line(L("成品库满","Finished stock full")):!o.imported?line(L("等待进口","Awaiting import")):supply(local,1),line(harborName(prev)+" → "+o.received,L("余量 ","Stock ")+o.imported),line(L("成品 ","Finished ")+o.processed,L("已用 ","Used ")+o.used),line(benefit[k])),
       div("socPanel",node("b",L("码头","Quay")),line(v.ports[k].route?L("通航","Open"):L("封航","Closed"),L("修复 ","Repairs ")+o.repairs),
         line(L("停工日 ","Idle days ")+o.stalled,L("港款 ","Port gold ")+v.ports[k].cash),line(...goods.map((name,i)=>name+" "+v.ports[k].stock[i]))));
     box.append(pipeline,node("h3",L("商会竞标","Competitive tenders")),
@@ -7257,6 +7264,21 @@ function islandCouncil(v){
     box.append(div("socPipeline",...s.companies.map((f,i)=>div("socPanel",node("b",firms[i]),node("strong",f.funds+L(" 金"," gold")),
       line(L("中标 ","Won ")+f.wins,L("落选 ","Lost ")+f.losses),line(L("采购 ","Bought ")+f.purchases,L("销售 ","Sold ")+f.sales),
       line(L("实缴税 ","Tax ")+f.taxes,L("本港信誉 ","Local standing ")+f.reputation[k]+"/9")))));
+    if(s.mutual){
+      const m=s.mutual;
+      box.append(node("h3",L("航运互助金","Carriers’ mutual fund")),
+        line(L("余额 ","Reserve ")+m.reserve,L("累计公款救助 ","Total public aid ")+m.support),
+        line(L("每日仓租 2 金，每艘在途船另付 1 金。无船且现金不足 4 金时可借 12 金。欠款未清再陷困境将停业、减半信誉，三日后尝试复业。","Daily rent is 2 gold plus 1 per ship at sea. Idle firms below 4 gold can borrow 12. Another shortfall before repayment halves standing and closes bidding for at least three days.")),
+        div("mutualBook",...m.accounts.map((a,i)=>div("socPanel firmAccount",node("b",firms[i]),
+          node("strong",a.suspended?L("停业重整","Insolvent"):L("营业中","Trading")),
+          line(L("今日实付 ","Rent today ")+a.last_fee,L("累计 ","Total ")+a.dues,L("减免 ","Waived ")+a.arrears),
+          line(L("待还 ","Owed ")+(a.borrowed-a.returned-a.written_off),L("已还 ","Repaid ")+a.returned,L("核销 ","Written off ")+a.written_off),
+          line(L("停业 ","Closures ")+a.defaults,L("重开 ","Restarts ")+a.restarts,L("救助 ","Aid ")+a.grants),
+          a.suspended?line(L("尝试复业还需 ","Review in ")+a.suspended+L(" 天"," days")):line(L("结余超过 10 金时每日最多还 4 金","Up to 4 repaid daily from cash above 10")),
+          action(L("救助 12 金","Rescue · 12"),"socRestructure",{kind:"restructure",firm:i},
+            L("从公账支付 12 金，让商会立即复业？每天限一家。","Spend 12 shared gold to reopen this firm now? One per day.")+" "+firms[i],
+            !a.suspended||s.companies[i].funds>=4||m.aid_day===era.day||v.ledger.gold<12)))));
+    }
     for(const f of s.fleet)box.append(line(firms[f.firm],items[f.from],harborName(f.from)+" → "+harborName((f.from+1)%5),
       f.ask+" → "+f.bid+L(" 金"," gold"),(f.eta-tick)+L(" 步"," ticks")));
     box.append(line(L("本港已举办集市 ","Local fairs ")+era.festivals[k],L("五港每三天轮办，保留基本物资","Rotates every three days, preserving essential reserves")));

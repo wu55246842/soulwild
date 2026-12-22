@@ -28,8 +28,10 @@ def check(s):
     assert x["escrow"]==sum(f["bid"] for f in x["fleet"])
     assert x["delivered"]==sum(o["received"] for o in x["offices"])
     assert sum(o["taxes"] for o in x["offices"])==sum(b["taxes"] for b in x["companies"])
-    for firm in x["companies"]:
-        assert firm["funds"]+firm["purchases"]+firm["taxes"]==60+firm["sales"]
+    mutual=x["mutual"]
+    assert mutual["reserve"]==sum(a["dues"]+a["returned"]-a["borrowed"] for a in mutual["accounts"])
+    for firm,a in zip(x["companies"],mutual["accounts"],strict=True):
+        assert firm["funds"]+firm["purchases"]+firm["taxes"]+a["dues"]+a["returned"]==60+firm["sales"]+a["borrowed"]+a["grants"]
         assert firm["wins"]>0 and firm["losses"]>0
     return x
 
@@ -147,7 +149,7 @@ def main():
             fresh=call()
             assert fresh["tick"]==0
             inherited=society(fresh)
-            for field in ("births","delivered","citizens","parties","companies","escrow"):
+            for field in ("births","delivered","citizens","parties","companies","escrow","mutual"):
                 assert inherited[field]==old[field],field
             assert len(inherited["heroes"])==9 and not inherited["history"]
             assert all(a["brain"]==b["brain"] for a,b in zip(inherited["heroes"],old["heroes"]))

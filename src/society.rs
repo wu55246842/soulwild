@@ -12,6 +12,8 @@ use serde_json::json;
 mod community;
 #[path = "industry.rs"]
 mod industry;
+#[path = "solvency.rs"]
+mod solvency;
 #[path = "islanders.rs"]
 mod islanders;
 
@@ -164,6 +166,8 @@ pub(super) struct Society {
     parties: [u32; 3],
     offices: [Office; 5],
     companies: [Company; 3],
+    #[serde(default)]
+    mutual: solvency::Mutual,
     fleet: Vec<Freight>,
     heroes: Vec<Adventurer>,
     citizens: Vec<Citizen>,
@@ -201,6 +205,7 @@ impl Society {
             born: g.tick,
             parties: [0; 3],
             offices: std::array::from_fn(Office::new),
+            mutual: Default::default(),
             companies: std::array::from_fn(|_| Company {
                 funds: 60,
                 wins: 0,
@@ -333,6 +338,7 @@ impl Society {
         self.fair(&mut v.ports, towns);
         self.council(&mut v.ports, seed);
         self.think(&v.ports, t);
+        self.mutual.settle(&mut self.companies, &self.fleet, self.era.day);
         self.produce(c, towns, &mut v.ports, t);
     }
     pub(super) fn valid(&self, c: &Villages, g: &Game) -> bool {
@@ -531,6 +537,9 @@ impl Voyage {
             return false;
         };
         match order {
+            Order::Restructure { tick, firm } if tick == t => {
+                s.mutual.aid(&mut s.companies, &mut self.ledger, firm, s.era.day)
+            }
             Order::Summit { tick, pair } if tick == t && pair < 3 && self.ledger.gold >= 4 => {
                 let rel = &mut s.era.relations[pair];
                 if rel.truce > 0 || (rel.war == 0 && rel.standing >= 0) {

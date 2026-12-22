@@ -216,7 +216,7 @@ impl Society {
             let mut offers = vec![];
             for j in 0..3 {
                 let b = &self.companies[j];
-                if b.funds < ask {
+                if !self.mutual.bidding(j) || b.funds < ask {
                     continue;
                 }
                 let load = self.fleet.iter().filter(|f| f.firm == j).count();
@@ -373,14 +373,14 @@ impl Society {
             if [b.sales, b.taxes, b.losses, b.wins, b.funds, b.purchases]
                 .iter()
                 .any(|&n| n > 500_000_000)
-                || b.funds + b.purchases + b.taxes != 60 + b.sales
                 || b.reputation.iter().any(|&x| x > 9)
             {
                 return false;
             }
             wins += u64::from(b.wins);
         }
-        wins == total + self.fleet.len() as u64
+        self.mutual.valid(&self.companies, self.era.day)
+            && wins == total + self.fleet.len() as u64
             && taxes
                 == self
                     .companies

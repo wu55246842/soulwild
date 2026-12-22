@@ -1,5 +1,5 @@
 """Read a genuine schema 22 save with freight under way, using separate engines."""
-import os,zipfile,tempfile,hashlib
+import os,sys,zipfile,tempfile,hashlib
 from pathlib import Path
 from forge_live import engine,root,wait
 
@@ -24,7 +24,7 @@ with tempfile.TemporaryDirectory(prefix="sw-restored-") as tmp:
         before=call()
         assert before["voyage"]["living"]["convoys"]
         assert "frontier" not in before["voyage"]
-    with engine(root/"target/release/soulwild.exe",tmp,env) as call:
+    with engine(root/"target"/("debug" if "--debug" in sys.argv else "release")/"soulwild.exe",tmp,env) as call:
         call("Load",slot=1,backup=0)
         now=call()
         chart=now["voyage"].pop("frontier")
@@ -32,6 +32,9 @@ with tempfile.TemporaryDirectory(prefix="sw-restored-") as tmp:
         journals=now["voyage"]["living"].pop("journals")
         assert len(journals)==3 and all(not j["lessons"] for j in journals)
         assert not chart["trip"] and not any(chart["rare"])
+        assert now["voyage"]["living"]["villages"]["society"].pop("mutual")["reserve"]==0
+        for hero in now["voyage"]["living"]["villages"]["society"]["heroes"]:
+            assert not hero["brain"].pop("insight")["checked"]
         assert before["voyage"]==now["voyage"]
         assert before["sites"]==now["sites"] and before["tick"]==now["tick"]
         call("Outer",instance=now["voyage"]["id"],generation=now["generation"],revision=0,order={"kind":"sail","island":0})
