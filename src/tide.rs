@@ -4,6 +4,7 @@ use super::*;
 pub(super) struct Board {
     pub bell: bool,
     pub hazard: bool,
+    pub linked: bool,
     pub tool: Option<Tool>,
     pub rare: bool,
     pub triggered: bool,
@@ -37,6 +38,7 @@ impl Board {
         let mut b = Self {
             bell: false,
             hazard: false,
+            linked: false,
             tool: None,
             rare: false,
             triggered: false,
@@ -97,6 +99,24 @@ impl Board {
             None
         }
     }
+    pub(super) fn link(&self) -> [u8; 5] {
+        // damage, guard, healing, charge, pearls. Each traveler contributes once.
+        let mut result = [3, 2, 0, 0, 0];
+        for role in self.roles {
+            let bonus = match role {
+                0 => [0, 0, 0, 1, 0],
+                1 => [0, 0, 2, 0, 0],
+                2 => [0, 2, 0, 0, 0],
+                3 => [0, 0, 0, 0, 2],
+                4 => [2, 0, 0, 0, 0],
+                _ => [1, 1, 0, 0, 0],
+            };
+            for (n, amount) in result.iter_mut().zip(bonus) {
+                *n += amount;
+            }
+        }
+        result
+    }
     fn fight(&mut self, m: u8) -> bool {
         let (strike, guard) = match m {
             5 | 6 => {
@@ -127,6 +147,14 @@ impl Board {
                 };
                 self.used[slot] = true;
                 effect
+            }
+            7 if self.bell && self.used == [true, true] && !self.linked => {
+                self.linked = true;
+                let [damage, guard, heal, charge, pearls] = self.link();
+                self.life = (self.life + heal).min(10);
+                self.charge = (self.charge + charge).min(2);
+                self.pearls += pearls;
+                (damage, guard)
             }
             2 if self.hazard && self.site == 0 => (1, 0),
             2 if self.exposed => (4, 0),
@@ -185,7 +213,7 @@ impl Board {
         true
     }
     pub fn options(&self) -> Vec<Value> {
-        (0..=6).filter_map(|m|{
+        (0..=7).filter_map(|m|{
             let mut b=self.clone();
             b.advance(m).then(||json!({"id":m,"life":b.life,"pearls":b.pearls,"foe":b.foe,"charge":b.charge,"end":b.end()}))
         }).collect()

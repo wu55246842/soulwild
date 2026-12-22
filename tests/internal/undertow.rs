@@ -125,3 +125,26 @@ fn elite_traits_match_the_telegraph() {
         assert!(fired > 0);
     }
 }
+
+#[test]
+fn link_needs_both_skills_once_and_is_symmetric() {
+    for a in 0..6 {
+        for c in a..6 {
+            let mut b = arena(12, 2, [a, c]);
+            assert_eq!(b.link(), arena(12, 2, [c, a]).link());
+            assert!(!b.advance(7));
+            assert!(b.advance(5));
+            assert!(!b.advance(7));
+            assert!(b.advance(6));
+            let [hit, _, _, _, pearls] = b.link();
+            let old = b.clone();
+            assert!(b.advance(7));
+            assert_eq!(b.pearls, old.pearls + pearls);
+            assert_eq!(b.foe, old.foe - hit);
+            assert!(b.linked && !b.advance(7));
+            let mut plain = old;
+            plain.bell = false;
+            assert!(!plain.advance(7));
+        }
+    }
+}

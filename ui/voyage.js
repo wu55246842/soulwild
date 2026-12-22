@@ -5188,6 +5188,10 @@ function caveLoadout(v,c,camp){
     camp.append(node("b",toolName(q.tool)+" · "+toolEffect(q)+(applied?L(" · 已生效"," · Applied"):L(" · 待触发"," · Ready"))));
   }
 }
+function linkDescription(stats){
+  const labels=[L("攻击","Hit"),L("格挡","Block"),L("治疗","Heal"),L("蓄力","Charge"),L("取珠","Pearls")];
+  return stats.map((n,i)=>n?labels[i]+" "+n:"").filter(Boolean).join(" · ");
+}
 function eliteRule(site){
   return [L("盐壳 · 冲击大于零时，直击只造成 1 点伤害。","Salt shell · Strike deals only 1 during impacts."),
     L("失谐 · 冲击至少为 3 且实际受伤时，蓄力清空。","Dissonance · taking damage from impact 3 or higher clears charge."),
@@ -5225,13 +5229,18 @@ function caveTurn(v,c,camp){
       node("small",L("直击基础伤害 2。格挡减伤 4，反击 1 并蓄力。满 2 层可破甲，造成 6 点伤害并减伤 1。压制守卫后免受反击。",
        "Strike normally deals 2. Brace blocks 4, counters for 1 and charges up. Spend 2 charges to hit for 6 and block 1. A finishing blow prevents retaliation.")));
   }
+  if(b.bell){
+    const state=b.linked?L("已用","Spent"):b.used.every(Boolean)?L("就绪","Ready"):
+      L("双方各用一次职业技后解锁","Use both profession skills to unlock");
+    camp.append(node("small",L("同心合击 · ","Twin strike · ")+state+" · "+linkDescription(c.link)));
+  }
   if(b.depth===3)b.roles.forEach((k,i)=>{
     const [skill,desc]=diveSkill(k);
     camp.append(node("small",travelerName(c.runs.at(-1).team[i])+" · "+skill+" · "+(b.used[i]?L("已用","Spent"):desc)));
   });
   const actions=div("caveActions");
   for(const m of c.moves){
-    const label=b.exposed&&m.id===2?L("破绽直击","Exploit opening"):m.id>=5?travelerName(c.runs.at(-1).team[m.id-5])+" · "+diveSkill(b.roles[m.id-5])[0]:[L("高路","Ridge"),L("潜入潮池","Dive"),L("直击","Strike"),L("格挡","Brace"),L("破甲","Shatter")][m.id];
+    const label=m.id===7?L("同心合击","Twin strike"):b.exposed&&m.id===2?L("破绽直击","Exploit opening"):m.id>=5?travelerName(c.runs.at(-1).team[m.id-5])+" · "+diveSkill(b.roles[m.id-5])[0]:[L("高路","Ridge"),L("潜入潮池","Dive"),L("直击","Strike"),L("格挡","Brace"),L("破甲","Shatter")][m.id];
     const effect=b.depth<3?L(" · 潮珠 "," · Pearls ")+m.pearls:L(" · 守卫 "," · Guardian ")+m.foe+L(" · 蓄力 "," · Charge ")+m.charge;
     const action=caveAction(v,label+L(" · 耐力 "," · Stamina ")+m.life+effect+(m.end==="lost"?L(" · 败退"," · Defeat"):""),
       {kind:"move",choice:m.id,turn:b.turn},"caveMove");
