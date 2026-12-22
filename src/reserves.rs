@@ -88,6 +88,27 @@ impl Depot {
     fn ready(&self) -> u32 {
         self.start + plan(self.site)[2]
     }
+    pub(super) fn matches_report(&self, k: usize, site: usize, d: u32, count: u32) -> bool {
+        self.site == site
+            && self.k == k
+            && self.ready() <= d
+            && self.last >= d
+            && self.used >= count
+    }
+    pub(super) fn available(&self, k: usize, site: usize, day: u32) -> bool {
+        self.k == k
+            && self.site == site
+            && self.mode % 2 == 0
+            && self.ready() <= day
+            && self.stock() > 0
+            && self.last != day
+    }
+    pub(super) fn deploy(&mut self, day: u32, amount: u32) {
+        self.used += 1;
+        self.last = day;
+        self.amount = amount;
+        self.status = 4;
+    }
     fn stock(&self) -> u32 {
         self.made + self.gifts - self.used
     }
@@ -246,7 +267,7 @@ impl Society {
         for i in 0..stores.len() {
             let ix = (i + d as usize) % stores.len();
             let b = &mut stores[ix];
-            if d < b.ready() || b.mode == 3 {
+            if d < b.ready() || b.mode == 3 || b.last == d {
                 continue;
             }
             let k = b.k;
@@ -255,10 +276,7 @@ impl Society {
             if b.mode != 1 && b.stock() > 0 {
                 let amount = self.issue(b.site, k, c, towns, ports, &mut habitats[k], t);
                 if amount > 0 {
-                    b.used += 1;
-                    b.last = d;
-                    b.amount = amount;
-                    b.status = 4;
+                    b.deploy(d, amount);
                     continue;
                 }
             }

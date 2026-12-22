@@ -49,4 +49,4 @@ with tempfile.TemporaryDirectory(prefix="sw-restored-") as tmp:
         call("Outer",instance=now["voyage"]["id"],generation=now["generation"],revision=0,order={"kind":"sail","island":0})
         call("Speed",value=3)
         wait(call,lambda s:s["voyage"]["frontier"]["trip"]["phase"]=="ashore")
-        print("PASS actual 0.11.0 archive to schema 32, unchanged in-flight convoy and successful survey launch")
+        print("PASS actual 0.11.0 archive to schema 33, unchanged in-flight convoy and successful survey launch")

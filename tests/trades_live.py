@@ -54,5 +54,5 @@ with tempfile.TemporaryDirectory(prefix="sw-shifts-") as tmp:
     with engine(exe,tmp,env) as call:
         call("Load",slot=1,backup=0)
         assert final["voyage"]==call()["voyage"]
-        assert json.loads(save.read_bytes())["schema"]==32
+        assert json.loads(save.read_bytes())["schema"]==33
         print("PASS two shops, both languages, permits, materials, wages, demand, suspend, resume, old revision and reload")

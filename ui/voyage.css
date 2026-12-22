@@ -1225,3 +1225,11 @@ body[data-font="1"] #almanac,body[data-font="2"] #almanac { font-size:var(--read
 .depotCard .startDepot,.depotModes{margin-top:auto}
 .depotModes button.on,.depotCard .startDepot:enabled,.islandCouncil .openDepots{background:#5b4923;color:#ffe5af;opacity:1}
 .depotCard button{min-width:0;white-space:normal;overflow-wrap:anywhere}
+
+.riskHeading{display:flex;align-items:center;gap:12px;overflow-wrap:anywhere}
+.hazardArt{width:56px;height:56px;flex:none;image-rendering:pixelated;border-radius:8px}
+.riskCard{border-inline-start:4px solid #e18b58;background:#423930}
+.riskCard.sheltered,.riskReceipt{border-inline-start:4px solid #699f99}
+.riskHeading b{color:#ffe4ac}
+.islandCouncil .openWarnings,.riskCard .riskProtect:enabled{background:#594028;color:#ffe5a6}
+.riskReceipt .riskStores{align-self:flex-start}

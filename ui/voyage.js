@@ -76,6 +76,8 @@ function naturalHistory(g){
       meter.title=L("累计采集或狩猎 ","Harvests or hunts ")+h.takes[n];grid.append(meter);
     }
     row.append(grid);
+    for(const [d,port,n] of g.villageInfo?.warnings||[])if(port===k)
+      row.append(node("b",L("预警 · D","Warning · D")+d+" · "+disasterName(n)));
     if(h.disturbance){
       const d=h.disturbance;
       row.append(node("small",L("最近灾害 · 第 ","Last impact · Day ")+(d.day+1)+" "+disasterName(d.kind)+L(" · 总损失 "," · Total loss ")+d.loss+L(" 点 · 保护生效 "," pts · Shielded ")+h.spared+"/"+h.events));
@@ -7429,6 +7431,28 @@ function tradeLabel(n){
   const a=tradeNames[n];
   return [L(a[0],a[2]),L(a[1],a[3]),L(a[4],a[5])];
 }
+function hazardArt(n){
+  const a=node("canvas","");a.className="hazardArt";a.width=a.height=28;a.setAttribute("aria-hidden","true");
+  const c=a.getContext("2d"),r=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h)};
+  const ice="#e0ffff",blue="#69b2c8",sea="#316380",red="#ed8561",gold="#ffcf77";
+  r(0,0,28,28,"#102d35");
+  if(n===0||n===2){
+    if(!n){r(8,11,11,9,gold);r(10,14,4,6,"#885645");for(let y=0;y<6;y++)r(13-y,6+y,2*y+1,1,red)}
+    else {r(6,9,12,6,red);r(8,7,8,10,red);r(10,10,2,2,"#43272f");for(let y=0;y<6;y++)r(18+y,11-y,1,1+2*y,gold)}
+    for(let j=0;j<3;j++)for(let x=2;x<26;x++)r(x,17+3*j+Math.round(Math.sin(x*.65+j)),1,3,[n?red:ice,blue,sea][j]);
+  }else if(n===1){
+    for(const [x,y,h] of [[6,12,11],[10,6,18],[14,10,14],[18,14,9]]){r(x,y,4,h,red);r(x+1,y-3,2,4,red)}
+    r(10,16,7,7,gold);r(12,12,3,12,gold);r(12,19,3,5,ice);
+  }else if(n===3){
+    for(let i=-10;i<=10;i++){r(13+i,13,1,2,blue);r(13,13+i,2,1,blue);if(Math.abs(i)<8){r(13+i,13+i,2,2,ice);r(13+i,13-i,2,2,ice)}}
+    r(11,11,6,6,ice);
+  }else{
+    r(5,4,2,21,gold);r(7,5,15,8,red);r(14,12,10,4,"#b84e48");
+    for(let i=0;i<4;i++)r(9+4*i,19,3,4,ice);r(8,20,17,2,gold)
+  }
+  return a
+}
+
 const depotBook=[
   ["地窖","Root cellar","干粮箱","Ration crate","粮低于两天口粮或 12，补 2 粮","Add 2 food below two days of meals or 12 food"],
   ["木料堆栈","Timber yard","榫卯包","Joint kit","木少于 5，补 2 木","Add 2 wood below 5"],
@@ -7590,7 +7614,7 @@ function harborLetters(){
 }
 function islandCouncil(v){
   const c=v.living.villages,s=c.society;
-  if(islandView.id!==v.id||!s||!(islandView.section===2&&islandView.number!=null)&&islandView.index>=(s?[5,s.heroes.length,c.residents.length,5,1,1,s.heroes.length,1,1,s.memorial?1:0,5,5,1,s.heroes.length,5][islandView.section]:1))islandView={id:v.id,section:0,index:0};
+  if(islandView.id!==v.id||!s||!(islandView.section===2&&islandView.number!=null)&&islandView.index>=(s?[5,s.heroes.length,c.residents.length,5,1,1,s.heroes.length,1,1,s.memorial?1:0,5,5,1,s.heroes.length,5,1][islandView.section]:1))islandView={id:v.id,section:0,index:0};
   if(islandView.section===2&&islandView.number!=null){
     const number=islandView.number;
     const next=s.memorial?s.memorial.ids.indexOf(number):number;
@@ -7922,7 +7946,9 @@ function islandCouncil(v){
       L("可以保护生态、邀请移居、资助学习、调解、调整心愿、资助商队、和谈及调整远征战术与救援。","Protect habitats, invite settlers, sponsor studies or trade, mediate, guide wishes, broker peace, set raid policy and rescue teams."),
       L("另可扩建街区、安排工程和遗产、调整政令、训练、救助商会、签约或支援战局。","Also manage urban growth, construction, wills, mandates, training, business aid, treaties and wartime support.")
     ];
-    box.append(node("h3",L("群岛权限","Island authority")+" · "+modes[c.mode]),
+    const threats=game.villageInfo.warnings?.length||0;
+    box.append(btn((threats?"⚠ "+threats+" · ":"")+L("港口预警与灾后记录","Warnings and impact log")+" ↗",()=>view(15),"openWarnings"),
+      node("h3",L("群岛权限","Island authority")+" · "+modes[c.mode]),
       line(L("仅影响生计、村庄与群岛议会。主线、个人探险、时间、存档和自动选择保持原设置。已生效的政策继续执行。","Applies to livelihoods, villages and the council. Story choices, personal expeditions, time, saves and automation remain accessible. Existing policies continue.")),
       div("worldModes",...modes.map((m,mode)=>div("socPanel",
         action(m+(c.mode===mode?" ✓":""),"worldMode",{kind:"govern",mode},m+" · "+notes[mode],c.mode===mode),line(notes[mode])))));
@@ -8088,6 +8114,52 @@ function islandCouncil(v){
       div("lifeHead",villagePortrait(id,job),node("b",registryName(id)+" · "+jobs[job])),
       line("D"+d,harborName(k),L("享年 ","Lived to ")+age),
       line(L("遗赠 ","Estate ")+gold+" → "+(heir==null?harborName(k):registryName(heir)))));
+  }else if(section===15){
+    const history=s.incidents||{events:[0,0,0,0,0],protected:0,deployments:0,avoided:[0,0,0,0],recent:[],reopen:[0,0,0,0,0]};
+    const warnings=game.villageInfo.warnings;
+    const title=i=>i===4?L("战区封锁","Blockade"):disasterName(i);
+    const goods=q=>lifeGoods().flatMap((name,i)=>q[i]?[q[i]+" "+name]:[]).join(" · ")||L("无","None");
+    const response=[[1,2,4,8,14,16],[1,2,3,8,9,16],[0,2,11,16],[0,1,2,6,8,9,16],[1,3,15]];
+    const store=k=>btn(L("本港储备","Local stores")+" ↗",()=>view(14,k),"riskStores");
+    const threat=[
+      L("损失 5 木和 2 药，繁荣 −12，2 人待诊。通航港封航两天。","Lose 5 wood and 2 herbs, 12 prosperity and add 2 patients. Open routes close for two days."),
+      L("损失 7 木、3 药和 1 铜，繁荣 −14，3 人待诊。","Lose 7 wood, 3 herbs, 1 ore and 14 prosperity. Add 3 patients."),
+      L("损失 6 粮和 1 药，繁荣 −10，3 人待诊。","Lose 6 grain, 1 herb and 10 prosperity. Add 3 patients."),
+      L("损失 4 粮、2 木和 3 药，繁荣 −13，2 人待诊。","Lose 4 grain, 2 wood, 3 herbs and 13 prosperity. Add 2 patients.")
+    ];
+    box.append(btn("← "+subjects[7],()=>view(7),"backToWorld"),
+      node("h3",L("港口预警","Harbor warnings")+" · D"+era.day),
+      line(L("结局后预报未来两次清晨的自然灾害。损失为上限。保护可免洪水封航，其他损失降至约三分之一。","After the ending, see the next two dawns. Losses are upper limits. Protection prevents flood closures and cuts other natural damage to about a third.")),
+      line(L("战争爆发时，争议港可能额外损失 1 木、3 铜和 8 繁荣，新增 1 名待诊者。生态保护无法阻止封锁。","When war starts, the disputed port may lose 1 wood, 3 ore and 8 prosperity and gain a patient. Protection does not prevent a blockade.")));
+    if(!warnings)box.append(node("b",L("主线期间只影响野外资源。","Only wild stocks are at risk during the story.")));
+    else if(!warnings.length)box.append(node("b",L("未来两次清晨未预报自然灾害。","No natural hazard forecast for the next two dawns.")));
+    for(const [d,k,n] of warnings||[]){
+      const due=(Math.floor(tick/360)+d-era.day)*360,until=v.living.habitats[k].protected_until;
+      const local=(s.stores||[]).filter(b=>b.k===k&&response[n].includes(b.site)&&b.mode%2===0&&b.made+b.gifts>b.used);
+      const ready=local.map(b=>L(depotBook[b.site][2],depotBook[b.site][3])).join(" · ");
+      const covered=until>=due;
+      const label=covered?L("保护已覆盖","Protected"):until>tick?L("保护将提前到期","Protection expires early"):L("保护两天 · 3 金","Protect for 2 days · 3 gold");
+      const card=div("socPanel riskCard"+(covered?" sheltered":""),div("riskHeading",hazardArt(n),div("lifeLines",node("b","D"+d+" · "+harborName(k)+" · "+title(n)),line(threat[n]))),
+        line(L("当前可用备品","Ready now"),ready||L("无","None")),
+        div("socTabs",action(label,"riskProtect",{kind:"protect",port:k},harborName(k)+" · "+L("公账支付 3 金。保护两天，采集点休养时间增加 90 步。","Pay 3 shared gold for two days of protection. Patches rest an extra 90 ticks."),until>tick||v.ledger.gold<3),store(k)));
+      card.dataset.due=d;card.dataset.k=k;
+      box.append(card);
+    }
+    history.reopen.forEach((d,k)=>{if(d>era.day&&!v.ports[k].route)box.append(line(harborName(k),L("洪水封航，预计复航 D","Flood closure until D")+d))});
+    box.append(node("h3",L("灾后记录","Impact log")),
+      line(...history.events.map((v,i)=>title(i)+" "+v)),
+      line(L("保护生效 ","Protected ")+history.protected,L("调用备品 ","Items used ")+history.deployments),
+      line(L("累计保住","Saved so far"),goods(history.avoided)));
+    if(!history.recent.length)box.append(line(L("暂无港口受灾记录。","No port damage recorded.")));
+    for(const r of [...history.recent].reverse()){
+      const items=depotBook.flatMap((row,j)=>r.aid&(1<<j)?[L(row[2],row[3])]:[]).join(" · ");
+      const entry=div("socPanel riskReceipt",div("riskHeading",hazardArt(r.kind),node("b","D"+r.day+" · "+harborName(r.k)+" · "+title(r.kind)+(r.sheltered?L(" · 已保护"," · Protected"):""))),
+        line(L("损失","Lost"),goods(r.lost)),line(L("保住","Saved"),goods(r.saved)),
+        line(L("繁荣 −","Prosperity −")+r.decline,L("待诊 +","Patients +")+r.patients),
+        line(L("动用备品","Supplies used"),items||L("无","None")));
+      if(r.closed)entry.append(line(L("洪水曾导致封航","Route closed by flooding")));
+      entry.dataset.day=r.day;entry.dataset.k=r.k;entry.append(store(r.k));box.append(entry);
+    }
   }else if(section===14){
     const k=index,goods=lifeGoods(),stock=v.ports[k].stock,town=v.living.towns[k],plans=game.villageInfo.reserves;
     const local=(s.stores||[]).filter(b=>b.k===k),busy=local.some(b=>b.status===0),floor=[Math.max(18,2*(1+Math.floor(town.residents/8))),9,9,6];
@@ -8099,6 +8171,7 @@ function islandCouncil(v){
     const open=i=>{islandView.group=i;showDeck(10)};
     const total=local.reduce((acc,b)=>acc+b.made+b.gifts-b.used,0);
     box.append(btn("← "+subjects[3],()=>view(3,k),"backToTown"),
+      btn(L("查看港口预警","Harbor warnings")+" ↗",()=>view(15),"openWarnings"),
       node("h3",L("城镇储备","Public stores")+" · "+local.length+"/8 · "+L("备品 ","Goods ")+total),selector(ports,k,14),
       line(...goods.map((g,j)=>g+" "+stock[j]+" / "+floor[j])),
       line(L("上方为库存 / 生产保留量。清晨先按需发放，未发放时可用余料制备 1 份。每座最多存 4 份。","Stock / production floor. At dawn, release one item if needed or make one from surplus. Each store holds four.")),

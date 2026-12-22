@@ -71,6 +71,11 @@ impl Habitat {
             _=>0,
         }
     }
+    pub(super) fn replant(&mut self,n:usize)->u32{
+        let gain=[12,18,20,10,6][n].min(100-self.stock[n]);
+        self.stock[n]+=gain;
+        u32::from(gain)
+    }
     pub(super) fn restore(&mut self,kind:usize,t:u64)->u32{
         if kind==5 {
             if self.stock.iter().all(|&v|v>=60) || self.protected_until>t {return 0}
@@ -167,23 +172,24 @@ impl Habitat {
         s.ready += delay + if safe { 90 } else { 0 };
     }
 }
+pub(super) fn forecast(seed:u32,t:u64,storm:bool)->Option<(usize,usize)>{
+    let roll=hash(seed ^ (t/DAY) as u32 ^ 0x51ca_b7ad);
+    if roll%100 >= if storm {44} else {24} {return None}
+    let kind=match at(t).index{0=>0,1 if !storm=>1,3=>3,_=>2};
+    Some(((roll/100%5)as usize,kind))
+}
+impl Habitat {
+    pub(super) fn today(&self,t:u64)->Option<(usize,bool)>{
+        self.disturbance.filter(|d|d.day==t/DAY).map(|d|(d.kind,self.protected_until>=t))
+    }
+}
 impl Living {
     pub(super) fn habitat_dawn(&mut self, t: u64, seed: u32, storm: bool) {
         for h in &mut self.habitats {
             h.grow(t);
         }
         // At most one affected island per dawn. Same save, same storm and same seed replay identically.
-        let roll = hash(seed ^ (t / DAY) as u32 ^ 0x51ca_b7ad);
-        if roll % 100 < if storm { 44 } else { 24 } {
-            let k = (roll / 100 % 5) as usize;
-            let kind = match at(t).index {
-                0 => 0,
-                1 if !storm => 1,
-                3 => 3,
-                _ => 2,
-            };
-            self.habitats[k].hit(kind, t);
-        }
+        if let Some((k,kind))=forecast(seed,t,storm){self.habitats[k].hit(kind,t);}
     }
 }
 impl Voyage {

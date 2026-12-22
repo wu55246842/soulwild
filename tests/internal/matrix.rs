@@ -318,7 +318,9 @@ fn policy_matrix() {
             let stock_sum=|key:&str|stores.as_array().unwrap().iter().map(|b|b[key].as_u64().unwrap()).sum::<u64>();
             let reserve=json!({"sites":s.stores.len(),"made":stock_sum("made"),"gifts":stock_sum("gifts"),"released":stock_sum("used"),
                 "types":stores.as_array().unwrap().iter().map(|b|[b["site"].as_u64().unwrap(),b["used"].as_u64().unwrap()]).collect::<Vec<_>>()});
-            let summary = json!({"reserve":reserve,"pieces":pieces,"topics":topics,"fallbacks":fallbacks,"letters":mail["serial"],"funded":mail["paid"],"supplied":mail["supplied"],"lapsed":mail["expired"],"declined":mail["declined"],"carrierPay":carrier_pay,"shops":s.guild.len(),"shifts":shifts,"wages":wages,"seed":seed,"difficulty":level,"policy":(["observe","random","planner"][policy as usize]),
+            let mut incidents=json!(s.incidents);
+            incidents.as_object_mut().unwrap().remove("recent");
+            let summary = json!({"incidents":incidents,"reserve":reserve,"pieces":pieces,"topics":topics,"fallbacks":fallbacks,"letters":mail["serial"],"funded":mail["paid"],"supplied":mail["supplied"],"lapsed":mail["expired"],"declined":mail["declined"],"carrierPay":carrier_pay,"shops":s.guild.len(),"shifts":shifts,"wages":wages,"seed":seed,"difficulty":level,"policy":(["observe","random","planner"][policy as usize]),
                 "days":days,"restarts":restarts,"actions":actions,"peak":peak,"alive":census(&g).living_count(),"history":s.citizens.len(),"archived":s.memorial.count,
                 "hungryPortDays":food,"exposedPortDays":exposed,"deliveries":s.delivered,"bosses":s.era.quest.bosses.iter().sum::<u32>(),"defaults":defaults,
                 "posted":r["serial"],"completed":completed,"awards":v.achievements(),"maxSave":largest,
@@ -410,4 +412,49 @@ fn staffing_profile() {
     assert_eq!(used, counts[1..].iter().sum::<u32>());
     assert!((shifts..=2 * shifts).contains(&pay));
     assert!(reserve <= 500_000_000);
+}
+
+// Four public-works plans. No direct edits to stock, time, health or weather.
+// Rotate the first plot between ports to avoid starving the last design.
+#[test]
+fn public_works_campaign() {
+    let long = std::env::var("SW_MATRIX").as_deref() == Ok("long");
+    let mut uses = [0u32;32];
+    let mut built = [0u32;32];
+    for (group, seed) in [741, 19, 49283, 741].into_iter().enumerate() {
+        let mut g = world(seed);
+        assert!(order(&mut g, Order::Expand{tick:0,active:true}));
+        let mut next = [0usize;5];
+        let days = if long {180} else {6};
+        for day in 0..days {
+            g.speed = 0;
+            let tick = g.tick;
+            for (port, n) in next.iter_mut().enumerate() {
+                if *n == 8 {continue}
+                let site = 8*group+(*n+port*3)%8;
+                if order(&mut g,Order::Reserve{tick,port,site,revision:0,mode:0}) {
+                    built[site]+=1;
+                    *n+=1;
+                }
+            }
+            for _ in 0..DAY {g.step()}
+            if (day+1)%30==0 || day+1==days {g=reload(&g)}
+        }
+        let s=data(&g);
+        let stock=json!(s.stores);
+        for b in stock.as_array().unwrap() {
+            uses[b["site"].as_u64().unwrap() as usize]+=b["used"].as_u64().unwrap() as u32;
+        }
+        let l=g.voyage.as_ref().unwrap().living.as_ref().unwrap();
+        let hunger=l.towns.iter().map(|t|t.hungry).sum::<u32>();
+        let range=8*group..8*(group+1);
+        println!("WORKS {}",json!({"seed":seed,"group":group,"days":days,"built":&built[range.clone()],
+            "used":&uses[range],"hungryPortDays":hunger,"alive":census(&g).living_count(),
+            "relief":json!(s.incidents)["deployments"]}));
+        if long {
+            assert!(hunger<=18 && census(&g).living_count()>=500);
+        }
+    }
+    assert!(built.iter().sum::<u32>()>=12);
+    if long {assert!(built.iter().all(|&n|n>0))}
 }

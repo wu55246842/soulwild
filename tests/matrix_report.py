@@ -31,6 +31,11 @@ def report():
     assert generations["hungryPortDays"]<=180 and "THREE_GENERATIONS" in generations["awards"]
     for row in [endurance,generations]:assert 0<row["shops"]<=30 and 0<row["shifts"]<=row["wages"]<=2*row["shifts"]
     for row in [*matrix,endurance,generations]:
+        history=row["incidents"]
+        assert len(history["events"])==5 and sum(history["events"][:4])>0
+        assert 0<=history["protected"]<=sum(history["events"][:4])<=row["days"]
+        assert 0<=history["deployments"]<=row["reserve"]["released"]
+        assert 0<=sum(history["avoided"])<=11*sum(history["events"])
         store=row["reserve"]
         count=store["sites"]
         assert len(store["types"])==count and 0<=count<=40
@@ -58,6 +63,12 @@ def report():
         timing=perf["segments"]["milliseconds"][phase]
         assert 0<=timing["median"]<=timing["p95"]
     log=(root/"target/rc12-release.log").read_text(encoding="utf-8-sig")
+    works=[json.loads(x.split("WORKS ",1)[1]) for x in log.splitlines() if "WORKS {" in x]
+    assert len(works)==4
+    for n,x in enumerate(works):
+        assert x["group"]==n and x["days"]==180 and len(x["built"])==len(x["used"])==8
+        assert all(0<b<=5 and 0<=u<=180*b for b,u in zip(x["built"],x["used"]))
+        assert x["hungryPortDays"]<=18 and x["alive"]>=500 and 0<=x["relief"]<=sum(x["used"])
     samples=[json.loads(x.split("CAPACITY ",1)[1]) for x in log.splitlines() if "CAPACITY {" in x]
     assert [x["day"] for x in samples]==list(range(30,181,30))
     measured=next(r for r in matrix if r["seed"]==741 and r["policy"]=="planner")
@@ -72,8 +83,8 @@ def report():
                      root/"tests/matrix_report.py",root/"tests/benchmark.py",root/"tests/performance_live.py",root/"tests/performance_browser.cjs",root/"Cargo.lock",root/"Cargo.toml"]):
         h.update(f.relative_to(root).as_posix().encode()+b"\0"+f.read_bytes()+b"\0")
     out={"source":h.hexdigest(),"wallClockSoak":False,"hardwareCertification":False,
-        "trades":trades,"capacity":samples,"networkModelCalls":0,"unit":"360 steps per simulated day","runs":matrix,"extended":endurance,"generations":generations,"client":perf}
-    dst=root/"knowledge_base/qa/rc180-matrix.json"
+        "publicWorks":works,"trades":trades,"capacity":samples,"networkModelCalls":0,"unit":"360 steps per simulated day","runs":matrix,"extended":endurance,"generations":generations,"client":perf}
+    dst=root/"knowledge_base/qa/rc190-matrix.json"
     blob=json.dumps(out,indent=2)+"\n"
     if "--record" in sys.argv:
         dst.write_bytes(blob.encode())

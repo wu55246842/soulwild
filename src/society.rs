@@ -8,6 +8,8 @@ use crate::{
 };
 #[cfg(test)]
 use serde_json::json;
+#[path = "hazards.rs"]
+mod hazards;
 #[path = "reserves.rs"]
 mod reserves;
 #[path = "trades.rs"]
@@ -188,6 +190,8 @@ pub(super) struct Society {
     guild:Vec<trades::Shop>,
     #[serde(default,skip_serializing_if="Vec::is_empty")]
     stores:Vec<reserves::Depot>,
+    #[serde(default,skip_serializing_if="hazards::Register::empty")]
+    incidents:hazards::Register,
     #[serde(default,skip_serializing_if="memorial::Memorial::empty")]
     memorial:memorial::Memorial,
     #[serde(default)]
@@ -240,6 +244,7 @@ impl Society {
             circle:vec![],
             guild:vec![],
             stores:vec![],
+            incidents:Default::default(),
             memorial:Default::default(),
             mutual: Default::default(),
             companies: std::array::from_fn(|_| Company {
@@ -283,6 +288,7 @@ impl Society {
         self.memorial.moves=0;
         self.history.clear();
         self.era.quest.party = None;
+        self.incidents.clear_routes();
         self.era.market = Default::default();
         for o in &mut self.offices {
             o.mandate = None;
@@ -329,6 +335,7 @@ impl Society {
         self.generation(c, towns, &mut v.ports, seed);
         self.community(c, towns, &mut v.ports, t, seed);
         if v.event == 25 {
+            self.restore_routes(&mut v.ports);
             for (k, p) in v.ports.iter_mut().enumerate() {
                 let o = &mut self.offices[k];
                 if p.route {
@@ -379,10 +386,12 @@ impl Society {
         self.volunteer(c,towns,&mut v.ports,t,seed);
         self.govern(c, towns, &mut v.ports, t);
         self.fair(&mut v.ports, towns);
+        let at_war = std::array::from_fn(|i| self.era.relations[i].war > 0);
         self.council(&mut v.ports, seed);
         self.think(&v.ports, t);
         self.mutual.settle(&mut self.companies, &self.fleet, self.era.day);
         self.produce(c, towns, &mut v.ports, t);
+        if v.event==25{self.incident_dawn(towns,&mut v.ports,habitats,t,at_war);}
         self.reserves(c,towns,&mut v.ports,habitats,t);
         self.post_work(seed,&mut v.ports);
     }
@@ -413,6 +422,7 @@ impl Society {
             && self.valid_circle(c,g.schema)
             && self.valid_shops(c,g.schema)
             && self.valid_reserves(g.schema)
+            && self.incidents.valid(self.era.day,g.schema) && self.valid_deployments()
             && self.offices.iter().enumerate().all(|(k,o)|o.votes.iter().map(|&n|u64::from(n)).sum::<u64>()<=u64::from(c.districts[k].beds()))
             && self.valid_requests()
             && self.mail.valid(self.era.day,g.schema) && self.valid_receipts()

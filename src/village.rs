@@ -701,6 +701,7 @@ impl Voyage {
         };
         Some(
             serde_json::json!({"cost":COST,"limit":LIMIT,"offers":offers,
+            "warnings":c.society.as_ref().and_then(|s|s.warnings(g,self.event)),
             "reserves":c.society.as_ref().map(|s|s.reserve_plans()),
             "armory":c.society.as_ref().map(|s|s.armory_info()),
             "dispatch":c.society.as_ref().and_then(|s|s.dispatch_offer(&self.ports,&l.towns,c)),
