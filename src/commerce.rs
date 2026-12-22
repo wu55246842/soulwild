@@ -495,6 +495,7 @@ impl Voyage {
         let t = g.tick;
         l.sail(self, g);
         if t % 360 == 0 {
+            l.habitat_dawn(t, g.map.seed, self.weather().unwrap_or_else(||g.storm()));
             for (k, p) in self.ports.iter_mut().enumerate() {
                 let work = l.villages.as_mut().map(|villages| villages.work(k, p, t));
                 l.towns[k].day(p, k, t, work);

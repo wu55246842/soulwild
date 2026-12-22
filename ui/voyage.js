@@ -48,6 +48,58 @@ function cropLine(s){
   return L("浆果 ","Berries ")+s.berries+L(" · 鱼 "," · Fish ")+s.fish+L(" · 月光草 "," · Herbs ")+s.herbs;
 }
 let calendarStamp="";
+const habitatNames=()=>en?["Berries","Timber","Herbs","Fish","Wolves"]:["浆果","林木","药草","鱼群","狼群"];
+const disasterName=k=>(en?["Flood","Wildfire","Red tide","Frost"]:["洪水","林火","赤潮","霜冻"])[k];
+function naturalHistory(g){
+  const v=g.voyage, areas=v.living.habitats, titles=habitatNames();
+  const box=div("ecoPanel"),header=div("ecoHead",node("strong",L("五岛生态","Wild habitats")),node("b",L("公账 ","Fund ")+v.ledger.gold+L(" 金"," gold")));
+  if(g.speed)header.append(btn(L("暂停并保护","Pause to protect"),()=>command({action:"Speed",value:0}),"ecoPause"));
+  box.append(header,node("small",L("低于 40% 时再生多等 65 步，低于 15% 多等 180 步。鹿消耗浆果，狼限制鹿群，水獭消耗鱼群。","Below 40%, patches rest 65 extra ticks. Below 15%, they rest 180 extra ticks. Deer eat berries, wolves limit deer, and otters eat fish.")));
+  const terms=L("两天内每日恢复额外 10 点，灾害损失降至约三分之一，采集压力减半。每次采集后多休养 90 步。","For two days, restore 10 extra points daily. Disaster damage falls to about a third and harvesting pressure halves. Patches rest 90 extra ticks after each use.");
+  box.append(node("small",terms));
+  areas.forEach((h,k)=>{
+    const left=h.protected_until-g.tick;
+    const b=btn(left>0?L("保护中 · ","Refuge · ")+left+L(" 步"," ticks"):L("保护 · 3 金","Protect · 3 gold"),async()=>{
+      if(b.disabled||!confirm(harborName(k)+L(" · 公账 −3 金"," · Fund −3 gold")+"\n"+terms))return;
+      b.disabled=true;
+      if(!await command({action:"Enterprise",instance:v.id,generation:g.generation,order:{kind:"protect",tick:g.tick,port:k}}))await poll();
+      calendarStamp="";updateCalendar(game);
+    },"ecoProtect");
+    b.dataset.area=k;
+    b.disabled=!!(g.speed||left>0||g.grotto?.active||v.ledger.gold<3);
+    const row=div("ecoArea",div("ecoHead",node("b",harborName(k)),node("small",L("鹿 ","Deer ")+h.deer+L(" · 水獭 "," · Otters ")+h.otters),b));
+    const grid=div("ecoBars");
+    for(const [n,value] of h.stock.entries()){
+      const bar=node("progress","");bar.max=100;bar.value=value;
+      bar.ariaLabel=titles[n]+" "+value+"%";
+      const meter=div(value<40?"ecoLow":"ecoGood",node("small",titles[n]),bar,node("b",value+"%"));
+      meter.title=L("累计采集或狩猎 ","Harvests or hunts ")+h.takes[n];grid.append(meter);
+    }
+    row.append(grid);
+    if(h.disturbance){
+      const d=h.disturbance;
+      row.append(node("small",L("最近灾害 · 第 ","Last impact · Day ")+(d.day+1)+" "+disasterName(d.kind)+L(" · 总损失 "," · Total loss ")+d.loss+L(" 点 · 保护生效 "," pts · Shielded ")+h.spared+"/"+h.events));
+    }
+    box.append(row);
+  });
+  return box;
+}
+function wildSprite(c,h,s,x,y,k,now){
+  if(scale<19)return;
+  const n=["food","wood","herb","fish","wolf"].indexOf(s.kind);
+  if(n<0)return;
+  const score=h.stock[n],t=reduced||!game.speed?0:now;
+  if(score<40||h.protected_until>game.tick){
+    rect(c,x-6*k,y+6,12*k,3,"#153438");
+    rect(c,x-6*k,y+6,12*k*score/100,3,score<15?"#ff9276":score<40?"#ffcb75":"#92efc5");
+  }
+  const deer=n===0&&h.deer>0,otter=n===3&&h.otters>0;
+  if(!deer&&!otter)return;
+  const drift=Math.round(Math.sin(t/910+s.id)*3),step=Math.floor(t/340+s.id)%2;
+  const rows=deer?[".......b.b",".......bbb","......abwa",".......a.b","w.aaaaaa..",".aawawaa..",".aaaaaa...","..b...b...",step?".b.....b..":"..b..b...."]:
+    ["......a.a.",".....aawa.","..aaaaaaww",".abbbbbaa.","bb.wwwwb..",step?".cccccc...":"...cccccc."];
+  sprite(c,rows,{a:deer?"#ce7b41":"#8a5842",b:"#493335",w:"#ffe8bc",c:"#85e1de"},Math.round(x+7*k+drift),Math.round(y-k*rows.length+5),k);
+}
 function updateCalendar(g){
   const c=g.climate, index=c?.index??0;
   const weather=$("weather");
@@ -63,7 +115,7 @@ function updateCalendar(g){
     L(" · 第 "," · Day ")+c.day+" / "+c.days+L(" 天　","　")+skyName(index,g.storm)+
     L("　距","　")+seasonName((index+1)%4)+L("季还有 "," in ")+left+L(" 步"," steps");
   const a=g.agents[selected], allowed=g.harvestAllowed?.[selected], locked=$("edit").disabled || !!g.onDuty?.[selected];
-  const key=JSON.stringify([en,c,g.storm,!!g.voyage,g.generation,selected,a.revision,allowed,locked]);
+  const key=JSON.stringify([en,c,g.storm,!!g.voyage,g.generation,selected,a.revision,allowed,locked,g.speed,g.voyage?.living?.habitats,g.voyage?.ledger.gold,Math.floor(g.tick/10)]);
   if(key===calendarStamp)return;
   calendarStamp=key;
   const body=$("calendarBody"), windows=div("weatherWindows"), crops=div("cropGrid");
@@ -96,6 +148,7 @@ function updateCalendar(g){
     node("strong",L("每次采集所得","Yield per harvest")),crops,
     node("p",hints[index]),node("small",L("每天 07:00 结算。采集以结算时为准。风浪比例为当季概率。打开本页不会暂停。",
     "Daily settlement is at 07:00. Yield depends on the season at harvest. Storm rates are seasonal odds. Opening this page does not pause play.")));
+  if(g.voyage?.living?.habitats)body.append(naturalHistory(g));
   if(!allowed)return;
   const jobs=div("cropJobs"), yieldNow=c.cycle[index];
   const identity=[g.generation,selected,a.revision];

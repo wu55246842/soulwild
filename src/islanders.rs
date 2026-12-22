@@ -39,7 +39,7 @@ impl Society {
             self.note(g.tick, 13, home, i, purpose, 0);
         }
     }
-    pub(super) fn explore(&mut self, g: &mut Game, ports: &mut [Port; 5], storm: bool) {
+    pub(super) fn explore(&mut self, g: &mut Game, ports: &mut [Port; 5], storm: bool, habitats: &mut [crate::living::ecology::Habitat; 5]) {
         let tick = g.tick;
         let len = self.heroes.len();
         for offset in 0..len {
@@ -162,6 +162,7 @@ impl Society {
             let (Some((bag, _)), Some(id)) = (arrival, a.last_action) else {
                 continue;
             };
+            crate::living::ecology::Habitat::harvest(habitats, &mut g.map.sites[id],tick);
             let site = &g.map.sites[id];
             let k = (site.island - 1) as usize;
             let p = &mut ports[k];

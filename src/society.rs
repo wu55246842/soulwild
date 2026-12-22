@@ -492,14 +492,8 @@ impl Voyage {
     }
     pub fn society_step(&mut self, g: &mut Game, storm: bool) {
         let hazards = std::array::from_fn::<_, 5, _>(|k| self.risk(k, g.tick));
-        let Some(s) = self
-            .living
-            .as_mut()
-            .and_then(|l| l.villages.as_mut())
-            .and_then(|c| c.society.as_mut())
-        else {
-            return;
-        };
+        let Some(l) = self.living.as_mut() else { return };
+        let Some(s) = l.villages.as_mut().and_then(|c| c.society.as_mut()) else { return };
         for (i, h) in s.heroes.iter_mut().enumerate() {
             if let Some((k, until)) = h.advice {
                 if g.tick > until
@@ -523,7 +517,7 @@ impl Voyage {
         }
         s.arrive(&mut self.ports, g.tick, storm);
         s.expedition(g, &mut self.ports, storm);
-        s.explore(g, &mut self.ports, storm);
+        s.explore(g, &mut self.ports, storm, &mut l.habitats);
     }
     pub(super) fn society_order(&mut self, g: &Game, order: Order) -> bool {
         let t = g.tick;

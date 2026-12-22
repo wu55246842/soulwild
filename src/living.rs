@@ -12,6 +12,8 @@ use serde_json::json;
 mod commerce;
 #[path = "reflection.rs"]
 mod reflection;
+#[path = "ecology.rs"]
+mod ecology;
 #[path = "village.rs"]
 mod village;
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
@@ -158,6 +160,8 @@ struct Entry {
 pub struct Living {
     #[serde(default)]
     journals: [reflection::Journal; 3],
+    #[serde(default)]
+    habitats: [ecology::Habitat; 5],
     born: u64,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     villages: Option<village::Villages>,
@@ -333,6 +337,7 @@ impl Voyage {
         }
         let mut l = Living {
             journals: Default::default(),
+            habitats: Default::default(),
             born: g.tick,
             villages: None,
             people: std::array::from_fn(|_| Life::new()),
@@ -482,6 +487,7 @@ impl Voyage {
 #[derive(Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Order {
+    Protect { tick:u64, port:usize },
     Enable,
     Summit {
         tick: u64,
@@ -541,6 +547,9 @@ impl Voyage {
             || self.harbors.is_none()
         {
             return false;
+        }
+        if let Order::Protect { tick, port } = order {
+            return tick == g.tick && self.sanctuary(port,tick);
         }
         if !matches!(order, Order::Back { .. } | Order::Enable) {
             if g.schema < 20 {
@@ -655,6 +664,7 @@ impl Living {
     pub fn valid(&self, v: &Voyage, g: &Game) -> bool {
         let valid_pair = |i: usize, j: usize, k: usize| i < 3 && j < 3 && i != j && k < 5;
         if !self.journals_valid(g.tick)
+            || !self.habitats.iter().all(|h| h.valid(g.tick))
             || g.schema < 19
             || v.harbors.is_none()
             || v.callings.is_none()

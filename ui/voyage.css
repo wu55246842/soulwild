@@ -1116,3 +1116,15 @@ body[data-font="1"] #almanac,body[data-font="2"] #almanac { font-size:var(--read
 .routeAuthor{display:grid;align-content:start;gap:4px;border-right:1px solid #396759;padding-right:8px;color:#e1c38b}
 .routeRecord strong{color:#87dfc1}
 @media(max-width:690px){.routeRecord{grid-template-columns:1fr;gap:8px}.routeAuthor{display:flex;flex-wrap:wrap;gap:10px;border-right:0}}
+
+.ecoPanel,.ecoArea{display:grid;gap:8px}
+.ecoPanel{margin:16px 0 20px}
+.ecoArea{padding:10px 13px;background:#173d3b;border-radius:10px;border:1px solid #457163}
+.ecoHead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ecoHead b,.ecoHead strong{color:#ffdb95}
+.ecoHead button{margin-left:auto;padding:6px 9px;font-size:13px}
+.ecoBars{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.ecoBars>div{display:grid;gap:4px}
+.ecoBars progress{width:100%;height:8px;accent-color:currentColor}
+.ecoGood{color:#97dfb8}.ecoLow{color:#ffc38b}
+@media(max-width:530px){.ecoBars{grid-template-columns:repeat(3,minmax(0,1fr))}}

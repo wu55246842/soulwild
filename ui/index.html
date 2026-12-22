@@ -1234,6 +1234,8 @@
             Math.round(y - rows.length * k + 6),
             k,
           );
+          const habitat=game.voyage?.living?.habitats?.[s.island-1];
+          if(habitat&&!major)wildSprite(ctx,habitat,s,x,y,k,now);
           if (major && (scale >= 18 || village)) labels.push([x, y + (scale >= 18 ? 27 : 19), tr(s.name)+(village&&game.voyage?.living?.villages&&scale>=18?" · "+game.voyage.living.towns[s.island-1].residents:"")]);
           if (s.kind === "village" && game.voyage?.works) {
             if (watchRisk(game.voyage, s.island - 1)) {

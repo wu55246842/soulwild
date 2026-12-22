@@ -28,6 +28,7 @@ with tempfile.TemporaryDirectory(prefix="sw-restored-") as tmp:
         call("Load",slot=1,backup=0)
         now=call()
         chart=now["voyage"].pop("frontier")
+        assert len(now["voyage"]["living"].pop("habitats"))==5
         journals=now["voyage"]["living"].pop("journals")
         assert len(journals)==3 and all(not j["lessons"] for j in journals)
         assert not chart["trip"] and not any(chart["rare"])

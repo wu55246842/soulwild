@@ -982,6 +982,9 @@ impl Game {
             if let Some((bag, before)) = arrival {
                 if let Some(v) = &mut voyage {
                     v.after_action(i, a, &self.map, self.tick, (count, bag, hp));
+                    if let Some(id) = a.last_action {
+                        v.wild_harvest(&mut self.map.sites[id], self.tick);
+                    }
                 }
                 if let Some(id) = a.last_action {
                     let site = &self.map.sites[id];
