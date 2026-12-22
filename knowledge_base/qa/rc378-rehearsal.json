@@ -1,0 +1,178 @@
+{
+  "version": "0.37.8",
+  "engine": "7f6e2417da84e98f3027263d1e8ad23c561a80c90449063f1bd284831fbb5f8f",
+  "archive": "90fa68d8a3d1dcb8f055eeee6063b44546cab0c5485bb83c99f6c82f122ac0c2",
+  "driver": "f2b95f88c84e57f7d8f159c3159a971356f6a8ff88ba25ebf2c69ae233b3fd65",
+  "kit": "23a32a85a59eb50eeef7b3a142dade8d40d425b4c94672624cf068fe5075679b",
+  "seed": 741,
+  "mode": "accelerated-local-only",
+  "reloads": 8,
+  "coldSnapshot": "5aeeb7a3e0178fe1abd66b0dd011959e7e4e278250bb293b321f72c1e0e952ce",
+  "coldMatched": true,
+  "cloudCalls": 0,
+  "checkpoints": [
+    {
+      "tick": 3620,
+      "active": 68,
+      "history": 24,
+      "shipped": 1,
+      "jobs": 260,
+      "delivered": 43,
+      "guildDays": 0,
+      "guildGold": 0,
+      "quests": [
+        3,
+        3,
+        3
+      ],
+      "accepted": 4,
+      "kept": 4,
+      "boards": 5,
+      "rescues": 3,
+      "surveys": 6
+    },
+    {
+      "tick": 7388,
+      "active": 86,
+      "history": 24,
+      "shipped": 7,
+      "jobs": 616,
+      "delivered": 93,
+      "guildDays": 10,
+      "guildGold": 1471,
+      "quests": [
+        3,
+        3,
+        3
+      ],
+      "accepted": 4,
+      "kept": 4,
+      "boards": 5,
+      "rescues": 3,
+      "surveys": 6
+    },
+    {
+      "tick": 11108,
+      "active": 134,
+      "history": 24,
+      "shipped": 11,
+      "jobs": 958,
+      "delivered": 137,
+      "guildDays": 20,
+      "guildGold": 2175,
+      "quests": [
+        3,
+        3,
+        3
+      ],
+      "accepted": 4,
+      "kept": 4,
+      "boards": 5,
+      "rescues": 3,
+      "surveys": 6
+    },
+    {
+      "tick": 14564,
+      "active": 213,
+      "history": 24,
+      "shipped": 14,
+      "jobs": 1256,
+      "delivered": 180,
+      "guildDays": 30,
+      "guildGold": 2798,
+      "quests": [
+        3,
+        3,
+        3
+      ],
+      "accepted": 4,
+      "kept": 4,
+      "boards": 5,
+      "rescues": 3,
+      "surveys": 6
+    },
+    {
+      "tick": 18260,
+      "active": 314,
+      "history": 24,
+      "shipped": 19,
+      "jobs": 1582,
+      "delivered": 225,
+      "guildDays": 40,
+      "guildGold": 3433,
+      "quests": [
+        3,
+        3,
+        3
+      ],
+      "accepted": 4,
+      "kept": 4,
+      "boards": 5,
+      "rescues": 3,
+      "surveys": 6
+    },
+    {
+      "tick": 21636,
+      "active": 431,
+      "history": 24,
+      "shipped": 19,
+      "jobs": 1919,
+      "delivered": 270,
+      "guildDays": 50,
+      "guildGold": 4185,
+      "quests": [
+        3,
+        3,
+        3
+      ],
+      "accepted": 4,
+      "kept": 4,
+      "boards": 5,
+      "rescues": 3,
+      "surveys": 6
+    },
+    {
+      "tick": 25244,
+      "active": 556,
+      "history": 24,
+      "shipped": 19,
+      "jobs": 2269,
+      "delivered": 318,
+      "guildDays": 60,
+      "guildGold": 5049,
+      "quests": [
+        3,
+        3,
+        3
+      ],
+      "accepted": 4,
+      "kept": 4,
+      "boards": 5,
+      "rescues": 3,
+      "surveys": 6
+    },
+    {
+      "tick": 29084,
+      "active": 596,
+      "history": 24,
+      "shipped": 19,
+      "jobs": 2632,
+      "delivered": 367,
+      "guildDays": 70,
+      "guildGold": 5870,
+      "quests": [
+        3,
+        3,
+        3
+      ],
+      "accepted": 4,
+      "kept": 4,
+      "boards": 5,
+      "rescues": 3,
+      "surveys": 6
+    }
+  ],
+  "wallClockSoak": false,
+  "humanParticipants": 0,
+  "releaseApproved": false
+}
