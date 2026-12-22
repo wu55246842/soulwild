@@ -7,6 +7,7 @@ impl Society {
             let i = self.citizens.len();
             let n = hash(seed ^ ((i as u32 + 1) * 719));
             self.citizens.push(Citizen {
+                book: Default::default(),
                 purse: 0,
                 received: 0,
                 legacy: None,
@@ -106,6 +107,7 @@ impl Society {
         seed: u32,
     ) {
         let day = t / DAY;
+        self.teach(&mut c.residents);
         for (i, r) in c.residents.iter_mut().enumerate() {
             if let Some(age) = r.child {
                 if age + 1 >= 18 {

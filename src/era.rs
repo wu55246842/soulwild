@@ -257,12 +257,12 @@ impl Society {
                 continue;
             }
             let estate = self.citizens[i].purse;
-            let heir = self
+            let heir = self.citizens[i].book.nominated.filter(|&j| !c.residents[j].dead).or_else(|| self
                 .citizens
                 .iter()
                 .enumerate()
                 .find(|(j, a)| !c.residents[*j].dead && a.parents.is_some_and(|p| p.contains(&i)))
-                .map(|(j, _)| j)
+                .map(|(j, _)| j))
                 .or_else(|| self.citizens[i].partner.filter(|&j| !c.residents[j].dead));
             if let Some(j) = heir {
                 self.citizens[j].purse += estate;
@@ -552,6 +552,7 @@ impl Society {
             if r.age > 20_000_000
                 || r.child != ((r.age < 18).then_some(r.age))
                 || r.dead != a.legacy.is_some()
+                || !a.book.valid(i,&self.citizens,&c.residents,e.day)
                 || a.milestones.len() > 12
                 || a.milestones
                     .iter()

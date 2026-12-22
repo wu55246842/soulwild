@@ -689,3 +689,57 @@ fn intervention_changes_a_real_border_and_survives_load() {
         assert!(s.era.charters.valid(&s.era));
     }
 }
+
+#[test]
+fn schooling_and_wills_across_generations() {
+    let mut g=world(19);
+    for _ in 0..36*DAY {
+        g.step();
+        if data(&g).births>0 {break}
+    }
+    let c=census(&g);
+    let (child,r)=c.residents.iter().enumerate().find(|(_,r)|r.child.is_some()).unwrap();
+    let k=r.home;
+    let trade=c.residents.iter().find(|p|p.home==k && p.job!=r.job && p.experience>5 && !p.dead).unwrap().job;
+    let [a,b]=data(&g).citizens[child].parents.unwrap();
+    let (parent,spouse)=if c.residents[a].age>=c.residents[b].age {(a,b)}else{(b,a)};
+    let age=r.age;
+    let tick=g.tick;
+    let v=g.voyage.as_mut().unwrap();
+    v.ledger.gold=4;
+    let port=v.ports[k].cash;
+    g.speed=0;
+    let school=||Order::School{tick,student:child,trade};
+    let will=|heir|Order::Will{tick,person:parent,heir};
+    assert!(!order(&mut g,Order::School{tick,student:a,trade}));
+    assert!(order(&mut g,school()));
+    assert!(!order(&mut g,school()));
+    assert!(!order(&mut g,will(Some(parent))));
+    assert!(order(&mut g,will(Some(spouse))));
+    assert!(!order(&mut g,will(Some(spouse))));
+    let mut g=reload(&g);
+    assert_eq!(g.voyage.as_ref().unwrap().ports[k].cash,port+2);
+    for _ in 0..(18-age) as u64*DAY {
+        if census(&g).residents[child].child.is_some(){assert_eq!(census(&g).residents[child].experience,0);}
+        g.step();
+    }
+    let mut g=reload(&g);
+    let student=&census(&g).residents[child];
+    let book=json!(data(&g).citizens[child].book);
+    println!("student {child} age {age} lessons {} honors {} trade {trade}",book["lessons"],book["honors"]);
+    assert_eq!(student.job,trade);
+    assert!(student.experience>0 && book["honors"].as_u64().unwrap()<=8);
+    for _ in 0..180*DAY{
+        if census(&g).residents[parent].dead {break}
+        g.step();
+    }
+    let g=reload(&g);
+    let (heir,gold,day)=data(&g).citizens[parent].legacy.unwrap();
+    let expected=if census(&g).residents[spouse].dead && data(&g).citizens[spouse].legacy.unwrap().2<day {child}else{spouse};
+    println!("will day {day} parent {parent} heir {heir:?}, spouse {spouse}, gold {gold}");
+    assert_eq!(heir,Some(expected));
+    assert!(gold>0 && data(&g).citizens[expected].received>=gold);
+    let mut broken=json!(g);
+    broken["voyage"]["living"]["villages"]["society"]["citizens"][child]["book"]["honors"]=json!(999);
+    assert!(storage::decode(&serde_json::to_vec(&broken).unwrap()).is_err());
+}

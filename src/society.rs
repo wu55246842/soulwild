@@ -8,6 +8,8 @@ use crate::{
 };
 #[cfg(test)]
 use serde_json::json;
+#[path = "household.rs"]
+mod household;
 #[path = "community.rs"]
 mod community;
 #[path = "industry.rs"]
@@ -133,6 +135,8 @@ struct Adventurer {
 }
 #[derive(Clone, Debug, Serialize, Deserialize)]
 struct Citizen {
+    #[serde(default)]
+    book: household::FamilyBook,
     #[serde(default)]
     purse: u32,
     #[serde(default)]
@@ -544,6 +548,8 @@ impl Voyage {
             Order::Restructure { tick, firm } if tick == t => {
                 s.mutual.aid(&mut s.companies, &mut self.ledger, firm, s.era.day)
             }
+            Order::School { .. } | Order::Will { .. } =>
+                s.family_order(order,t,&c.residents,&mut self.ports,&mut self.ledger),
             Order::Compact { tick, pair } if tick == t && pair < 3 => {
                 let r = &s.era.relations[pair];
                 r.truce == 0 && r.war == 0 && r.standing >= 0 &&

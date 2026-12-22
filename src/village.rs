@@ -691,7 +691,9 @@ impl Voyage {
     pub(super) fn village_order(&mut self, g: &Game, order: Order) -> bool {
         if matches!(
             order,
-            Order::Compact { .. }
+            Order::School { .. }
+                | Order::Will { .. }
+                | Order::Compact { .. }
                 | Order::Muster { .. }
                 | Order::RaidPlan { .. }
                 | Order::Train { .. }

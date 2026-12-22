@@ -489,6 +489,8 @@ impl Voyage {
 pub enum Order {
     Protect { tick:u64, port:usize },
     Restructure { tick:u64, firm:usize },
+    School { tick:u64, student:usize, trade:usize },
+    Will { tick:u64, person:usize, heir:Option<usize> },
     Compact { tick:u64, pair:usize },
     Muster { tick:u64, pair:usize, party:usize },
     RaidPlan { tick:u64, active:bool },

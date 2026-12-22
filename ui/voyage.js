@@ -7355,6 +7355,41 @@ function islandCouncil(v){
       line((r.dead?L("享年 ","Lived to "):L("年龄 ","Age "))+r.age,
       r.dead?L("已故","Deceased"):r.age>=64?L("退休","Retired"):r.age<18?L("成长中","Child"):L("在业","Working"),
       L("积蓄 ","Savings ")+a.purse,L("继承 ","Inherited ")+a.received));
+    if(a.book){
+      const b=a.book,jobs=[L("渔农","Fisher"),L("木匠","Carpenter"),L("药师","Herbalist"),L("矿工","Miner")];
+      const children=s.citizens.flatMap((p,j)=>p.parents?.includes(i)?[j]:[]);
+      const family=(a.married?[a.partner,...children]:children).filter(j=>!c.residents[j].dead);
+      const roots=[...new Set((a.parents||[]).flatMap(j=>s.citizens[j].parents||[]))];
+      const grandkids=s.citizens.flatMap((p,j)=>p.parents?.some(n=>children.includes(n))?[j]:[]);
+      if(roots.length)card.append(div("lifeHead",line(L("祖辈","Grandparents")),...roots.map(member)));
+      if(grandkids.length)card.append(div("lifeHead",line(L("孙辈","Grandchildren")),...grandkids.map(member)));
+      if(a.parents){
+        const school=div("familyStudy",node("b",L("成长与学业","Education")),
+          line(b.course==null?L("家庭启蒙","Family teaching"):L("入学 D","Enrolled D")+b.start,jobs[b.course??r.job],L("课次 ","Lessons ")+b.lessons),
+          line(b.tutor==null?L("尚未上课","No lessons yet"):L("最近授课 ","Last teacher ")+villagerName(b.tutor),
+            b.honors!=null?L("毕业经验 +","Graduation XP +")+b.honors:r.age>=18?L("按家庭方向就业","Family trade"):L("成年前不参与生产","No labor before adulthood")));
+        if(r.child!=null&&b.course==null){
+          school.append(line(L("2 金资助一次学业，改选行业会从头计课。满 6 岁起每天随本港教师学习，成年后从事所学职业，最多获得 8 经验。无课时保留原方向。","Sponsor one course for 2 gold. Lessons restart in that trade. From age 6 a local teacher gives daily lessons. At 18, graduates enter the trade with up to 8 XP. No lessons means keeping the family trade.")),
+            div("socTabs",...jobs.map((label,n)=>{
+              const teacher=c.residents.some(h=>!h.dead&&h.home===r.home&&h.job===n&&h.child==null&&h.experience>=5);
+              return action(label+(teacher?L(" · 2 金"," · 2 gold"):L(" · 缺教师"," · No teacher")),"enrollChild",{kind:"school",student:i,trade:n},
+                villagerName(i)+" → "+label+L("，向本港支付 2 金？仅可资助一次。"," for 2 gold paid to this port? One course only."),!teacher||v.ledger.gold<2);
+            })));
+        }
+        card.append(school);
+      }
+      if(r.child==null&&(family.length||b.nominated!=null||a.legacy)){
+        const will=div("familyWill",node("b",L("家产安排","Estate plan")),
+          line(b.nominated==null?L("默认继承","Default succession"):L("指定 ","Named ")+villagerName(b.nominated),
+            L("默认依次为在世子女、伴侣、本港。指定人先离世则恢复默认。","Default order is surviving child, partner, home port. This also applies if the named heir dies first.")));
+        if(!r.dead)will.append(div("socTabs",...[...family,null].map(j=>{
+          const label=j==null?L("恢复默认","Reset"):villagerName(j);
+          return action(label+(b.nominated===j?" ✓":""),"nameHeir",{kind:"will",person:i,heir:j},villagerName(i)+" → "+label+"?",b.nominated===j);
+        })));
+        card.append(will);
+      }
+      s.citizens.forEach((p,j)=>{if(p.legacy?.[0]===i)card.append(div("lifeHead",line("D"+p.legacy[2],L("收到遗赠 ","Received ")+p.legacy[1]),member(j)));});
+    }
     if(a.legacy)card.append(line(L("遗赠 ","Estate ")+a.legacy[1]+" → "+(a.legacy[0]==null?harborName(r.home):villagerName(a.legacy[0]))));
     for(const [day,type,j] of a.milestones)card.append(line("D"+day,lifeEvents[type],j===i||type===7?"":villagerName(j)));
     const gone=c.residents.findLastIndex(r=>r.dead);
