@@ -322,3 +322,87 @@ fn second_leg_runs_from_simulated_travel() {
     assert_eq!(t.dispatched, 1, "{}", t.feedback());
     assert_eq!(t.last.as_ref().unwrap().target, Some(2));
 }
+
+#[test]
+fn interrupted_router_trial_preserves_cost_barrier() {
+    let mut s=state(741);
+    let dir=std::env::temp_dir().join(format!("sw-bill-{}",storage::stamp()));
+    fs::create_dir(&dir).unwrap();
+    let path=dir.join("test.json");
+    s.file=path.clone();
+    let secret=["sk-or-","test-trial"].concat();
+    let mut restored=cloud::Cloud::new(3);
+    assert!(restored.configure(secret.clone(),90));
+    assert!(s.cloud.configure(secret.clone(),90));
+    let read=||{
+        let buf=fs::read_to_string(path.with_extension("trial.json")).unwrap();
+        assert!(!buf.contains(&secret) && !buf.contains("private prompt"));
+        let v:serde_json::Value=serde_json::from_str(&buf).unwrap();
+        serde_json::from_value::<cloud::Stats>(v["stats"].clone()).unwrap()
+    };
+    let key=TurnKey::issue(&s.game,1,s.generation);
+    drop(s.cloud_request(1,"private prompt".into()).unwrap());
+    assert!(s.cloud.pending());
+    assert!(s.cloud.next(Instant::now()+cloud::PERIOD).is_none());
+    assert_eq!(s.cloud.stats.unpriced,0);
+    for _ in 0..3{
+        assert!(restored.restore(read()));
+        assert!(restored.exhausted());
+        assert_eq!(restored.stats.unpriced,1);
+        assert!(restored.next(Instant::now()+cloud::PERIOD).is_none());
+        for _ in 0..12{s.step()}
+        s.save();
+    }
+    let mut legacy=read();
+    legacy.unpriced=0;
+    assert!(restored.restore(legacy));
+    assert!(restored.exhausted());
+    let mut forged=read();
+    forged.usd=-0.01;
+    assert!(!restored.restore(forged));
+    let mut forged=read();
+    forged.failures=3;
+    assert!(!restored.restore(forged));
+    assert!(restored.exhausted());
+    s.generation+=1;
+    let reply=json!({"usage":{"cost":0.0001,"prompt_tokens":123,"completion_tokens":5},
+        "choices":[{"message":{"content":json!({"nature":"谨慎","aim":"狩猎","island":1}).to_string()}}]});
+    s.finish_request(1,&path,&key,Ok(reply), Instant::now());
+    assert!(!s.cloud.pending());
+    assert!(restored.restore(read()));
+    assert!(!restored.exhausted());
+    assert_eq!(restored.stats.usd,0.0001);
+    assert_eq!(restored.stats.unpriced,0);
+    assert_eq!(s.progress[1].tracking.stale,1);
+    let key=TurnKey::issue(&s.game,1,s.generation);
+    drop(s.cloud_request(1,"".into()).unwrap());
+    s.cloud.stop();
+    s.switch();
+    s.save();
+    assert_eq!(read().unpriced,1);
+    s.finish_request(1,&path,&key,Err("Timeout".into()), Instant::now());
+    assert!(restored.restore(read()));
+    assert_eq!((restored.stats.calls,restored.stats.unpriced,restored.stats.failures),(2,1,1));
+    assert!(restored.exhausted());
+    assert!(storage::read(&path).is_ok());
+    fs::remove_dir_all(dir).unwrap();
+}
+#[test]
+fn no_request_when_checkpoint_or_world_write_fails(){
+    for world in [true,false]{
+        let mut s=state(741);
+        let dir=std::env::temp_dir().join(format!("sw-bill-fault-{}",storage::stamp()));
+        fs::create_dir(&dir).unwrap();
+        s.file=dir.join("test.json");
+        assert!(s.cloud.configure(["sk-or-","local-test"].concat(),90));
+        let fault=if world{s.file.clone()}else{s.file.with_extension("trial.json")};
+        fs::create_dir(&fault).unwrap();
+        assert!(s.cloud_request(0,"".into()).is_none());
+        assert!(!s.cloud.active());
+        assert!(!s.saving);
+        assert_eq!(s.cloud.stats.calls,0);
+        if world {assert!(!s.file.with_extension("trial.json").exists())}
+        assert!(!s.cloud.pending());
+        fs::remove_dir_all(dir).unwrap();
+    }
+}

@@ -1,6 +1,6 @@
 # 15　Windows 桌面交付与发行验收
 
-**当前内部包 0.26.0-playtest，存档格式 40。** 见[十三阶段记录](54-rc.md)。当前仍缺少商业放行证据。本章早期版本的数据为当时的复核记录。
+**当前内部包 0.26.1-playtest，存档格式 40。** 见[十三阶段记录](54-rc.md)。当前仍缺少商业放行证据。本章早期版本的数据为当时的复核记录。
 
 **历史包 0.10.0-preview.5。** 见[五港药船](46-pharmacy.md)。旅程存档升级为格式 16，升级前备份。未达到商业放行条件。上版 0.10.0-preview.4 见[岛间会诊](45-care.md)。
 
@@ -8,13 +8,13 @@
 
 **待验证。** 面向未来 Steam 商业发行的内部工程门槛。此页不代表平台已批准、已上架或已完成合规审查。实际提交时须另外核对当时的平台资料与项目授权。本文不涉及定价和运营。
 
-0.26.0 的 R02、R03 和部分 R05 演练见 `qa/rc260-story.json`，另有 `qa/rc260-offline.json` 的连接抽样和 `qa/rc260-buildings.json` 的建造记录。历史对照见[0.8.7 R2 交付包复核](35-evidence.md)。
+0.26.1 的 R02、R03 和部分 R05 演练见 `qa/rc261-story.json`，另有 `qa/rc261-offline.json` 的连接抽样和 `qa/rc261-buildings.json` 的建造记录。历史对照见[0.8.7 R2 交付包复核](35-evidence.md)。
 
 ## 复核本地证据
 
-在本地保留匹配的源代码、Rust 编译日志、目标程序、解压目录、ZIP 和发行测试环境。运行 `python -B tests/rc_evidence.py` 核对七份记录与本机构建的一致性，含[事件手册](66-events.md)里的分类与触发统计。检查不会重新运行所有游戏流程或批准发行。
+在本地保留匹配的源代码、Rust 编译日志、目标程序、解压目录、ZIP 和发行测试环境。运行 `python -B tests/rc_evidence.py` 核对八份记录与本机构建的一致性，含[事件手册](66-events.md)里的分类与触发统计。检查不会重新运行所有游戏流程或批准发行。
 
-重测时先运行发行配置的长局矩阵并保存分段性能结果，再运行 `python -B tests/matrix_report.py --record` 和 `python -B tests/event_inventory.py --record`。完成本地试玩包组装后，依次运行 `tests/package_audit.py`、`tests/rc_windows.py`、`tests/rc_story.py`、`tests/buildings_live.py`、`tests/rc_offline.py`，各使用 `python -B` 和 `--record` 参数。每次记录替换当前版本对应的证据，应在测试副本中操作，保留历史版本。Windows 升级测试还需要本机各旧版 ZIP。模拟 Steam 测试全程不得使用真实账号或上传凭据。
+重测时先运行发行配置的长局矩阵并保存分段性能结果，再运行 `python -B tests/matrix_report.py --record` 和 `python -B tests/event_inventory.py --record`。完成本地试玩包组装后，依次运行 `tests/package_audit.py`、`tests/rc_windows.py`、`tests/rc_story.py`、`tests/buildings_live.py`、`tests/rc_offline.py`、`tests/rc_budget.py`，各使用 `python -B` 和 `--record` 参数。每次记录替换当前版本对应的证据，应在测试副本中操作，保留历史版本。Windows 升级测试还需要本机各旧版 ZIP。模拟 Steam 测试全程不得使用真实账号或上传凭据。
 
 ## 交付物边界
 

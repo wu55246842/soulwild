@@ -275,7 +275,7 @@ pub fn candidate(p: &Path) -> io::Result<(Game, String)> {
     }
     Ok((g, format!("{:016x}", hash.finish())))
 }
-fn atomic(p: &Path, bytes: &[u8]) -> io::Result<()> {
+pub(crate) fn atomic(p: &Path, bytes: &[u8]) -> io::Result<()> {
     let tmp = pending(p);
     if regular(&tmp)? {
         // Keep even a partial write. A failed archive must leave the original in place.

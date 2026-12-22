@@ -117,6 +117,16 @@ const context = vm.createContext({
   assert.match(els.usage.textContent, /0\.00007693/);
   assert.ok(!els.usage.textContent.includes("¥"));
   assert.ok(els.cloudForm.hidden);
+  game.cloud.pending = true;
+  vm.runInContext("show()", context);
+  assert.match(els.usage.textContent, /一笔请求等待费用回报/);
+  game.cloud.pending = false;
+  game.cloud.exhausted = true;
+  game.cloud.stats.unpriced = 1;
+  vm.runInContext("show()", context);
+  assert.match(els.usage.textContent, /费用未知，已暂停请求/);
+  game.cloud.stats.unpriced = 0;
+  game.cloud.exhausted = false;
   const plan = {
     applied: 1,
     stale: 0,

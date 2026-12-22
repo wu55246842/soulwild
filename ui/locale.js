@@ -285,9 +285,9 @@ function tr(t) {
   if (t.includes("可探索遗迹、赚钱"))
     return "Try explore, trade, build, hunt, fish, herb, wood, mine, help or berry. Try “help Pine Bay then explore the Lost Garden”. Goals switch every three actions. Cloud planning sends the character and recent activity to your provider.";
   if (t.includes("使用 DeepSeek V4 Flash"))
-    return "OpenRouter keys use DeepSeek V4 Flash. Other keys use Qwen Flash. Cloud requests include the traveler's soul, wish, recent notes, relevant memories and status. About one call per traveler every five minutes. Editing can trigger an earlier call. Pause stops new requests. Close the game or disable API to stop requests.";
+    return "OpenRouter keys use DeepSeek V4 Flash. Other keys use Qwen Flash. Cloud requests include the traveler's soul, wish, recent notes and status. OpenRouter also receives island conditions, memories and cooperation clues. About one call per traveler every five minutes. Editing can trigger an earlier call. Pause stops new requests. Close the game or disable API to stop requests.";
   if (t.includes("密钥不写入存档"))
-    return "Keys stay out of saves. OpenRouter reports fees. DashScope prices are estimates. Restart to switch provider. Offline play continues after the cap.";
+    return "Keys stay out of saves. OpenRouter pauses on unknown cost or when reported fees plus a $0.002 reserve exceed $0.05. Normal restarts reset counters. DashScope prices are estimates. Restart to switch provider. Offline play continues after the cap.";
   return t.replace(terms, (k) => glossary[k]).replaceAll("，", ", ");
 }
 function localize() {

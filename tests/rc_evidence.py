@@ -1,9 +1,9 @@
-"""Reconcile the seven local evidence files against the exact engine, QA drivers and source tree.
+"""Reconcile the eight local evidence files against the exact engine, QA drivers and source tree.
 Does not sign, authorize release, launch a game, access user profiles or use online services.
 """
 import hashlib,json,subprocess,sys
 from package_audit import root,version,save_format,audit
-from upgrade_desktop import BASELINES,PATCH_30
+from upgrade_desktop import BASELINES,PATCH_30,PATCH_40
 from story_options import audit as check_options
 if not __debug__:raise RuntimeError("Enable assertions")
 def digest(name):return hashlib.sha256((root/"tests"/name).read_bytes()).hexdigest()
@@ -25,7 +25,7 @@ def verify():
         assert doc["scripts"] and all(digest(n)==x for n,x in doc["scripts"].items())
     assert {"interruption.py","rc_story.py","letters.py","story_options.py","rollback_write.py","isolated_port.py"}<=set(story["scripts"])
     assert {"rc_windows.py","upgrade_desktop.py","steam_live.py","webview_host.py"}<=set(windows["scripts"])
-    baselines={**BASELINES,30:PATCH_30}
+    baselines={**BASELINES,30:PATCH_30,40:PATCH_40}
     assert windows["baselines"]==[dict(schema=n,build=v,engineSha256=sha,slots=3) for n,(v,sha) in sorted(baselines.items())]
     assert windows["previewOnly"] and not any(windows[k] for k in ("wallClockSoak","realPlatformTested","cleanMachinesTested"))
     assert all(story[k]["engine"]==h for k in ("options","letters","rollback","interruption"))
@@ -37,6 +37,12 @@ def verify():
     assert i["primaryUnchanged"] and i["temporaryWriteRejected"] and i["herbsAdded"]==4 and i["calls"]==0
     r=story["rollback"]
     assert r["attempts"]==3 and r["after"]==[3,3,2] and r["recovered"] and r["replayRejected"] and r["beforeGold"]-r["afterGold"]==5
+    budget=read("budget")
+    assert budget["engine"]==h and budget["archive"]==package["zipSha256"]
+    assert budget["script"]==digest("rc_budget.py") and budget["version"]==version and budget["saveFormat"]==save_format
+    assert budget["synthetic"] and not budget["providerBillingVerified"]
+    assert [r["scenario"] for r in budget["trials"]]==["legacy","pending","unpriced","nearLimit","customCap"]
+    assert all(r["steps"]>=1 and r["samples"]>=7 and r["callsAdded"]==0 for r in budget["trials"])
     assert digest("rc_offline.py")==offline["script"]
     assert not any(offline[k] for k in ("webview","physicalDisconnect","continuousCapture","billingChecked","releaseApproved"))
     assert [r["reload"] for r in offline["runs"]]==[False,True,False,True]

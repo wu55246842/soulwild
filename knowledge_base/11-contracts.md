@@ -96,7 +96,7 @@ saved 表示最近一次写盘结果。200 且 saved=false 时不要盲目重发
 |---|---|
 | saves/world.json | 当前正式世界，明文含玩家设定。新世界会覆盖它 |
 | saves/check.json | 测试世界，独立文件。重复启动会沿用之前的测试进度 |
-| saves/world.trial.json | OpenRouter 试跑快照，含 tick、since、stats、progress。没有密钥，也不保存自定义上限 |
+| saves/world.trial.json | OpenRouter 试跑快照，含 tick、since、stats、progress。0.26.1 起还含 limit。没有密钥，恢复时沿用较小的上限 |
 | saves/world.metrics.jsonl | 响应时追加的本地指标，每行一条累计快照。测试世界前缀为 check |
 | saves/*.tmp | 临时写入，成功后重命名。世界与试跑文件分开写，不能保证两者同步成功 |
 

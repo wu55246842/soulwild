@@ -104,6 +104,21 @@ impl State {
             self.try_follow(i);
         }
     }
+    fn cloud_request(&mut self, i:usize, obs:String)->Option<reqwest::RequestBuilder> {
+        let request=self.cloud.request(i,obs);
+        if self.cloud.router {
+            self.save();
+            if !self.saving || !self.cloud.active() {
+                // The request builder is dropped without making an HTTP call.
+                self.cloud.stats.calls-=1;
+                self.cloud.stop();
+                self.switch();
+                self.cloud.stats.error="监控存档失败，已暂停请求".into();
+                return None;
+            }
+        }
+        Some(request)
+    }
     fn save(&mut self) {
         let result = storage::save(&self.file, &self.game, true);
         if let Err(e) = &result {
@@ -111,11 +126,14 @@ impl State {
         }
         self.saving = result.is_ok();
         if self.cloud.router && (self.cloud.active() || self.cloud.stats.calls > 0) {
-            let snapshot = json!({"tick":self.game.tick,"since":self.since,"stats":self.cloud.stats,"progress":self.progress});
-            let tmp = self.file.with_extension("trial.tmp");
-            if fs::write(&tmp, snapshot.to_string())
-                .and_then(|_| fs::rename(&tmp, self.file.with_extension("trial.json")))
-                .is_err()
+            if !self.saving {
+                // Keep the checkpoint paired with the last committed world.
+                self.cloud.stop();
+                self.cloud.stats.error = "监控存档失败，已暂停请求".into();
+                return;
+            }
+            let snapshot = json!({"tick":self.game.tick,"since":self.since,"stats":self.cloud.checkpoint(),"limit":self.cloud.limit,"progress":self.progress});
+            if storage::atomic(&self.file.with_extension("trial.json"),snapshot.to_string().as_bytes()).is_err()
             {
                 self.cloud.stop();
                 self.cloud.stats.error = "监控存档失败，已暂停请求".into();
@@ -248,16 +266,10 @@ async fn plan_loop(state: Shared, port: Option<u16>) {
         s.thinking = Some(i);
         let origin = s.file.clone();
         if online {
-            let request = s.cloud.request(i, obs);
-            if s.cloud.router {
-                s.cloud.stats.unpriced += 1;
-                s.save();
-                s.cloud.stats.unpriced -= 1;
-                if !s.cloud.active() {
-                    s.thinking = None;
-                    continue;
-                }
-            }
+            let Some(request)=s.cloud_request(i,obs) else {
+                s.thinking = None;
+                continue;
+            };
             let start = Instant::now();
             drop(s);
             let response = cloud::send(request).await;
@@ -694,7 +706,7 @@ async fn handle(
                 return Ok(reply(204,"application/json",Body::empty()));
             }
             let mut state = json!({"tick":g.tick,"speed":g.speed,"agents":g.agents,"sites":g.map.sites,"storm":g.storm(),"seed":g.map.seed,"saved":s.saving,"thinking":s.thinking,"model":s.model,"generation":s.generation,
-                "cloud":{"active":s.cloud.active(),"limit":s.cloud.limit,"stats":s.cloud.stats,"router":s.cloud.router,"exhausted":s.cloud.exhausted(),"budget":cloud::BUDGET},
+                "cloud":{"active":s.cloud.active(),"limit":s.cloud.limit,"stats":s.cloud.stats,"router":s.cloud.router,"exhausted":s.cloud.exhausted(),"pending":s.cloud.pending(),"budget":cloud::BUDGET},
                 "progress":s.progress,"since":s.since,"slot":s.slot,"desktop":std::env::args().any(|a|a=="--desktop"),
                 "options":g.voyage.as_ref().map(|v|v.options(g)),
                 "tactics":g.voyage.as_ref().and_then(|v|v.tactics_info(g)),
@@ -1425,16 +1437,26 @@ pub async fn run(port: u16, file: PathBuf, brain_port: Option<u16>) {
         #[derive(Deserialize)]
         struct Checkpoint {
             stats: cloud::Stats,
+            #[serde(default)]
+            limit:Option<u32>,
             since: u64,
             tick: u64,
             progress: Vec<Progress>,
         }
-        let checkpoint: Checkpoint = serde_json::from_slice(
-            &fs::read(file.with_extension("trial.json")).expect("Missing trial checkpoint"),
-        )
-        .expect("Invalid trial checkpoint");
-        assert!(checkpoint.tick == game.tick && checkpoint.progress.len() == game.agents.len());
-        cloud.stats = checkpoint.stats;
+        let Some(checkpoint)=fs::read(file.with_extension("trial.json")).ok()
+            .and_then(|bytes|serde_json::from_slice::<Checkpoint>(&bytes).ok()) else{
+                eprintln!("Unavailable trial checkpoint. No request sent.");
+                return;
+            };
+        let limit=checkpoint.limit.unwrap_or(90);
+        if checkpoint.tick!=game.tick || checkpoint.progress.len()!=game.agents.len()
+            || !(1..=3000).contains(&limit) || checkpoint.since>game.tick
+            || checkpoint.progress.iter().any(|p|p.last>game.tick)
+            || !cloud.restore(checkpoint.stats) {
+            eprintln!("Invalid trial accounting. No request sent.");
+            return;
+        }
+        cloud.limit=limit.min(cloud.limit);
         since = checkpoint.since;
         progress = checkpoint.progress;
         for p in &mut progress {

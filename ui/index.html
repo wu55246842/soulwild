@@ -698,13 +698,13 @@
       <p>
         OpenRouter 密钥（sk-or- 开头）使用 DeepSeek V4 Flash，其他密钥使用百炼
         Qwen Flash。启用后，旅人的
-        Soul、提示词、最近三条手记与状态会发往对应服务。每人约 5
+        Soul、提示词、最近手记与状态会发往对应服务。OpenRouter 还会收到岛况、个人记忆和协作线索。每人约 5
         分钟一次，修改设定或重建世界会提前请求。暂停时不发起新请求。关闭标签页仍会运行，点击停用
         API 可停止后续请求。
       </p>
       <small
         >密钥不写入存档。OpenRouter
-        费用按接口回传累计，百炼按标价估算。更换服务商需重启。用尽额度后旅人仍会自主行动。</small
+        按回报累计，未回报费用时暂停。每次预留 0.002 美元，预计超过 0.05 美元就停止新请求。普通重启重置统计。百炼按标价估算。更换服务商需重启。用尽额度后旅人仍会自主行动。</small
       >
     </dialog>
     <dialog id="bye">
@@ -1736,6 +1736,7 @@
               c.budget.toFixed(2) +
               (s.unpriced ? " · " + s.unpriced + " 次费用未知" : "")
             : "约 ¥" + ((s.input * 0.15 + s.output * 1.5) / 1e6).toFixed(5)) +
+          (c.pending ? L("\n一笔请求等待费用回报","\nOne request awaiting cost") : "") +
           (s.latency_ms ? "\n最近响应 " + s.latency_ms + " ms" : "") +
           (s.missing_usage ? "　有 " + s.missing_usage + " 次用量未知" : "") +
           (s.error

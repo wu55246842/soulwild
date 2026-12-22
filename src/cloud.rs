@@ -10,7 +10,7 @@ pub const BUDGET: f64 = 0.05;
 const RESERVE: f64 = 0.002;
 pub const PERIOD: Duration = Duration::from_secs(300);
 
-#[derive(Default, Serialize, serde::Deserialize)]
+#[derive(Default, Clone, Serialize, serde::Deserialize)]
 pub struct Stats {
     pub calls: u32,
     pub success: u32,
@@ -105,11 +105,51 @@ impl Cloud {
     pub fn stop(&mut self) {
         self.key = None;
     }
+    // A request counts against the cap before I/O. Until its response has
+    // been priced, every snapshot must survive a crash as unresolved.
+    pub fn awaiting_price(&self) -> bool {
+        self.router && self.stats.calls > self.stats.success.saturating_add(self.stats.failures)
+    }
+    pub fn checkpoint(&self) -> Stats {
+        let mut stats = self.stats.clone();
+        if self.awaiting_price() {
+            stats.unpriced = stats.unpriced.max(1);
+        }
+        stats
+    }
+    pub fn restore(&mut self, mut stats: Stats) -> bool {
+        let Some(total) = stats.success.checked_add(stats.failures) else {
+            return false;
+        };
+        if !self.router
+            || stats.calls > 3000
+            || total > stats.calls
+            || stats.unpriced > stats.calls
+            || stats.missing_usage > stats.calls
+            || !stats.usd.is_finite()
+            || stats.usd < 0.0
+        {
+            return false;
+        }
+        // Old autosaves may have missed the provisional cost marker.
+        stats.unpriced = stats.unpriced.max(stats.calls - total);
+        // Display only errors produced by this process.
+        stats.error.clear();
+        self.stats = stats;
+        true
+    }
+    pub fn pending(&self) -> bool {
+        self.awaiting_price() && self.stats.unpriced == 0
+    }
     pub fn exhausted(&self) -> bool {
         self.router && (self.stats.unpriced > 0 || self.stats.usd + RESERVE > BUDGET)
     }
     pub fn next(&self, now: Instant) -> Option<usize> {
-        if !self.active() || self.exhausted() || now < self.retry || self.stats.calls >= self.limit
+        if !self.active()
+            || self.awaiting_price()
+            || self.exhausted()
+            || now < self.retry
+            || self.stats.calls >= self.limit
         {
             return None;
         }
@@ -161,8 +201,8 @@ impl Cloud {
                 .and_then(|v| v["usage"]["cost"].as_f64())
                 .filter(|c| c.is_finite() && *c >= 0.)
             {
-                Some(c) => self.stats.usd += c,
-                None => self.stats.unpriced += 1,
+                Some(c) if (self.stats.usd + c).is_finite() => self.stats.usd += c,
+                _ => self.stats.unpriced += 1,
             }
         }
         if let Ok(v) = &result {
@@ -170,8 +210,8 @@ impl Cloud {
                 v["usage"]["prompt_tokens"].as_u64(),
                 v["usage"]["completion_tokens"].as_u64(),
             ) {
-                self.stats.input += input;
-                self.stats.output += output;
+                self.stats.input = self.stats.input.saturating_add(input);
+                self.stats.output = self.stats.output.saturating_add(output);
             } else {
                 self.stats.missing_usage += 1;
             }
