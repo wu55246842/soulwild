@@ -6,7 +6,7 @@
 
 ## Windows x64 桌面试玩
 
-**源码开发版**　重新构建后运行 `Play.cmd`，在完整旅程的航海日志里打开[潮窟与锻坊](knowledge_base/47-caves.md)。旅程存档将升级为格式 18，旧程序无法读取。请使用空槽或在游戏退出后先备份 `%LOCALAPPDATA%\Soulwild\saves`。
+**源码开发版**　重新构建后运行 `Play.cmd`，在完整旅程的航海日志里打开[生计](knowledge_base/48-living.md)或[潮窟与锻坊](knowledge_base/47-caves.md)。旅程存档将升级为格式 19，旧程序无法读取。请使用空槽或在游戏退出后先备份 `%LOCALAPPDATA%\Soulwild\saves`。
 
 **0.10.0-preview.5**　退出游戏并备份 %LOCALAPPDATA%\Soulwild\saves。将本地 dist/Soulwild-0.10.0-preview.5.zip 解压到独立目录，双击 Soulwild.exe，需要 WebView2。旅程存档升级为格式 16，旧程序不能读取。请用空槽开始完整旅程，在集市找到[五港药船](knowledge_base/46-pharmacy.md)。另见[药船对照报告](knowledge_base/qa/pharmacy-0100/ferry.html)与[现场表](knowledge_base/field-0100-5/playtest.html)。
 

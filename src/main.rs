@@ -32,6 +32,7 @@ mod guild_tests;
 #[path = "../tests/internal/harbors.rs"]
 mod harbor_tests;
 mod harbors;
+mod living;
 mod mail;
 #[cfg(test)]
 #[path = "../tests/internal/pledges.rs"]

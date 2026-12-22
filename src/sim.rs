@@ -42,6 +42,11 @@ impl Mind {
             .map(|(_, v)| *v)
             .collect()
     }
+    pub(crate) fn stated_aim(&self,p:&Persona,actions:u64)->bool{
+        let denied=Self::restrictions(p);
+        Self::stage(p,actions,&denied).0.or_else(||Self::instructions(&p.soul).0)
+            .is_some_and(|k|!denied[k] && AIMS[k]==self.aim)
+    }
     fn instructions(text: &str) -> (Option<usize>, [bool; 10]) {
         let words = [
             "探险|探索|遗迹|旅行|神殿|祭坛|失落花园|白骨拱门|explore",
@@ -549,6 +554,17 @@ impl Agent {
                     _ => !matches!(kind, "village" | "food"),
                 }
         });
+        if !local && focus.is_none() && preferred.is_none() && self.priority.is_none()
+            && !matches!(kind,"village"|"tower") && !self.persona.prompt.contains('再')
+            && !self.persona.prompt.to_lowercase().contains("then")
+        {
+            if let Some(work)=voyage.and_then(|v|v.vocation(self,tick)){
+                if map.sites.iter().any(|s|s.kind==work && s.ready<=tick){
+                    kind=work;
+                    why="推进个人生计";
+                }
+            }
+        }
         let find = |k: &str| {
             map.sites
                 .iter()

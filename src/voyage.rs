@@ -142,6 +142,8 @@ pub struct Fleet {
 }
 #[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct Voyage {
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    pub living:Option<crate::living::Living>,
     #[serde(default,skip_serializing_if="Vec::is_empty")]
     pub dives:Vec<crate::grotto::Dive>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -221,6 +223,7 @@ pub struct Voyage {
 impl Voyage {
     pub fn new(id: String, auto: bool, difficulty: u8) -> Self {
         Self {
+            living:None,
             dives:vec![],
             minutes: None,
             storm_log: None,
@@ -285,6 +288,7 @@ impl Voyage {
     }
     pub fn valid(&self, g: &Game) -> bool {
         self.history.len() <= 24 && self.dives_valid(g)
+            && self.living.as_ref().map_or(true,|l|l.valid(self,g))
             && self.word.as_ref().map_or(true, |w| w.valid(self, g))
             && self.recovery.as_ref().map_or(true, |r| r.valid(self, g))
             && self.storm_log.as_ref().map_or(true, |s| s.valid(self, g))
@@ -431,6 +435,7 @@ impl Voyage {
             "\n亲历事件编号 {:?}。对同伴的信任 {:?}。所欠人情 {:?}。",
             person.facts, person.trust, person.favor
         );
+        facts.push_str(&self.life_memory(i));
         facts.push_str(&self.word_recall(i));
         facts.push_str(&self.storm_memory(i));
         facts.push_str(&self.recovery_memory(i));
@@ -1205,6 +1210,7 @@ impl Voyage {
             self.recovery_shift(g);
         }
         self.herb_step(g);
+        self.economy_step(g);
         if self.mail_run().is_some() {
             self.advance_mail(g);
             return;
@@ -1447,6 +1453,7 @@ impl Voyage {
             list[i].record(s, a, &before.1, t);
         }
         self.route_wages(i, a, before.1.gold, shared_before);
+        self.life_action(i,s,a,&before.1);
         if s.kind == "village" {
             self.observe_herbs(
                 i,

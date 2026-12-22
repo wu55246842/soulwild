@@ -277,6 +277,8 @@ mod departure_tests;
 
 #[derive(Deserialize)]
 struct Departure {
+    #[serde(default)]
+    livelihoods: bool,
     roles: Option<[usize; 3]>,
     #[serde(default)]
     expeditions: bool,
@@ -305,6 +307,7 @@ impl Departure {
     fn build(self, id: String) -> Game {
         let Self {
             roles,
+            livelihoods,
             expeditions,
             delegate_letters,
             survey_priority,
@@ -337,6 +340,7 @@ impl Departure {
                 ..Default::default()
             });
             v.rescues = Some(vec![]);
+            if livelihoods {v.start_living(&g);}
         }
         g.voyage = Some(v);
         g.schema = storage::LATEST;
@@ -360,6 +364,7 @@ impl Departure {
 #[derive(Deserialize)]
 #[serde(tag = "action")]
 enum Command {
+    Enterprise {instance:String,generation:u64,order:crate::living::Order},
     Dive {instance:String,generation:u64,order:crate::grotto::Action},
     Charter {
         instance: String,
@@ -662,6 +667,7 @@ async fn handle(
                 "onDuty":(0..g.agents.len()).map(|i| s.locked(i)).collect::<Vec<_>>(),
                 "bans":g.agents.iter().map(Agent::bans).collect::<Vec<_>>(),
                 "prices":g.voyage.as_ref().map(|v|v.ports.iter().map(|p|p.prices()).collect::<Vec<_>>())});
+            state["merchantAllowed"]=json!(g.agents.iter().map(|a|Mind::allowed_goals(&a.persona).contains(&"赚钱")).collect::<Vec<_>>());
             state["recoveryOffers"] = g.voyage.as_ref().and_then(|v|v.recovery_offers(g)).unwrap_or_default();
             state["grotto"] = g.voyage.as_ref().and_then(|v|v.grotto_info(g)).unwrap_or_default();
             state["pharmacy"] = g
@@ -739,7 +745,7 @@ async fn handle(
                     let Some(v) = s.game.voyage.as_ref().filter(|v| v.id == instance) else {
                         return Ok(bad());
                     };
-                    let Some(fresh) = v.carry_over(format!("{}-{}", s.slot, storage::stamp()))
+                    let Some(mut fresh) = v.carry_over(format!("{}-{}", s.slot, storage::stamp()))
                     else {
                         return Ok(bad());
                     };
@@ -750,6 +756,7 @@ async fn handle(
                         a.persona = old.persona.clone();
                         a.mind = Mind::fallback(&a.persona);
                     }
+                    fresh.living_legacy(v,&g);
                     g.speed = u32::from(fresh.auto);
                     g.schema = storage::LATEST;
                     g.voyage = Some(fresh);
@@ -805,6 +812,7 @@ async fn handle(
                 }
                 Ok(
                     action @ (Command::Decide { .. }
+                    | Command::Enterprise { .. }
                     | Command::Dive { .. }
                     | Command::Charter { .. }
                     | Command::Recovery { .. }
@@ -843,6 +851,7 @@ async fn handle(
                     let visit = matches!(
                         action,
                         Command::Visit { .. }
+                            | Command::Enterprise { .. }
                             | Command::Dive { .. }
                             | Command::Charter { .. }
                             | Command::Recovery { .. }
@@ -853,6 +862,7 @@ async fn handle(
                             | Command::Pharmacy { .. }
                     );
                     let accepted = match action {
+                        Command::Enterprise{instance,generation,order} if instance==v.id && generation==s.generation=>v.enterprise(&mut g,order),
                         Command::Dive{instance,generation,order} if instance==v.id && generation==s.generation=>v.dive_order(&g,order),
                         Command::Charter {instance,generation,offer}
                             if instance==v.id && generation==s.generation => v.hire_launch(&g,offer),

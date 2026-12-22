@@ -158,6 +158,7 @@ const glossary = {
   已点亮: "Lit",
   "需要 2 木材和 1 铜矿": "Needs 2 wood, 1 ore",
   恢复中: "Recovering",
+  推进个人生计: "Working toward a personal goal",
   观察四周: "Surveying",
   重新规划: "Replanning",
   回村疗伤: "Returning to heal",

@@ -989,3 +989,22 @@ body[data-font="1"] #almanac,body[data-font="2"] #almanac { font-size:var(--read
 .bellHonors,.bellScore {display:grid;gap:6px;line-height:1.4;border:1px solid #d9af6577;padding:12px;background:#312a32;color:#ffe2a8;border-radius:8px}
 .bellScore {grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));align-items:center}
 .bellScore small:last-child {grid-column:1/-1}
+
+.lifeBook,.lifeCard,.lifeLines,.lifeLedger,.lifeFunding,.lifePact,.lifeShip {display:grid;gap:7px;align-content:start;min-width:0;overflow-wrap:anywhere}
+.lifeBook {gap:16px;line-height:1.45}
+.lifeCards,.lifeOptions,.lifePickers {display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+.lifeCard,.lifeFunding,.lifeLedger,.lifePact,.lifeShip {border:1px solid #8cd5c752;padding:12px;border-radius:8px;background:#102e32}
+.lifeHead {display:flex;align-items:center;gap:7px}
+.lifePortrait {width:47px;height:47px;flex:none;background:#255457;image-rendering:pixelated;border-radius:5px}
+.lifeCard strong,.lifeMarks,.lifeFunding b,.lifeShip b {color:#ffdb95}
+.lifeMarks {display:flex;gap:5px;line-height:1}
+.lifeFunding {background:#332f30;gap:12px;border-color:#a88058}
+.lifePickers select {width:100%;max-width:100%;margin-top:5px}
+.lifeBook button {white-space:normal;max-width:100%}
+.lifeShare {background:#246d5a;color:#ecffea}
+.lifeExclusive {background:#774732;color:#fff0db}
+.lifeTown {display:grid;grid-template-columns:minmax(128px,2fr) repeat(4,minmax(48px,1fr));gap:6px;padding:8px 0;border-top:1px solid #8cd5c746}
+.lifeStock {display:grid;justify-items:center;align-content:center;gap:4px;background:#213e40;padding:4px}
+.lifeStock b {color:#ffe1aa;font-size:14px}
+.lifeBook small {line-height:1.5;color:#c5dfd8}
+@media(max-width:630px){.lifeTown {grid-template-columns:repeat(4,1fr)}.lifeTown .lifeLines {grid-column:1/-1}}

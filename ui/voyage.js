@@ -862,10 +862,10 @@ $("sound").onclick = () => {
 function draw() {
   const v = game.voyage;
   if (tab === "" || !journal.open) return;
-  if (!v && (tab < 4 || tab===7)) tab = 4;
-  if(v&&tab===7&&!game.grotto)tab=0;
+  if (!v && (tab < 4 || tab===7 || tab===8)) tab = 4;
+  if(v&&(tab===7||tab===8)&&!game.grotto)tab=0;
   if(game.grotto?.active && tab<3)tab=7;
-  $("caption").textContent = tab === 6 ? L("启航", "Set sail") : tab===7?L("潮窟远征","Tide caves"):tabs()[tab];
+  $("caption").textContent = tab === 6 ? L("启航", "Set sail") : tab===7?L("潮窟远征","Tide caves"):tab===8?L("五港生计","Livelihoods"):tabs()[tab];
   $("tabs").replaceChildren(
     ...tabs()
       .map((s, i) => btn(s, () => showDeck(i), i === tab ? "on" : ""))
@@ -880,8 +880,12 @@ function draw() {
   $("new").textContent = L("新沙盒", "New sandbox");
   if(v&&game.grotto){
     $("tabs").append(btn(L("潮窟","Caves"),()=>showDeck(7),tab===7?"on":""));
+    $("tabs").append(btn(L("生计","Livelihoods"),()=>showDeck(8),tab===8?"on":"lifeTab"));
+    if(tab===8){
+      page.replaceChildren();
+      return lifeBook(v);
+    }
     if(tab===7){
-
       page.replaceChildren();
       return cavePage(v,game.grotto);
     }
@@ -889,8 +893,8 @@ function draw() {
   page.replaceChildren();
   if (tab === 4) {
     banner(0);
-    page.append(node("small",L("旅程读档会写入格式 18，旧版无法读取。请先退出并备份存档目录，或在空槽开始。",
-      "Loading a voyage upgrades it to format 18. Older builds cannot open it. Exit and back up your saves first, or use an empty slot.")));
+    page.append(node("small",L("旅程读档会写入格式 19，旧版无法读取。请先退出并备份存档目录，或在空槽开始。",
+      "Loading a voyage upgrades it to format 19. Older builds cannot open it. Exit and back up your saves first, or use an empty slot.")));
     page.append(
       node("h3", L("风栖群岛", "Windrest Isles")),
       node(
@@ -1155,6 +1159,7 @@ function setup(slot) {
   draw();
   journal.scrollTop=0;
   let active=0,revision=0,waiting,world=null,busy=false;
+  let livelihoods=true;
   let mode=1,expeditions=true,surveyPriority=1,delegateLetters=false,spectate=false;
   const party=[0,1,2], outfits=savedLooks(slot), snapshots=[null,null,null];
   const people=party.map((role,i)=>({
@@ -1264,7 +1269,7 @@ function setup(slot) {
       customize);
   }
   function draft(){
-    return {slot,roles:party.slice(),expeditions,delegate_letters:expeditions&&delegateLetters,
+    return {slot,roles:party.slice(),expeditions,livelihoods:expeditions&&livelihoods,delegate_letters:expeditions&&delegateLetters,
       survey_priority:expeditions?surveyPriority:0,difficulty:mode,auto:spectate,seed:Number(seed.value),
       personas:people.map(p=>({name:p.name.trim(),soul:p.soul.trim(),prompt:p.prompt.trim()}))};
   }
@@ -1372,10 +1377,12 @@ function setup(slot) {
     ),
     field(L("完整旅程 · 调查方针","Full voyage · survey priority"),surveyPolicies(),surveyPriority,
       n=>{surveyPriority=n;changedWorld();}),
+    field(L("完整旅程 · 生计","Full voyage · Livelihoods"),[L("沿用原有经济","Classic economy"),L("自主开店、雇佣与跨岛经营","Shops, hiring and trade convoys")],+livelihoods,n=>{livelihoods=!!n;changedWorld();}),
   );
   function showOptions(){
     options.children[3].hidden=!expeditions || !spectate;
     options.children[4].hidden=!expeditions;
+    options.children[5].hidden=!expeditions;
     if(!expeditions || !spectate){
       delegateLetters=false;
       options.children[3].lastChild.value=0;
@@ -5977,6 +5984,7 @@ function journalUpdate() {
     JSON.stringify([
       game.rounds ? [game.generation,game.rounds] : null,
       tab===7 && [game.grotto,game.generation,game.speed,v.ledger.food],
+      tab===8 && [Math.floor(game.tick/15),game.generation,game.speed,v.event],
       game.council,
       game.crossingTalk, v.word,
       v.storm_log, e===7 && [v.ports[1].stock[2],v.ports[0].stock[1]],
@@ -6162,7 +6170,7 @@ function journalUpdate() {
     );
     if (journal.open && tab === 0) draw();
     if (journal.open && tab === 1) draw();
-    if (journal.open && (tab === 2||tab===7)) draw();
+    if (journal.open && (tab === 2||tab===7||tab===8)) draw();
     const notice =
       v.id +
       "-" +
@@ -6658,3 +6666,168 @@ document.addEventListener?.("keydown", (event) => {
     });
   }
 });
+
+function lifeGoods(){
+  return [L("粮","Grain"),L("木","Wood"),L("药","Herbs"),L("铜","Ore")];
+}
+const careerKeys=["scout","heal","build","trade","supply","fish","rest"];
+function vocationLabel(key){
+  return [L("寻访遗迹","Explore ruins"),L("送药入村","Supply medicine"),L("点亮灯塔","Light beacons"),
+    L("盈利交易","Profitable trade"),L("采集原料","Gather materials"),L("出海捕鱼","Fish"),L("休整","Rest")][careerKeys.indexOf(key)];
+}
+function lifeCard(v,i){
+  const l=v.living.people[i], person=game.agents[i];
+  const reasons=[L("暂时休养","Resting"),L("港口缺药","Medicine shortage"),L("积蓄不足","Low savings"),
+    L("航线中断","Route closed"),L("出身所长","Background"),L("性格偏好","Temperament"),
+    L("曾获资助","Past funding"),L("心愿与过往经历","Wishes and experience")];
+  const waits=[L("等待下一次报价","Checking quotes"),L("商队在途","Convoy at sea"),L("忙碌或需休养","Busy or resting"),
+    L("本人拒绝经商","Trade ruled out"),L("避开风暴","Waiting out storm"),L("预留生活费","Keeping a reserve"),
+    L("暂无合适订单","No suitable orders")];
+  const icon=node("canvas","");
+  icon.className="lifePortrait";icon.width=54;icon.height=54;
+  hero(icon.getContext("2d"),25,49,i,3,0,1);
+  const goals=l.honors.map((n,k)=>n?vocationLabel(careerKeys[k])+" ×"+n:"").filter(Boolean);
+  const marks=div("lifeMarks");
+  for(let j=0;j<3;j++)marks.append(node("b",j<l.milestones?"◆":"◇"));
+  const target=[2,3,1,2,4,4,0][careerKeys.indexOf(l.goal)];
+  const card=div("lifeCard",div("lifeHead",icon,div("lifeLines",node("b",travelerName(i)+" · "+presets[v.callings[i].role][en?5:0]),
+    node("small",L("个人存款 ","Purse ")+person.bag.gold+L(" 金"," gold")))),
+    node("strong",L("志向 · ","Ambition · ")+vocationLabel(l.ambition)),marks,
+    node("small",L("当前 · ","Now · ")+vocationLabel(l.goal)+(target?" "+l.progress+"/"+target:"")+" · "+reasons[l.motive]),
+    node("small",L("已达成 · ","Honors · ")+(goals.join(" / ")||"—")),
+    node("b",l.stall==null?L("流动经营","Itinerant"):harborName(l.stall)+L(" · 商铺"," · Shop")),
+    node("small",waits[l.reason]+L(" · 歇业次数 "," · Closures ")+l.closures),
+    node("small",L("入账 ","Receipts ")+l.earned+L(" · 支出 "," · Outflow ")+l.spent+L(" · 工资收入 "," · Wages earned ")+l.wages),
+    node("small",L("货款收入 ","Net sales ")+l.sales+L(" · 进货 "," · Purchases ")+l.purchases+L(" · 雇工 "," · Payroll ")+l.paid+L(" · 开店与租金 "," · Shop costs ")+l.rent),
+    node("small",L("已送达 ","Delivered ")+l.trips+L(" · 亏损 "," · Losses ")+l.losses+L(" · 上趟净额 "," · Last margin ")+l.last),
+    node("small",L("遇风暴 ","Storm trips ")+l.storm_trips+L(" · 途中等待 "," · Transit waits ")+l.delayed+L(" 步"," steps")));
+  return card;
+}
+function lifeLedger(v){
+  const l=v.living;
+  const panel=div("lifeLedger",node("b",L("五港供需","Port markets")),
+    node("small",L("各格显示库存与商队基础收购价。下行是最近一天新增工坊的产量和本地消耗。","Stock and base convoy bid. The second line shows last day’s workshop output and local use.")));
+  for(const [k,t] of l.towns.entries()){
+    const p=v.ports[k];
+    const row=div("lifeTown",div("lifeLines",node("b",harborName(k)),
+      node("small",L("居民 ","Residents ")+t.residents+L(" · 繁荣 "," · Prosperity ")+t.health+"/100"),
+      node("small",L("候诊 ","Waiting ")+p.patients+L(" · 断粮天数 "," · Hungry days ")+t.hungry+
+        (p.route?"":L(" · 封航"," · Closed"))+(t.nursery?L(" · 应急药圃"," · Herb nursery"):""))));
+    lifeGoods().forEach((name,n)=>row.append(div("lifeStock",node("b",name+" "+p.stock[n]),
+      node("small",t.bids[n]+L(" 金"," gold")),node("small","+"+t.output[n]+" / −"+t.consumed[n]))));
+    panel.append(row);
+  }
+  return panel;
+}
+function lifeContracts(v){
+  const l=v.living;
+  const box=div("lifeLines",node("b",L("合约与牵挂","Agreements and ties")));
+  if(l.inherited){
+    const [a,b,k,shared]=l.inherited;
+    box.append(node("small",L("上季留下 · ","Last season · ")+travelerName(a)+" / "+travelerName(b)+" · "+harborName(k)+
+      (shared?L(" · 信任 +4，港口信任 +4，药草 +2"," · Trust +4, port trust +4, herbs +2"):L(" · 信任 −4，继承商铺"," · Trust −4, inherited shop"))));
+  }
+  for(const p of l.pacts){
+    const card=div("lifePact",node("b",code(p.event)+" · "+travelerName(p.owner)+(p.shared?L(" 与 "," & "):L(" 竞争对手 "," vs "))+
+      travelerName(p.partner)+" · "+harborName(p.port)),
+      node("small",L("当前双方信任 ","Current mutual trust ")+v.people[p.owner].trust[p.partner]+" / "+v.people[p.partner].trust[p.owner]+
+        L(" · 履约 "," · Deliveries ")+p.deliveries+(p.shared?L(" · 搭档分红 "," · Partner dividends "):L(" · 公账回款 "," · Shared returns "))+p.returned));
+    if(p.shared)card.append(node("small",p.household!=null?
+      L("结为家人于 #","Household since #")+p.household+L(" · 接济 "," · Support ")+p.aid:
+      L("两日后送达三次，双方信任至少 5 且愿意互助时，有机会结为家人。","After two days and three deliveries, mutual trust of 5 and willingness to help can lead to a household.")));
+    else card.append(node("small",L("竞争者向同一港口发货 ","Rival shipments to this port ")+p.contests));
+    box.append(card);
+  }
+  return box;
+}
+
+function lifeFunding(v){
+  const box=div("lifeFunding");
+  const generation=game.generation, tick=game.tick;
+  const send=async (b,order,text)=>{
+    if(b.disabled)return;
+    b.disabled=true;
+    if(!confirm(text)){b.disabled=false;return;}
+    if(!await command({action:"Enterprise",instance:v.id,generation,order}))await poll();
+    if(game.voyage?.id===v.id)draw();
+  };
+  if(game.grotto.active){
+    box.append(node("small",L("远征结束后可调整生计。","Finish your expedition to make changes.")));
+  }else if(!v.living||v.event<=24&&!v.living.pacts.some(p=>Math.ceil(p.event/8)===Math.ceil(v.event/8))){
+    if(game.speed){
+      box.append(btn(L("暂停查看经营选择","Pause for business decisions"),async()=>{
+        await command({action:"Speed",value:0});draw();
+      },"lifePause"));
+    }else if(!v.living){
+      const b=btn(L("开启自主生计","Enable livelihoods"),()=>send(b,{kind:"enable"},
+        L("今后旅人可用自己的钱开店和雇人。五港将增加人口、生产与消耗。此存档无法再关闭。","Travelers may spend personal gold on shops and hiring. Ports will gain residents, production and consumption. Permanent for this save.")),"lifeEnable");
+      box.append(b);
+    }else{
+      const names=[0,1,2].map(travelerName);
+      let owner=1,partner=0,k=4;
+      const preview=div("lifeLines");
+      const update=()=>{
+        const blocked=owner===partner?L("请选两名不同的旅人","Choose two different travelers"):
+          !game.merchantAllowed[owner]?L("经营者拒绝经商","The owner refuses trade"):
+          v.ledger.gold<6?L("公账不足 6 金","Requires 6 shared gold"):"";
+        const refuses=v.people[partner].trust[owner]<-5||!game.merchantAllowed[partner];
+        const summary=travelerName(owner)+" · "+harborName(k)+" · "+travelerName(partner);
+        preview.replaceChildren(node("small",blocked||summary+L(" · 当前双方信任 "," · Mutual trust ")+v.people[owner].trust[partner]+" / "+v.people[partner].trust[owner]));
+        const options=div("lifeOptions");
+        for(const shared of [true,false]){
+          const label=shared?L("支持互助","Fund partnership"):L("支持独家经营","Fund exclusivity");
+          const description=shared?
+            L("双方信任 +5。优先邀请搭档，送达时最多分给搭档 1 金，供药可救治一人。","Mutual trust +5. Prefer the partner for hires, pay them up to 1 gold per delivery and help one patient with herbs."):
+            L("双方信任 −6。指定港口多运 1 件，最多返公账 2 金。对手可能来抢生意。","Mutual trust −6. One extra cargo slot to this port and up to 2 gold back to shared funds per delivery. Your rival may compete.");
+          const b=btn(label,()=>send(b,{kind:"back",owner,partner,port:k,shared,event:v.event,tick},
+            label+" · "+summary+"\n"+description+"\n"+L("从公账转出 6 金给经营者？本章只能选一次。","Transfer 6 shared gold to the owner? One choice per chapter.")),shared?"lifeShare":"lifeExclusive");
+          b.disabled=!!blocked||(shared&&refuses);
+          options.append(div("lifeLines",b,node("small",shared&&refuses?L("搭档拒绝合作。","The partner declines."):description)));
+        }
+        preview.append(options);
+      };
+      const inputs=div("lifeOptions",
+        field(L("经营者","Owner"),names,owner,i=>{owner=i;update();}),
+        field(L("另一位旅人","Counterpart"),names,partner,i=>{partner=i;update();}),
+        field(L("目标港","Destination"),[0,1,2,3,4].map(harborName),k,i=>{k=i;update();}));
+      inputs.className="lifePickers";
+      box.append(node("b",L("本章资助 · 公账 ","Chapter funding · Shared gold ")+v.ledger.gold),
+        node("small",L("可不资助。花 6 金支持一人，每章一次。经营者优先考虑目标港，缺货、封航或资金不足会改变计划。新约取代同一经营者今后的发货偏好，旧约仍留档。",
+          "Optional. Spend 6 shared gold once per chapter. Supply, closures or scarce funds may change the route. A new agreement replaces the owner’s routing preference.")),
+        inputs,preview);
+      update();
+    }
+  }else box.append(node("small",v.event>24?L("旅程已结束，店铺和商队仍在运转。","The story has ended. Shops and convoys continue."):L("本章已资助，下章可再次选择。","Funded this chapter. Choose again next chapter.")));
+  return box;
+}
+function lifeBook(v){
+  const l=v.living;
+  const panel=div("lifeBook",node("h3",L("五港生计","Livelihoods")+" · "+L("第 ","Day ")+(1+Math.floor(game.tick/360))+L(" 天","")));
+  page.append(panel);
+  if(!l){
+    panel.append(node("small",L("当前沿用原有经济。开启后旅人会选择长期志向，经营自己的商铺并投资跨岛商队。","Classic economy. Enable long-term ambitions, personal shops and trade convoys.")),lifeFunding(v));
+    return;
+  }
+  panel.append(node("small",L("完成三次与志向相同的目标，旅人获得额外经验，家乡信任 +3。开店需存款 12 金，付 6 金，每天租金 1 金，低于 3 金会歇业。",
+    "Meet a matching goal three times for bonus XP and +3 hometown trust. Shops need 12 gold in savings, cost 6 to open and 1 daily, and close below 3.")),
+    div("lifeCards",...[0,1,2].map(i=>lifeCard(v,i))),lifeFunding(v));
+  if(l.pacts.length||l.inherited)panel.append(lifeContracts(v));
+  const fleet=div("lifeLines",node("b",L("在途商队","Convoys in transit")+" · "+l.convoys.length));
+  for(const c of l.convoys){
+    fleet.append(div("lifeShip",node("b",travelerName(c.owner)+" · "+harborName(c.from)+" → "+harborName(c.to)),
+      node("small",lifeGoods()[c.good]+" ×"+c.qty+L(" · 成本 "," · Cost ")+(c.paid+c.fee)+
+        (c.helper==null?"":L(" · 雇用 "," · Hired ")+travelerName(c.helper))+L(" · 余下路程 "," · Tiles left ")+c.path.length+
+        L(" · 风暴海格 "," · Storm tiles ")+c.storms)));
+  }
+  panel.append(fleet,lifeLedger(v));
+  const events=[L("达成目标","Goal met"),L("开店","Opened shop"),L("歇业","Closed shop"),L("受雇","Hired"),
+    L("发货","Dispatched"),L("送达净额","Delivery margin"),L("互助资助","Partnership"),L("独家资助","Exclusive backing"),
+    L("实现志向","Ambition met"),L("结为家人","Formed household"),L("接济家人","Family support"),L("竞争发货","Rival shipment")];
+  const log=div("lifeLines",node("b",L("生计手记 · 最近 36 条","Livelihood log · latest 36")));
+  for(const e of [...l.journal].reverse()){
+    const who=travelerName(e.actor)+(e.other==null?"":" / "+travelerName(e.other));
+    const value=e.kind===0||e.kind===8?vocationLabel(careerKeys[e.value]):e.kind===9||e.kind===2?"":e.value+(e.kind===11?L(" 件"," units"):L(" 金"," gold"));
+    log.append(node("small","#"+e.tick+" · "+who+" · "+events[e.kind]+" "+value+" · "+harborName(e.port)));
+  }
+  panel.append(log);
+}
