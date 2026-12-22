@@ -1,0 +1,47 @@
+{
+  "alive": 595,
+  "tick": 28921,
+  "calls": 40,
+  "medianMs": 8.66,
+  "p95Ms": 30.65,
+  "cloudCalls": 0,
+  "segments": {
+    "bytes": 521870,
+    "calls": 40,
+    "milliseconds": {
+      "lock": {
+        "median": 0.0,
+        "p95": 0.0
+      },
+      "prepare": {
+        "median": 0.825,
+        "p95": 0.922
+      },
+      "serialize": {
+        "median": 0.792,
+        "p95": 0.89
+      },
+      "transport": {
+        "median": 0.949,
+        "p95": 22.994
+      },
+      "pythonParse": {
+        "median": 4.935,
+        "p95": 8.018
+      },
+      "total": {
+        "median": 7.567,
+        "p95": 29.904
+      }
+    }
+  },
+  "edgeHeadless1080": {
+    "fps": 60,
+    "p95Ms": 16.8,
+    "maxMs": 16.8,
+    "frames": 150,
+    "over34ms": 0,
+    "steps": 170,
+    "unchanged": 6
+  }
+}

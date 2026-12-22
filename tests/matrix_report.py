@@ -77,6 +77,25 @@ def report():
     log=(root/"target/rc12-release.log").read_text(encoding="utf-8-sig")
     works=[json.loads(x.split("WORKS ",1)[1]) for x in log.splitlines() if "WORKS {" in x]
     assert len(works)==4
+    freight=[json.loads(x.split("FREIGHT ",1)[1]) for x in log.splitlines() if "FREIGHT {" in x]
+    assert [b["seed"] for b in freight]==[741,19,49283]
+    last=[[0,0] for _ in range(25)]
+    for b in freight:
+        assert b["days"]==180 and all(len(b[k])==25 for k in ("offered","expired","branches","landed"))
+        assert all(0<=o-e<=1 and 0<=o<=36 for o,e in zip(b["offered"],b["expired"]))
+        for k in range(5):
+            q=slice(5*k,5*k+5)
+            assert sum(b["offered"][q])<=36 and sum(b["offered"][q])-sum(b["expired"][q])<=1
+        for n,(paid,received) in enumerate(zip(b["branches"],b["landed"])):
+            assert len(paid)==len(received)==2
+            assert all(last[n][j]<=received[j]<=min(paid[j],1) for j in range(2))
+        last=b["landed"]
+    assert last==[[1,1] for _ in range(25)]
+    [service]=[json.loads(x.split("BILL_RUN ",1)[1]) for x in log.splitlines() if "BILL_RUN {" in x]
+    assert service["days"]==180 and service["alive"]>=500 and service["hungryPortDays"]<=18
+    assert service["paid"]==service["pending"]+service["delivered"] and service["pending"]<=5
+    assert service["receipts"]==min(15,service["delivered"]) and service["delivered"]>0
+    assert 0<service["gold"]+sum(service["goods"])<=5*service["paid"]
     [finds]=[json.loads(x.split("FINDS ",1)[1]) for x in log.splitlines() if "FINDS [{" in x]
     assert len(finds)==21
     for i,f in enumerate(finds):
@@ -147,10 +166,10 @@ def report():
     for f in sorted([*root.glob("src/*.rs"),*root.glob("ui/*"),*root.glob("tests/internal/*.rs"),
                      root/"tests/matrix_report.py",root/"tests/benchmark.py",root/"tests/performance_live.py",root/"tests/performance_browser.cjs",root/"Cargo.lock",root/"Cargo.toml"]):
         h.update(f.relative_to(root).as_posix().encode()+b"\0"+f.read_bytes()+b"\0")
-    out={"source":h.hexdigest(),"returnBranches":finds,"wallClockSoak":False,"hardwareCertification":False,
+    out={"source":h.hexdigest(),"returnBranches":finds,"freightForks":freight,"freightService":service,"wallClockSoak":False,"hardwareCertification":False,
         "localNews":{"simulatedBuyers":paths[0],"realMarketsWithSurveyAndBudgetFixture":markets},
         "outpostsWithSurveyAndBudgetFixture":posts[0],"loadouts":trial,"publicWorks":works,"shopTools":kits,"trades":trades,"capacity":samples,"networkModelCalls":0,"unit":"360 steps per simulated day","runs":matrix,"extended":endurance,"generations":generations,"client":perf}
-    dst=root/"knowledge_base/qa/rc250-matrix.json"
+    dst=root/"knowledge_base/qa/rc260-matrix.json"
     blob=json.dumps(out,indent=2)+"\n"
     if "--record" in sys.argv:
         dst.write_bytes(blob.encode())

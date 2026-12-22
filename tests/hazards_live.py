@@ -62,7 +62,7 @@ with tempfile.TemporaryDirectory(prefix="sw-relief-") as tmp:
             assert people(final)["stores"][0]["used"]==b["used"]+1
             trials.append(r)
             browser("history")
-        assert json.loads(save.read_bytes())["schema"]==39
+        assert json.loads(save.read_bytes())["schema"]==40
         with engine(exe,tmp,env) as call:
             call("Load",slot=1,backup=0)
             assert final["voyage"]==call()["voyage"]

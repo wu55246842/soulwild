@@ -248,6 +248,7 @@ impl Society {
             ports[h].cash -= bid; // Reserve the bid before another merchant visits.
             self.offices[k].intermediate -= 1;
             self.offices[k].exported += 1;
+            self.bills.load(k,self.era.day,&mut ports[k]);
             self.fleet.push(Freight {
                 from: k,
                 firm: winner,
@@ -270,6 +271,7 @@ impl Society {
                 continue;
             }
             let f = self.fleet.remove(i);
+            self.bills.unload(f.from,self.era.day,&mut ports[h]);
             let office = &mut self.offices[h];
             let sales = f.bid;
             self.escrow -= sales;

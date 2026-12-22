@@ -8,6 +8,8 @@ use crate::{
 };
 #[cfg(test)]
 use serde_json::json;
+#[path = "waybills.rs"]
+mod waybills;
 #[path = "forum.rs"]
 mod forum;
 #[path = "hazards.rs"]
@@ -196,6 +198,8 @@ pub(super) struct Society {
     incidents:hazards::Register,
     #[serde(default,skip_serializing_if="forum::Forum::empty")]
     forum:forum::Forum,
+    #[serde(default,skip_serializing_if="waybills::Board::empty")]
+    bills:waybills::Board,
     #[serde(default,skip_serializing_if="memorial::Memorial::empty")]
     memorial:memorial::Memorial,
     #[serde(default)]
@@ -250,6 +254,7 @@ impl Society {
             stores:vec![],
             incidents:Default::default(),
             forum:Default::default(),
+            bills:Default::default(),
             memorial:Default::default(),
             mutual: Default::default(),
             companies: std::array::from_fn(|_| Company {
@@ -400,6 +405,7 @@ impl Society {
         self.forum_dawn(seed,t,v.event==25,c,towns,&mut v.ports,habitats);
         self.reserves(c,towns,&mut v.ports,habitats,t);
         self.post_work(seed,&mut v.ports);
+        self.post_bills(seed,&v.ports,towns);
     }
     pub(super) fn valid(&self, c: &Villages, g: &Game) -> bool {
         self.born >= c.born
@@ -431,6 +437,7 @@ impl Society {
             && self.incidents.valid(self.era.day,g.schema) && self.valid_deployments()
             && self.offices.iter().enumerate().all(|(k,o)|o.votes.iter().map(|&n|u64::from(n)).sum::<u64>()<=u64::from(c.districts[k].beds()))
             && self.forum.valid(self.era.day,g.schema)
+            && self.valid_bills(g.schema)
             && self.valid_requests()
             && self.mail.valid(self.era.day,g.schema) && self.valid_receipts()
             && self.valid_trade(g.tick)
@@ -664,6 +671,8 @@ impl Voyage {
                 s.era.quest.equip(hero,item,revision,craft),
             Order::Pack{tick,item,revision,craft} if tick==t && g.schema>=35 =>
                 s.era.quest.prepare_item(item,revision,craft),
+            Order::Waybill{tick,item,revision,choice} if tick==t && g.schema>=40 =>
+                s.book_bill(item,revision,choice,&mut self.ledger),
             Order::Vote{tick,serial,choice} if tick==t && g.schema>=34 =>
                 s.forum.vote(s.era.day,serial,choice,&mut self.ports,&mut self.ledger),
             Order::Reply{tick,serial,choice} if tick==t && g.schema>=30 =>

@@ -868,6 +868,8 @@ fn request_project_and_tamper(){
 
 #[path = "matrix.rs"]
 mod matrix;
+#[path = "waybills.rs"]
+mod waybills_tests;
 
 #[test]
 fn memorial_preserves_families_and_totals(){

@@ -1,4 +1,4 @@
-"""Reconcile the six local evidence files against the exact engine, QA drivers and source tree.
+"""Reconcile the seven local evidence files against the exact engine, QA drivers and source tree.
 Does not sign, authorize release, launch a game, access user profiles or use online services.
 """
 import hashlib,json,subprocess,sys

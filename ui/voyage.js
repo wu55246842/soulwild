@@ -7786,7 +7786,7 @@ function harborLetters(){
 }
 function islandCouncil(v){
   const c=v.living.villages,s=c.society;
-  if(islandView.id!==v.id||!s||!(islandView.section===2&&islandView.number!=null)&&islandView.index>=(s?[5,s.heroes.length,c.residents.length,5,1,1,s.heroes.length,1,1,s.memorial?1:0,5,5,1,s.heroes.length,5,1,1,5][islandView.section]:1))islandView={id:v.id,section:0,index:0};
+  if(islandView.id!==v.id||!s||!(islandView.section===2&&islandView.number!=null)&&islandView.index>=(s?[5,s.heroes.length,c.residents.length,5,1,1,s.heroes.length,1,1,s.memorial?1:0,5,5,1,s.heroes.length,5,1,1,5,5][islandView.section]:1))islandView={id:v.id,section:0,index:0};
   if(islandView.section===2&&islandView.number!=null){
     const number=islandView.number;
     const next=s.memorial?s.memorial.ids.indexOf(number):number;
@@ -7840,7 +7840,8 @@ function islandCouncil(v){
   const reasons=[L("港口需要","Local demand"),L("个人心愿","Ambition"),L("过往成效","Experience"),L("邻里经验","Peer advice"),L("你的建议","Your advice"),L("专长与家庭","Trade or family"),L("体力不支","Exhaustion"),L("暂无合适工作","No suitable work"),L("上次碰壁，先缓一缓","Reconsidering after a setback")];
   const circleLink=k=>btn(L("邻里互助","Neighbors")+" · "+circle.length+"/60 ↗",()=>view(10,k),"openCircle");
   if(section===0){
-    box.append(node("h3",L("五港工坊","Port workshops")),
+    const count=s.bills?.active.filter(b=>b&&b.payment==null).length||0;
+    box.append(btn(L("商船货单","Freight orders")+" · "+count+" ↗",()=>view(18,index),"openBills"),node("h3",L("五港工坊","Port workshops")),
       line(L("送达 ","Delivered ")+s.delivered,L("在途 ","In transit ")+s.fleet.length,L("预留货款 ","Escrow ")+s.escrow),
       selector(ports,index,0),btn(L("专职工坊","Specialist shops")+" · "+(s.guild||[]).filter(b=>b.k===index).length+"/6 ↗",()=>view(11,index),"openShops"));
     const k=index,o=s.offices[k],prev=(k+4)%5,next=(k+1)%5;
@@ -8302,6 +8303,8 @@ function islandCouncil(v){
       div("lifeHead",villagePortrait(id,job),node("b",registryName(id)+" · "+jobs[job])),
       line("D"+d,harborName(k),L("享年 ","Lived to ")+age),
       line(L("遗赠 ","Estate ")+gold+" → "+(heir==null?harborName(k):registryName(heir)))));
+  }else if(section===18){
+    box.append(billPanel(v,index,view,action));
   }else if(section===17){
     const catalogue=game.villageInfo.armory,materials=raidOres();
     const bag=q.satchel||{made:Array(30).fill(0),used:Array(30).fill(0),armed:null,revision:0,log:[]};
@@ -8535,6 +8538,8 @@ function islandCouncil(v){
     }
   }else if(section===8){
     const motion=s.forum?.open;
+    const lane=s.bills?.active.findIndex(b=>b&&b.payment==null)??-1;
+    box.append(btn(L("商船货单","Freight orders")+(lane>=0?" ◆":"")+" ↗",()=>view(18,Math.max(0,lane)),"openBills"));
     box.append(btn("◆ "+L("岛民公议","Island assembly")+(motion?" · "+forumStories()[motion.n][0]+" · "+(motion.vote?L("执行中","Underway"):L("待表决","Open")):"")+" ↗",()=>view(16),"openForum"));
     const letter=s.mail?.pending;
     box.append(btn("✉ "+L("港口来信","Port letters")+(letter?" · "+harborName(letter.k)+" · "+(letter.reply?L("等待回信","In progress"):L("待回复","Pending")):"")+" ↗",()=>view(12),"readDispatch"));
@@ -8841,6 +8846,11 @@ function stockRows(v,port){
           storyGear(tool),open,()=>toolIcon(tool,!!forged[0]?.rare));
     }
   }
+  if(s)billBook.forEach((_,i)=>{
+    const d=billInfo(v,i);
+    add(11,"bill"+i,d.name,d.b?.payment!=null&&d.b.sailed==null?1:0,d.route+" · "+d.input+" / "+d.charge,
+        (d.when?d.when+" · ":"")+d.benefit+" · "+d.bonus,d.open);
+  });
   if(s)benchBook.forEach((_,n)=>{
     const shops=(s.guild||[]).filter(b=>b.craft===n&&ports.includes(b.k));
     const ready=shops.filter(b=>toolSpec(n,b).left>0);
@@ -8887,7 +8897,7 @@ function inventoryPage(v){
   });
   where.value=String(state.port);
   const latest=()=>game.voyage?.id===state.id?game.voyage:null;
-  const groups=[L("全部","All"),L("商贸","Trade"),L("储备","Stores"),L("战利品","Shards"),L("装备","Trophies"),L("补给","Supplies"),L("外岛","Isles"),L("潮窟","Caves"),L("行装","Gear"),L("工坊工具","Shop tools"),L("回访","Finds")];
+  const groups=[L("全部","All"),L("商贸","Trade"),L("储备","Stores"),L("战利品","Shards"),L("装备","Trophies"),L("补给","Supplies"),L("外岛","Isles"),L("潮窟","Caves"),L("行装","Gear"),L("工坊工具","Shop tools"),L("回访","Finds"),L("货单","Freight")];
   const size=8;
   const panel=div("islandCouncil itemLedger",
     div("stockTools",btn(L("← 指南","← Guide"),()=>showDeck(11),"stockBack"),search,where,hold),filters,
@@ -8926,7 +8936,7 @@ function inventoryPage(v){
     more.disabled=end>=rows.length;
     holdings.textContent=rows.length?(state.offset+1)+"–"+end+" / "+rows.length:L("没有匹配项","No matching items");
     const cards=view.map(r=>{
-      const badge=r.art?r.art():node("b",["","⚓","◈","✦","◆","✚","✧","◇","✥","⚒","❖"][r.group]);
+      const badge=r.art?r.art():node("b",["","⚓","◈","✦","◆","✚","✧","◇","✥","⚒","❖","▤"][r.group]);
       const open=btn(L("前往","Open")+" ↗",()=>{if(latest())r.link()},"stockOpen");
       open.setAttribute("aria-label",r.title+" · "+open.textContent);
       if(game.grotto?.active&&(r.group===8||r.id.startsWith("goods")))open.disabled=true;
@@ -9858,7 +9868,7 @@ const eventHints=[
     ["已装过箱且仍有存货","At least one crate packed and still holding cargo"]
   ]
 ];
-const eventGroups=()=>[L("全部","All"),L("委托","Requests"),L("港口来信","Letters"),L("公议","Assembly"),L("商站","Posts"),L("灾情","Hazards"),L("回访","Finds")];
+const eventGroups=()=>[L("全部","All"),L("委托","Requests"),L("港口来信","Letters"),L("公议","Assembly"),L("商站","Posts"),L("灾情","Hazards"),L("回访","Finds"),L("货单","Freight")];
 function eventRows(v){
   const s=v.living?.villages?.society;
   if(!s)return [];
@@ -9907,6 +9917,10 @@ function eventRows(v){
     const d=findInfo(v,i);
     add(6,i,d.title,L("回访 · ","Revisit · ")+d.spot+" · "+d.how+" → "+d.cost,
       d.story+" · "+d.name+" · "+d.use+" / "+d.gift,d.status,d.open);
+  });
+  billBook.forEach((_,i)=>{
+    const d=billInfo(v,i);
+    add(7,i,d.title,d.route+" · "+d.reason,d.body+" · "+d.input+" / "+d.charge+" → "+d.benefit+" · "+d.bonus,d.when,d.open);
   });
   return rows;
 }
@@ -9965,7 +9979,7 @@ function eventPage(v){
     next.disabled=state.offset+pageSize>=count;
     stats.textContent=count?(state.offset+1)+"–"+(state.offset+slice.length)+" / "+count:L("没有匹配项","No matches");
     const cards=slice.map(r=>{
-      const badge=r.group===5?hazardArt(Number(r.id.split("-")[1])):node("b",["","⚓","✉","◆","⚑","⚠","❖"][r.group]);
+      const badge=r.group===5?hazardArt(Number(r.id.split("-")[1])):node("b",["","⚓","✉","◆","⚑","⚠","❖","▤"][r.group]);
       const go=btn(L("前往","Open")+" ↗",()=>{if(game.voyage?.id===state.id)r.link()},"eventGo");
       go.setAttribute("aria-label",r.title+" · "+go.textContent);
       const text=div("stockText",node("b",r.title+" · "+names[r.group]),node("small",r.condition),node("small",r.detail));
@@ -10050,6 +10064,116 @@ function findLocker(v,k,request){
         request(d.gift+(d.over?L(" · 仓满"," · Full"):""),{...order,gift:true},"findGift",d.over));
     }else card.append(node("small",d.use+" / "+d.gift));
     box.append(card);
+  }
+  return box;
+}
+
+const billBook=[
+  ["谷仓的长队","Lines at the granary","搬运工只能在卸货间隙进食。把谷粉蒸成能单手拿的饭团。","Dockhands eat between loads. Steam grain into cakes they can hold in one hand.","蒸谷团","Steamed grain cakes"],
+  ["被压弯的药架","The sagging herb rack","仓库的木架在连日潮气中弯折，送一套烘干撑条。","Humid air has warped the dispensary shelves. Send kiln-dried braces.","烘木撑条","Kiln braces"],
+  ["筛粉工的咳嗽","The miller's cough","药铺想试试用米浆包住苦药，让磨坊帮工也肯服下。","The clinic wants to coat bitter remedies in rice starch for mill workers.","米衣丸","Rice-coated pills"],
+  ["断齿的石磨","A mill with broken teeth","磨坊暂借药碾磨粉，急需整套金属轴套。","Workers are using an apothecary’s mortar until new mill bearings arrive.","磨轴套","Mill bearings"],
+  ["河堤上的诊棚","A tent on the levee","村民打算把义诊棚搬上河堤。送去能拆装的桌架。","A traveling clinic needs portable frames for its tables above the high water line.","行医桌架","Clinic trestles"],
+  ["下井前的一餐","Before the descent","采矿班要提前一更下井，食堂请人送耐放的香草饼。","The mine shift starts early. Send herb flatbread that keeps through the night.","香草饼","Herb flatbread"],
+  ["坑口缺枕木","A gap in the rails","矿车陷在湿泥中。给坑口送涂过草木油的短枕木。","Ore carts sink in the mud. Treat short sleepers with plant oil to keep rails level.","油浸枕木","Oiled sleepers"],
+  ["灯下的灼痕","Lamp burns","换灯油时几位学徒烫伤手背，药师需要洁净的敷料。","Apprentices burned their hands refilling lamps. Send clean dressings.","薄荷敷贴","Mint dressings"],
+  ["油槽的裂纹","Cracks in the oil vat","作坊用砂袋围住漏油的铜槽，急等一套补片。","Sandbags surround a leaking copper vat. Patch the seam with shaped plates.","槽壁补片","Vat patches"],
+  ["雨季的脚步","Wet boots","井下石阶湿滑，脚伤反复发作。药铺征集防潮药膏。","Miners return with sores from wet boots. The dispensary needs waterproof salve.","防潮膏","Boot salve"],
+  ["封住鼠道","A trail through the sacks","木仓粮袋屡被咬破，敲制一批带铜封的口粮罐。","Rats gnaw through sacks in the timber yard. Send sealed tins of grain.","铜封粮罐","Sealed grain tins"],
+  ["工匠用餐券","A meal for the sawyers","木匠愿用一捆锯好的板材换码头工带来的一餐。","Sawyers offer a bundle of cut planks in exchange for a meal from the docks.","锯齐板","Trimmed planks"],
+  ["木刺难拔","Splinters","船坞的夹板耗尽，新学徒受伤后只能等木工赶制。","New hires wait for treatment. The shipyard has run out of splints.","手指夹板","Finger splints"],
+  ["锈蚀的钉箱","Rust in the nail chest","旧钉全锈在一起，用药液除去锈壳再封箱。","Clean the rust off a chest of seized nails with an herbal wash.","除锈钉","Restored nails"],
+  ["锯棚向海边延伸","The seaward sawmill","工头要让新收的徒工有地方落锯，请船队带一套框架。","The foreman needs a bay for new apprentices. Pack a timber frame with metal ties.","锯棚构件","Sawmill frame"],
+  ["粮船进水","A leaking grain boat","湿粮不能久存，换用衬好木片的干粮匣。","Water spoiled the last grain shipment. Send fresh rations in lined boxes.","衬木粮匣","Lined ration boxes"],
+  ["盐场的挡风墙","Windbreak for the salt pans","盐花被风卷走，送去可以用铜扣连成墙的板材。","Wind scatters the harvest. Fit boards with metal clasps to build a windbreak.","扣合木屏","Linked windbreaks"],
+  ["白光刺眼","Glare off the flats","晒盐人从白地里回来后眼睛刺痛，诊所征集洗眼液。","The flats reflect the noon sun. Workers need eye wash when they return.","清眸水","Eye wash"],
+  ["车床的余料","Offcuts at the lathe","用废木烧炭，替盐工把旧铜线熔成新锭。","Fire the kiln with offcuts to recast old copper wire for the salt workers.","回炉锭","Recast ingots"],
+  ["给巡盐员的行囊","The salt patrol","巡盐员要连走几晚。用两份口粮换一批药囊送到集合点。","A long patrol is forming. Trade food for medicine pouches before the march.","巡路药囊","Patrol pouches"],
+  ["腌菜坛的盖子","The pickle crock","第一批咸菜腌好，把多余的菜和口粮一起捎回田埂。","Pack the season’s first pickles with a meal for the field crews.","田头腌菜","Field pickles"],
+  ["虫蛀的谷斗","Weevils in the measure","装谷的木斗被虫蛀空，备好药熏过的新木料。","Boring beetles have ruined the grain measures. Send fumigated timber.","熏蒸木方","Treated timber"],
+  ["挑盐人的旧伤","The salt carrier's shoulder","挑盐人的肩伤总复发。用平整的木条托住敷盐包。","A carrier’s shoulder keeps giving out. Fit a warm salt pack to a wooden support.","热盐托","Salt compress"],
+  ["秋播换犁","Before the furrows","铁匠愿用一套犁刃换两份现成口粮，赶在开垦前送到。","The smith will trade plowshares for two meals. Send them before tilling begins.","犁刃组","Plowshares"],
+  ["密封药窖","The apothecary cellar","地下药窖不断受潮，送带金属盖的干燥药罐。","Damp has reached the medicine cellar. Pack dry herbs in metal-capped jars.","封蜡药罐","Waxed herb jars"]
+];
+function billInfo(v,i){
+  const s=v.living.villages.society,k=Math.floor(i/5),h=(k+1)%5;
+  const [signal,kind,qty,fee,effect,units,rep]=game.villageInfo.bills[i],g=lifeGoods();
+  const [zh,eng,story,translation,cargo,crate]=billBook[i];
+  const lane=s.bills?.active[k],b=lane?.item===i?lane:null;
+  const title=L(zh,eng),name=L(cargo,crate),body=L(story,translation);
+  const route=harborName(k)+" → "+harborName(h);
+  const reason=[L("粮低于 22 加半数人口（向下取整）","Grain below 22 plus half the population, rounded down"),
+    L("木少于 18、停工多于加工，或至少 48 人的港口每三天检修","Under 18 wood, more stalls than finishes, or maintenance every third day at 48+ residents"),
+    L("有候诊者，或药少于 12 加四分之一人口（向下取整）","Patients waiting, or herbs below 12 plus a quarter of the population, rounded down"),
+    L("铜少于 12、有进口余料，或城镇每四天保养设备","Under 12 ore, imported inputs on hand, or town upkeep every fourth day"),
+    L("通航且至少 12 人","Open route with 12+ residents")][signal];
+  const input=g[kind]+" ×"+qty,charge=L("金","Gold")+" ×"+fee;
+  const benefit=effect===4?L("诊疗 ×","Treat ×")+units+L("，余量转药"," with surplus as herbs"):
+    effect===5?g[1]+" +"+Math.ceil(units/2)+" · "+g[3]+" +"+Math.floor(units/2):g[effect]+" +"+units;
+  const bonus=L("准时信任上限 +","Timely trust up to +")+rep;
+  const available=v.ledger[["food","wood","herb","ore"][kind]];
+  const when=!b?"":b.payment==null?L("预订截止于清晨 D","Book before dawn D")+(b.posted+4):
+    (b.sailed==null?L("待装船","Queued"):L("在途","At sea"))+" · "+(s.era.day>b.posted+4?L("已延误","Late"):L("准时至 D","On time through D")+(b.posted+4));
+  const open=async()=>{
+    await openCouncil(game.voyage,18,k);
+    const el=page.querySelector('[data-bill="'+i+'"]');
+    if(el){el.focus({preventScroll:true});el.scrollIntoView({block:"center"})}
+  };
+  return {k,h,title,name,body,route,reason,when,open,b,input,charge,available,fee,qty,kind,effect,benefit,bonus};
+}
+function billPanel(v,k,view,action){
+  const s=v.living.villages.society,board=s.bills;
+  const line=text=>node("small",text);
+  const waiting=board?.active.filter(b=>b&&b.payment==null).length||0;
+  const box=div("billPanel",btn(L("← 商会与产业","← Trade"),()=>view(0,k),"billBack"),
+    node("h3",L("商船货单","Freight orders")+" · "+L("待答复 ","Open ")+waiting),
+    line(L("每条航线每五天查一次需求。选一种方式预订下一班商船，发船前可全额撤单。风暴或目的港封闭会延误。晚到仍交货，不加信任。","Each lane checks demand every five days. Reserve space on the next ship with goods or gold. Cancel for a full refund before sailing. Storms and closed destinations delay arrival. Late deliveries grant no trust.")));
+  const tabs=div("socTabs");
+  v.ports.forEach((p,j)=>{
+    const a=board?.active[j];
+    const label=harborName(j)+(a?(a.payment==null?" ◆":a.sailed==null?" ◷":" ➜"):"");
+    tabs.append(btn(label,()=>view(18,j),k===j?"on":"billLane"));
+  });
+  const h=(k+1)%5,p=v.ports[h],ship=s.fleet.find(f=>f.from===k),goods=lifeGoods();
+  box.append(tabs,node("b",harborName(k)+" → "+harborName(h)+" · D"+s.era.day),
+    line((!v.ports[k].route||!p.route?L("航路受阻","Route blocked"):L("航路开放","Route open"))+" · "+
+      (ship?L("当前船只预计还需 ","Current ship ETA in ")+Math.max(0,ship.eta-game.tick)+L(" 步"," ticks"):L("等待商会竞标","Awaiting tender"))),
+    line(L("接收港 · ","Destination · ")+goods.map((g,n)=>g+" ×"+p.stock[n]).join(" · ")+L(" · 候诊 "," · Patients ")+p.patients));
+  const ids=Array.from({length:5},(_,j)=>5*k+j);
+  for(const i of ids.sort((a,b)=>Number(b===board?.active[k]?.item)-Number(a===board?.active[k]?.item))){
+    const d=billInfo(v,i),b=d.b;
+    const card=div("socPanel billCard"+(b?" activeBill":""),node("strong",d.title+" · "+d.name),
+      line(d.body),line(d.reason),line(d.benefit+" · "+d.bonus));
+    card.dataset.bill=i;card.tabIndex=-1;
+    const costs=d.input+L(" 或 "," or ")+d.charge;
+    if(b){
+      card.append(node("b",d.when));
+      const order={kind:"waybill",item:i,revision:board.revision};
+      const act=(label,cls,choice,disabled=false)=>action(label,cls,{...order,choice},d.route+" · "+d.name+" · "+label+"?",disabled);
+      if(b.payment==null){
+        card.append(div("socTabs",act(L("交料 ","Send ")+d.input+" / "+d.available,"billSupply",0,d.available<d.qty),
+          act(L("委制 ","Hire ")+d.charge+" / "+v.ledger.gold,"billFund",1,v.ledger.gold<d.fee)));
+        if(d.available<d.qty){
+          const a=marketOffers(v,d.kind,d.qty-d.available)[0];
+          card.append(btn(L("采购 · ","Market · ")+harborName(a.k)+" ↗",()=>buyFromGuide(a.k,d.kind),"billBuy"));
+        }
+      }else{
+        const paid=b.payment?d.charge:d.input;
+        card.append(line(L("已付 ","Paid ")+paid));
+        if(b.sailed==null)card.append(act(L("撤单并退回 ","Cancel and refund ")+paid,"billCancel",2));
+      }
+    }else card.append(line(costs+" · "+L("已交付 ","Delivered ")+(board?.landed[i].reduce((a,b)=>a+b,0)||0)));
+    box.append(card);
+  }
+  box.append(node("h3",L("最近 15 张回执 · 本航线","This lane in the last 15 receipts")));
+  const recent=(board?.recent||[]).filter(r=>Math.floor(r.bill.item/5)===k).reverse();
+  if(!recent.length)box.append(line(L("暂无回执","No receipts yet")));
+  for(const r of recent){
+    const d=billInfo(v,r.bill.item);
+    const details=[r.treated&&L("诊疗 ","Treated ")+r.treated,r.fittings&&goods[3]+" +"+r.fittings,
+      r.gain&&goods[[0,1,2,3,2,1][d.effect]]+" +"+r.gain,L("信任 +","Trust +")+r.trust].filter(Boolean);
+    box.append(div("socPanel billReceipt",node("b",d.name+" · D"+r.bill.sailed+" → D"+r.day),
+      line((r.bill.payment?d.charge:d.input)+" · "+details.join(" · "))));
   }
   return box;
 }

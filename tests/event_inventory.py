@@ -59,7 +59,10 @@ def load_data(m):
     assert [b["terms"] for b in m["returnBranches"]]==plans
     assert all(len({row[j] for row in book})==21 for j in range(6))
     finds=table([x[:2] for x in book],plans,[1 for b in m["returnBranches"]],21)
-    categories={"finds":finds,"work":work,"letters":letters,"forum":motions,"posts":petitions,"hazards":disasters}
+    book=json.loads("["+section(ui,"const billBook=[","\n];")+"]")
+    assert all(len({row[j] for row in book})==25 for j in range(6))
+    bills=table([x[:2] for x in book],rules("waybills","PLANS"),sums(r["offered"] for r in m["freightForks"]),25)
+    categories={"freight":bills,"finds":finds,"work":work,"letters":letters,"forum":motions,"posts":petitions,"hazards":disasters}
     items=[x for group in categories.values() for x in group]
     for lang in ("zh","en"):
         labels=[a[lang].casefold().strip() for a in items]
@@ -67,7 +70,7 @@ def load_data(m):
         assert all(labels) and not duplicates,(lang,duplicates)
         assert all(bool(re.search("[一-鿿]",s))==(lang=="zh") for s in labels)
     return dict(source=m["source"],target=300,distinct=len(items),workCountsAreLowerBounds=True,
-                postSurveysAndBudgetPreloaded=True,returnVisitsForkedWithSuppliesGoldAndPortCapacityFixture=True,groups=categories)
+                freightTrialsForkedFromPublicOffers=True,postSurveysAndBudgetPreloaded=True,returnVisitsForkedWithSuppliesGoldAndPortCapacityFixture=True,groups=categories)
 
 def verify():
     tag=version.replace(".","").lstrip("0")

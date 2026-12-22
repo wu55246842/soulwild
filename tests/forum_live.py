@@ -60,7 +60,7 @@ with tempfile.TemporaryDirectory(prefix="sw-forum-") as tmp:
             call("Speed",value=0)
             mid=call()
             assert len(forum(mid)["open"]["gains"])==1
-        assert json.loads(save.read_bytes())["schema"]==39
+        assert json.loads(save.read_bytes())["schema"]==40
         with engine(exe,tmp,env) as call:
             call("Load",slot=1,backup=0)
             assert mid["voyage"]==call()["voyage"]

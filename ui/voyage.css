@@ -1307,3 +1307,10 @@ body[data-font="1"] #almanac,body[data-font="2"] #almanac { font-size:var(--read
 .findCard:focus {background:#254844;outline:2px solid #ffdb88;border-radius:7px}
 .findCard button,.findRecover {white-space:normal;height:auto;line-height:1.45}
 .findRecover,.findUse {color:#ffe49a}
+
+.billPanel {display:grid;gap:12px;min-width:0}
+.islandCouncil .openBills,.billFund:enabled {background:#58442a;color:#ffe5a6}
+.billCard:focus {outline:2px solid #f7d683}
+.billCard.activeBill {border-color:#eece8c;background:#1a4642}
+.billCard .billSupply:enabled {background:#286e58;color:#fff4da}
+.billCard .socTabs {grid-template-columns:repeat(auto-fit,minmax(min(100%,156px),1fr))}
