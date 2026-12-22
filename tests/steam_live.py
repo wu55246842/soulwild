@@ -9,7 +9,7 @@ from steam_package import scripts,ids
 
 def test():
     if not __debug__:raise RuntimeError("Enable assertions")
-    archive=Path(sys.argv[1]) if len(sys.argv)>1 else root/"dist/Soulwild-0.11.0-playtest.zip"
+    archive=Path(sys.argv[1]) if len(sys.argv)>1 else root/"dist/Soulwild-0.12.0-playtest.zip"
     stage=archive.parent/archive.stem
     manifest=json.loads((stage/"review.json").read_text())
     assert hashlib.sha256(archive.read_bytes()).hexdigest()==manifest["zipSha256"]

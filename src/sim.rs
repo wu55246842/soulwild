@@ -1008,6 +1008,7 @@ impl Game {
             v.courier(self, storm);
             v.advance(self);
             v.society_step(self,storm);
+            v.frontier.step(self.tick,storm,&mut v.ports);
             v.exchange_notes(self);
             self.voyage = Some(v);
         }

@@ -137,6 +137,7 @@ pub struct Legacy {
 }
 impl Voyage {
     pub fn carry_over(&self, id: String) -> Option<Self> {
+        if self.frontier.trip.is_some(){return None}
         let ending = self.ending?;
         let witness = self.heir?;
         let memory = self.people[witness]
@@ -161,6 +162,7 @@ impl Voyage {
             repairs: [ports[0] as u8, ports[1] as u8],
         };
         let mut fresh = Self::new(id, self.auto, self.difficulty);
+        fresh.frontier=self.frontier.next_season();
         fresh.harbors = self.harbors.as_ref().map(|_| Default::default());
         fresh.alerts = self.alerts.as_ref().map(|_| vec![]);
         fresh.guild = self.guild.as_ref().map(|_| Default::default());

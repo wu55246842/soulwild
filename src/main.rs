@@ -23,6 +23,7 @@ mod crossing;
 mod fair;
 mod feelings;
 mod field;
+mod frontier;
 mod grotto;
 mod guild;
 #[cfg(test)]

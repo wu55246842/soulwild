@@ -186,6 +186,7 @@ async fn simulate(state: Shared) {
                     v.field().map(|m| (m.agent, m.via, m.arrived)),
                     v.distress().map(|r| r.stage),
                     v.promise_version(),
+                    v.frontier.revision,
                     v.mail.last().map(|m| (m.reached, m.order, m.arrived)),
                 )
             };
@@ -387,6 +388,10 @@ impl Departure {
 #[derive(Deserialize)]
 #[serde(tag = "action")]
 enum Command {
+    Outer {
+        instance:String, generation:u64, revision:u32,
+        order:crate::frontier::Order,
+    },
     Enterprise {
         instance: String,
         generation: u64,
@@ -707,6 +712,7 @@ async fn handle(
                 "onDuty":(0..g.agents.len()).map(|i| s.locked(i)).collect::<Vec<_>>(),
                 "bans":g.agents.iter().map(Agent::bans).collect::<Vec<_>>(),
                 "prices":g.voyage.as_ref().map(|v|v.ports.iter().map(|p|p.prices()).collect::<Vec<_>>())});
+            state["outer"]=g.voyage.as_ref().map(|v|v.frontier.info(g)).unwrap_or_default();
             state["achievements"] = json!(g
                 .voyage
                 .as_ref()
@@ -896,6 +902,7 @@ async fn handle(
                 Ok(
                     action @ (Command::Decide { .. }
                     | Command::Enterprise { .. }
+                    | Command::Outer { .. }
                     | Command::Dive { .. }
                     | Command::Charter { .. }
                     | Command::Recovery { .. }
@@ -935,6 +942,7 @@ async fn handle(
                         action,
                         Command::Visit { .. }
                             | Command::Enterprise { .. }
+                            | Command::Outer { .. }
                             | Command::Dive { .. }
                             | Command::Charter { .. }
                             | Command::Recovery { .. }
@@ -945,6 +953,7 @@ async fn handle(
                             | Command::Pharmacy { .. }
                     );
                     let accepted = match action {
+                        Command::Outer{instance,generation,revision,order} if instance==v.id && generation==s.generation => v.explore_outer(&g,revision,order),
                         Command::Enterprise {
                             instance,
                             generation,

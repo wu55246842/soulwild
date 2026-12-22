@@ -142,6 +142,8 @@ pub struct Fleet {
 }
 #[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct Voyage {
+    #[serde(default)]
+    pub frontier: crate::frontier::Chart,
     #[serde(default,skip_serializing_if="Option::is_none")]
     pub living:Option<crate::living::Living>,
     #[serde(default,skip_serializing_if="Vec::is_empty")]
@@ -223,6 +225,7 @@ pub struct Voyage {
 impl Voyage {
     pub fn new(id: String, auto: bool, difficulty: u8) -> Self {
         Self {
+            frontier:Default::default(),
             living:None,
             dives:vec![],
             minutes: None,
@@ -287,7 +290,7 @@ impl Voyage {
         }
     }
     pub fn valid(&self, g: &Game) -> bool {
-        self.history.len() <= 24 && self.dives_valid(g)
+        self.outer_valid(g) && self.history.len() <= 24 && self.dives_valid(g)
             && self.living.as_ref().map_or(true,|l|l.valid(self,g))
             && self.word.as_ref().map_or(true, |w| w.valid(self, g))
             && self.recovery.as_ref().map_or(true, |r| r.valid(self, g))
@@ -1333,6 +1336,7 @@ impl Voyage {
         }
         if a.hp < before.2 {
             let dmg = before.2 - a.hp;
+            if self.frontier.gear[i]==Some(0) {a.hp=(a.hp+2).min(before.2);}
             if gear.armor > 0 {
                 a.hp = (a.hp + 5).min(before.2);
                 gear.armor -= 1;
@@ -1445,6 +1449,12 @@ impl Voyage {
                 a.reason.push_str("，探灯寻宝 +6 金");
             }
             a.log[0].text = format!("{} · {}", s.name, a.reason);
+        }
+        if self.frontier.gear[i]==Some(1) && matches!(s.kind.as_str(),"wood"|"ore"|"herb"|"food") {
+            a.tired=a.tired.saturating_sub(2);
+        }
+        if self.frontier.gear[i]==Some(2) && matches!(s.kind.as_str(),"tower"|"ruin"){
+            a.energy=(a.energy+5).min(100);
         }
         if t >= self.ship_ready && self.boats > 0 && self.ships_available() {
             a.tired = a.tired.saturating_sub(1);

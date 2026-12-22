@@ -1158,7 +1158,7 @@
           c.height = h;
         }
         const progress = reduced ? 1 : Math.max(0, Math.min(1, (now - started) / 370));
-        if (reduced) now = 0;
+        if (reduced || !game.speed) now = 0;
         function pos(i) {
           const a = game.agents[i],
             v = old[i] ?? a.pos;
@@ -1199,6 +1199,7 @@
           );
         }
         const labels = [];
+        drawOuter(now,w,h,labels);
         for (let s of game.sites) {
           let [x, y] = point(s.pos);
           if (x < -70 || x > w + 70 || y < -70 || y > h + 70) continue;
@@ -1248,11 +1249,12 @@
             if (works.active)
               label(
                 x,
-                y - 46,
+                y - 26*k-5,
                 "⚒ " + Math.max(0, works.active.ready - game.tick),
                 "#ffcf83",
               );
-            works.buildings.forEach((t, i) => {
+            if(k>=2)portArt(ctx,works,x,y,k,night,now);
+            else works.buildings.forEach((t, i) => {
               if (t !== null) {
                 const dx = x - 28 + i * 14;
                 rect(ctx, dx, y + 5, 10, 7, "#fff0c1");
@@ -1474,6 +1476,7 @@
         }
         mini.imageSmoothingEnabled = false;
         mini.drawImage(terrain, 0, 0, 224, 160);
+        outerMini();
         mini.strokeStyle = "#fffc";
         mini.strokeRect(
           2 * cx - w / scale,
@@ -2128,7 +2131,8 @@
           selected = hit.i;
           setFollow(true);
           show();
-        } else inspectPort(hit.i);
+        } else if(hit.isle)openOuter(hit.i);
+        else inspectPort(hit.i);
       };
       $("map").onpointercancel = $("map").onlostpointercapture = (e) => {
         if (drag?.[4] === e.pointerId) drag = null;
@@ -2157,7 +2161,7 @@
           $("map").style.cursor = hit ? "pointer" : "grab";
           if (hit) {
             const tip = $("tip");
-            tip.textContent = hit.traveler ? L("跟随 ", "Follow ") + game.agents[hit.i].persona.name
+            tip.textContent = hit.isle ? L("勘探 · ","Survey · ")+isleName(hit.i) : hit.traveler ? L("跟随 ", "Follow ") + game.agents[hit.i].persona.name
               : L("查看港口 · ", "Inspect port · ") + harborName(hit.i);
             tip.style.left = Math.max(0, Math.min(e.offsetX+10,ctx.canvas.width-240))+"px";
             tip.style.top = Math.max(0,e.offsetY-60)+"px";

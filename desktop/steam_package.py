@@ -3,7 +3,7 @@ from pathlib import Path
 import argparse, hashlib, json, os, re, subprocess, zipfile
 
 root=Path(__file__).resolve().parents[1]
-version="0.11.0"
+version="0.12.0"
 ids=["FIRST_CHOICE","LANDFALL","TWELVE","NEW_LIFE","TRADE_WINDS","FIVE_TOWNS","DELVER","FIVE_CROWNS","LONG_TIDE"]
 
 
@@ -65,9 +65,9 @@ def assemble(app,depot,tag):
         if any('"'+i+'"' not in text for i in ids):raise ValueError(path)
     files={"Soulwild.exe":launcher.read_bytes(),"Engine.exe":(root/"target/release/soulwild.exe").read_bytes(),
            "LICENSE.txt":(root/"LICENSE").read_bytes(),"ThirdParty.txt":notices(),
-           "PLAY.txt":("Soulwild 0.11.0 / Windows x64 · WebView2 Runtime\n"
-             "解压后运行 Soulwild.exe。请先备份旧存档，选择空槽开启完整旅程，按 G 查看航行指南。\n"
-             "Extract and run Soulwild.exe. Back up old saves, start a full voyage in an empty slot and press G.\n"
+           "PLAY.txt":("Soulwild 0.12.0 / Windows x64 · WebView2 Runtime\n"
+             "解压后运行 Soulwild.exe。请先备份旧存档，选择空槽开启完整旅程，按 O 进入外岛航图。\n"
+             "Extract and run Soulwild.exe. Back up old saves, start a full voyage in an empty slot and press O to chart the outer islands.\n"
              "%LOCALAPPDATA%\\Soulwild\\saves · Offline by default. No API key required.\n").encode()}
     for n,b in files.items():
         if re.search(rb"sk-(?:or-)?[a-zA-Z0-9_-]{24,}",b) or any(str(p).encode(enc) in b

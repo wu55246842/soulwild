@@ -411,7 +411,7 @@ fn upgrade_island_ages() {
         }
     }
     let y = storage::decode(&serde_json::to_vec(&x).unwrap()).unwrap();
-    assert_eq!(y.schema, 22);
+    assert_eq!(y.schema, storage::LATEST);
     assert!(json!(census(&y)) == json!(census(&g)));
 }
 

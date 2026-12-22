@@ -13,6 +13,7 @@ const canopies=[
 ].map(group=>group.map(([d,m,l])=>({d,m,l,t:"#634938"})));
 function drawWeather(now,w,h){
   const phase=game.climate?.index??0, snow=phase===3;
+  seasonalSky(now,w,h,phase);
   if(game.storm)rect(ctx,0,0,w,h,snow?"#7294b252":"#18385e36");
   if(!w||!h||(!game.storm && (reduced||phase===1||scale<12)))return;
   const t=(game.speed && !reduced)?now:0;
@@ -869,9 +870,9 @@ function draw() {
   const v = game.voyage;
   if (tab === "" || !journal.open) return;
   if (!v && (tab < 4 || tab>=7)) tab = 4;
-  if(v&&tab>=7&&tab!==11&&!game.grotto)tab=0;
+  if(v&&tab>=7&&tab<11&&!game.grotto)tab=0;
   if(game.grotto?.active && tab<3)tab=7;
-  $("caption").textContent = tab === 6 ? L("启航", "Set sail") : tab===7?L("潮窟远征","Tide caves"):tab===8?L("五港生计","Livelihoods"):tab===9?L("村庄与居民","Village life"):tab===10?L("群岛议事厅","Island council"):tab===11?L("航行指南","Voyage guide"):tabs()[tab];
+  $("caption").textContent = tab === 6 ? L("启航", "Set sail") : tab===7?L("潮窟远征","Tide caves"):tab===8?L("五港生计","Livelihoods"):tab===9?L("村庄与居民","Village life"):tab===10?L("群岛议事厅","Island council"):tab===12?L("外岛航图","Outer chart"):tab===11?L("航行指南","Voyage guide"):tabs()[tab];
   $("tabs").replaceChildren(
     ...tabs()
       .map((s, i) => btn(s, () => showDeck(i), i === tab ? "on" : ""))
@@ -892,6 +893,10 @@ function draw() {
   }
   if(v){
     $("tabs").append(btn(L("指南 · G","Guide · G"),()=>showDeck(11),tab===11?"on":"guideTab"));
+    if(game.outer&&v.frontier){
+      $("tabs").append(btn(L("外岛 · O","Isles · O")+(v.frontier.trip?.phase==="ashore"?" ✦":""),()=>openOuter(),tab===12?"on":"outerTab"));
+      if(tab===12)return outerBook(v);
+    }
     if(tab===11)return voyageGuide(v);
   }
   if(v&&game.grotto){
@@ -3047,6 +3052,7 @@ function scene(v) {
   );
   if (e === 25) {
     page.append(
+      v.frontier?.trip?btn(L("先让勘探船返航，再传承","Return the survey ship before succession"),()=>openOuter()):
       btn(L("归档并传承至新一季", "Archive & begin next season"), async () => {
         if (
           !confirm(
@@ -6008,6 +6014,7 @@ function journalUpdate() {
       tab===7 && [game.grotto,game.generation,game.speed,v.ledger.food],
       tab===8 && [Math.floor(game.tick/15),game.generation,game.speed,v.event],
       tab===9 && [Math.floor(game.tick/60),game.generation,game.speed],
+      tab===12 && [game.tick,game.generation,game.speed,v.frontier?.revision],
       tab===11 && [Math.floor(game.tick/12),game.generation,game.speed,game.achievements],
       tab===10 && [Math.floor(game.tick/30),game.generation,game.speed],
       game.council,
@@ -6362,9 +6369,13 @@ function poseFrame(pose,now) {
   const rate = pose==="camp" || pose==="idle" ? 410 : pose==="fish" ? 280 : 165;
   return Math.floor(now/rate)%4;
 }
-function traveler(c,x,y,i,k,pose,frame,facing=0,stride=false,draft=null) {
+function traveler(c,x,y,i,k,pose,frame,facing=0,stride=false,draft=null,previewKit=null) {
   const [cut,skin,dye,coat]=draft ?? travelerLook(i);
   const [armor,rope,lamp]=draft ? [0,0,0] : gearFor(i);
+  const kit=previewKit??(draft?null:game?.voyage?.frontier?.gear[i]);
+  const walk=pose==="walk", boat=pose==="boat";
+  const leg=walk?[0,1,0,-1][frame]:0;
+  const wave=[0,1,0,-1][frame];
   const [a,b,d]=lookPalettes[coat], [f,s]=skinPairs[skin], [h,l]=hairPairs[dye];
   const pal={"#":"#172837",a,b,d,f,s,h,l,c:a,w:"#fff5cf",g:"#ffca55",o:"#bc642e",
     t:"#774128",m:"#c5e4eb",v:"#628da1",p:"#f06973",n:"#87ce73",u:"#427352"};
@@ -6374,12 +6385,27 @@ function traveler(c,x,y,i,k,pose,frame,facing=0,stride=false,draft=null) {
     x+(mirror?1-u-rows[0].length:u)*k,y+v*k,k);
   const down=frame===1 || frame===2;
   const camp=pose==="camp", gathering=["food","herb","ruin"].includes(pose);
-  const lean=(camp?3:gathering&&down?2:pose==="hurt"?1:0)-(stride?1:0);
+  const lean=(camp?3:gathering&&down?2:pose==="hurt"?1:0)-(stride||walk&&leg?1:0);
+  if(kit===1){
+    pal.z="#48c4a1";pal.j="#a7f679";
+    stamp(["...jzzzzz","..jzzuuuz",".jzzuuuuz","jzzuuuuz.","jzzujjz..",".jjj....."],-9,-7+lean+wave);
+    pixel(-9,-4+wave,1,1,"j");pixel(-8,-8-wave,1,1,"g");
+  }
   // Boots, coat, scarf, skin, hair, equipment and active hand tool.
-  pixel(-2,-2,2,2,"#");pixel(stride?2:1,-2,2,2,"#");
-  if (stride) pixel(-3,-1,2,1,"t");
+  if(walk){
+    for(const side of [-1,1]){
+      const swing=side*leg, u=side<0?-2-leg:1+leg;
+      pixel(u,-3,2,3-(swing<0?1:0),"#");
+      pixel(u+1,swing<0?-2:-1,2,1,"t");
+      if(swing>0)pixel(u,-3,2,1,"v");
+    }
+  }else{
+    pixel(-2,-2,2,2,"#");pixel(stride?2:1,-2,2,2,"#");
+    if(stride)pixel(-3,-1,2,1,"t");
+  }
   stamp([".#####.","#baabb#","#bbabb#","#bbabb#","#ttgtt#","#bbdbb#",".ddddd."],-3,-8+lean);
-  if (armor) stamp([".mmm.","mvvvm",".vmv.",".vvv."],-2,-7+lean);
+  if(armor)stamp([".mmm.","mwvgm","vmmmv",".vvv."],-2,-7+lean);
+  if(armor>1)stamp([".mm...mm.","mvvg.gvvm",".v.....v."],-4,-8+lean);
   stamp([".#####.","#fffff#","#fffff#","#sfffs#",".#sss#."],-3,-12+lean);
   if (back) stamp(["hhhhhhh","hlhhhlh",".hhhhh.","..hhh.."],-3,-12+lean);
   else {
@@ -6398,8 +6424,20 @@ function traveler(c,x,y,i,k,pose,frame,facing=0,stride=false,draft=null) {
   }
   pixel(-3,-8+lean,7,1,"a");
   stamp([".ttt.","tdddt","tgggt","tdddt",".ttt."],-6,-7+lean);
-  if (rope) stamp([".gg.","gttg","gttg",".gg."],-6,-7+lean);
-  if (lamp) stamp([".t.","twt","tgt",".o."],-5,-4+lean);
+  if(rope)stamp([".gg.","gwog","gttg",".gg.","..o.","..m."],-6,-7+lean);
+  if(!back&&pose==="idle"&&frame===3)pixel(-2,-10+lean,5,1,"f");
+  if(kit===0){
+    stamp([".wmm.....mmw.","wmvvmmgmmvvmw",".mv..v.v..vm.","..v...m...v.."],-6,-8+lean);
+    stamp(["..w..",".wmv.","..v.."],-2,-6+lean);
+  }
+  if(kit===2){
+    stamp(["....g....","g..gwg..g","ogggpgggo",".ogwwwgo."],-4,-17+lean);
+    pixel(5,-16+wave+lean,1,1,"g");
+  }
+  if(lamp){
+    stamp([".t.","twt","tgt",".o."],-5,-4+lean);
+    if(frame%2)pixel(-6,-3+lean,1,1,"w");
+  }
   if (camp) {
     stamp(["...aaa...","..abbbb..",".abbbdbb.","#ddddddd#"],-4,-3);
     stamp(["...g...","..ggo..","..wgo..",".ogwoo.","ttttttt"],5,-5);
@@ -6408,7 +6446,16 @@ function traveler(c,x,y,i,k,pose,frame,facing=0,stride=false,draft=null) {
     return;
   }
   const hand = (u,v)=>{pixel(3,-7+lean,2,3,"b");pixel(u,v,2,2,"f");};
-  if (["ore","wood","tower","wolf"].includes(pose)) {
+  if(boat){
+    const dip=[-1,0,1,0][frame];
+    for(let n=0;n<=7;n++)pixel(2+n,-8+n+Math.round(n*dip*.4),1,2,"t");
+    stamp(["oo.","too",".tt"],8,-2+dip*3);
+    hand(4,-6+dip);if(dip>0){pixel(11,-1,2,1,"m");pixel(12,-2,1,1,"w");}
+  }else if(walk){
+    hand(3-leg,-5+lean);
+    stamp(["aab","bbd"],-6-wave,-8+lean);
+    if(leg)pixel(-4,-1,1,1,"s");
+  }else if (["ore","wood","tower","wolf"].includes(pose)) {
     const swing=[0,1,2,1][frame];
     for(let j=0;j<6;j++) pixel(4+Math.round(j*(swing+1)/3),-6+Math.round(j*(swing-1)*.85),1,2,"t");
     const u=4+Math.round(5*(swing+1)/3), v=-6+Math.round(5*(swing-1)*.85);
@@ -6441,7 +6488,7 @@ function traveler(c,x,y,i,k,pose,frame,facing=0,stride=false,draft=null) {
 let portraitKey="";
 function drawPortrait(now) {
   const pose=activityPose(selected), frame=poseFrame(pose,now);
-  const key=[selected,pose,frame,...travelerLook(selected),...gearFor(selected)].join("/");
+  const key=[selected,pose,frame,...travelerLook(selected),...gearFor(selected),game.voyage?.frontier?.gear[selected]].join("/");
   if (key===portraitKey) return;
   portraitKey=key;
   const c=$("portrait").getContext("2d");
@@ -6493,6 +6540,8 @@ function updateActivities() {
   $("doing").textContent=game.wellbeing?.[selected]?.block==="resting" ? L("短休中","Resting") : activityTitle(pose);
   const equipment=gearFor(selected);
   const gear=equipment.flatMap((n,j)=>n?[(en?["Armor","Rope","Lamp"]:["护甲","救援索","探灯"])[j]+" ×"+n]:[]);
+  const item=game.voyage?.frontier?.gear[selected];
+  if(item!=null)gear.push(relicName(item));
   $("loadout").textContent=gear.join(" · ") || L("未携带特殊装备","No special gear");
   $("wardrobe").textContent=L("更换外观","Appearance");
   if (!$("dresser").hidden && wardrobeIndex!==selected) drawDresser();
@@ -6586,6 +6635,8 @@ function hitMap(x,y) {
     return {traveler:true, i:near[0].i};
   }
   if (name) return name;
+  const isle=outerHit(x,y);
+  if(isle)return isle;
   return portHits.find(p=>p.i>=0 && p.i<5 &&
     Math.abs(x-p.x)<=Math.max(10,10*p.k) && y>=p.y-16*p.k && y<p.y+6);
 }
@@ -6671,6 +6722,7 @@ document.addEventListener?.("keydown", (event) => {
   if (key === "c") $("weather").onclick();
   if (key === "t") $("trail").onclick();
   if (key === "p") $("ports").onclick();
+  if(key==="o"&&game.voyage?.frontier&&game.outer&&!game.grotto?.active)openOuter();
   if (key === "g" && game.voyage) showDeck(11);
   if (key === "h" && game.voyage) showDeck(3);
   if (key === "f") setFollow(!follow);
@@ -6885,7 +6937,7 @@ function villageSprites(c,d,x,y,k,night){
   if(d.built[1])put(-16,-5,[".f.f.f.","fafafaf","ggggggg","sssssss"],ink);
   if(d.built[2])put(10,-4,[".r..r.r","agaagag","ggggggg","bsssssb"],"#eea5bb");
   if(d.built[3])put(8,-13,["...brrr.","...b....","..brb...",".brrrb..","brrrrrb.","bwwwwwb.","blwlwlb.","bwwswwb.","bbbbbbb."],"#4ab1a0");
-  if(d.site)put(10,-9,[".s...s.","sssssss",".s..ss.",".s.s.s.","sssssss",".s...s."],ink);
+  if(d.site)siteStage(c,x+11*k,y-3*k,k,d.site,game.speed&&!reduced?game.tick*130:0);
 }
 function villagePortrait(id,job){
   const pic=node("canvas",""); pic.width=36;pic.height=36;pic.className="settlerFace";
@@ -7037,6 +7089,21 @@ function drawIslanders(now,w,h,occupied=[]){
       const hat=[["..aaa..",".aaaaa.","aaaaaaa"],["...b...","..bbb..",".abbba."],["..bbb..",".abbba.","..bbb.."]][Math.floor(i/3)];
       sprite(ctx,hat,{a:cloth,b:"#573547"},Math.round(x)-3*k,Math.round(y)-10*k,k);
       sprite(ctx,stance?["..t","..t",".t.","bbb",".b."]:[".tt","tt.",".b.",".b.",".b."],{b:"#754026",t:tool},Math.round(x)+5,Math.round(y)-9-step*2,k);
+    }
+    if(k===2&&sea){
+      const wave=game.speed&&!reduced?Math.floor(now/230+i)%2:0;
+      sprite(ctx,["w.......w","bwwwwwwwb",".brrrreb.","..bbbbb.."],{w:"#fff1ad",r:"#b3623e",b:ink,e:cloth},Math.round(x)-8,Math.round(y)-2+wave,k);
+    }else if(k===2){
+      const rank=hero.brain.gear;
+      const t=game.speed&&!reduced?Math.floor(now/155+i)%4:1;
+      if(rank>0){
+        const edge=rank>=4?"#ffd759":"#ccdce6";
+        sprite(ctx,["m.g.m","vmmmv",".v.v."],{m:edge,g:cloth,v:"#54698d"},Math.round(x)-4,Math.round(y)-7,k);
+        if(rank>=4)rect(ctx,x-3,y-20,8,2,edge);
+      }
+      if(slot>=0&&team.round%3===slot&&!a.path.length){
+        for(let j=0;j<4;j++)rect(ctx,x+(slot-1)*(j+4),y-16-t*3-j*2,2,2,j%2?"#ffdb79":"#fff6cc");
+      }
     }
     if(scale>=22 && slot<0){
       const name=islanderName(i);
@@ -7433,6 +7500,10 @@ function voyageGuide(v){
       L("晨间短缺连续 ","Short at dawn for ")+days+L(" 天，当前库存 "," days · Stock ")+v.ports[k].stock[n],
       L("查供需","Market"),()=>openCouncil(v,0,k),k);
   }
+  if(v.frontier?.trip){
+    const r=v.frontier.trip;
+    add(isleName(r.island),outerStatus(r),L("查看勘探","Survey"),()=>openOuter());
+  }
   if(!calls.length){
     if(s)add(L("五港暂无紧急消息","No urgent alerts"),L("查看最近的选举、家庭和远征记录。","Catch up on elections, families and raids."),L("看年表","Chronicle"),()=>openCouncil(v,4));
     else add(L("继续航行","Continue sailing"),L("打开日志，查看旅人和当前目标。","Open your journal to review your crew and objective."),L("日志","Journal"),()=>showDeck(0));
@@ -7455,4 +7526,341 @@ function voyageGuide(v){
     div("guideAwards",...specs.map(([id,zh,en,n,max])=>div(earned.has(id)?"badgeWon":"badgeOpen",
       node("b",earned.has(id)?"✦":"◇"),node("span",L(zh,en)),node("small",max?Math.min(max,n||0)+"/"+max:"")))),
     node("small",L("G 打开指南　M 查看全图　F 跟随旅人　空格 暂停或继续","G Guide　M Map　F Follow　Space Pause or resume"))));
+}
+
+// Outer islands have their own walkable cells. Their harbors do not become
+// village IDs, which also keeps saved trade routes stable across upgrades.
+const isleName=k=>L(["霜镜岛","萤沼岛","赤帆岛"][k],["Frostglass","Firefly Fen","Red Sail"][k]);
+const oreName=k=>L(["冰髓晶","萤丝","余烬珀"][k],["Frost crystal","Glow silk","Ember amber"][k]);
+const relicName=k=>L(["霜镜肩甲","萤丝披风","赤帆星冠"][k],["Frost guards","Firefly cloak","Ember crown"][k]);
+const outerColors=[
+  ["#b7ebfc","#70b6d5","#376e99","#f5ffff","#3390bc"],
+  ["#b6dc83","#539872","#1d625c","#f7e55e","#90e58e"],
+  ["#fcbd77","#d57846","#884044","#ffeb94","#e46a36"]
+];
+const outerScenes=[
+  [["碎冰营地","雪橇下压着一只密封药箱。","Broken sled","A sealed chest lies under a splintered sled."],
+   ["回声冰峡","风声沿着蓝冰裂隙折回，标出一条背风水道。","Echo channel","A whistle in the blue ice points to a sheltered passage."],
+   ["极光镜塔","旧镜背面刻着一封未发出的家书。","Mirror spire","A letter home is etched into the back of a mirror."]],
+  [["空心树屋","屋檐挂满了萤茧，地板下藏着干粮。","Hollow lodge","Cocoons glow above a hidden food cache."],
+   ["芦苇渡口","舟工留下的萤火浮标还在闪烁。","Reed ferry","The ferryman’s luminous buoys still mark the way."],
+   ["沉钟祠","潮水退去，露出刻有失踪者姓名的铜钟。","Sunken bell","Low water reveals a bell inscribed with the missing crew’s names."]],
+  [["温泉驿站","旧驿站的水池仍受地下热泉滋养。","Steam baths","Warm water rises through cracks in a ruined bathhouse."],
+   ["熔岩海门","潮沟旁搁浅着一截带有航标的桅杆。","Cinder gate","A stranded mast marks the mouth of a tidal channel."],
+   ["焚风烽台","烽台上压着一卷商船队的失航记录。","Ash beacon","A logbook tells how a merchant convoy vanished."]]
+];
+const isleScene=(k,n)=>outerScenes[k][n].slice(en?2:0,en?4:2);
+const relicBonus=k=>L(["受伤时抵消 2 点伤害，勘探船免风暴延误","采集休整减少 2 步，全队登岛体力 +2","点灯或探遗迹后恢复 5 体力"][k],
+  ["Block 2 damage. Survey ship ignores storm delays.","Gathering recovery −2 ticks. Survey stamina +2.","Recover 5 stamina after ruins or beacon work."][k]);
+const outerStatus=r=>r.phase==="ashore"?L("已登陆 · 等待调查","Ashore · Survey ready"):
+  (r.phase==="returning"?L("返航","Homebound"):L("出航","Outbound"))+" · "+(r.phase==="returning"?r.progress:r.path.length-1-r.progress)+L(" 海格"," tiles");
+let outerIndex=0,outerWorld="",outerBusy=false;
+function openOuter(k){
+  const v=game.voyage;
+  if(!v?.frontier||!game.outer)return;
+  if(outerWorld!==v.id){outerWorld=v.id;outerIndex=0;}
+  outerIndex=k??v.frontier.trip?.island??outerIndex;
+  return showDeck(12);
+}
+function outerHit(x,y){
+  if(!game?.outer||!game.voyage?.frontier||game.grotto?.active)return null;
+  const i=game.outer.islands.findIndex(o=>{
+    const [u,v]=point(o.center),a=Math.round((x-u)/scale)+4,b=Math.round((y-v)/scale)+4;
+    return a>=0&&a<9&&b>=0&&b<9&&(o.land[b*9+a]==="1"||(a===4&&b===4));
+  });
+  return i<0?null:{isle:true,i};
+}
+function outerMini(){
+  if(!game.outer)return;
+  game.outer.islands.forEach((o,k)=>{
+    const x=X(o.center)*2,y=Y(o.center)*2;
+    for(let p=0;p<81;p++)if(o.land[p]==="1")rect(mini,x+(p%9-4)*2,y+(Math.floor(p/9)-4)*2,2,2,outerColors[k][1]);
+    rect(mini,x-2,y-2,5,5,o.unlocked?"#ffed9f":"#344a59");
+  });
+  const r=game.voyage?.frontier?.trip;
+  if(r){const p=r.path[r.progress];rect(mini,2*X(p)-2,2*Y(p)-2,5,5,"#fff");}
+}
+function isleGlyph(c,k,n,x,y,z){
+  const [a,m,d,l,t]=outerColors[k];
+  const ink={a,m,d,l,t,c:"#52c7ca",b:"#202b40",s:"#633c32",g:"#ffbb54",w:"#fff7db"};
+  const rows=n===0?[
+      ["....g....","...bwb...","..bwwab..",".bwmaamb.","bwmmbammb","bambgbmmb","bbbbsbbbb"],
+      ["...mmma..",".ammmtmm.","mmtmmtaam","mtmsssmmm",".msgggsm.",".swaaws..","..sbgs.l.",".bsssbsb.","bbbsbsbbb"],
+      ["..w...w..",".w...w...","..w...w..",".ssbbsss.","bscccccsb","bcwcccwcb",".sbbsssb.","..bbbbb.."]
+    ][k]:n===1?[
+      ["..b...b..","..bl.ll..","..bg..b..","..b...b..","ssgggggss","bbbsbsbbb",".s.....s."],
+      ["...b....l","...bs....","...bgg...","...bwwg..","l..bwwwg.",".s.b....s","bsssssssb",".bgggggb.","..bbbbb.."],
+      ["...ddd...","..dttdd..",".dggtttd.","bdttddtdb","btdb.bdtb","bdb...bdb","bgb...bgb","bdb.c.bdb","bbscccbbb"]
+    ][k]:
+    [
+      ["....l....","...lal...","..laaml..",".blaaaamb",".bammmadb","..bmddb..","...bdb...","..bgggb..",".bsbsbsb."],
+      ["...ggg...","..bgggb..",".bammamb.","bmmmmmmmb",".sllllls.",".sggwggs.",".s.ggg.s.",".s..g..s.","bsssssssb"],
+      ["....w....","...wg....","..gglg...","..tggtt..",".btttttb.","..bdddb..","..bgsgb..",".bdssddb.","bdddddddb"]
+    ][k];
+  sprite(c,rows,ink,Math.round(x-4*z),Math.round(y-(rows.length-1)*z),z);
+}
+function isleTerrain(c,o,k,x,y,z,time){
+  const [a,m,d,l,t]=outerColors[k],size=Math.ceil(z);
+  const cell=(p)=>[x+(p%9-4)*z,y+(Math.floor(p/9)-4)*z];
+  for(let p=0;p<81;p++)if(o.land[p]==="1"){
+    const [u,v]=cell(p);
+    rect(c,u-z*.65,v-z*.48,z*1.32,z*1.4,"#59d2c0");
+    rect(c,u-z*.53,v-z*.43,z*1.08,z*1.16,d);
+  }
+  for(let p=0;p<81;p++)if(o.land[p]==="1"){
+    const [u,v]=cell(p),beach=[p-9,p+9,p-1,p+1].some(q=>o.land[q]!=="1");
+    rect(c,u-z/2,v-z/2,size+.5,size+.5,beach?a:m);
+    if(beach&&o.land[p+9]!=="1")rect(c,u-z/2,v+z*.5,size,Math.ceil(z*.14),d);
+    if(z<10)continue;
+    const f=Math.max(1,Math.floor(z/11));
+    for(let j=1;j<5;j++)rect(c,u+z*((p*31+j*47)%19-9)/25,v+z*((j*31+p*29)%17-8)/23,2*f,f,j===1?l:d+"64");
+    if(o.sites.includes(p)||p===67)continue;
+    if((p+k)%3!==1){
+      const rows=[
+        ["...l..","..law.","l.amw.","wlamda","aamdmd",".dddd."],
+        ["..aa..",".aamm.","ammmaa",".dddm.","..s...",".ss..."],
+        ["..d...","..ta..",".datd.","dadmm.","mdsddt","dddddd"]
+      ][k];
+      sprite(c,rows,{a,m,d,l,t,s:"#714c46",w:"#f6fafa"},Math.round(u-3*f),Math.round(v-4*f),f);
+    }
+    if((p+k)%5===0)rect(c,u,v-z*.36+Math.sin(time/500+p)*2,f+1,f+1,l);
+  }
+  if(z>=8)o.sites.forEach((p,n)=>{const [u,v]=cell(p);isleGlyph(c,k,n,u,v,Math.max(1,Math.round(z/7)));});
+  const [u,v]=cell(67);
+  for(let j=0;j<4;j++)rect(c,u-.4*z,v+(j-1)*z*.24,z*.82,Math.ceil(z*.2),j%2?"#945336":"#da9a59");
+}
+function drawOuter(now,w,h,labels){
+  const v=game.voyage,chart=v?.frontier;
+  if(!game.outer||!chart)return;
+  const r=chart.trip,time=reduced||!game.speed?0:now;
+  game.outer.islands.forEach((o,k)=>{
+    const [x,y]=point(o.center);
+    if(x< -6*scale||y< -6*scale||x>w+6*scale||y>h+6*scale)return;
+    isleTerrain(ctx,o,k,x,y,scale,time);
+    if(scale>=9)labels.push([x,y-4.7*scale-3,(o.unlocked?"✦ ":"◇ ")+isleName(k)]);
+    if(r?.island===k&&r.phase==="ashore"){
+      const p=r.trail.at(-1);
+      sprite(ctx,[".bbb.","byyyb",".wsw.",".rar.","brrrb",".b.b."],{b:"#192936",y:"#ffd075",r:"#d85541",s:"#f7ac89",w:"#fff",a:"#ffcf61"},
+        x+(p%9-4)*scale-5,y+(Math.floor(p/9)-4)*scale-10,2);
+    }
+  });
+  if(!r||r.phase==="ashore")return;
+  r.path.forEach((p,i)=>{if(i%2===0){const [x,y]=point(p);rect(ctx,x-2,y-2,4,4,"#fff5bcbd");}});
+  const [x,y]=point(r.path[r.progress]),k=scale>=15?3:2;
+  sprite(ctx,["....brrr.","...wb....","..wwbr...",".wwwbrr..","wwwwbrrr.","....b....","byyyyyyyb",".bsssssb.","..bbbbb.."],
+    {b:"#21303d",s:"#ac6136",y:"#ffc263",r:"#ef604a",w:"#fff2ce"},x-4*k,Math.round(y-7*k+Math.sin(time/410)*2),k);
+}
+
+function outerBook(v){
+  const c=v.frontier,r=c.trip,k=outerIndex,o=game.outer.islands[k],here=r?.island===k;
+  const generation=game.generation,lock=game.speed!==0||game.grotto?.active;
+  const cooldown=Math.max(0,c.ready[k]-game.tick);
+  const supply=["ore","herb","wood"][k],material=tr(names[supply]),cost=material+" ×1";
+  const heading=(text)=>node("b",text);
+  const hint=(text)=>node("small",text);
+  const nFound=i=>c.known[i].toString(2).split("1").length-1;
+  const request=(label,order,cls,disabled=false)=>{
+    const b=btn(label,async()=>{
+      if(b.disabled||outerBusy)return;
+      outerBusy=true;b.disabled=true;
+      try{
+        const ok=await command({action:"Outer",instance:v.id,generation,revision:c.revision,order});
+        if(!ok)await poll();
+        if(ok&&order.kind==="investigate")chime();
+      }finally{
+        outerBusy=false;
+        if(tab===12&&game.voyage?.id===v.id)draw();
+      }
+    },cls);
+    b.disabled=!!(disabled||lock);return b;
+  };
+  const focus=()=>{
+    closeDeck();closePort();recalled=null;setFollow(false);
+    const point=here&&r.phase!=="ashore"?r.path[r.progress]:o.center;
+    cx=X(point);cy=Y(point);scale=25;
+  };
+  const book=div("outerBook");
+  page.replaceChildren(book);
+  const tabs=div("outerTabs",...game.outer.islands.map((isle,i)=>{
+    const b=btn(isleName(i)+"　"+(isle.unlocked?nFound(i)+"/3":"◇"),()=>openOuter(i),i===k?"on":"outerPick");
+    b.dataset.island=i;return b;
+  }));
+  book.append(tabs);
+  const info=div("outerInfo"),left=div("outerMap");
+  const view=node("canvas","");view.width=view.height=288;
+  const pen=view.getContext("2d");rect(pen,0,0,288,288,"#174957");
+  for(let n=0;n<61;n++){
+    const x=(n*107)%288,y=(n*193)%288;
+    rect(pen,x,y,8,2,"#5ed1c359");rect(pen,x+9,y-2,4,2,"#8ce7d93c");
+  }
+  isleTerrain(pen,o,k,144,144,32,0);
+  left.append(view);
+  const ashore=here&&r.phase==="ashore";
+  if(ashore){
+    const grid=div("outerGrid");
+    const pos=r.trail.at(-1),distances=new Map([[pos,0]]),queue=[pos];
+    for(const p of queue)for(const q of [p-9,p+9,p-1,p+1]){
+      if(o.land[q]!=="1"||distances.has(q)||Math.abs(q%9-p%9)>1)continue;
+      distances.set(q,distances.get(p)+1);queue.push(q);
+    }
+    for(let p=0;p<81;p++){
+      if(o.land[p]!=="1"){grid.append(node("span",""));continue;}
+      const n=o.sites.indexOf(p),d=distances.get(p),done=n>=0&&r.events[n]!=null;
+      const title=(n>=0?isleScene(k,n)[0]:p===67?L("码头","Jetty"):L("小径","Trail"))+" · "+d+L(" 步"," steps");
+      const b=request(p===pos?"⚑":done?"✓":n>=0?String(n+1):r.trail.includes(p)?"·":"",
+        {kind:"walk",cell:p},"outerCell",p===pos||d>r.energy);
+      b.dataset.cell=p;b.title=title;b.ariaLabel=title;
+      b.dataset.state=p===pos?"here":done?"done":n>=0?"event":"trail";
+      grid.append(b);
+    }
+    left.append(grid);
+  }
+  const stock=div("outerStock",heading(oreName(k)+" ×"+c.rare[k]),hint(L("公账 ","Fund ")+v.ledger.gold+L(" 金"," gold")+" · "+material+" ×"+v.ledger[supply]));
+  info.append(stock);
+  if(game.grotto?.active){
+    info.append(btn(L("请先完成潮窟行动","Finish the cave expedition first"),()=>showDeck(7)));
+  }else if(game.speed){
+    info.append(btn(L("暂停并操作","Pause to interact"),()=>command({action:"Speed",value:0}),"outerPause"));
+  }
+  const passage=()=>{
+    if(game.speed)return;
+    if((v.waiting||surveyWaiting())&&!v.auto)
+      info.append(btn(L("先处理来信，再继续航行","Resolve the letter to continue sailing"),()=>showDeck(0),"outerStory"));
+    else info.append(btn(L("继续时间 · 3 倍速","Resume at 3×"),()=>command({action:"Speed",value:3}),"outerResume"));
+  };
+  if(here){
+    info.append(heading(outerStatus(r)),hint(L("货舱 ","Hold ")+r.hold+" · "+L("风暴延误 ","Storm delays ")+r.weather));
+    if(ashore){
+      info.append(hint(L("点击地图格子行进，每格消耗 1 体力。剩余 ","Click land to walk. One stamina per tile. Left ")+r.energy));
+      const sites=div("outerSites");
+      const pos=r.trail.at(-1);
+      for(const [n,p] of o.sites.entries()){
+        const done=r.events[n]!=null;
+        const b=request((done?"✓ ":(o.season||o.tide===n?"★ ":"")+(n+1)+" ")+isleScene(k,n)[0],{kind:"walk",cell:p},"outerWalk",
+          p===pos||left.children[1].children[p].disabled);
+        b.dataset.point=n;sites.append(b);
+      }
+      info.append(sites);
+      const n=o.sites.indexOf(pos);
+      if(n>=0){
+        const [title,scene]=isleScene(k,n);
+        info.append(heading(title),hint(scene));
+        if(r.events[n]==null){
+          const light=L(["营地休整 · 体力 +4","标记水道 · 返程免风暴延误","送回记录 · 母港信任 +2"][n],
+              ["Rest · +4 stamina","Mark safe passage home","Deliver log · +2 trust at home"][n]);
+          info.append(request(light+" · "+oreName(k)+" +1",{kind:"investigate",choice:0},"outerLight"),
+            request(L("深入调查","Excavate")+" · "+cost+" → "+oreName(k)+" +"+(o.season||o.tide===n?3:2),
+            {kind:"investigate",choice:1},"outerDig",!v.ledger[supply]));
+        }else info.append(hint(L("已调查 · ","Surveyed · ")+oreName(k)+" +"+(1+r.events[n])));
+      }else info.append(hint(L("到达编号地标可触发事件。","Walk to a numbered site. ")+(o.season?L("★ 全岛丰产","★ Rich season"):L("★ 高产点 ","★ Rich site ")+(o.tide+1))));
+      info.append(request(L("召回小艇并返航","Recall skiff and return")+" · "+r.hold,{kind:"return"},"outerReturn"));
+    }else{
+      const bar=node("progress","");bar.max=r.path.length-1;bar.value=r.phase==="returning"?bar.max-r.progress:r.progress;
+      info.append(bar,hint(L("航行使用世界时间。返港后货物入库，岛屿休养两天。","Sailing uses world time. Cargo lands on return. Islands recover in two days.")));
+      passage();
+    }
+  }else if(r){
+    info.append(btn(isleName(r.island)+" · "+outerStatus(r),()=>openOuter(r.island),"outerBack"));
+  }else if(!o.unlocked){
+    info.append(heading(L("航线尚未开通","Uncharted waters")),hint(L("在上一座岛调查两处不同地标并返航。","Survey two different landmarks on the previous island and return.")),
+      btn(isleName(k-1)+" ↗",()=>openOuter(k-1),"outerPrev"));
+  }else{
+    info.append(heading(harborName(o.home)+" → "+isleName(k)),
+      hint(L(["冰峡里散落着失事勘探队的物资。","萤火照出芦苇间沉没的神祠。","火山灰下埋着一支失踪船队的线索。"][k],
+        ["Supplies from a lost expedition lie beneath the ice.","Fireflies lead to a shrine lost among reeds.","Volcanic ash hides traces of a missing convoy."][k])),
+      hint(k<2&&nFound(k)<2
+        ?L("调查两处不同地标并返航，解锁下一航线。","Survey two distinct landmarks and return to chart the next passage.")
+        :nFound(k)===3
+          ?L("地标已全部记录，再次出航可继续收集材料。","All sites charted. Return for more materials.")
+          :L("还有 ","Uncharted sites · ")+(3-nFound(k))+L(" 处地标等待调查。","")),
+      hint(L("登岛体力 ","Stamina ")+game.outer.endurance+" · "+(o.season?L("丰产季","Rich season"):L("高产点 ","Rich site ")+(o.tide+1))),
+      request(cooldown?L("恢复还需 ","Recovers in ")+cooldown+L(" 步"," ticks"):L("派出勘探船 · ","Launch survey · ")+o.cost+L(" 金"," gold"),
+        {kind:"sail",island:k},"outerSail",cooldown||v.ledger.gold<o.cost));
+    if(v.ledger.gold<o.cost)info.append(hint(L("公账金币不足","Insufficient shared gold")));
+    if(c.last)info.append(hint(L("上次返港 ","Last landing ")+isleName(c.last[0])+" · "+oreName(c.last[0])+" +"+c.last[2]));
+    if(cooldown)passage();
+  }
+  info.append(btn(L("在地图上查看","Locate on map"),focus,"outerLocate"));
+  book.append(div("outerSplit",left,info));
+  book.append(div("outerForge",heading(relicName(k)+"　"+oreName(k)+" ×3"),hint(relicBonus(k)),
+    hint(L("下方可预览试穿效果。每人一件，拆解返还全部材料。仅限在港时更换。","Preview fit below. One per traveler. Salvage refunds all materials. Refit only while docked.")),
+    div("outerTabs",...game.agents.map((a,i)=>{
+      const item=c.gear[i];
+      const b=item==null?request(travelerName(i)+" · "+L("锻造","Forge"),{kind:"forge",item:k,traveler:i},"outerMake",!!r||c.rare[k]<3):
+        request(travelerName(i)+" · "+relicName(item)+" · "+L("拆解","Salvage"),{kind:"salvage",traveler:i},"outerSalvage",!!r);
+      const preview=node("canvas","");
+      preview.width=80;preview.height=64;preview.setAttribute("aria-hidden","true");
+      traveler(preview.getContext("2d"),40,58,i,3,"idle",0,0,false,null,item??k);
+      b.prepend(preview);b.dataset.traveler=i;return b;
+    }))));
+}
+
+function siteStage(c,x,y,z,site,now){
+  const fraction=Math.min(1,Math.max(0,(game.tick-site.start)/Math.max(1,site.ready-site.start)));
+  const tier=Math.floor(fraction*3);
+  const pal={s:"#663e34",d:"#392c36",w:"#ffdb91",m:"#bd9c73",a:"#f58647",b:"#75d7c0",h:"#fff3ce"};
+  const stamp=(rows,dx,dy)=>sprite(c,rows,pal,x+z*dx,y+z*dy,z);
+  rect(c,x-z,y-2*z,12*z,3*z,"#422b37ac");
+  stamp([".wwwwwwww.","mmmmmmmmmm","dmdmdmdmdm"],0,-3);
+  if(tier>=1)stamp(["s..s..s..s","s..s..s..s","s..s..s..s","ssssssssss","s..s..s..s","s..s..s..s"],0,-8);
+  if(tier>=2)stamp(["....aa....","...awwa...","..awwmaa..",".awwmmaaa.","aaaaaaaaaa","dwwbwwbwwd"],0,-12);
+  const lift=Math.round(Math.sin(now/280)*1.5);
+  stamp([".s.......s","wwwwwwwwww","s.s......s","s..s.....s","s...s....s","s....s...s","s.....s..s","s......s.s","s.......ss","s........s"],0,-10);
+  stamp(["...s........","..sws.......",".swwwwwwwwsw","s..s......w."],-1,-15);
+  rect(c,x+9*z,y-11*z,z,z*(4+lift),"#533b34");
+  stamp(["swws","dssd"],8,-7+lift);
+  stamp([".aaa.","wwwww",".hhs.",".bbb.","sbsbs",".s.s."],-2,-5);
+  rect(c,x-z,y+z,12*z,z,"#313344");
+  rect(c,x-z,y+z,12*z*fraction,z,"#ffe277");
+}
+function portArt(c,w,x,y,z,night,now){
+  const pal={a:"#ef8355",w:"#ffe8b6",d:"#2e2d3d",s:"#8a4932",g:"#69ad68",b:"#3b8b98",f:"#ffc96a",l:night?"#ffec93":"#52728b",h:"#fbffff"};
+  const forms=[
+    ["....g....","..ggwgg..",".ggwwwgg.","ggwwhwwgg","dwwhhhwwd","dwlwhwlwd","dwwssswwd","gdgsssgdg"],
+    ["..fffff..",".faaaaaf.","faaaaaaaf","dwwssswwd","dwlssslwd","dwwssswwd","sfsfsfsfs","ddddddddd"],
+    ["....h....","...fhf...","..fhwhf..","..dsssd..","...dwd...","...dld...","..dwwwd..",".dsssssd."],
+    ["..s.....s","..sfffffs","..s...s.s","..s..s..s","w.s.s...w","swwwwwwws",".sssssss.","bdbdbdbdb"]
+  ];
+  const unit=Math.max(1,Math.round(z*.65));
+  if(w.active)siteStage(c,x-23*z,y-4*z,z,w.active,now);
+  w.buildings.forEach((done,i)=>{
+    if(done==null)return;
+    const u=x+(i-2)*11*unit,v=y-3*unit;
+    if(i===2&&night){
+      const pulse=11+Math.sin(now/500);
+      for(let n=1;n<=3;n++)rect(c,u+(4-n)*unit,v-n*unit,2*n*unit,n*2*unit,"#ffdc7425");
+      rect(c,u+5*unit,v+unit,pulse*unit,unit,"#ffe39a90");
+    }
+    sprite(c,forms[i],pal,u,v,unit);
+  });
+}
+function seasonalSky(now,w,h,phase){
+  if(scale<10)return;
+  const t=reduced||!game.speed?0:now;
+  if(game.storm){
+    for(let n=0;n<36;n++){
+      const x=(n*419+t*.053)%(w+30)-15,y=(n*97)%h,a=(t/700+n*.29)%1;
+      rect(ctx,x-7*a,y,4*a+1,1,"#c4f4ff89");
+      rect(ctx,x+3*a,y,4*a+1,1,"#c4f4ff89");
+      rect(ctx,x-3*a,y+2,6*a+1,1,"#c4f4ff72");
+    }
+  }
+  for(let n=0;n<(game.storm?7:3);n++){
+    const x=((n*367+t*(game.storm?.042:.011))%(w+256))-128;
+    const y=(n*173+29)%(h*.85);
+    const shade=game.storm?"#162b4744":"#182e441c";
+    for(const [dx,dy,len] of [[-40,-20,69],[-60,-10,112],[-86,0,164],[-93,10,201],[-64,20,140],[-20,30,42]])
+      rect(ctx,x+dx,y+dy,len,10,shade);
+    if(game.storm)for(let a=0;a<6;a++){
+      const offset=Math.floor((t/60+a*11)%60);
+      rect(ctx,x+a*23-60-offset*.45,y+34+offset,1,10,"#cbeffa77");
+    }
+  }
+  if(!game.storm&&phase===1){
+    for(let j=0;j<19;j++){
+      const x=(j*479+t*.009)%w,y=(j*211+8*Math.sin(t/610+j))%h;
+      rect(ctx,x,y,2,2,"#ffffa5ce");
+      if(Math.sin(t/300+j)>.4)rect(ctx,x-2,y-2,6,6,"#fffa9f30");
+    }
+  }
 }

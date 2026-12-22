@@ -1083,3 +1083,29 @@ body[data-font="1"] #almanac,body[data-font="2"] #almanac { font-size:var(--read
   #journal:has(.guideAwards) .islandCouncil {gap:6px}
   .guideRow,.badgeOpen,.badgeWon {padding:7px 10px}
 }
+
+.outerBook,.outerInfo,.outerForge {display:grid;gap:10px;min-width:0;align-content:start}
+.outerSplit {display:grid;grid-template-columns:minmax(230px, 288px) 1fr;gap:18px;align-items:start}
+.outerMap {position:relative;overflow:hidden;border-radius:12px;border:2px solid #70c5ac77;box-shadow:0 6px 18px #0002}
+.outerMap canvas {display:block;width:100%;height:auto;image-rendering:pixelated}
+.outerGrid {position:absolute;inset:0;display:grid;grid-template:repeat(9,1fr)/repeat(9,1fr)}
+.outerMap .outerCell {background:#ffffff08;border:1px solid #fff3;padding:0;border-radius:3px;min-width:0;min-height:0;line-height:1;font:bold 17px Georgia,serif;text-shadow:0 2px 1px #122;color:white}
+.outerMap .outerCell:not(:disabled):hover,.outerMap .outerCell:focus-visible {background:#fffa;outline:2px solid #fff7af}
+.outerMap [data-state=event] {border:2px solid #fff6ae;background:#170e2f66}
+.outerMap [data-state=here] {opacity:1;background:#9c422b;border:2px solid #fff6ae}
+.outerMap [data-state=done] {color:#b4ffb3;background:#153e3cc9}
+.outerStock,.outerSites {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px}
+.outerStock b,.outerForge b {color:#ffdb88}
+.outerInfo small,.outerForge small {color:#c6dcd6;line-height:1.45}
+.outerTabs {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.outerForge {padding:13px;background:#123638;border:1px solid #457065;border-radius:10px}
+.outerBook button {white-space:normal;line-height:1.25;min-width:0;overflow-wrap:anywhere}
+.outerBook .outerSail,.outerBook .outerResume,.outerBook .outerLight {background:#eabe71;color:#173333}
+.outerBook .outerWalk {font-size:12px;padding:7px}
+.outerBook progress {accent-color:#75d8b0;width:100%}
+@media(max-width:650px){.outerSplit {grid-template-columns:1fr}.outerMap {width:min(288px,100%);margin:auto}.outerTabs {grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}}
+.outerForge canvas {display:block;width:80px;max-width:100%;margin:0 auto 5px;image-rendering:pixelated}
+.outerBook button.outerMake:disabled,.outerBook button.outerSalvage:disabled {opacity:1;color:#9bb9b5;background:#1b3c39}
+#journal:has(.outerBook) #tabs {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+#journal:has(.outerBook) #tabs button {padding:5px 2px;font-size:12px}
+@media(max-width:570px){#journal:has(.outerBook) #tabs {grid-template-columns:repeat(4,minmax(0,1fr))}}
