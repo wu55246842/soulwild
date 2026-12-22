@@ -6,6 +6,8 @@
 
 ## Windows x64 桌面试玩
 
+**0.11.0 试玩版**　进入完整旅程后按 G，在[航行指南](knowledge_base/52-platform.md)中查看当前要事、九项成就、供需对照、AI 监控和 Steam 本地打包步骤。独立版不需要 API 密钥或 Steam 登录。
+
 **源码开发版**　重新构建后运行 `Play.cmd`，在完整旅程的航海日志里打开[群岛新纪元](knowledge_base/51-eras.md)、[群岛自治](knowledge_base/50-society.md)、[村庄](knowledge_base/49-villages.md)、[生计](knowledge_base/48-living.md)或[潮窟与锻坊](knowledge_base/47-caves.md)。旅程存档将升级为格式 22，旧程序无法读取。请使用空槽或在游戏退出后先备份 `%LOCALAPPDATA%\Soulwild\saves`。
 
 **0.10.0-preview.5**　退出游戏并备份 %LOCALAPPDATA%\Soulwild\saves。将本地 dist/Soulwild-0.10.0-preview.5.zip 解压到独立目录，双击 Soulwild.exe，需要 WebView2。旅程存档升级为格式 16，旧程序不能读取。请用空槽开始完整旅程，在集市找到[五港药船](knowledge_base/46-pharmacy.md)。另见[药船对照报告](knowledge_base/qa/pharmacy-0100/ferry.html)与[现场表](knowledge_base/field-0100-5/playtest.html)。

@@ -7,6 +7,12 @@ pub(super) struct Market {
     costs: u64,
     receipts: u64,
     shortages: u32,
+    #[serde(default)]
+    pub(super) streak: u32,
+    #[serde(default)]
+    pub(super) relief: u32,
+    #[serde(default)]
+    previous: u32,
     price: u32,
 }
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -228,7 +234,13 @@ impl Society {
         let day = self.era.day;
         for (k, p) in ports.iter().enumerate() {
             for (n, m) in self.era.market[k].iter_mut().enumerate() {
-                m.shortages += u32::from(p.stock[n] < [9, 5, 5, 4][n]);
+                if p.stock[n] < [9, 5, 5, 4][n] {
+                    m.shortages += 1;
+                    m.streak += 1;
+                } else {
+                    m.streak = 0;
+                }
+                m.previous = m.price;
                 m.price = p.quote[n];
             }
         }
@@ -445,6 +457,9 @@ impl Society {
                     || m.costs > u64::from(m.units) * 13
                     || m.receipts > u64::from(m.units) * 17
                     || m.price > 36
+                    || m.previous > 36
+                    || m.streak > m.shortages
+                    || m.relief > e.day
                     || m.shortages > e.day
             })
             || !e.quest.valid(&self.heroes, e.day, g)

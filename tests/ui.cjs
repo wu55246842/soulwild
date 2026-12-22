@@ -127,6 +127,9 @@ const context = vm.createContext({
     first_actions: 1,
     followed: 1,
     role_tasks: 1,
+    staged: 3, dispatched:1, dropped:1, assisted:1,
+    next:{aim:"助人",island:2,when:"herb"},
+    helper:{id:4,island:1},
     last: {
       before: 1,
       after: 1,
@@ -147,6 +150,7 @@ const context = vm.createContext({
     ],
   };
   context.track = plan;
+  vm.runInContext("originalSites=game.sites;game.sites=observed.sites",context);
   for (const lang of [false, true]) {
     const lines = vm.runInContext(
       "en=" +
@@ -164,9 +168,11 @@ const context = vm.createContext({
         ? /On target island · Pine Bay · \+105 steps/
         : /抵达目标岛 · 松针湾 · \+105 步/,
     );
+    assert.match(lines,lang?/Second leg · Issued 1\/3/:/二段计划 · 已下达 1\/3/);
+    assert.match(lines,lang?/Haitang → Cloud Cape/:/海棠 → 云岬港/);
     if (lang) assert.doesNotMatch(lines, /[\u4e00-\u9fff]|undefined/);
   }
-  vm.runInContext("en=false", context);
+  vm.runInContext("en=false;game.sites=originalSites", context);
   await els.disconnect.onclick();
   assert.equal(posted[3].action, "Disconnect");
   els.returnGame.onclick();

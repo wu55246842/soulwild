@@ -9,7 +9,7 @@ namespace Soulwild;
 internal static class SavePreflight {
     // The manager holds the same session mutex while swapping save directories.
     // Never create a fresh profile between its two directory renames.
-    internal static string? Check(string? local) {
+    internal static string? Check(string? local,uint account=0) {
         const string inaccessible = "Cannot check the save folder. Close the game and check folder access. 无法检查存档目录，请检查文件夹权限。";
         if(string.IsNullOrWhiteSpace(local) || !Path.IsPathFullyQualified(local)) return inaccessible;
         try {
@@ -21,6 +21,13 @@ internal static class SavePreflight {
                 File.GetAttributes(Path.Combine(home,"restore.pending"));
                 return "An interrupted folder restore needs attention. Back up the entire Soulwild data folder and choose Resume recovery in the original manager. Do not delete restore.pending.\n存档目录恢复中断。请备份整个 Soulwild 数据目录，再用原管理器「继续恢复」。请保留 restore.pending。";
             } catch(FileNotFoundException) {}
+            if(account!=0){
+                foreach(var part in new[]{"steam",account.ToString()}){
+                    home=Path.Combine(home,part);
+                    if((File.GetAttributes(home)&(FileAttributes.ReparsePoint|FileAttributes.Directory))!=FileAttributes.Directory)
+                        return inaccessible;
+                }
+            }
             var flags=File.GetAttributes(Path.Combine(home,"saves"));
             return (flags & (FileAttributes.ReparsePoint|FileAttributes.Directory))==FileAttributes.Directory ? null : inaccessible;
         } catch(FileNotFoundException) { return Directory.Exists(local)?null:inaccessible; }
@@ -37,17 +44,21 @@ internal sealed class GameWindow : Form {
     private Process? engine;
     private bool shuttingDown, saved, ready;
     [STAThread]
-    static void Main() {
+    static void Main(string[] args) {
+        if(args.Contains("--platform-check")){Environment.ExitCode=Awards.Check()?0:1;return;}
         using var instance = new Mutex(true, @"Local\SoulwildGame", out var owns);
         if (!owns) { MessageBox.Show("Soulwild is already running. 游戏已运行。"); return; }
-        var warning=SavePreflight.Check(Environment.GetEnvironmentVariable("LOCALAPPDATA"));
+        using var steam=new SteamBridge();
+        var warning=SavePreflight.Check(Environment.GetEnvironmentVariable("LOCALAPPDATA"),steam.Account);
         if(warning!=null){MessageBox.Show(warning,"Soulwild",MessageBoxButtons.OK,MessageBoxIcon.Warning);return;}
         ApplicationConfiguration.Initialize();
-        using var game = new GameWindow();
+        using var game = new GameWindow(steam);
         Application.Run(game);
         instance.ReleaseMutex();
     }
-    public GameWindow() {
+    readonly SteamBridge steam;
+    public GameWindow(SteamBridge steam) {
+        this.steam=steam;
         Text="灵野 · Soulwild";
         MinimumSize=new Size(960,640);
         StartPosition=FormStartPosition.CenterScreen;
@@ -71,6 +82,8 @@ internal sealed class GameWindow : Form {
                 CreateNoWindow=true, RedirectStandardInput=true, RedirectStandardOutput=true
             };
             info.Environment.Remove("OPENROUTER_API_KEY");
+            info.Environment.Remove("SOULWILD_STEAM_ACCOUNT");
+            if(steam.Account!=0)info.Environment["SOULWILD_STEAM_ACCOUNT"]=steam.Account.ToString();
             engine=Process.Start(info) ?? throw new InvalidOperationException();
             using var timeout=new CancellationTokenSource(TimeSpan.FromSeconds(20));
             while(await engine.StandardOutput.ReadLineAsync(timeout.Token) is string line) {
@@ -91,6 +104,7 @@ internal sealed class GameWindow : Form {
             web.WebMessageReceived+=(_,a)=>{
                 if(a.Source==Origin+"/"&&a.TryGetWebMessageAsString()=="saved"){saved=true;Close();}
             };
+            steam.Ready();
             web.Navigate(Origin+"/");
         } catch(Exception ex) {
             if(IsDisposed)return;

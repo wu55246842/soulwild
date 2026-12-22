@@ -9,12 +9,14 @@
     <SelfContained>true</SelfContained>
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
-    <Version>0.8.4</Version>
+    <Version>0.11.0</Version>
     <DebugType>none</DebugType>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="Facepunch.Steamworks" Version="2.3.3" GeneratePathProperty="true" />
+    <None Include="$(PkgFacepunch_Steamworks)\content\steam_api64.dll" Condition="Exists('$(PkgFacepunch_Steamworks)\content\steam_api64.dll')" Link="steam_api64.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3650.58" />
   </ItemGroup>
   <Target Name="RemoveUnusedWpf" BeforeTargets="ResolveAssemblyReferences">

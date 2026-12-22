@@ -240,6 +240,9 @@ impl Villages {
         if labor[2] > 0 {
             out[2] += 2 * b[2] as u32;
         }
+        if let Some(s) = &mut self.society {
+            s.rotate(k, p, &mut out);
+        }
         out
     }
     fn socialize(&mut self, t: u64) {

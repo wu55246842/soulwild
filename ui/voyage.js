@@ -869,9 +869,9 @@ function draw() {
   const v = game.voyage;
   if (tab === "" || !journal.open) return;
   if (!v && (tab < 4 || tab>=7)) tab = 4;
-  if(v&&tab>=7&&!game.grotto)tab=0;
+  if(v&&tab>=7&&tab!==11&&!game.grotto)tab=0;
   if(game.grotto?.active && tab<3)tab=7;
-  $("caption").textContent = tab === 6 ? L("启航", "Set sail") : tab===7?L("潮窟远征","Tide caves"):tab===8?L("五港生计","Livelihoods"):tab===9?L("村庄与居民","Village life"):tab===10?L("群岛议事厅","Island council"):tabs()[tab];
+  $("caption").textContent = tab === 6 ? L("启航", "Set sail") : tab===7?L("潮窟远征","Tide caves"):tab===8?L("五港生计","Livelihoods"):tab===9?L("村庄与居民","Village life"):tab===10?L("群岛议事厅","Island council"):tab===11?L("航行指南","Voyage guide"):tabs()[tab];
   $("tabs").replaceChildren(
     ...tabs()
       .map((s, i) => btn(s, () => showDeck(i), i === tab ? "on" : ""))
@@ -889,6 +889,12 @@ function draw() {
     $("tabs").append(btn(L("生计","Livelihoods"),()=>showDeck(8),tab===8?"on":"lifeTab"));
     if(v.living)$("tabs").append(btn(L("村庄","Villages"),()=>showDeck(9),tab===9?"on":"villageTab"));
     if(v.living?.villages)$("tabs").append(btn(L("群岛","Council"),()=>showDeck(10),tab===10?"on":"councilTab"));
+  }
+  if(v){
+    $("tabs").append(btn(L("指南 · G","Guide · G"),()=>showDeck(11),tab===11?"on":"guideTab"));
+    if(tab===11)return voyageGuide(v);
+  }
+  if(v&&game.grotto){
     if(tab===10){
       page.replaceChildren();
       return v.living?.villages?islandCouncil(v):showDeck(9);
@@ -6002,6 +6008,7 @@ function journalUpdate() {
       tab===7 && [game.grotto,game.generation,game.speed,v.ledger.food],
       tab===8 && [Math.floor(game.tick/15),game.generation,game.speed,v.event],
       tab===9 && [Math.floor(game.tick/60),game.generation,game.speed],
+      tab===11 && [Math.floor(game.tick/12),game.generation,game.speed,game.achievements],
       tab===10 && [Math.floor(game.tick/30),game.generation,game.speed],
       game.council,
       game.crossingTalk, v.word,
@@ -6664,6 +6671,7 @@ document.addEventListener?.("keydown", (event) => {
   if (key === "c") $("weather").onclick();
   if (key === "t") $("trail").onclick();
   if (key === "p") $("ports").onclick();
+  if (key === "g" && game.voyage) showDeck(11);
   if (key === "h" && game.voyage) showDeck(3);
   if (key === "f") setFollow(!follow);
   if (key === "m" && map) {
@@ -7000,7 +7008,7 @@ function islanderName(i){
   return L(["海棠","青屿","柏舟","飞燕","初阳","云帆","明月","砚秋","南星"][i],
     ["Haitang","Qingyu","Baizhou","Feiyan","Chuyang","Yunfan","Mingyue","Yanqiu","Nanxing"][i]);
 }
-function drawIslanders(now,w,h){
+function drawIslanders(now,w,h,occupied=[]){
   const s=game.voyage.living.villages.society;
   drawRuinFight(now,w,h);
   const paint=["#8bebb5","#fdc572","#b5b1ff"];
@@ -7030,7 +7038,15 @@ function drawIslanders(now,w,h){
       sprite(ctx,hat,{a:cloth,b:"#573547"},Math.round(x)-3*k,Math.round(y)-10*k,k);
       sprite(ctx,stance?["..t","..t",".t.","bbb",".b."]:[".tt","tt.",".b.",".b.",".b."],{b:"#754026",t:tool},Math.round(x)+5,Math.round(y)-9-step*2,k);
     }
-    if(scale>=22 && slot<0)label(x,y-27,islanderName(i),cloth);
+    if(scale>=22 && slot<0){
+      const name=islanderName(i);
+      ctx.font="bold 12px Microsoft YaHei UI, sans-serif";
+      const width=ctx.measureText(name).width+14;
+      if(!occupied.some(([u,v,pw])=>Math.abs(x-u)<(pw+width)/2+3&&Math.abs(y-27-v)<23)){
+        label(x,y-27,name,cloth);
+        occupied.push([x,y-27,width]);
+      }
+    }
   });
 }
 function islandCouncil(v){
@@ -7100,6 +7116,8 @@ function islandCouncil(v){
       line(L("在途预留 ","Reserved in transit ")+v.living.convoys.filter(f=>f.to===k).reduce((a,f)=>a+f.reserved,0),L("利润已扣采购、工资和分成","Margins exclude purchases, wages and shares")));
     era.market[k].forEach((m,n)=>box.append(div("eraQuote",node("b",goods[n]+" ×"+m.units),
       line(L("库存 ","Stock ")+v.ports[k].stock[n],L("现价 ","Price ")+v.ports[k].quote[n],L("短缺天数 ","Short days ")+m.shortages),
+      line(L("连续短缺 ","Consecutive days short ")+(m.streak||0),L("调产 ","Rotations ")+(m.relief||0),
+        L("晨间价差 ","Dawn change ")+(m.previous?(m.price>m.previous?"+":"")+(m.price-m.previous):"—")),
       line(m.trips+L(" 批"," trips"),L("利润 ","Margin ")+(m.receipts-m.costs)))));
     box.append(btn(L("查看本港议会","Open town hall"),()=>view(3,k),"socOffice"));
   }else if(section===1){
@@ -7265,6 +7283,30 @@ function districtLife(c,x,y,k,island,night,now,front){
   const put=(dx,dy,rows,pal=base,z=k)=>sprite(c,rows,pal,Math.round(x+dx*k),Math.round(y+dy*k),z);
   const tile=(dx,dy,w,h,color)=>rect(c,x+dx*k,y+dy*k,w*k,h*k,color);
   if(!front){
+    const roof=["#c55d42","#42b7aa","#5185bc","#c48741","#b46091"][j];
+    const townPal={...base,p:roof,m:winter?"#c4e3ee":["#efa657","#93e7cb","#89c9dd","#edc477","#eea3b2"][j]};
+    // Stone terraces step down to the main road. Each island has its own skyline.
+    if(o.town){
+      for(let r=0;r<5;r++){
+        tile(-21+r,-r*4,43-2*r,4,r%2?"#ad8058":"#b88b61");
+        for(let a=-20+r;a<20-r;a+=4)tile(a,-r*4+1,3,1,"#e8bd81");
+      }
+      const spires=[
+        [".....b.....","....bmb....","...bmppb...","..bmppppb..",".bmppppppb.","bmmmmmmmmmb",".bwblwlbwb.",".bwblwlbwb."],
+        [".....g.....","....ghg....","..bgggggb..",".bmpmppppb.","bmmmmmmmmmb",".bwlwlwlwb.",".bwwwwwwwb.",".bwlwlwlwb."],
+        [".b.b.b.b.b.",".bmbmbmbmb.",".bpppppppb.",".bmmmmmmmb.",".bwwlwlwwb.",".bwwlwlwwb.",".bwwwwwwwb.",".bwwlwlwwb."],
+        ["....bbb....","....bfb....","...bmmmb...","..bmppppb..","bbmppppppbb","bmmmmmmmmmb",".bwlwlwlwb.",".bwwwwwwwb."],
+        [".....f.....","....bmb....","..bbmppbb..",".bmppppppb.",".bmppppppb.","..bmmmmmb..","..bwlwlwb..","..bwwwwwb.."]
+      ];
+      put(-6,-24,spires[j],townPal);
+      put(-6,-16,[".bwwwwwwwb.",".bwlwlwlwb.",".bwwwwwwwb.",".bdddddddb."],townPal);
+      for(const a of [-22,20]){
+        tile(a,-7,1,8,"#50343b");
+        tile(a-1,-7,3,3,night?"#fff78e":roof);
+        tile(a-1,-8,3,1,"#493139");
+        if(night)for(const n of [3,5,8])tile(a-n,-6-n,2*n+1,2*n,"#ffe05a16");
+      }
+    }
     tile(-17,0,35,3,winter?"#d3e4e9":"#ad7447");
     tile(-17,0,35,2,winter?"#fffaf0":"#f2c681");
     for(let n=-16;n<17;n+=4)tile(n,(n+16)%3*.5,2,.55,"#9362447a");
@@ -7312,19 +7354,105 @@ function drawRuinFight(now,w,h){
   const [x,y]=point(site.pos);
   if(x<-90||x>w+90||y<-90||y>h+90)return;
   const k=scale>=22?3:scale>=14?2:1;
-  const frame=game.speed&&!reduced?Math.floor(now/310)%2:0;
-  const rows=[
-    ["bb...........bb","brb..b...b..brb",".brb.w...w.brb.",".bb.brrrrrb.bb.","..bbrrffrrrbb..","..brrrffrrrrb..",".bbdddddddddbb.","b.b.b.b.b.b.b.b"],
-    [".......b.......","b.....brb.....b","brb..brrrb..brb",".brrbrrfrrbrrb.","..bddrwfwrddb..","....bbrdrbb....","......bfb......",".......b......."],
-    ["...bbbbbbbbb...","...brffffffb...","...brbwbbwrb...","bb.bdddddddb.bb","brb.brrrrrb.brb","bfb.bbrfrbb.bfb","bdb.brbbbrb.bdb","...bbb...bbb..."],
-    ["..b.b..b..b.b..",".brbrbbrbbrbrb.","bbbrrrfffrrrbbb","..bbbwrrrwbbb..","..rbdddddddbr..",".rb..bdrdb..br.","bb..bdrfrdb..bb","...bb.b.b.bb..."],
-    ["..b.b...b.b....","..brbbbbbrb....","..brrfrfrrb....","...bwwrwwb.....","....bdddb...bb.","..bbbrfrbbbbrb.",".brrddrddrrrb..","..bbbbbbbbbb..."],
-    ["....bbbbbbb....","...brrrfrrrb...","...brbwbbwbb...","..bbdddddddbb..","..brbrfffbrrb..","..bb.bbrbb.bb..","....bb...bb...."]
-  ][p.boss?p.k:5];
-  const top=y-18*k-frame*k;
-  sprite(ctx,rows,{b:"#251b33",r:p.boss?["#e36645","#4aa7ca","#ae88be","#64aa62","#8274dd"][p.k]:"#af8755",d:"#632f46",w:"#fff9ea",f:"#ffdb78"},Math.round(x-7*k),Math.round(top),k);
-  rect(ctx,x-9*k,top-4*k,18*k,3*k,"#322537");
-  rect(ctx,x-8*k,top-3*k,16*k*p.hp/p.max_hp,k,p.boss?"#ff6958":"#ffc667");
-  if(p.round&&game.speed&&!reduced&&game.tick+8>=p.next)
-    for(let i=0;i<8;i++)rect(ctx,x+(i-4)*k,top+(7-i)*k,k+1,k+1,"#fff2a7");
+  const active=game.speed&&!reduced,t=active?now:0;
+  const i=p.boss?p.k:5;
+  // Each mask runs from the left silhouette to the spine, including the middle pixel.
+  const mask=[
+    ["..b........",".brb.......","bfrb..b...f","bfrb.brb.bf","brdb.bfrbrf","brdb.brrrrr",".bb.bbrrrrf","...bbrrrwbb","..brdrbbfwb",".bbbdrrbbbd","brb.bddrfrf","bb.brbddrrf","..brb.bdddd",".bdb.brbb.b",".bb.bdb....","....bb....."],
+    ["b.........b","brb......bf","bwrb....bfr",".bfrb...brd",".brfrb.bbrf","..brfrbbfrf","..bdrfrbrbr","..bbdrfbrwb","bbrrfrfbrbw",".brfrbbrdrf","..brdb.bbrf","...bd.brbbr","....b.br.bf",".....brb.bb",".....bb..bf","..........b"],
+    ["......b...b","....bbfbbbf","....brrfrfr","....bfddddb",".bb.bdrwwrr","bfrbbdrrbbb","brrrbbddrrd","brfrbrbbddd","brrdbrrrbbf","bdddbrrrbfw","brfrbbdrbbf","bdddb.bbrrd",".bbb..brddd",".....brrb.b",".....bddb..","....bbbbbb."],
+    ["...b...b...",".b.br.bh..b",".brbhrbhb.f","..brhrbbrbf","bb.bbrbrrrf","bhrb.bfrhrf",".brhbrbrbbb","..bbrrbrwwd",".bhrrrdrbbr","bhrbbrdrddd","bb..brbrrbf","...bdbbdrfw","...bb.bhrbf",".....brbdrd","....bhb.brb","....bb..bb."],
+    [".b....b....",".brb..brb.b","..brb.brrbf","..bfrbbfrfr","...brrbrrrf","...bdrfrbbb","....bdrbwwf","..bb.bdrbbd",".brb..bdrfr","bfrb.brrbrf","brb.brrb.bf","bdrbbrb.bdr",".bdrbb.brrf","..bbdrbrrdd","....bbddrrr","......bbbbb"],
+    [".......bbb.","......brrfb",".....brfrrr","....brrrfff","....bbrbbbb","....bdrbwwf","...bbrdrbbd","..brfbrdddr","..brrbrffrf","..bddbbrrrf","...bb.bdddr",".....brrb.b",".....bbbb.."]
+  ][i];
+  const colors=[
+    ["#ed5841","#8e3244","#ffae37","#ffdf7e"],["#259ec2","#33468c","#7fe4ed","#dbffff"],
+    ["#9a80bc","#524672","#ffb961","#ffee91"],["#53a46b","#214d50","#dfb744","#a9e75a"],
+    ["#855cd3","#503280","#f491c7","#fce0ff"],["#a27b58","#603e46","#ffd173","#ffea86"]
+  ][i];
+  const [r,d,f,hue]=colors;
+  const pal={b:"#201d35",r,d,f,w:"#fff9db",h:hue};
+  const drift=Math.round(Math.sin(t/310)*(i===1||i===4?1.5:.6));
+  const base=Math.round(y-7*k), top=base-(mask.length+drift)*k;
+  const px=(u,v,width,height,col)=>rect(ctx,Math.round(x+u*k),Math.round(base+v*k),width*k,height*k,col);
+  // Dark ground, rising motes and a rotating, broken summoning ring.
+  for(let j=-3;j<=3;j++){
+    const half=12-j*j;
+    px(-half,j,2*half,1,"#211831ac");
+  }
+  for(let n=0;n<48;n++){
+    const a=n*Math.PI/24+t/950;
+    px(Math.cos(a)*12,Math.sin(a)*3,1,1,n%4?f:hue);
+  }
+  for(let n=0;n<10;n++){
+    const age=(t/108+n*7)%16;
+    px((n%2?1:-1)*(10+n%4+Math.sin(age/3)),-age,1,1,n%2?hue:f);
+  }
+  const rows=mask.map(row=>{const side=row.padEnd(11,".");return side+[...side.slice(0,-1)].reverse().join("");});
+  sprite(ctx,rows,pal,Math.round(x-10.5*k),top,k);
+  // A crown and separate health pips distinguish a guardian from its sentinel.
+  const bar=top-5*k;
+  rect(ctx,x-11*k,bar,22*k,3*k,"#201d35");
+  rect(ctx,x-10*k,bar+k,20*k*Math.min(1,p.hp/p.max_hp),k,p.boss?"#ff6559":"#ffc667");
+  for(let n=-1;n<=1;n++)rect(ctx,x+5*n*k,bar+k,1,k,"#40324d");
+  if(p.boss)sprite(ctx,["f.h.f","fffff",".fff."],pal,Math.round(x-2.5*k),bar-3*k,k);
+  if(p.round&&active&&p.next-game.tick<=12&&p.next>=game.tick){
+    const step=1-(p.next-game.tick)/12;
+    for(let n=0;n<7;n++){
+      const a=Math.max(0,step-n/28);
+      const dx=(p.round%3-1)*8*a+Math.sin(a*Math.PI)*[4,-6,0,7,-4,2][i];
+      px(dx,-7+12*a,2,2,n===0?"#fff":n<4?f:r);
+    }
+  }
+}
+
+function voyageGuide(v){
+  const s=v.living?.villages?.society;
+  const q=s?.era.quest, raid=q?.party, calls=[];
+  const war=s?.era.relations.find(r=>r.war);
+  const earned=new Set(game.achievements||[]);
+  const focus=(k,kind)=>{
+    const site=game.sites.find(a=>a.island===k+1&&a.kind===kind);
+    if(!site)return;
+    closeDeck();closePort();recalled=null;setFollow(false);
+    cx=X(site.pos);cy=Y(site.pos)-1;scale=26;
+  };
+  const add=(title,detail,label,act,k=null,kind="village")=>{
+    const row=div("guideRow",div("guideText",node("b",title),node("small",detail)),btn(label,act,"guideAction"));
+    if(k!==null)row.append(btn(L("定位","Locate"),()=>focus(k,kind),"guideLocate"));
+    calls.push(row);
+  };
+  if(game.grotto?.active)add(L("远征进行中","Expedition active"),L("先结束潮窟行动，再参与议事。","Finish the expedition before council actions."),L("返回潮窟","Caves"),()=>showDeck(7));
+  else if(v.waiting)add(L("船队等待你的决定","Your crew awaits a choice"),L("查看选项、消耗和影响。","Review options, costs and consequences."),L("作出选择","Choose"),()=>showDeck(0));
+  if(raid)add(harborName(raid.k)+L(" · 交战中"," · In battle"),L("敌方生命 ","Enemy HP ")+raid.hp+" / "+raid.max_hp,L("远征","Raids"),()=>openCouncil(v,6),raid.k,"ruin");
+  if(war)add(harborName(war.zone)+L(" · 封锁"," · Blockade"),L("剩余天数 ","Days remaining ")+war.war,L("外交","Diplomacy"),()=>openCouncil(v,5),war.zone);
+  if(s){
+    const needs=s.era.market.flatMap((row,k)=>row.map((m,n)=>({k,n,days:m.streak||0})))
+      .filter(a=>a.days).sort((a,b)=>b.days-a.days);
+    for(const {k,n,days} of needs.slice(0,2))add(harborName(k)+" · "+lifeGoods()[n],
+      L("晨间短缺连续 ","Short at dawn for ")+days+L(" 天，当前库存 "," days · Stock ")+v.ports[k].stock[n],
+      L("查供需","Market"),()=>openCouncil(v,0,k),k);
+  }
+  if(!calls.length){
+    if(s)add(L("五港暂无紧急消息","No urgent alerts"),L("查看最近的选举、家庭和远征记录。","Catch up on elections, families and raids."),L("看年表","Chronicle"),()=>openCouncil(v,4));
+    else add(L("继续航行","Continue sailing"),L("打开日志，查看旅人和当前目标。","Open your journal to review your crew and objective."),L("日志","Journal"),()=>showDeck(0));
+  }
+  const specs=[
+    ["FIRST_CHOICE","作出第一次航行选择","Make your first voyage choice"],
+    ["LANDFALL","达成航行结局","Reach a voyage ending"],
+    ["TWELVE","集齐十二名旅人","Recruit all twelve travelers"],
+    ["NEW_LIFE","迎接首名新生儿","Welcome a newborn"],
+    ["TRADE_WINDS","商会完成 100 单货运","Deliver 100 guild shipments",s?.delivered,100],
+    ["FIVE_TOWNS","五港全部升为城镇","Develop all five towns",s?.offices.filter(o=>o.town).length,5],
+    ["DELVER","首次攻克遗迹","Clear a ruin"],
+    ["FIVE_CROWNS","在五岛各击败一名首领","Defeat a boss on every island",q?.bosses.filter(n=>n>0).length,5],
+    ["LONG_TIDE","自治历达到 180 天","Reach council day 180",s?.era.day,180]
+  ];
+  page.replaceChildren(div("islandCouncil",
+    node("h3",L("当前要事","Priorities")),...calls,
+    node("h3",L("本航程成就","Voyage achievements")+" · "+earned.size+" / "+specs.length),
+    node("small",game.steam?L("Steam 账号存档 · 平台解锁以客户端为准","Steam profile · Check unlocks in the client"):L("本地存档 · 每个航程独立记录","Local profile · Tracked per voyage")),
+    div("guideAwards",...specs.map(([id,zh,en,n,max])=>div(earned.has(id)?"badgeWon":"badgeOpen",
+      node("b",earned.has(id)?"✦":"◇"),node("span",L(zh,en)),node("small",max?Math.min(max,n||0)+"/"+max:"")))),
+    node("small",L("G 打开指南　M 查看全图　F 跟随旅人　空格 暂停或继续","G Guide　M Map　F Follow　Space Pause or resume"))));
 }

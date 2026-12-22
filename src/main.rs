@@ -1,7 +1,7 @@
-mod agents;
 #[cfg(test)]
 #[path = "../tests/internal/activity.rs"]
 mod activity_tests;
+mod agents;
 #[cfg(test)]
 #[path = "../tests/internal/balance.rs"]
 mod balance;
@@ -13,18 +13,18 @@ mod calling;
 mod calling_tests;
 #[cfg(test)]
 mod campaign_tests;
+mod care;
 mod challenge;
 mod climate;
 mod cloud;
 mod contracts;
 mod council;
-mod care;
 mod crossing;
 mod fair;
 mod feelings;
 mod field;
-mod guild;
 mod grotto;
+mod guild;
 #[cfg(test)]
 #[path = "../tests/internal/guild.rs"]
 mod guild_tests;
@@ -34,23 +34,23 @@ mod harbor_tests;
 mod harbors;
 mod living;
 mod mail;
+mod pharmacy;
 #[cfg(test)]
 #[path = "../tests/internal/pledges.rs"]
 mod pledge_tests;
 mod pledges;
-mod pharmacy;
-mod relief;
 mod recovery;
 mod relay;
+mod relief;
 mod rescue;
 mod rounds;
 #[cfg(test)]
 #[path = "../tests/internal/rounds.rs"]
 mod rounds_tests;
 mod server;
-mod storm;
 mod sim;
 mod storage;
+mod storm;
 mod surplus;
 #[cfg(test)]
 mod tests;
@@ -163,6 +163,14 @@ fn start_model(root: &std::path::Path) -> Option<Model> {
     }
     None
 }
+fn steam_account() -> Option<u32> {
+    std::env::var("SOULWILD_STEAM_ACCOUNT")
+        .ok()?
+        .parse::<u32>()
+        .ok()
+        .filter(|&n| n > 0)
+}
+
 #[tokio::main]
 async fn main() {
     let root = std::env::current_exe()
@@ -219,8 +227,13 @@ async fn main() {
     }
     println!("Starting Soulwild. Once ready, open http://127.0.0.1:{port}/");
     let root = if desktop {
-        PathBuf::from(std::env::var_os("LOCALAPPDATA").expect("Missing local data directory"))
-            .join("Soulwild")
+        let local =
+            PathBuf::from(std::env::var_os("LOCALAPPDATA").expect("Missing local data directory"))
+                .join("Soulwild");
+        match steam_account() {
+            Some(id) => local.join("steam").join(id.to_string()),
+            None => local,
+        }
     } else {
         root
     };

@@ -66,6 +66,21 @@ fn sixty_days() {
         }
         let g = reload(&g);
         let s = data(&g);
+        let deficits = std::array::from_fn::<_, 4, _>(|n| {
+            s.era
+                .market
+                .iter()
+                .map(|row| json!(row[n])["shortages"].as_u64().unwrap())
+                .sum::<u64>()
+        });
+        println!(
+            "balance seed={seed} shortages={deficits:?} deliveries={}",
+            s.delivered
+        );
+        let relief = s.era.market.iter().flatten().map(|m| m.relief).sum::<u32>();
+        println!("rotations {relief}");
+        assert!(relief > 0 && relief <= 300);
+        assert!(deficits.iter().all(|&n| n <= 60) && s.delivered >= 150);
         let n = s.citizens.len();
         let married = s.citizens.iter().filter(|a| a.married).count() / 2;
         let cities = s.offices.iter().filter(|o| o.town).count();
@@ -492,4 +507,39 @@ fn tactics_same_seed() {
                     .any(|n| n.as_u64().unwrap() > 0)
         );
     }
+}
+
+#[test]
+fn bounded_helper_and_rotation() {
+    let mut g = world(741);
+    let v = g.voyage.as_mut().unwrap();
+    assert!(!v.advise(12, 0, 0));
+    assert!(!v.advise(4, 5, 0));
+    assert!(v.advise(4, 0, 0));
+    assert!(!String::from_utf8(serde_json::to_vec(v).unwrap())
+        .unwrap()
+        .contains("advice"));
+    v.ports[0].route=false;
+    assert!(!v.advise(4,0,0));
+    v.ports[0].route=true;
+    v.clear_advice();
+    let s = v
+        .living
+        .as_mut()
+        .unwrap()
+        .villages
+        .as_mut()
+        .unwrap()
+        .society
+        .as_mut()
+        .unwrap();
+    assert!(s.heroes[0].advice.is_none());
+    let p = &mut v.ports[0];
+    p.stock = [30, 2, 14, 8, 0];
+    let mut work = [2, 0, 1, 0];
+    s.rotate(0, p, &mut work);
+    assert_eq!(work, [2, 0, 1, 0]);
+    s.think(&v.ports, 0);
+    s.rotate(0, &v.ports[0], &mut work);
+    assert_eq!(work, [1, 1, 1, 0]);
 }

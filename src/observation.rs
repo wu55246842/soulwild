@@ -13,6 +13,16 @@ pub(super) struct Tracking {
     followed: u64,
     role_tasks: u64,
     last: Option<Decision>,
+    #[serde(skip)]
+    pending: Option<(cloud::Follow, u64, u64, Option<u32>)>,
+    #[serde(skip_deserializing)]
+    next: Option<cloud::Follow>,
+    #[serde(skip_deserializing)]
+    helper: Option<cloud::Helper>,
+    staged: u64,
+    dispatched: u64,
+    dropped: u64,
+    assisted: u64,
 }
 #[derive(Serialize, Deserialize, Clone)]
 struct Decision {
@@ -31,7 +41,23 @@ struct Decision {
     status: String,
 }
 impl Tracking {
+    pub(super) fn feedback(&self) -> String {
+        self.last
+            .as_ref()
+            .map(|d| {
+                format!(
+                    " 上一步{} 岛{:?} 结果{} 首次行动延迟{:?}。二段已执行{}次，取消{}次。",
+                    d.accepted, d.target, d.status, d.delay, self.dispatched, self.dropped
+                )
+            })
+            .unwrap_or_default()
+    }
     pub(super) fn interrupt(&mut self, why: &str) {
+        if self.pending.take().is_some() {
+            self.dropped += 1;
+        }
+        self.next = None;
+        self.helper = None;
         if let Some(step) = &mut self.last {
             if step.status == "pending" {
                 step.status = why.into();
@@ -71,6 +97,83 @@ impl Tracking {
     }
 }
 impl State {
+    fn stage(&mut self, i: usize) {
+        let t = &mut self.progress[i].tracking;
+        if let Some(f) =
+            self.cloud.follow.clone().filter(|f| {
+                Mind::allowed_goals(&self.game.agents[i].persona).contains(&f.aim.as_str())
+            })
+        {
+            t.staged += 1;
+            t.next = Some(f.clone());
+            t.pending = Some((
+                f,
+                self.game.tick + 360,
+                self.game.agents[i].revision,
+                self.game.voyage.as_ref().map(|v| v.revision),
+            ));
+        }
+        if let Some(h) = self.cloud.helper {
+            if self
+                .game
+                .voyage
+                .as_mut()
+                .is_some_and(|v| v.advise(h.id as usize, h.island as usize - 1, self.game.tick))
+            {
+                t.assisted += 1;
+                t.helper = Some(h);
+            }
+        }
+    }
+    pub(super) fn try_follow(&mut self, i: usize) {
+        use cloud::Gate;
+        let t = &mut self.progress[i].tracking;
+        let Some((f, until, rev, stage)) = t.pending.as_ref() else {
+            return;
+        };
+        let a = &self.game.agents[i];
+        let v = self.game.voyage.as_ref();
+        let status = t.last.as_ref().map(|d| d.status.as_str());
+        let expired = !self.cloud.active()
+            || self.game.tick > *until
+            || a.revision != *rev
+            || v.map(|v| v.revision) != *stage;
+        if !expired && status == Some("pending") {
+            return;
+        }
+        let k = f.island as usize - 1;
+        let allowed = !expired
+            && status == Some("arrived")
+            && self.game.speed > 0
+            && !self.game.storm()
+            && a.hp >= 70
+            && a.energy >= 19
+            && a.feelings.remaining == 0
+            && !a.wary()
+            && !v.is_some_and(|v| v.busy(i) || v.waiting || v.advice_blocked(k, self.game.tick))
+            && Mind::allowed_goals(&a.persona).contains(&f.aim.as_str())
+            && match f.when {
+                Gate::Safe => true,
+                Gate::Food => a.bag.food > 0,
+                Gate::Herb => a.bag.herb > 0,
+                Gate::Need => v.is_some_and(|v| {
+                    let p = &v.ports[k];
+                    p.patients > 0 || (0..4).any(|n| p.stock[n] < [9, 5, 5, 4][n])
+                }),
+            };
+        let mut mind = a.mind.clone();
+        mind.aim = f.aim.clone();
+        mind.align(&a.persona, a.decisions);
+        let same = mind.aim == f.aim;
+        t.pending = None;
+        t.next = None;
+        if allowed && same {
+            t.dispatched += 1;
+            self.apply_plan(i, mind, Some(k));
+        } else {
+            t.dropped += 1;
+        }
+    }
     fn plan_id(&self, i: usize) -> Option<u32> {
         self.game.agents[i].planned_site(&self.game.map, self.game.tick, self.game.voyage.as_ref())
     }
@@ -154,6 +257,9 @@ impl State {
                 self.switch();
             } else if let Some(mind) = result {
                 self.apply_plan(i, mind, self.cloud.choice);
+                if self.cloud.router {
+                    self.stage(i);
+                }
             } else {
                 self.game.agents[i].next_thought = self.game.tick + 28;
             }

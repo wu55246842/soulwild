@@ -111,6 +111,8 @@ struct Chronicle {
 }
 #[derive(Clone, Debug, Serialize, Deserialize)]
 struct Adventurer {
+    #[serde(skip)]
+    advice: Option<(usize, u64)>,
     #[serde(default)]
     brain: Resolve,
     agent: Agent,
@@ -174,6 +176,25 @@ pub(super) struct Society {
     mediations: u32,
 }
 impl Society {
+    // Divert one worker output from a well-stocked industry after a poor dawn.
+    pub(super) fn rotate(&mut self, k: usize, p: &Port, output: &mut [u32; 4]) {
+        let markets = &mut self.era.market[k];
+        let Some(n) = (0..4)
+            .filter(|&n| markets[n].streak > 0 && p.stock[n] < [9, 5, 5, 4][n])
+            .max_by_key(|&n| (markets[n].streak, 4 - n))
+        else {
+            return;
+        };
+        let Some(spare) = (0..4)
+            .filter(|&i| output[i] > 0 && p.stock[i] > [24, 15, 14, 12][i])
+            .max_by_key(|&i| p.stock[i])
+        else {
+            return;
+        };
+        output[spare] -= 1;
+        output[n] += 1;
+        markets[n].relief += 1;
+    }
     fn new(c: &Villages, g: &Game) -> Self {
         let mut s = Self {
             era: Default::default(),
@@ -343,6 +364,119 @@ impl Society {
     }
 }
 impl Voyage {
+    pub fn achievements(&self) -> Vec<&'static str> {
+        let mut ids = Vec::new();
+        if !self.history.is_empty() {
+            ids.push("FIRST_CHOICE");
+        }
+        if self.ending.is_some() {
+            ids.push("LANDFALL");
+        }
+        if let Some(s) = self
+            .living
+            .as_ref()
+            .and_then(|l| l.villages.as_ref())
+            .and_then(|c| c.society.as_ref())
+        {
+            let q = &s.era.quest;
+            for (ok, id) in [
+                (s.heroes.len() == 9, "TWELVE"),
+                (s.births > 0, "NEW_LIFE"),
+                (s.delivered >= 100, "TRADE_WINDS"),
+                (s.offices.iter().all(|o| o.town), "FIVE_TOWNS"),
+                (q.cleared.iter().any(|&n| n > 0), "DELVER"),
+                (q.bosses.iter().all(|&n| n > 0), "FIVE_CROWNS"),
+                (s.era.day >= 180, "LONG_TIDE"),
+            ] {
+                if ok {
+                    ids.push(id);
+                }
+            }
+        }
+        ids
+    }
+    pub fn briefing(&self) -> String {
+        let mut out = String::from("\n岛号:通航/粮木药铜/病患/连续短缺日。");
+        let society = self
+            .living
+            .as_ref()
+            .and_then(|l| l.villages.as_ref())
+            .and_then(|c| c.society.as_ref());
+        for (k, p) in self.ports.iter().enumerate() {
+            let low = society
+                .map(|s| std::array::from_fn::<_, 4, _>(|n| s.era.market[k][n].streak))
+                .unwrap_or_default();
+            out.push_str(&format!(
+                "{}:{}/{:?}/{}/{:?} ",
+                k + 1,
+                p.route as u8,
+                &p.stock[..4],
+                p.patients,
+                low
+            ));
+        }
+        if let Some(s) = society {
+            out.push_str("可协作编号/职业/关注岛:");
+            for (i, h) in s.heroes.iter().enumerate().filter(|(i, h)| {
+                !s.era.quest.on_team(*i) && h.agent.hp >= 70 && h.agent.energy >= 25
+            }) {
+                out.push_str(&format!(
+                    "{}/{}/{} ",
+                    i + 4,
+                    AIMS[h.purpose],
+                    h.brain.focus + 1
+                ));
+            }
+        }
+        out
+    }
+    pub fn advice_blocked(&self, k: usize, tick: u64) -> bool {
+        self.passage(k, tick)
+            || self.risk(k, tick)
+            || self
+                .living
+                .as_ref()
+                .and_then(|l| l.villages.as_ref())
+                .and_then(|c| c.society.as_ref())
+                .is_some_and(|s| s.era.blockaded(k))
+    }
+    pub fn clear_advice(&mut self) {
+        if let Some(s) = self
+            .living
+            .as_mut()
+            .and_then(|l| l.villages.as_mut())
+            .and_then(|c| c.society.as_mut())
+        {
+            for h in &mut s.heroes {
+                h.advice = None;
+            }
+        }
+    }
+    pub fn advise(&mut self, id: usize, k: usize, tick: u64) -> bool {
+        if !(4..=12).contains(&id) || k >= 5 || !self.ports[k].route || self.advice_blocked(k, tick)
+        {
+            return false;
+        }
+        let Some(s) = self
+            .living
+            .as_mut()
+            .and_then(|l| l.villages.as_mut())
+            .and_then(|c| c.society.as_mut())
+        else {
+            return false;
+        };
+        if s.era.quest.on_team(id - 4) {
+            return false;
+        }
+        let Some(h) = s.heroes.get_mut(id - 4) else {
+            return false;
+        };
+        if h.agent.hp < 70 || h.agent.energy < 25 || h.agent.feelings.remaining > 0 {
+            return false;
+        }
+        h.advice = Some((k, tick + 180));
+        true
+    }
     pub fn start_society(&mut self, g: &Game) -> bool {
         let Some(c) = self.living.as_mut().and_then(|l| l.villages.as_mut()) else {
             return false;
@@ -357,6 +491,7 @@ impl Voyage {
         true
     }
     pub fn society_step(&mut self, g: &mut Game, storm: bool) {
+        let hazards = std::array::from_fn::<_, 5, _>(|k| self.risk(k, g.tick));
         let Some(s) = self
             .living
             .as_mut()
@@ -365,6 +500,20 @@ impl Voyage {
         else {
             return;
         };
+        for (i, h) in s.heroes.iter_mut().enumerate() {
+            if let Some((k, until)) = h.advice {
+                if g.tick > until
+                    || storm
+                    || !self.ports[k].route
+                    || hazards[0]
+                    || hazards[k]
+                    || s.era.blockaded(k)
+                    || s.era.quest.on_team(i)
+                {
+                    h.advice = None;
+                }
+            }
+        }
         s.recruit(g);
         for o in &mut s.offices {
             if o.mandate.is_some_and(|(_, end)| end <= g.tick) {

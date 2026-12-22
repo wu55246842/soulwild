@@ -17,8 +17,8 @@ pub(super) struct Team {
 pub(super) struct Quest {
     pub(super) party: Option<Team>,
     pub(super) stance: usize,
-    cleared: [u32; 5],
-    bosses: [u32; 5],
+    pub(super) cleared: [u32; 5],
+    pub(super) bosses: [u32; 5],
     retreats: u32,
     #[serde(default)]
     scouting: [u32; 5],

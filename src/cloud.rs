@@ -23,6 +23,28 @@ pub struct Stats {
     pub usd: f64,
     pub unpriced: u32,
 }
+#[derive(Clone, Debug, Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Follow {
+    pub aim: String,
+    pub island: u8,
+    pub when: Gate,
+}
+#[derive(Clone, Copy, Debug, Serialize, serde::Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Gate {
+    Safe,
+    Herb,
+    Food,
+    Need,
+}
+#[derive(Clone, Copy, Debug, Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Helper {
+    pub id: u8,
+    pub island: u8,
+}
+
 pub struct Cloud {
     pub client: reqwest::Client,
     key: Option<String>,
@@ -33,6 +55,8 @@ pub struct Cloud {
     streak: u32,
     pub router: bool,
     pub choice: Option<usize>,
+    pub follow: Option<Follow>,
+    pub helper: Option<Helper>,
 }
 impl Cloud {
     pub fn new(n: usize) -> Self {
@@ -51,6 +75,8 @@ impl Cloud {
             streak: 0,
             router: false,
             choice: None,
+            follow: None,
+            helper: None,
         }
     }
     pub fn active(&self) -> bool {
@@ -104,7 +130,7 @@ impl Cloud {
                 "provider":{"sort":"price","max_price":{"prompt":0.20,"completion":0.40,"request":0}},
                 "response_format":{"type":"json_object"},
                 "messages":[
-                    {"role":"system","content":format!("你扮演群岛上的旅人。根据愿望、性格和实时岛况，选行动和接下来优先前往的岛号。性格限{}，行动限{}。探险优先已开放遗迹，助人优先赠药少的村庄，修灯优先熄灭的塔。距离越大航程越远。只输出JSON，例如{{\"nature\":\"好奇\",\"aim\":\"探险\",\"island\":2}}。",TRAITS.join("、"),AIMS.join("、"))},
+                    {"role":"system","content":format!("你扮演群岛上的旅人。根据愿望、性格和实时岛况，选行动和接下来优先前往的岛号。性格限{}，行动限{}。探险优先已开放遗迹，助人优先赠药少的村庄，修灯优先熄灭的塔。考虑上次结果和缺货，选择通航岛。必须给出抵达后的第二步next，when限safe(安全)、food(有粮)、herb(有药)、need(当地缺货或有病患)。有可协作人员才附helper，为一人建议目的岛。只输出JSON，例如{{\"nature\":\"好奇\",\"aim\":\"采药\",\"island\":2,\"next\":{{\"aim\":\"助人\",\"island\":1,\"when\":\"herb\"}},\"helper\":{{\"id\":4,\"island\":1}}}}。",TRAITS.join("、"),AIMS.join("、"))},
                     {"role":"user","content":obs}
                 ]
             }));
@@ -126,6 +152,8 @@ impl Cloud {
     ) -> Option<Mind> {
         self.stats.latency_ms = start.elapsed().as_millis() as u64;
         self.choice = None;
+        self.follow = None;
+        self.helper = None;
         if self.router {
             match result
                 .as_ref()
@@ -153,15 +181,22 @@ impl Cloud {
         let result = result.and_then(|v| {
             let m = parse(&v).ok_or_else(|| "返回的决策无效".to_string())?;
             if self.router {
-                self.choice = serde_json::from_str::<Value>(
+                let data = serde_json::from_str::<Value>(
                     v["choices"][0]["message"]["content"]
                         .as_str()
                         .unwrap_or_default(),
                 )
-                .ok()
-                .and_then(|o| o["island"].as_u64())
-                .filter(|n| (1..=5).contains(n))
-                .map(|n| n as usize - 1);
+                .unwrap_or_default();
+                self.follow = serde_json::from_value::<Follow>(data["next"].clone())
+                    .ok()
+                    .filter(|f| (1..=5).contains(&f.island) && AIMS.contains(&f.aim.as_str()));
+                self.helper = serde_json::from_value::<Helper>(data["helper"].clone())
+                    .ok()
+                    .filter(|h| (4..=12).contains(&h.id) && (1..=5).contains(&h.island));
+                self.choice = data["island"]
+                    .as_u64()
+                    .filter(|n| (1..=5).contains(n))
+                    .map(|n| n as usize - 1);
                 if self.choice.is_none() {
                     return Err("岛号无效".into());
                 }

@@ -1,0 +1,105 @@
+"""Create a Windows playtest and isolated preview-only SteamPipe tree. No network or uploads."""
+from pathlib import Path
+import argparse, hashlib, json, os, re, subprocess, zipfile
+
+root=Path(__file__).resolve().parents[1]
+version="0.11.0"
+ids=["FIRST_CHOICE","LANDFALL","TWELVE","NEW_LIFE","TRADE_WINDS","FIVE_TOWNS","DELVER","FIVE_CROWNS","LONG_TIDE"]
+
+
+def notices():
+    packages=json.loads(subprocess.check_output(["cargo","metadata","--offline","--locked",
+        "--format-version=1","--filter-platform","x86_64-pc-windows-msvc"],cwd=root))["packages"]
+    parts=[]
+    def add(name,f):
+        parts.append("\n\n--- "+name+" / "+f.name+" ---\n"+f.read_text(encoding="utf8",errors="replace"))
+    for p in sorted(packages,key=lambda p:p["name"]):
+        if not p["source"]:continue
+        files=[f for f in Path(p["manifest_path"]).parent.iterdir() if f.is_file() and
+               f.name.lower().startswith(("license","copying","notice"))]
+        if not files:raise ValueError(p["name"])
+        for f in sorted(files):add(p["name"]+" "+p["version"],f)
+    nuget=Path(os.environ.get("NUGET_PACKAGES",Path.home()/".nuget"/"packages"))
+    for lib,files in {"microsoft.web.webview2/1.0.3650.58":["LICENSE.txt","NOTICE.txt"],
+        "microsoft.netcore.app.runtime.win-x64/8.0.21":["LICENSE.TXT","THIRD-PARTY-NOTICES.TXT"],
+        "microsoft.windowsdesktop.app.runtime.win-x64/8.0.21":["LICENSE"]}.items():
+        for f in files:add(lib,nuget/lib/f)
+    add("Facepunch.Steamworks 2.3.3",root/"desktop/Facepunch-LICENSE.txt")
+    return "".join(parts).encode()
+
+
+def scripts(app=None,depot=None):
+    if (app is None)!=(depot is None):raise ValueError("Supply both IDs")
+    for n in (app,depot):
+        if n is not None and (not 0<n<2**32 or n==480):raise ValueError("Invalid Steam ID")
+    return f'''"AppBuild"
+{{
+    "AppID" "{app or '@APP_ID@'}"
+    "Desc" "Soulwild {version} preview"
+    "Preview" "1"
+    "BuildOutput" "../output"
+    "ContentRoot" "../content"
+    "Depots"
+    {{
+        "{depot or '@DEPOT_ID@'}"
+        {{
+            "FileMapping" {{ "LocalPath" "*" "DepotPath" "." "Recursive" "0" }}
+        }}
+    }}
+}}
+'''
+
+
+def assemble(app,depot,tag):
+    pipe=scripts(app,depot)
+    if not re.fullmatch(r"[a-z0-9-]+",tag):raise ValueError("Invalid build tag")
+    name="Soulwild-"+version+"-"+tag
+    dst=root/"dist"/name
+    archive=dst.with_suffix(dst.suffix+".zip")
+    if dst.exists() or archive.exists():raise FileExistsError("Use a fresh --tag")
+    win=root/"target/steam-win"
+    launcher=win/"Soulwild.exe"
+    subprocess.run([launcher,"--platform-check"],check=True,timeout=25)
+    for path in ("desktop/SteamBridge.cs","src/society.rs","ui/voyage.js"):
+        text=(root/path).read_text(encoding="utf8")
+        if any('"'+i+'"' not in text for i in ids):raise ValueError(path)
+    files={"Soulwild.exe":launcher.read_bytes(),"Engine.exe":(root/"target/release/soulwild.exe").read_bytes(),
+           "LICENSE.txt":(root/"LICENSE").read_bytes(),"ThirdParty.txt":notices(),
+           "PLAY.txt":("Soulwild 0.11.0 / Windows x64 · WebView2 Runtime\n"
+             "解压后运行 Soulwild.exe。请先备份旧存档，选择空槽开启完整旅程，按 G 查看航行指南。\n"
+             "Extract and run Soulwild.exe. Back up old saves, start a full voyage in an empty slot and press G.\n"
+             "%LOCALAPPDATA%\\Soulwild\\saves · Offline by default. No API key required.\n").encode()}
+    for n,b in files.items():
+        if re.search(rb"sk-(?:or-)?[a-zA-Z0-9_-]{24,}",b) or any(str(p).encode(enc) in b
+                for p in (root,Path.home()) for enc in ("utf8","utf-16-le")):raise ValueError(n)
+    digest=lambda b:hashlib.sha256(b).hexdigest()
+    content=dst/"content"
+    content.mkdir(parents=True)
+    with zipfile.ZipFile(archive,"x",zipfile.ZIP_DEFLATED,compresslevel=3) as z:
+        for n,b in files.items():
+            z.writestr(name+"/"+n,b)
+            (content/n).write_bytes(b)
+    with zipfile.ZipFile(archive) as z:
+        for n,b in files.items():
+            if z.read(name+"/"+n)!=b:raise ValueError(n)
+    # Valve's runtime stays outside the standalone ZIP and version control.
+    (content/"steam_api64.dll").write_bytes((win/"steam_api64.dll").read_bytes())
+    if app:(content/"soulwild.steam.json").write_text(json.dumps({"appId":app}))
+    (dst/"scripts").mkdir()
+    (dst/"output").mkdir()
+    (dst/"scripts"/("app_build.vdf" if app else "app_build.vdf.in")).write_text(pipe)
+    config={"root":"WinAppDataLocal","subdirectory":"Soulwild/steam/{Steam3AccountID}/saves",
+            "patterns":["world.json"]+["world.slot%d.json"%n for n in range(1,4)],"recursive":False,
+            "achievements":ids,"launch":"Soulwild.exe","sha256":{p.name:digest(p.read_bytes()) for p in content.iterdir()},
+            "zipSha256":digest(archive.read_bytes())}
+    (dst/"review.json").write_text(json.dumps(config,indent=2)+"\n")
+    print(archive,config["zipSha256"])
+
+
+if __name__=="__main__":
+    p=argparse.ArgumentParser()
+    p.add_argument("--app",type=int)
+    p.add_argument("--depot",type=int)
+    p.add_argument("--tag",default="playtest")
+    args=p.parse_args()
+    assemble(args.app,args.depot,args.tag)

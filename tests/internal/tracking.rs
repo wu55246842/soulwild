@@ -263,3 +263,60 @@ fn synthetic_responses_capture_stale_invalid_and_log_fault() {
     assert!(storage::read(&path).is_ok());
     fs::remove_dir_all(dir).unwrap();
 }
+
+#[test]
+fn two_leg_route_requires_arrival_and_live_conditions() {
+    for mode in 0..5 {
+        let mut s = state(741);
+        s.game.speed = 1;
+        assert!(s.cloud.configure(["sk-or-", "test-only"].concat(), 1));
+        let aim = s.game.agents[0].mind.aim.clone();
+        let data = json!({"nature":"谨慎","aim":aim,"island":1,
+            "next":{"aim":aim,"island":if mode==4{6}else{2},"when":"safe"},
+            "helper":{"id":3,"island":1}});
+        let reply = json!({"choices":[{"message":{"content":data.to_string()}}],"usage":{"cost":0.00002,"prompt_tokens":15,"completion_tokens":18}});
+        let m = s.cloud.finish(Ok(reply), Instant::now(), true).unwrap();
+        assert!(s.cloud.helper.is_none());
+        s.apply_plan(0, m, Some(0));
+        s.stage(0);
+        s.try_follow(0);
+        assert_eq!(s.progress[0].tracking.dispatched, 0);
+        s.progress[0].tracking.last.as_mut().unwrap().status = "arrived".into();
+        match mode {
+            1 => s.game.agents[0].hp = 30,
+            2 => s.game.tick += 361,
+            3 => s.switch(),
+            _ => {}
+        }
+        s.try_follow(0);
+        s.try_follow(0);
+        let t = &s.progress[0].tracking;
+        assert_eq!(t.dispatched, u64::from(mode == 0), "mode {mode}");
+        assert_eq!(t.dropped, u64::from((1..4).contains(&mode)));
+        assert!(t.pending.is_none());
+    }
+}
+
+#[test]
+fn second_leg_runs_from_simulated_travel() {
+    let mut s = state(741);
+    s.game.speed = 1;
+    assert!(s.cloud.configure(["sk-or-", "test-only"].concat(), 1));
+    let aim = s.game.agents[1].mind.aim.clone();
+    s.apply_plan(1, hint(&aim), Some(0));
+    s.cloud.follow = Some(cloud::Follow {
+        aim,
+        island: 2,
+        when: cloud::Gate::Safe,
+    });
+    s.stage(1);
+    for _ in 0..360 {
+        s.step();
+        if s.progress[1].tracking.pending.is_none() {
+            break;
+        }
+    }
+    let t = &s.progress[1].tracking;
+    assert_eq!(t.dispatched, 1, "{}", t.feedback());
+    assert_eq!(t.last.as_ref().unwrap().target, Some(2));
+}

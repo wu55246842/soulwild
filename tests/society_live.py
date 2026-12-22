@@ -87,6 +87,11 @@ def main():
                 print("day",n,flush=True)
             call("Speed",value=0)
             final=call()
+            from urllib import request
+            with request.build_opener(request.ProxyHandler({})).open("http://127.0.0.1:4388/achievements",timeout=5) as a:
+                assert json.load(a)==final["achievements"] and not final["steam"]
+            assert {"FIRST_CHOICE","TWELVE","DELVER","NEW_LIFE","TRADE_WINDS"}<=set(final["achievements"])
+            assert "LONG_TIDE" not in final["achievements"]
             x=check(final)
             v=final["voyage"]
             assert x["births"] and x["debates"] and not x["mediations"]

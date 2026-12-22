@@ -13,5 +13,8 @@ __pycache__/
 *.key
 *.pfx
 *.local
+steam_appid.txt
+soulwild.steam.json
+steam_api64.dll
 credentials.json
 secrets.json

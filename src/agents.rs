@@ -105,6 +105,9 @@ impl View {
                     ));
                 }
             }
+            if regional {
+                observation.push_str(&v.briefing());
+            }
             if !regional {
                 observation.push_str(&v.recall(i));
             }

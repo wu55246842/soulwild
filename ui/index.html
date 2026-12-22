@@ -1301,6 +1301,15 @@
           label(x,y+52,activityTitle(recalled.kind)+" · #"+recalled.tick);
         }
         const occupied = [];
+        const raid=game.voyage?.living?.villages?.society?.era.quest.party;
+        if(raid){
+          const ruin=game.sites.find(s=>s.kind==="ruin"&&s.island===raid.k+1);
+          const [rx,ry]=point(ruin.pos), z=scale>=22?3:scale>=14?2:1;
+          for(let dy=5;dy<=32;dy+=5)occupied.push([rx,ry-dy*z,28*z]);
+        }
+        if(game.voyage?.living?.villages?.society&&scale>=18){
+          for(const p of portHits)for(let dy=3;dy<=24;dy+=5)occupied.push([p.x,p.y-p.k*dy,39*p.k]);
+        }
         for (const [x,y,name] of labels) {
           label(x,y,name);
           const width = ctx.measureText(name).width+14;
@@ -1356,13 +1365,15 @@
             Math.round(y - 6 * k),
             k,
           );
-          if (scale >= 17)
+          if (scale >= 17&&!occupied.some(([u,v,pw])=>Math.abs(x-u)<(pw+120)/2&&Math.abs(y-22-v)<23)){
+            occupied.push([x,y-22,120]);
             label(
               x,
               y - 22,
               (trade?travelerName(ship.owner)+" · "+lifeGoods()[ship.good]+" ":medicine ? L("药草 ","Herbs ") : "+") + ship.qty + " · " + harborName(ship.to),
               medicine ? "#e3d9ff" : "#c2ffdd",
             );
+          }
         }
         if (a.dest !== null) {
           let [x, y] = point(game.sites[a.dest].pos);
@@ -1371,7 +1382,7 @@
           ctx.arc(x, y, 19 + Math.sin(now / 200) * 2, 0, 7);
           ctx.stroke();
         }
-        if(game.voyage?.living?.villages?.society)drawIslanders(now,w,h);
+        if(game.voyage?.living?.villages?.society)drawIslanders(now,w,h,occupied);
         const rescue = activeRescue();
         for (const i of [0, 1, 2].sort(
           (i, j) => Number(i === selected) - Number(j === selected),
@@ -1535,6 +1546,13 @@
               t.role_tasks,
           ),
         ];
+        if(t.staged||t.assisted){
+          rows.push(line(L("二段计划 · 已下达 ","Second leg · Issued ")+t.dispatched+"/"+t.staged+
+            L(" · 取消 "," · Canceled ")+t.dropped+L(" · 协作建议 "," · Assists ")+t.assisted));
+          if(t.next)rows.push(line(L("抵达后 ","On arrival ")+tr(t.next.aim)+" → "+harborName(t.next.island-1)+" · "+
+            ({safe:L("安全","Safe"),food:L("有粮","Food"),herb:L("有药","Herbs"),need:L("有需求","Local need")})[t.next.when]));
+          if(t.helper)rows.push(line(islanderName(t.helper.id-4)+" → "+harborName(t.helper.island-1)));
+        }
         const d = t.last;
         if (!d) return rows;
         function place(id) {

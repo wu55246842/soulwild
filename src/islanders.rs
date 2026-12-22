@@ -22,6 +22,7 @@ impl Society {
             a.id = i as u32 + 4;
             a.bag.gold = 6;
             self.heroes.push(Adventurer {
+                advice: None,
                 brain: Default::default(),
                 agent: a,
                 party: i % 3,
@@ -57,6 +58,13 @@ impl Society {
             {
                 // Memories guide the next destination. The normal safety and
                 // rest rules in Agent::plan take precedence over this preference.
+                let advice = h.advice.take().filter(|&(k, until)| {
+                    tick <= until
+                        && a.hp >= 70
+                        && a.energy >= 25
+                        && !storm
+                        && !self.era.blockaded(k)
+                });
                 let target = (0..5).filter(|&k| ports[k].route).max_by_key(|&k| {
                     let p = &ports[k];
                     let need = match h.purpose {
@@ -68,6 +76,7 @@ impl Society {
                     };
                     let visits = h.diary.iter().filter(|(_, port, _, _)| *port == k).count() as u32;
                     need + h.brain.preference(k)
+                        + 24 * u32::from(advice.is_some_and(|(island, _)| island == k))
                         + u32::from(k == h.home) * 4
                         + 12_u32.saturating_sub(visits * 3)
                 });

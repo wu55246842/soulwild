@@ -1063,3 +1063,23 @@ body[data-font="1"] #almanac,body[data-font="2"] #almanac { font-size:var(--read
 .eraTalk{text-align:left;background:#234941;color:#f7d7a7}
 .islandCouncil progress{width:100%;accent-color:#ea995a}
 @media(max-width:680px){.eraQuote,.eraDiplomat{grid-template-columns:1fr 1fr}.eraQuote small:nth-child(2){grid-area:2/1/2/3}}
+
+.guideRow,.guideText,.badgeWon,.badgeOpen {display:flex;align-items:center;gap:10px;min-width:0}
+.guideRow {padding:12px;background:#163e40;border-left:3px solid #e8b661;border-radius:5px;flex-wrap:wrap}
+.guideText {flex:1 1 180px;align-items:start;flex-direction:column;gap:4px}
+.guideText b,.badgeWon b {color:#ffd38b}
+.guideAwards {display:grid;gap:7px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.badgeWon,.badgeOpen {padding:11px;border-radius:7px;border:1px solid #87d6c339}
+.badgeWon {background:#21524b;color:#fff5d1}
+.badgeOpen {background:#123137;color:#b8cfce}
+.badgeWon b,.badgeOpen b {font-size:21px}
+.guideAwards small {margin-left:auto;white-space:nowrap;flex:none;font-variant-numeric:tabular-nums}
+.guideAwards span {min-width:0;line-height:1.35}
+.eraQuote:has(>small:nth-child(4)) {grid-template-columns:1fr 2fr 1.5fr 1fr}
+@media(max-width:760px){.eraQuote:has(>small:nth-child(4)){grid-template-columns:1fr 1fr}}
+@media(max-height:700px){
+  #journal:has(.guideAwards) #paper {padding-top:10px;padding-bottom:12px}
+  #journal:has(.guideAwards) #paper h3 {margin:2px 0;font-size:20px}
+  #journal:has(.guideAwards) .islandCouncil {gap:6px}
+  .guideRow,.badgeOpen,.badgeWon {padding:7px 10px}
+}

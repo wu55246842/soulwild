@@ -7,7 +7,7 @@ digest=lambda b:hashlib.sha256(b).hexdigest()
 def run():
     content=src.read_text(encoding="utf8")
     guard=content[content.index("internal static class SavePreflight"):content.index("internal sealed class GameWindow")]
-    entry=content[content.index("static void Main()"):content.index("public GameWindow()")]
+    entry=content[content.index("static void Main("):content.index("public GameWindow(")]
     assert entry.index("new Mutex")<entry.index("SavePreflight.Check")<entry.index("if(warning!=null)")<entry.index("new GameWindow")
     program="""using System;
 using System.IO;

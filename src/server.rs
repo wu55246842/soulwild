@@ -46,6 +46,9 @@ type Shared = Arc<Mutex<State>>;
 impl State {
     fn switch(&mut self) {
         self.generation += 1;
+        if let Some(v) = &mut self.game.voyage {
+            v.clear_advice();
+        }
         for (i, a) in self.game.agents.iter_mut().enumerate() {
             self.progress[i].tracking.interrupt("switch");
             a.priority = None;
@@ -93,6 +96,9 @@ impl State {
                     *p.kinds.entry(site.kind.clone()).or_default() += 1;
                 }
             }
+        }
+        for i in 0..self.game.agents.len() {
+            self.try_follow(i);
         }
     }
     fn save(&mut self) {
@@ -230,7 +236,10 @@ async fn plan_loop(state: Shared, port: Option<u16>) {
             continue;
         }
         let view = crate::agents::View::build(&s.game, i, s.generation, online && s.cloud.router);
-        let obs = view.observation;
+        let mut obs = view.observation;
+        if online && s.cloud.router {
+            obs.push_str(&s.progress[i].tracking.feedback());
+        }
         s.thinking = Some(i);
         let origin = s.file.clone();
         if online {
@@ -348,8 +357,12 @@ impl Departure {
             v.rescues = Some(vec![]);
             if livelihoods {
                 v.start_living(&g);
-                if villages {v.start_villages(&g);}
-                if villages && society {v.start_society(&g);}
+                if villages {
+                    v.start_villages(&g);
+                }
+                if villages && society {
+                    v.start_society(&g);
+                }
             }
         }
         g.voyage = Some(v);
@@ -374,18 +387,26 @@ impl Departure {
 #[derive(Deserialize)]
 #[serde(tag = "action")]
 enum Command {
-    Enterprise {instance:String,generation:u64,order:crate::living::Order},
-    Dive {instance:String,generation:u64,order:crate::grotto::Action},
+    Enterprise {
+        instance: String,
+        generation: u64,
+        order: crate::living::Order,
+    },
+    Dive {
+        instance: String,
+        generation: u64,
+        order: crate::grotto::Action,
+    },
     Charter {
         instance: String,
         generation: u64,
         offer: crate::recovery::Charter,
     },
     Recovery {
-        instance:String,
-        generation:u64,
-        revision:u32,
-        plan:crate::recovery::Plan,
+        instance: String,
+        generation: u64,
+        revision: u32,
+        plan: crate::recovery::Plan,
     },
     Pharmacy {
         instance: String,
@@ -643,6 +664,15 @@ async fn handle(
             let s = state.lock().await;
             json_reply(json!({"w":W,"h":H,"seed":s.game.map.seed,"tiles":s.game.map.tiles}))
         }
+        (&Method::GET, "/achievements") => {
+            let s = state.lock().await;
+            json_reply(json!(s
+                .game
+                .voyage
+                .as_ref()
+                .map(Voyage::achievements)
+                .unwrap_or_default()))
+        }
         (&Method::GET, "/state") => {
             let s = state.lock().await;
             let g = &s.game;
@@ -677,24 +707,49 @@ async fn handle(
                 "onDuty":(0..g.agents.len()).map(|i| s.locked(i)).collect::<Vec<_>>(),
                 "bans":g.agents.iter().map(Agent::bans).collect::<Vec<_>>(),
                 "prices":g.voyage.as_ref().map(|v|v.ports.iter().map(|p|p.prices()).collect::<Vec<_>>())});
-            state["villageInfo"]=g.voyage.as_ref().and_then(|v|v.village_info(g)).unwrap_or_default();
-            state["merchantAllowed"]=json!(g.agents.iter().map(|a|Mind::allowed_goals(&a.persona).contains(&"赚钱")).collect::<Vec<_>>());
-            state["recoveryOffers"] = g.voyage.as_ref().and_then(|v|v.recovery_offers(g)).unwrap_or_default();
-            state["grotto"] = g.voyage.as_ref().and_then(|v|v.grotto_info(g)).unwrap_or_default();
-            state["pharmacy"] = g
+            state["achievements"] = json!(g
                 .voyage
                 .as_ref()
-                .and_then(|v| {
-                    let mut info=v.herb_info(g.tick)?;
-                    info["charter"]=json!(v.charter_offer(g));
-                    info["reviewable"]=json!([0,1,2].map(|i| v.report(i).and_then(|r|v.review_report(g,i,r.tick))));
-                    Some(info)
-                })
+                .map(Voyage::achievements)
+                .unwrap_or_default());
+            state["steam"] = json!(
+                crate::steam_account().is_some() && std::env::args().any(|a| a == "--desktop")
+            );
+            state["villageInfo"] = g
+                .voyage
+                .as_ref()
+                .and_then(|v| v.village_info(g))
                 .unwrap_or_default();
+            state["merchantAllowed"] = json!(g
+                .agents
+                .iter()
+                .map(|a| Mind::allowed_goals(&a.persona).contains(&"赚钱"))
+                .collect::<Vec<_>>());
+            state["recoveryOffers"] = g
+                .voyage
+                .as_ref()
+                .and_then(|v| v.recovery_offers(g))
+                .unwrap_or_default();
+            state["grotto"] = g
+                .voyage
+                .as_ref()
+                .and_then(|v| v.grotto_info(g))
+                .unwrap_or_default();
+            state["pharmacy"] =
+                g.voyage
+                    .as_ref()
+                    .and_then(|v| {
+                        let mut info = v.herb_info(g.tick)?;
+                        info["charter"] = json!(v.charter_offer(g));
+                        info["reviewable"] = json!([0, 1, 2]
+                            .map(|i| v.report(i).and_then(|r| v.review_report(g, i, r.tick))));
+                        Some(info)
+                    })
+                    .unwrap_or_default();
             json_reply(state)
         }
         (&Method::POST, "/command" | "/cave-study") => {
-            let study=req.uri().path()=="/cave-study";
+            let study = req.uri().path() == "/cave-study";
             if req.headers().get("origin").and_then(|h| h.to_str().ok())
                 != Some(&format!("http://{host}"))
                 || req
@@ -710,20 +765,37 @@ async fn handle(
                 return Ok(bad());
             };
             if study {
-                let Ok(q)=serde_json::from_slice::<crate::grotto::Study>(&data) else{return Ok(bad());};
-                let s=state.lock().await;
-                if s.closing || q.generation!=s.generation{return Ok(bad());}
-                return Ok(s.game.voyage.as_ref().and_then(|v|v.study(&s.game,q))
-                    .map(json_reply).unwrap_or_else(bad));
+                let Ok(q) = serde_json::from_slice::<crate::grotto::Study>(&data) else {
+                    return Ok(bad());
+                };
+                let s = state.lock().await;
+                if s.closing || q.generation != s.generation {
+                    return Ok(bad());
+                }
+                return Ok(s
+                    .game
+                    .voyage
+                    .as_ref()
+                    .and_then(|v| v.study(&s.game, q))
+                    .map(json_reply)
+                    .unwrap_or_else(bad));
             }
             let mut s = state.lock().await;
             if s.closing {
                 return Ok(bad());
             }
             let tick = s.game.tick;
-            let request=serde_json::from_slice::<Command>(&data);
-            if s.game.voyage.as_ref().is_some_and(|v|v.diving()) && !matches!(&request,
-                Ok(Command::Dive{..}|Command::Quit|Command::Load{..}|Command::Disconnect|Command::Speed{value:0})){
+            let request = serde_json::from_slice::<Command>(&data);
+            if s.game.voyage.as_ref().is_some_and(|v| v.diving())
+                && !matches!(
+                    &request,
+                    Ok(Command::Dive { .. }
+                        | Command::Quit
+                        | Command::Load { .. }
+                        | Command::Disconnect
+                        | Command::Speed { value: 0 })
+                )
+            {
                 return Ok(bad());
             }
             match request {
@@ -767,7 +839,7 @@ async fn handle(
                         a.persona = old.persona.clone();
                         a.mind = Mind::fallback(&a.persona);
                     }
-                    fresh.living_legacy(v,&g);
+                    fresh.living_legacy(v, &g);
                     g.speed = u32::from(fresh.auto);
                     g.schema = storage::LATEST;
                     g.voyage = Some(fresh);
@@ -873,13 +945,37 @@ async fn handle(
                             | Command::Pharmacy { .. }
                     );
                     let accepted = match action {
-                        Command::Enterprise{instance,generation,order} if instance==v.id && generation==s.generation=>v.enterprise(&mut g,order),
-                        Command::Dive{instance,generation,order} if instance==v.id && generation==s.generation=>v.dive_order(&g,order),
-                        Command::Charter {instance,generation,offer}
-                            if instance==v.id && generation==s.generation => v.hire_launch(&g,offer),
-                        Command::Recovery {instance,generation,revision,plan}
-                            if instance==v.id && generation==s.generation && revision==v.revision=>{
-                            v.start_recovery(&g,plan)
+                        Command::Enterprise {
+                            instance,
+                            generation,
+                            order,
+                        } if instance == v.id && generation == s.generation => {
+                            v.enterprise(&mut g, order)
+                        }
+                        Command::Dive {
+                            instance,
+                            generation,
+                            order,
+                        } if instance == v.id && generation == s.generation => {
+                            v.dive_order(&g, order)
+                        }
+                        Command::Charter {
+                            instance,
+                            generation,
+                            offer,
+                        } if instance == v.id && generation == s.generation => {
+                            v.hire_launch(&g, offer)
+                        }
+                        Command::Recovery {
+                            instance,
+                            generation,
+                            revision,
+                            plan,
+                        } if instance == v.id
+                            && generation == s.generation
+                            && revision == v.revision =>
+                        {
+                            v.start_recovery(&g, plan)
                         }
                         Command::Pharmacy {
                             instance,
