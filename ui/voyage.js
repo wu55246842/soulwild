@@ -335,10 +335,10 @@ function showWish(plan) {
 }
 let ac,
   beat = 0,
-  music = +pref("music", 24),
-  effects = +pref("effects", 40),
-  master = +pref("master", 65),
-  sea = +pref("sea", 20),
+  music = level("music", 24),
+  effects = level("effects", 40),
+  master = level("master", 65),
+  sea = level("sea", 20),
   lastAudio = "";
 function appearance() {
   if (!document.body) return;
@@ -346,17 +346,66 @@ function appearance() {
   document.body.classList.toggle("contrast", pref("contrast", "0") === "1");
 }
 appearance();
-function tone(hz, len = 0.45, gain = effects, delay = 0) {
-  if (!ac || !gain || !master) return;
+function level(key,fallback){
+  const n=Number(pref(key,fallback));
+  return Number.isFinite(n)?Math.max(0,Math.min(100,n)):fallback;
+}
+let mix,quiet=pref("quiet","0")==="1",lastIslandSound;
+function syncMix(){
+  if(!mix)return;
+  const gains={master:quiet||document.hidden||stopped?0:master/100,music:music/100,effects:effects/100,sea:sea/100};
+  for(const [key,bus] of Object.entries(mix)){
+    const volume=bus.gain, target=gains[key];
+    volume.cancelScheduledValues(ac.currentTime);
+    volume.setTargetAtTime(target,ac.currentTime,.008);
+  }
+}
+function soundscape(state){
+  const v=state?.voyage,s=v?.living?.villages?.society;
+  if(!s)return "";
+  if(state.grotto?.active||s.era.quest.party)return "raid";
+  if(state.storm)return "";
+  if(s.era.relations.some(r=>r.war>0))return "war";
+  if(v.event===25&&state.tick-(v.opened??state.tick)<90)return "";
+  const hour=(Math.floor(state.tick/15)+7)%24;
+  if(hour<6||hour>=19)return "night";
+  if(v.living.villages.districts.some(d=>d.wards>0))return "city";
+  return "";
+}
+const islandMusic={
+  raid:[50,57,62,65,69,65,62,60,55,62,67,70,69,65,64,57],
+  war:[45,52,57,55,48,55,60,59,50,57,53,52,48,50,47,40],
+  night:[64,71,74,78,76,71,69,66,62,69,73,76,74,69,66,62],
+  city:[60,64,67,72,71,67,62,65,69,72,76,74,71,67,64,62]
+};
+function islandCues(state){
+  const v=state?.voyage,s=v?.living?.villages?.society;
+  if(!s){lastIslandSound=null;return}
+  const q=s.era.quest;
+  const next={id:v.id,tick:state.tick,births:s.births,ships:s.delivered,
+    wards:v.living.villages.districts.reduce((n,d)=>n+(d.wards||0),0),
+    win:q.bosses.reduce((n,i)=>n+i,0),round:q.party?.round||0,save:q.academy?.saves||0};
+  const prev=lastIslandSound;
+  lastIslandSound=next;
+  if(!prev||prev.id!==next.id||prev.tick>next.tick||!ac||quiet||document.hidden)return;
+  const notes=next.win>prev.win?[392,494,587,784]:next.save>prev.save?[440,659,880]:
+    next.births>prev.births?[659,784,988]:next.wards>prev.wards?[262,392,523]:
+    next.round>prev.round?[110,82]:next.ships>prev.ships?[330,494]:null;
+  if(notes)notes.forEach((hz,i)=>tone(hz,.28,effects*.46,i*.095));
+}
+function tone(hz, len = 0.45, gain = effects, delay = 0, channel="effects") {
+  if (!ac || !gain || !master || quiet || stopped || document.hidden) return;
+  const reference=channel==="music"?music:channel==="sea"?sea:effects;
+  if(!reference)return;
   const osc = ac.createOscillator(),
     vol = ac.createGain(),
     t = ac.currentTime + delay;
   osc.type = "sine";
   osc.frequency.value = hz;
   osc.connect(vol);
-  vol.connect(ac.destination);
+  vol.connect(mix[channel]);
   vol.gain.setValueAtTime(0.0001, t);
-  vol.gain.exponentialRampToValueAtTime(gain * 0.00001 * master, t + 0.04);
+  vol.gain.exponentialRampToValueAtTime(gain / reference * .085, t + 0.04);
   vol.gain.exponentialRampToValueAtTime(0.0001, t + len);
   osc.start(t);
   osc.stop(t + len + 0.01);
@@ -364,22 +413,30 @@ function tone(hz, len = 0.45, gain = effects, delay = 0) {
 function audioOn() {
   if (!globalThis.AudioContext) return;
   if (!ac) {
-    ac = new AudioContext();
+    try{ac = new AudioContext()}catch{return}
+    mix=Object.fromEntries(["master","music","effects","sea"].map(name=>[name,ac.createGain()]));
+    for(const [name,bus] of Object.entries(mix)){
+      bus.gain.value=0;
+      bus.connect(name==="master"?ac.destination:mix.master);
+    }
+    syncMix();
     setInterval(() => {
-      if (stopped || document.hidden || !master) return;
+      if (stopped || document.hidden || !master || quiet || ac.state==="suspended") return;
+      const scene=soundscape(game);
       if (sea && beat % 6 === 0) {
         const n = ac.sampleRate * 3,
           buf = ac.createBuffer(1, n, ac.sampleRate),
           arr = buf.getChannelData(0);
         let value = 0;
+        const blend=game?.storm ? .19:scene==="night" ? .034:.06;
         for (let i = 0; i < n; i++) {
-          value = 0.94 * value + 0.06 * (Math.random() * 2 - 1);
+          value = (1-blend) * value + blend * (Math.random() * 2 - 1);
           arr[i] =
-            value * Math.sin((i / n) * Math.PI) ** 2 * sea * master * 0.000025;
+            value * Math.sin((i / n) * Math.PI) ** 2 * (game?.storm ? .18:scene==="night" ? .13:.21);
         }
         const source = ac.createBufferSource();
         source.buffer = buf;
-        source.connect(ac.destination);
+        source.connect(mix.sea);
         source.start();
       }
       const e = game?.voyage?.event ?? 0;
@@ -410,14 +467,19 @@ function audioOn() {
                         62, 69, 74, 76, 81, 78, 76, 69, 64, 71, 76, 78, 81, 76,
                         71, 69,
                       ];
-      const pitch = 440 * 2 ** ((motif[beat % motif.length] - 69) / 12);
-      tone(pitch, 1.5, music * 0.44);
-      if (beat % 4 === 0) tone(pitch / 4, 2.6, music * 0.55);
+      const phrase=islandMusic[scene]||motif;
+      const pitch = 440 * 2 ** ((phrase[beat % phrase.length] - 69) / 12);
+      const pulse=scene==="raid"||scene==="war";
+      tone(pitch,pulse ? .42:1.5,music*(scene==="night" ? .32:.44),0,"music");
+      if (beat % 4 === 0) tone(pitch / (pulse?2:4),pulse ? .9:2.6,music*.55,0,"music");
+      if (scene && beat%2===1) tone(pitch*(pulse ? .5:1.5),pulse ? .24:.68,music*.23,.31,"music");
+      if (scene==="city" && beat%8===0)tone(1046,.12,sea*.16,0,"sea");
       beat++;
     }, 620);
   }
   if (ac.state === "suspended") ac.resume();
 }
+document.addEventListener?.("visibilitychange",syncMix);
 document.addEventListener?.("pointerdown", audioOn, { once: true });
 document.addEventListener?.("keydown", audioOn, { once: true });
 function chime() {
@@ -1044,11 +1106,20 @@ function draw() {
     }
   } else if (tab === 5) {
     page.append(node("h3", L("声音与表现", "Sound & display")));
+    const mute=btn("",()=>{
+      audioOn();quiet=!quiet;keep("quiet",quiet?"1":"0");syncMix();refreshMute();
+      if(!quiet)chime();
+    },"muteAll");
+    function refreshMute(){
+      mute.textContent=quiet?L("恢复声音","Unmute"):L("全部静音","Mute all");
+      mute.setAttribute?.("aria-pressed",String(quiet));
+    }
+    refreshMute();page.append(mute);
     for (const [key, name, value] of [
       ["master", L("总音量", "Master"), master],
       ["music", L("音乐", "Music"), music],
-      ["effects", L("提示音", "Chimes"), effects],
-      ["sea", L("海浪", "Waves"), sea],
+      ["effects", L("操作与事件", "Actions and events"), effects],
+      ["sea", L("海浪与环境", "Waves and ambience"), sea],
     ]) {
       const slider = node("input", "");
       slider.type = "range";
@@ -1061,9 +1132,10 @@ function draw() {
         else if (key === "sea") sea = +slider.value;
         else if (key === "master") master = +slider.value;
         else effects = +slider.value;
-        keep(key, slider.value);
+        keep(key, slider.value);syncMix();
       };
-      slider.onchange = chime;
+      slider.dataset.bus=key;
+      slider.onchange=()=>key==="music"?tone(392,.35,music*.45,0,"music"):key==="sea"?tone(659,.25,sea*.2,0,"sea"):chime();
       const l = node("label", name);
       l.append(slider);
       page.append(l);

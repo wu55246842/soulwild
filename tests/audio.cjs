@@ -11,7 +11,9 @@ const hash = crypto.createHash("sha256").update(code).digest("hex");
 const inv = JSON.parse(
   fs.readFileSync(path.join(base, "knowledge_base/preview-inventory.json")),
 );
-assert.equal(hash, inv.sourceFiles["ui/voyage.js"]);
+const local=process.argv.includes("--worktree");
+if(local)assert.ok(!process.argv.includes("--record"),"Do not certify a local mix");
+else assert.equal(hash, inv.sourceFiles["ui/voyage.js"]);
 const source = code.slice(
   code.indexOf("let ac,"),
   code.indexOf("function banner("),
@@ -28,6 +30,12 @@ function sample(settings, scene, cues, hidden = false, render) {
     notes = [],
     waves = 0;
   const track = new Float64Array(rate * 15);
+  function amount(bus){
+    let n=1;
+    for(let i=0;i<3&&bus!==track;i++){n*=bus.gain.value;bus=bus.output}
+    assert.equal(bus,track);
+    return n;
+  }
   class Audio {
     constructor() {
       this.currentTime = 0;
@@ -48,13 +56,14 @@ function sample(settings, scene, cues, hidden = false, render) {
     createBufferSource() {
       return {
         connect(d) {
-          assert.equal(d, track);
+          this.output=d;
         },
         start() {
           waves++;
           const a = this.buffer.getChannelData(0);
           let j = Math.round(ctx.currentTime * rate);
-          for (const x of a) track[j++] += x;
+          const gain=amount(this.output);
+          for (const x of a) track[j++] += x*gain;
         },
       };
     }
@@ -63,9 +72,12 @@ function sample(settings, scene, cues, hidden = false, render) {
       return {
         points,
         connect(d) {
-          assert.equal(d, track);
+          this.output=d;
         },
         gain: {
+          value:1,
+          cancelScheduledValues(){},
+          setTargetAtTime(v){this.value=v},
           setValueAtTime(v, t) {
             points.push([v, t]);
           },
@@ -90,6 +102,7 @@ function sample(settings, scene, cues, hidden = false, render) {
           const f = this.frequency.value;
           assert.ok(f > 30 && f < rate / 2 && t > this.startTime);
           notes.push(f);
+          const scale=amount(this.target.output);
           const [a, b, c] = this.target.points;
           assert.equal(a[1], this.startTime);
           assert.ok(c[1] < t);
@@ -99,7 +112,7 @@ function sample(settings, scene, cues, hidden = false, render) {
             const amp =
               x[0] *
               (y[0] / x[0]) ** Math.min(1, (time - x[1]) / (y[1] - x[1]));
-            track[i] += amp * Math.sin((time - a[1]) * f * 2 * Math.PI);
+            track[i] += scale * amp * Math.sin((time - a[1]) * f * 2 * Math.PI);
           }
         },
       };
@@ -131,6 +144,13 @@ function sample(settings, scene, cues, hidden = false, render) {
       },
     },
   });
+  if(["city","night","war","raid"].includes(scene)){
+    sandbox.game.tick=scene==="night"?225:0;
+    sandbox.game.voyage.event=9;
+    sandbox.game.voyage.living={villages:{districts:[{wards:8}],society:{era:{
+      relations:[{war:scene==="war"?2:0}],quest:{party:scene==="raid"?{}:null}
+    }}}};
+  }
   vm.runInContext(source + "\naudioOn();audioOn();", sandbox);
   assert.equal(ms, 620);
   for (let i = 0; i < 18; i++) {
@@ -161,6 +181,11 @@ assert.equal(
   new Set(Object.values(runs).map((r) => r.pitches.join(","))).size,
   9,
 );
+for(const scene of ["city","night","war","raid"]){
+  runs[scene]=sample({master:100,music:100,sea:100,effects:100},scene,true);
+  assert.ok(runs[scene].peak<.8);
+}
+assert.equal(new Set(["city","night","war","raid"].map(n=>runs[n].pitches.join(","))).size,4);
 runs.allMax = sample(
   { master: 100, music: 100, sea: 100, effects: 100 },
   7,
@@ -183,7 +208,7 @@ for (const [name, r] of Object.entries(runs)) {
   else assert.ok(r.rms > 0 && r.peak < 1);
 }
 const report = {
-  engine: inv.engine,
+  engine: local?"development":inv.engine,
   ui: hash,
   mode: "reference waveform, not device output",
   sampleRate: rate,
@@ -192,6 +217,7 @@ const report = {
 };
 if (process.argv.includes("--sampler")) {
   const parts = [1, 7, 15, 18, 23, "storm", 25, 25, 25];
+  if(local)parts.push("city","night","war","raid");
   const length = rate * 8;
   const bytes = length * parts.length * 2;
   const wav = Buffer.alloc(44 + bytes);
@@ -228,5 +254,5 @@ console.log(
   "PASS",
   Object.keys(runs).length,
   "offline reference mixes, maximum-volume peak",
-  runs.allMax.peak,
+  Math.max(...Object.values(runs).map(r=>r.peak)),
 );
