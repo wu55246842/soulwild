@@ -102,7 +102,28 @@ fn island(seed: u32, site: usize) -> usize {
 fn chapter(site: usize) -> u8 {
     1 + 8 * site as u8
 }
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Study {
+    pub generation: u64,
+    pub instance: String,
+    pub run: usize,
+    pub step: usize,
+}
 impl Voyage {
+    pub fn study(&self, g: &Game, q: Study) -> Option<Value> {
+        if self.id != q.instance {
+            return None;
+        }
+        let mut d = self.dives.get(q.run)?.clone();
+        if d.outcome.is_none() || q.step > d.moves.len() {
+            return None;
+        }
+        let next = d.moves.get(q.step).copied();
+        d.moves.truncate(q.step);
+        let b = self.replay(g, &d)?;
+        Some(json!({"board":b,"next":next,"end":b.end()}))
+    }
     fn replay(&self, g: &Game, d: &Dive) -> Option<Board> {
         if d.moves.len() > 32 {
             return None;

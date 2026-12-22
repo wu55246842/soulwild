@@ -5287,9 +5287,47 @@ function caveTurn(v,c,camp){
   }
   camp.append(actions);
 }
+function caveReplay(d,index){
+  const panel=div("study");
+  const key={generation:game.generation,instance:game.voyage.id,run:index};
+  let revision=0;
+  function close(){
+    revision++;
+    panel.replaceChildren(btn(L("逐回合回放","Replay turns"),()=>frame(0),"openReplay"));
+  }
+  async function frame(step){
+    const id=++revision;
+    try{
+      const response=await fetch("/cave-study",{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({...key,step})});
+      if(!response.ok)throw Error();
+      const data=await response.json();
+      if(id!==revision)return;
+      const b=data.board;
+      const nav=div("studyNav");
+      if(step)nav.append(btn(L("上一步","Back"),()=>frame(step-1),"prevReplay"));
+      if(data.next!=null)nav.append(btn(moveName(b,d.team,data.next)+" →",()=>frame(step+1),"nextReplay"));
+      if(step<d.moves.length)nav.append(btn(L("看结局","Jump to end"),()=>frame(d.moves.length),"lastReplay"));
+      nav.append(btn(L("收起","Close"),close,"closeReplay"));
+      const title=node("b",L("回放 · ","Replay · ")+step+" / "+d.moves.length);
+      const status=node("small",L("耐力 ","Stamina ")+b.life+L(" · 潮珠 "," · Pearls ")+b.pearls+
+        (b.depth<3?L(" · 潮力 "," · Surge ")+b.tide:L(" · 守卫 "," · Guardian ")+b.foe+
+          L(" · 蓄力 "," · Charge ")+b.charge+L(" · 余下回合 "," · Turns left ")+b.turns_left));
+      panel.replaceChildren(title,caveArt(b,d.team),status,nav);
+      if(data.end==="lost")panel.append(node("b",b.life===0?L("耐力耗尽","Out of stamina"):L("涨潮淹没了战场","The arena flooded")));
+      else if(data.end==="won")panel.append(node("b",L("守卫已压制","Guardian subdued")));
+      else if(data.next==null)panel.append(node("b",L("撤回营地","Withdrew")));
+      else if(b.depth===3)panel.append(node("small",L("本轮冲击 ","Incoming impact ")+b.threat+(b.hazard?" · "+eliteRule(b.site):"")));
+    }catch{
+      if(id===revision)panel.replaceChildren(node("small",L("回放中断，请重新打开年表。","Replay interrupted. Reopen History.")),btn(L("收起","Close"),close));
+    }
+  }
+  close();
+  return panel;
+}
 function caveHistory(runs){
   const section=div("cavePlans",node("b",L("潮窟纪事","Cave log")));
-  for(const d of [...runs].reverse()){
+  for(const [i,d] of [...runs].reverse().entries()){
     const names=d.team.map(i=>travelerName(i)).join(" + ");
     const outcome={won:L("胜利","Victory"),lost:L("败退","Defeat"),left:L("撤回","Withdrew")}[d.outcome]||L("进行中","In progress");
     section.append(node("small","#"+d.tick+" · "+caveName(d.site)+" · "+names+(d.bell?L(" · 深潮"," · Deep tide"):"")+" · "+outcome+" · "+d.moves.length+L(" 回合"," turns")+
@@ -5297,6 +5335,7 @@ function caveHistory(runs){
       (d.prize?" · "+prizeLabel(d.prize):d.outcome==="won"?L(" · 待领取"," · Claim pending"):"")+
       (d.craft?" · #"+d.craft.tick+" "+travelerName(d.craft.owner)+" · "+toolName(d.craft.tool)+" −"+cargo(d.craft.cost):"")+
       (d.equipped!=null?L(" · 携带 "," · Equipped ")+toolName(game.grotto.runs[d.equipped].craft.tool):"")));
+    if(d.outcome && d.moves.length)section.append(caveReplay(d,game.grotto.runs.length-1-i));
   }
   page.append(section);
 }

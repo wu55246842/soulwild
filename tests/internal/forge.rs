@@ -202,3 +202,22 @@ fn pearl_offering_spends_only_earned_pearls_and_reduces_actual_prize() {
     assert_eq!(b.pearls, 3);
     assert!(!b.advance(9));
 }
+
+#[test]
+fn frame_replay_has_no_side_effects() {
+    let (g, v) = win(true);
+    let request = |step| {
+        serde_json::from_value::<Study>(json!({"generation":1,"instance":v.id,"run":0,"step":step}))
+            .unwrap()
+    };
+    let before = serde_json::to_value(&v).unwrap();
+    let moves = &v.dives[0].moves;
+    for step in 0..=moves.len() {
+        let frame = v.study(&g, request(step)).unwrap();
+        assert_eq!(frame["next"], json!(moves.get(step)));
+        assert_eq!(frame["board"]["turn"], step);
+    }
+    assert_eq!(v.study(&g, request(moves.len())).unwrap()["end"], "won");
+    assert!(v.study(&g, request(moves.len() + 1)).is_none());
+    assert_eq!(serde_json::to_value(&v).unwrap(), before);
+}

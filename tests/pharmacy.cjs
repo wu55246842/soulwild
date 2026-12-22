@@ -32,8 +32,8 @@ async function play(lang, mode) {
     localStorage: { getItem: (k) => (k === "sw.lang" ? lang : null) },
     console: { error: (e) => errors.push(String(e)) },
     async fetch(endpoint, opts) {
-      assert.ok(["/state", "/command", "/slots", "/map"].includes(endpoint));
-      if (opts) commands.push(JSON.parse(opts.body).action);
+      assert.ok(["/state", "/command", "/slots", "/map", "/cave-study"].includes(endpoint));
+      if (opts && endpoint==="/command") commands.push(JSON.parse(opts.body).action);
       const response = await fetch(origin + endpoint, {
         ...opts,
         headers: { ...opts?.headers, Origin: origin },

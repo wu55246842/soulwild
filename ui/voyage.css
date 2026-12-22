@@ -979,3 +979,9 @@ body[data-font="1"] #almanac,body[data-font="2"] #almanac { font-size:var(--read
 
 .caveAdvice {display:grid;gap:5px;color:#b4f4dc;line-height:1.45}
 .caveAdvice .askTactics {background:transparent;border:1px dashed #87c4b2;color:inherit}
+
+.study {display:grid;gap:8px;min-width:0;padding:8px 0;border-bottom:1px solid #9ed5c533}
+.study .caveArt {width:100%;max-width:640px;image-rendering:pixelated}
+.studyNav {display:flex;flex-wrap:wrap;gap:7px}
+.study button {justify-self:start;max-width:100%;white-space:normal}
+.study .nextReplay {background:#216259;color:#eaffef}

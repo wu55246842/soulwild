@@ -676,7 +676,8 @@ async fn handle(
                 .unwrap_or_default();
             json_reply(state)
         }
-        (&Method::POST, "/command") => {
+        (&Method::POST, "/command" | "/cave-study") => {
+            let study=req.uri().path()=="/cave-study";
             if req.headers().get("origin").and_then(|h| h.to_str().ok())
                 != Some(&format!("http://{host}"))
                 || req
@@ -691,6 +692,13 @@ async fn handle(
             let Ok(data) = hyper::body::to_bytes(req.into_body()).await else {
                 return Ok(bad());
             };
+            if study {
+                let Ok(q)=serde_json::from_slice::<crate::grotto::Study>(&data) else{return Ok(bad());};
+                let s=state.lock().await;
+                if s.closing || q.generation!=s.generation{return Ok(bad());}
+                return Ok(s.game.voyage.as_ref().and_then(|v|v.study(&s.game,q))
+                    .map(json_reply).unwrap_or_else(bad));
+            }
             let mut s = state.lock().await;
             if s.closing {
                 return Ok(bad());
