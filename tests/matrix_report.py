@@ -77,6 +77,13 @@ def report():
     log=(root/"target/rc12-release.log").read_text(encoding="utf-8-sig")
     works=[json.loads(x.split("WORKS ",1)[1]) for x in log.splitlines() if "WORKS {" in x]
     assert len(works)==4
+    posts=[json.loads(x.split("OUTPOSTS ",1)[1]) for x in log.splitlines() if "OUTPOSTS [" in x]
+    assert len(posts)==1 and [b["island"] for b in posts[0]]==list(range(7))
+    for b in posts[0]:
+        assert b["days"]==180 and 0<=b["hunger"]<=18 and 0<b["sold"]<=b["packed"]
+        assert 3<=b["people"]==4+b["arrivals"]-b["departures"]<=12
+        assert b["food"]+b["meals"]==4+b["harvest"] and b["mined"]==b["raw"]+3*b["packed"]
+        assert b["crates"]+b["sold"]==b["packed"]
     branches=[json.loads(x.split("LOADOUT ",1)[1]) for x in log.splitlines() if "LOADOUT {" in x]
     assert len(branches)==1
     trial=branches[0]
@@ -108,8 +115,8 @@ def report():
                      root/"tests/matrix_report.py",root/"tests/benchmark.py",root/"tests/performance_live.py",root/"tests/performance_browser.cjs",root/"Cargo.lock",root/"Cargo.toml"]):
         h.update(f.relative_to(root).as_posix().encode()+b"\0"+f.read_bytes()+b"\0")
     out={"source":h.hexdigest(),"wallClockSoak":False,"hardwareCertification":False,
-        "loadouts":trial,"publicWorks":works,"trades":trades,"capacity":samples,"networkModelCalls":0,"unit":"360 steps per simulated day","runs":matrix,"extended":endurance,"generations":generations,"client":perf}
-    dst=root/"knowledge_base/qa/rc211-matrix.json"
+        "outpostsWithSurveyAndBudgetFixture":posts[0],"loadouts":trial,"publicWorks":works,"trades":trades,"capacity":samples,"networkModelCalls":0,"unit":"360 steps per simulated day","runs":matrix,"extended":endurance,"generations":generations,"client":perf}
+    dst=root/"knowledge_base/qa/rc220-matrix.json"
     blob=json.dumps(out,indent=2)+"\n"
     if "--record" in sys.argv:
         dst.write_bytes(blob.encode())

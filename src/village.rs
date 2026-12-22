@@ -684,6 +684,12 @@ impl Villages {
 }
 
 impl Voyage {
+    pub(crate) fn has_island_council(&self)->bool{
+        self.living.as_ref().and_then(|l|l.villages.as_ref()).is_some_and(|c|c.society.is_some())
+    }
+    pub(crate) fn may_settle(&self)->bool{
+        self.living.as_ref().and_then(|l|l.villages.as_ref()).is_some_and(|c|c.mode==2 && c.society.is_some())
+    }
     pub fn village_info(&self, g: &Game) -> Option<serde_json::Value> {
         let l = self.living.as_ref()?;
         let c = l.villages.as_ref()?;

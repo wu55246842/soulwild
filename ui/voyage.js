@@ -8782,6 +8782,13 @@ function stockRows(v,port){
   });
   if(f&&game.outer)for(let k=0;k<f.rare.length;k++){
     const open=()=>openOuter(k);
+    if(s){
+      const post=f.posts?.find(x=>x.island===k),o=game.outer.islands[k];
+      const [input,,output,qty]=o.exchange;
+      const link=async()=>{await openOuter(k);page.querySelector(".outpost")?.scrollIntoView({block:"center"})};
+      add(6,"crate"+k,postGoods(k),post?.crates??0,isleName(k)+L(" · 商站原料 ×3"," · Station raw ×3"),
+          harborName(o.home)+" · "+goods[output]+" +"+qty+" / "+goods[input]+" −1",link);
+    }
     add(6,"mineral"+k,oreName(k),f.rare[k],isleName(k),L("调查后返港入库，用于打造","Survey and return to craft")+" "+relicName(k),open);
     const owners=f.gear.flatMap((x,i)=>x===k?[travelerName(i)]:[]);
     add(6,"outer"+k,relicName(k),owners.length,oreName(k)+" ×3"+(owners.length?" · "+owners.join(" · "):""),relicBonus(k),open);
@@ -8920,6 +8927,9 @@ function voyageGuide(v){
   if(v.frontier?.trip){
     const r=v.frontier.trip;
     add(isleName(r.island),outerStatus(r),L("查看勘探","Survey"),()=>openOuter());
+  }
+  for(const post of v.frontier?.posts||[]){
+    if(post.lean>0)add(isleName(post.island)+L(" · 商站缺粮"," · Food shortage"),L("居民 ","People ")+post.people+L(" · 连续天数 "," · Days hungry ")+post.lean,L("查看商站","Trading post"),()=>openOuter(post.island));
   }
   if(s?.forum?.open&&!s.forum.open.vote){
     const m=s.forum.open;
@@ -9129,6 +9139,25 @@ function isleTerrain(c,o,k,x,y,z,time){
     if((p+k)%5===0)rect(c,u,v-z*.36+Math.sin(time/500+p)*2,f+1,f+1,l);
   }
   if(z>=8)o.sites.forEach((p,n)=>{const [u,v]=cell(p);isleGlyph(c,k,n,u,v,Math.max(1,Math.round(z/7)));});
+  const post=game.voyage?.frontier?.posts?.find(b=>b.island===k);
+  if(post&&z>=7){
+    const [a,b]=cell(58),f=Math.max(1,Math.round(z/10));
+    const house=(x,y)=>sprite(c,[
+      "....bb.....","....bg.....","...rrr.....","..rlllr....",".rlllllr...","rbwwwwwbr..",".wbbwggw...","bwdwwggwb..","bwdwwwwwb..","bbbbbbbbb.."
+    ],{b:"#242639",r:t,l:aColor,w:"#fce1aa",g:post.lean?"#eb5343":"#6ee3bb",d:"#533c32"},Math.round(x-4*f),Math.round(y-7*f),f);
+    const aColor=outerColors[k][0];
+    house(a,b);
+    if(post.people>=6)house(a-z,b-z*.82);
+    if(post.people>=10)house(a+z,b-z*.82);
+    for(let i=0;i<Math.min(4,post.crates);i++){
+      rect(c,a+z*.46+f*(i%2)*4,b+z*.17-Math.floor(i/2)*3*f,3*f,3*f,"#6e4229");
+      rect(c,a+z*.46+f*(i%2)*4,b+z*.17-Math.floor(i/2)*3*f,2*f,2*f,"#f3b458");
+    }
+    if(post.mode!==3)for(let i=0;i<3;i++){
+      const y=b-8*f-i*f*2;
+      rect(c,a+Math.round(f*Math.sin(time/450+i)),y,2*f,f,"#fef4d470");
+    }
+  }
   const [u,v]=cell(67);
   for(let j=0;j<4;j++)rect(c,u-.4*z,v+(j-1)*z*.24,z*.82,Math.ceil(z*.2),j%2?"#945336":"#da9a59");
 }
@@ -9154,6 +9183,47 @@ function drawOuter(now,w,h,labels){
     {b:"#21303d",s:"#ac6136",y:"#ffc263",r:"#ef604a",w:"#fff2ce"},x-4*k,Math.round(y-7*k+Math.sin(time/410)*2),k);
 }
 
+function postGoods(k){
+  return L(["冰脉铜砂","萤丝板","炭化木梁","鲸湾鱼干","风磨麦粉","兰露蜜饯","雷淬铜"][k],
+    ["Glacial copper","Silkwood panels","Charred beams","Bay stockfish","Stoneground flour","Orchid preserves","Storm copper"][k]);
+}
+function outpostPanel(v,k,o,request){
+  const c=v.frontier,b=c.posts?.find(p=>p.island===k);
+  const village=v.living?.villages,managed=village?.society&&village.mode===2;
+  const box=div("outerForge outpost",node("b",isleName(k)+" · "+L("常驻商站","Trading post")));
+  if(!village?.society&&!b){
+    box.append(node("small",L("在群岛生活中开放。","Available in Archipelago life.")));
+    return box;
+  }
+  const [input,floor,output,qty,target]=o.exchange,p=v.ports[o.home],goods=lifeGoods();
+  const text=s=>box.append(node("small",s));
+  text(postGoods(k)+" ×1 → "+harborName(o.home)+" · "+goods[output]+" +"+qty+" / "+goods[input]+" −1");
+  text(L("母港库存 ","Port stocks ")+goods[output]+" "+p.stock[output]+" / "+target+" · "+goods[input]+" "+p.stock[input]+L("，至少保留 "," · Reserve ")+floor);
+  if(!managed)text(L("切换到世界管理的管理模式才能下令。","Switch to Manage in World to issue orders."));
+  if(!b){
+    const need=c.known[k]!==7?L("调查三个地标并返航。","Chart all three sites and return."):c.trip?L("等待船队返港。","Wait for the boat to return."):"";
+    const cash=v.ledger,poor=cash.gold<4||cash.food<4||cash.wood<2;
+    text(L("四名当地居民定居，开站口粮来自公账。每岛一座，永久保留。","Four locals settle here with food from shared cargo. One permanent post per island."));
+    text(L("公账 ","Shared ")+cash.gold+L(" 金 · "," gold · ")+cash.wood+L(" 木 · "," wood · ")+cash.food+L(" 粮"," food"));
+    if(need||poor)text(need||L("公账物资不足","Not enough shared cargo"));
+    box.append(request(L("设站 · 4 金 2 木 4 粮","Found post · 4 gold, 2 wood, 4 food"),{kind:"found",island:k,tick:game.tick},"foundPost",!managed||!!need||poor));
+    return box;
+  }
+  const status=[L("等待首个清晨","Awaiting first dawn"),L("已换货","Exchanged"),L("自主闭港","Pier held"),L("风暴停航","Gale"),L("航线受阻","Route blocked"),L("等待装箱","Waiting for a crate"),L("母港须保留物资","Below reserve"),L("母港库存充足","Port stocked"),L("缺粮停工","Hungry")];
+  box.append(div("postCounters",
+    ...[[L("居民","People"),b.people+"/12"],[L("口粮","Food"),b.food+"/24"],[L("商站原料","Local raw"),b.raw+"/16"],[postGoods(k),b.crates+"/8"]]
+      .map(([label,n])=>div("socPanel",node("small",label),node("b",n)))));
+  const [fish,raw,packed,sold]=b.last;
+  text(L("最近清晨 · ","Last dawn · ")+status[b.status]+(b.lean>0?L(" · 缺粮 "," · Hungry ")+b.lean+"/3":"")+" · "+L("捕鱼 +","Food +")+fish+L(" · 采集 +"," · Raw +")+raw+L(" · 装箱 "," · Packed ")+packed+L(" · 交付 "," · Sent ")+sold);
+  text(L("开站天数 ","Days ")+b.days+L(" · 缺粮 "," · Hungry ")+b.hunger+L(" · 迁入 "," · Arrivals ")+b.arrivals+L(" · 离开 "," · Departures ")+b.departures+L(" · 交付 "," · Exchanged ")+b.sold);
+  text(L("每四人每天需要 1 粮。商站自采原料，每 3 份装一箱，与勘探船分账。风暴停捕停航，连续三天缺粮会有人离开。","One daily ration per four residents. Three local raw units make a crate. Survey cargo stays separate. Gales stop fishing and shipping. Three hungry days drive one resident away."));
+  text(L("换货六次且每次有两日余粮，可吸引一名新居民。缺粮会打断进度。","Six exchanges with two days of food attract one settler. Hunger resets progress.")+" "+b.stable+"/6");
+  const modes=[L("均衡","Balanced"),L("优先捕鱼","Fish first"),L("优先出口","Export"),L("闭港备货","Hold")];
+  const help=[L("口粮低于两日需求加 2 时增派渔民。","More fishers below two days of food plus two units."),L("不足四日口粮时全员捕鱼。","Everyone fishes below four days of food."),L("只留一名渔民，缺粮时全员捕鱼。允许母港超目标收货，最多 60。","One fisher unless supplies run low. Deliver beyond the port target, up to 60."),L("维持均衡生产，暂停换货。","Balanced production without trade.")];
+  text(modes[b.mode]+" · "+help[b.mode]);
+  box.append(div("outerTabs",...modes.map((name,mode)=>request((b.mode===mode?"✓ ":"")+name,{kind:"manage_post",island:k,mode,tick:game.tick},mode===b.mode?"managePost active":"managePost",!managed||mode===b.mode))));
+  return box;
+}
 function outerBook(v){
   const c=v.frontier,r=c.trip,k=outerIndex,o=game.outer.islands[k],here=r?.island===k;
   const generation=game.generation,lock=game.speed!==0||game.grotto?.active;
@@ -9165,6 +9235,7 @@ function outerBook(v){
   const request=(label,order,cls,disabled=false)=>{
     const b=btn(label,async()=>{
       if(b.disabled||outerBusy)return;
+      if(order.kind==="found"&&!confirm(isleName(k)+" · "+label+"?"))return;
       outerBusy=true;b.disabled=true;
       try{
         const ok=await command({action:"Outer",instance:v.id,generation,revision:c.revision,order});
@@ -9318,7 +9389,7 @@ function outerBook(v){
     if(cooldown)passage();
   }
   info.append(btn(L("在地图上查看","Locate on map"),focus,"outerLocate"));
-  book.append(div("outerSplit",left,info));
+  book.append(div("outerSplit",left,info),outpostPanel(v,k,o,request));
   book.append(div("outerForge",heading(relicName(k)+"　"+oreName(k)+" ×3"),hint(relicBonus(k)),
     hint(L("下方可预览试穿效果。每人一件，拆解返还全部材料。仅限在港时更换。","Preview fit below. One per traveler. Salvage refunds all materials. Refit only while docked.")),
     div("outerTabs",...game.agents.map((a,i)=>{

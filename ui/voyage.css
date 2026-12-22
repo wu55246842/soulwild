@@ -1274,3 +1274,15 @@ body[data-font="1"] #almanac,body[data-font="2"] #almanac { font-size:var(--read
 .itemLedger .stockFilter button{font-size:.87em;padding:6px 8px;flex:auto}
 .goods .rescueReturn{grid-column:1/-1}
 @media(max-height:740px){#journal:has(.itemLedger){padding:13px 18px}.itemLedger .stockTools input,.itemLedger .stockTools select{padding:6px 8px}}
+
+.outpost{border:1px solid #45736a;border-radius:10px;background:#123537;padding:14px;overflow-wrap:anywhere}
+.outpost>small{line-height:1.45}
+.postCounters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(116px,100%),1fr));gap:8px}
+.postCounters .socPanel{padding:9px;gap:4px}
+.postCounters b{color:#f8d18b}
+.outpost .managePost:disabled{color:#f6ce84}
+
+.outpost .outerTabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+.outpost .managePost{overflow-wrap:anywhere}
+.outpost .managePost.active{opacity:1;background:#4c5736;color:#ffe2a4;border-color:#9d9c61}
+@media(max-width:630px){.outpost .outerTabs{grid-template-columns:repeat(2,minmax(0,1fr))}}

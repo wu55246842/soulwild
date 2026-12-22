@@ -8,6 +8,8 @@ use crate::{
 use serde::{Deserialize, Serialize};
 use std::collections::VecDeque;
 
+#[path="outposts.rs"]
+mod outposts;
 const COUNT: usize = 7;
 const CENTERS: [usize; COUNT] = [
     54 + 6 * W,
@@ -48,6 +50,8 @@ pub struct Chart {
     pub revision: u32,
     #[serde(default)]
     projects: [u32; 4],
+    #[serde(default,skip_serializing_if="Vec::is_empty")]
+    posts: Vec<outposts::Post>,
     last: Option<(usize, u8, u32, u64)>,
 }
 // Read the original three-island save as a unit. Reject partially
@@ -66,6 +70,8 @@ struct ChartWire {
     last: Option<(usize, u8, u32, u64)>,
     #[serde(default)]
     projects: Option<[u32; 4]>,
+    #[serde(default)]
+    posts: Vec<outposts::Post>,
 }
 impl TryFrom<ChartWire> for Chart {
     type Error = &'static str;
@@ -97,6 +103,7 @@ impl TryFrom<ChartWire> for Chart {
             revision: w.revision,
             last: w.last,
             projects: w.projects.unwrap_or_default(),
+            posts: w.posts,
         })
     }
 }
@@ -131,6 +138,8 @@ pub enum Order {
     Return,
     Forge { item: usize, traveler: usize },
     Salvage { traveler: usize },
+    Found { island: usize, tick: u64 },
+    ManagePost { island: usize, mode:u8, tick:u64 },
 }
 fn land(k: usize, p: usize) -> bool {
     p < 81 && LAND[k].as_bytes()[p] == b'1'
@@ -260,7 +269,7 @@ impl Chart {
         let islands = std::array::from_fn::<_, COUNT, _>(|k| {
             let unlocked = k == 0 || self.known[k - 1].count_ones() >= 2;
             serde_json::json!({"center":CENTERS[k],"home":HOME[k]-1,"land":LAND[k],"sites":SITES,
-                "unlocked":unlocked,"season":season==RICH[k],"cost":COST[k],
+                "unlocked":unlocked,"season":season==RICH[k],"cost":COST[k],"exchange":outposts::terms(k),
                 "sequence":k.checked_sub(3).map(|i|SEQUENCES[i]),
                 "contract":self.trip.as_ref().is_some_and(|r|r.island==k && r.contract()),
                 "tide":hash(g.map.seed^(k as u32*13)^self.visits[k])%3})
@@ -268,6 +277,7 @@ impl Chart {
         serde_json::json!({"islands":islands,"dock":DOCK,"endurance":20+2*kit_count(&self.gear,1)})
     }
     fn valid(&self, g: &Game) -> bool {
+        if !self.posts_valid(g){return false}
         if g.schema < 27
             && (self.visits[3..].iter().any(|&n| n != 0)
                 || self.trip.as_ref().is_some_and(|r| r.island >= 3))
@@ -418,7 +428,7 @@ impl Chart {
 }
 impl Voyage {
     pub fn outer_valid(&self, g: &Game) -> bool {
-        self.frontier.valid(g)
+        self.frontier.valid(g) && (self.frontier.posts.is_empty() || self.has_island_council())
     }
     pub fn explore_outer(&mut self, g: &Game, revision: u32, order: Order) -> bool {
         if g.speed != 0
@@ -428,8 +438,20 @@ impl Voyage {
         {
             return false;
         }
+        let manage=g.schema>=36 && self.may_settle();
         let c = &mut self.frontier;
         match order {
+            Order::Found{island:k,tick}=>{
+                if !manage || tick!=g.tick || k>=COUNT || c.known[k]!=7 || c.trip.is_some() ||
+                   c.posts.iter().any(|p|p.island==k) || self.ledger.gold<4 || self.ledger.wood<2 || self.ledger.food<4 {return false}
+                self.ledger.gold-=4;
+                self.ledger.wood-=2;
+                self.ledger.food-=4;
+                c.posts.push(outposts::Post::new(k));
+            }
+            Order::ManagePost{island:k,tick,mode}=>{
+                if !manage || tick!=g.tick || !c.posts.iter_mut().any(|p|p.island==k&&p.policy(mode)){return false}
+            }
             Order::Sail { island: k } => {
                 if k >= COUNT
                     || c.trip.is_some()

@@ -22,7 +22,7 @@ def main():
             assert call()["voyage"]["living"]["pacts"] == []
         raw = save.read_bytes()
         classic = json.loads(raw)
-        assert classic["schema"] == 35
+        assert classic["schema"] == 36
         classic["schema"] = 18
         del classic["voyage"]["living"]
         save.write_bytes(json.dumps(classic).encode())

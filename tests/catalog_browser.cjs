@@ -24,7 +24,7 @@ async function main(){
         ids:new Set(all.map(x=>x.id)).size,first:v.ports[2].stock[0],name:all[0].title,outer:!!game.outer};
     });
     assert.deepEqual(result.wrong,[]);
-    assert.deepEqual(result.groups,[full?14:4,full?32:0,full?5:0,full?25:0,full?30:0,result.outer?14:0,4,3]);
+    assert.deepEqual(result.groups,[full?14:4,full?32:0,full?5:0,full?25:0,full?30:0,result.outer?(full?21:14):0,4,3]);
     assert.equal(result.total,result.ids);
     const search=panel.locator("input");
     const cards=panel.locator("[data-entry]");
@@ -57,7 +57,7 @@ async function main(){
     if(full){
       await panel.locator(".stockGroup").nth(5).click();
       await page.screenshot({path:"target/catalog-"+lang+".png"});
-      for(const [id,expected] of [["dose29","supply"],["trophy24","item"],["store31","depot"],["shard3",17],["semi0",0],["outer3",12],["plate",7],["gear2",1]]){
+      for(const [id,expected] of [["dose29","supply"],["trophy24","item"],["store31","depot"],["shard3",17],["semi0",0],["outer3",12],["crate0",12],["plate",7],["gear2",1]]){
         const name=await page.evaluate(id=>stockRows(game.voyage,-1).find(r=>r.id===id).title,id);
         await panel.locator(".stockGroup").first().click();
         await search.fill(name);
