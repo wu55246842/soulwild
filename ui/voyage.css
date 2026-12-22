@@ -985,3 +985,7 @@ body[data-font="1"] #almanac,body[data-font="2"] #almanac { font-size:var(--read
 .studyNav {display:flex;flex-wrap:wrap;gap:7px}
 .study button {justify-self:start;max-width:100%;white-space:normal}
 .study .nextReplay {background:#216259;color:#eaffef}
+
+.bellHonors,.bellScore {display:grid;gap:6px;line-height:1.4;border:1px solid #d9af6577;padding:12px;background:#312a32;color:#ffe2a8;border-radius:8px}
+.bellScore {grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));align-items:center}
+.bellScore small:last-child {grid-column:1/-1}

@@ -6,7 +6,8 @@ module.exports=async function cave({lang,branch,els,run,commands,errors,ctx}){
   const content=()=>flat(els.paper).map(e=>e.textContent).join(" ");
   const read=()=>{
     const s=content();
-    assert.match(s,lang==="zh"?/潮窟远征/:/Tide caves/);
+    if(branch==="study" && matches("study").length)assert.match(s,lang==="zh"?/潮窟纪事/:/Cave log/);
+    else assert.match(s,lang==="zh"?/潮窟远征/:/Tide caves/);
     assert.doesNotMatch(s,/undefined|NaN|\[object Object\]/);
     if(lang==="en")assert.doesNotMatch(s,/\p{Script=Han}/u);
     assert.deepEqual(errors,[]);
@@ -26,7 +27,78 @@ module.exports=async function cave({lang,branch,els,run,commands,errors,ctx}){
   await els.book.click();
   await els.tabs.children[6].click();
   read();
-  if(branch==="forge"){
+  const click=async name=>{
+    const button=matches(name)[0];
+    assert.ok(button&&!button.disabled,name);
+    await button.click();
+    read();
+  };
+  if(branch==="medals"){
+    assert.equal(matches("bellHonors").length,1);
+    assert.match(content(),/9\/9/);
+    assert.match(content(),lang==="zh"?/九星领航员/:/Nine-star navigator/);
+    await els.tabs.children[3].click();
+    assert.equal(matches("bellScore").length,3);
+    assert.equal(matches("openReplay").length,3);
+  }else if(branch==="elite"){
+    await play(matches("equipTool")[0]);
+    for(let i=0;i<3;i++)await play(matches("bellToggle")[0]);
+    assert.ok(run("game.grotto.board.bell"));
+    for(const choice of [1,1,0])await move(choice);
+    assert.equal(matches("bellToggle").length,0);
+    const n=commands.length;
+    await click("askTactics");
+    assert.equal(commands.length,n);
+    assert.equal(matches("askTactics").length,0);
+    await move(9);
+    assert.ok(run("game.grotto.board.offered"));
+    await move(8);
+    assert.ok(run("game.grotto.board.invoked"));
+    for(const choice of [5,6,7])await move(choice);
+    assert.ok(run("game.grotto.board.linked"));
+  }else if(branch==="finish"){
+    for(let i=0;i<12 && run("game.grotto.active");i++){
+      await move(run("game.grotto.advice"));
+    }
+    assert.equal(run("game.grotto.runs.at(-1).outcome"),"won");
+    assert.equal(matches("bellScore").length,1);
+    assert.equal(matches("bellHonors").length,1);
+    assert.match(content(),lang==="zh"?/深潮勋章/:/Deep tide medals/);
+    await play(matches("caveClaim")[0]);
+  }else if(branch==="study"){
+    await els.tabs.children[3].click();
+    assert.equal(matches("openReplay").length,2);
+    await click("openReplay");
+    await click("nextReplay");
+    await click("prevReplay");
+    await click("lastReplay");
+    assert.match(content(),lang==="zh"?/守卫已压制/:/Guardian subdued/);
+    await click("prevReplay");
+    await click("enterPractice");
+    const practice=async id=>{
+      const b=matches("practiceMove").find(e=>e.dataset.move===String(id));
+      assert.ok(b);
+      await b.click();
+      read();
+    };
+    await click("exitPractice");
+    await click("closeReplay");
+    await click("openReplay");
+    await click("enterPractice");
+    await practice(0);
+    await click("undoPractice");
+    for(const m of [0,0,0])await practice(m);
+    await click("autoPractice");
+    assert.equal(matches("autoPractice").length,0);
+    assert.match(content(),lang==="zh"?/试演 · 不存档/:/Practice · no saves/);
+    assert.match(content(),lang==="zh"?/守卫已压制/:/Guardian subdued/);
+    await click("undoPractice");
+    assert.ok(matches("practiceMove").length>0);
+    await click("exitPractice");
+    assert.equal(matches("practiceMove").length,0);
+    await click("closeReplay");
+    assert.deepEqual(commands,[]);
+  }else if(branch==="forge"){
     assert.equal(matches("forgeTool").length,3);
     for(const name of lang==="zh"?["护甲","救援索","探灯"]:["Armor","Rope","Lamp"]){
       assert.ok(content().includes(name));

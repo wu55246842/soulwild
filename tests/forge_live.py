@@ -1,5 +1,8 @@
 """Exercise the forge and next expedition through the embedded bilingual journal."""
 from pathlib import Path
+from urllib import request
+from urllib.error import HTTPError
+from shore_090 import origin
 import json, os, subprocess, tempfile
 from caves_live import engine, root, reject, wait
 
@@ -11,6 +14,20 @@ def key(s):
 def order(call, kind, **args):
     call("Dive", **key(call()), order=dict(kind=kind, **args))
     return call()
+
+
+def reject_study(state, **overrides):
+    data = dict(**key(state),run=1,step=0,branch=[])
+    data.update(overrides)
+    req = request.Request(origin+"/cave-study", json.dumps(data).encode(),
+                          {"Content-Type":"application/json","Origin":origin})
+    client = request.build_opener(request.ProxyHandler({}))
+    try:
+        with client.open(req, timeout=5):
+            raise AssertionError("Invalid replay accepted")
+    except HTTPError as exc:
+        assert exc.code==400
+        exc.close()
 
 
 def main():
@@ -92,6 +109,46 @@ def main():
                 ui(lang, "ridge")
                 assert call()["grotto"]["runs"][-1]["moves"] == [0,0]
             print("PASS", lang, "forge, payment, reload and locked loadout", flush=True)
+            # Upgrade a pre-bell record with a forged line, then play an elite run.
+            earlier = json.loads(start)
+            assert all("bell" not in d for d in earlier["voyage"]["dives"])
+            earlier["schema"] = 17
+            save.write_bytes(json.dumps(earlier).encode())
+            with engine(exe, folder, env) as call:
+                call("Load", slot=1, backup=0)
+                ui(lang, "elite")
+                mid = call()
+                assert mid["grotto"]["board"]["linked"] and mid["grotto"]["active"]
+                reject_study(mid)
+                assert mid["grotto"]["honors"]["points"] == 0
+                reject(call, "Dive", **key(mid), order=dict(kind="bell",enabled=False))
+                for choice in [7,8,9]:
+                    reject(call, "Dive", **key(mid), order=dict(kind="move",turn=8,choice=choice))
+            with engine(exe, folder, env) as call:
+                call("Load", slot=1, backup=0)
+                assert call()["grotto"] == mid["grotto"]
+                ui(lang, "finish")
+                result = call()
+                board = result["grotto"]["board"]
+                tally = result["grotto"]["honors"]
+                assert tally["clears"]==1 and tally["points"]>125
+                assert tally["scores"][0]["goals"] == [False,True,board["life"]>=7]
+                assert result["voyage"]["dives"][1]["prize"]["gold"] == 6+1+board["pearls"]+4
+                reject(call, "Dive", **key(result), order=dict(kind="claim",run=1,split="gift"))
+            with engine(exe, folder, env) as call:
+                call("Load", slot=1, backup=0)
+                assert call()["grotto"] == result["grotto"]
+                before = save.read_bytes()
+                current = call()
+                for invalid in [dict(generation=current["generation"]+1),dict(instance="other"),
+                                dict(run=2),dict(step=255),dict(branch=[9]),
+                                dict(branch=[0]*16),dict(auto=True),dict(prize="sell")]:
+                    reject_study(current, **invalid)
+                ui(lang, "study")
+                assert call()["voyage"] == result["voyage"]
+                assert save.read_bytes() == before
+                assert json.loads(before)["schema"] == 18
+            print("PASS", lang, "17 to 18, elite arts, medals, replay, unchanged save", flush=True)
 
 
 if __name__=="__main__":

@@ -1093,7 +1093,7 @@ function draw() {
             r.tick +
             " · " +
             r.witnesses
-              .map((id) => game.agents[id - 1].persona.name)
+              .map((id) => travelerName(id - 1))
               .join(" / ") +
             "  " +
             cargo(r.cost),
@@ -1637,7 +1637,7 @@ function careAdvice(c) {
     rest:L("伤员体力不足，送医休养。","The patient is tired. Escort to the clinic for rest."),
     mobile:L("伤势轻，现场处理后继续赶路。","A minor wound. Treat here and keep moving.")
   };
-  return tr(game.agents[c.doctor].persona.name)+" · "+L("会诊 #","Consult #")+c.tick+" · "+
+  return travelerName(c.doctor)+" · "+L("会诊 #","Consult #")+c.tick+" · "+
     L("第 ","Island ")+(c.port+1)+L(" 岛","")+" · HP "+c.hp+
     L(" · 伤员体力 "," · Patient energy ")+c.energy+L(" · 接应者体力 "," · Escort energy ")+c.escort_energy+
     L(" · 候诊 "," · Waiting ")+c.queue+L(" · 港口药草 "," · Port herbs ")+c.stock+
@@ -1646,11 +1646,11 @@ function careAdvice(c) {
 }
 function rescueResult(r) {
   return [
-    game.agents[r.scout].persona.name +
+    travelerName(r.scout) +
       "  ←  " +
       (r.helper == null
         ? L("村民", "Villagers")
-        : game.agents[r.helper].persona.name),
+        : travelerName(r.helper)),
     [
       L("就地包扎", "Field care"),
       L("同伴护送", "Escort"),
@@ -1864,7 +1864,7 @@ function departureText(m) {
 }
 function surveyResult(m) {
   return [
-    game.agents[m.agent].persona.name,
+    travelerName(m.agent),
     "#" + m.arrived + " / " + m.deadline,
     m.arrived <= m.deadline
       ? L("准时 · 信任 +6，声望 +3", "On time · 6 trust, 3 renown")
@@ -2193,7 +2193,7 @@ function watchResult(r) {
   const line = watchText(r.id);
   return [
     r.advisor != null
-      ? game.agents[r.advisor].persona.name + L(" 指路", " guided")
+      ? travelerName(r.advisor) + L(" 指路", " guided")
       : L("亲自指挥", "Your directions"),
     r.moves.at(-1) === 14
       ? L("到达码头", "Pier reached")
@@ -5237,6 +5237,7 @@ function caveTurn(v,c,camp){
   }
   if(b.bell)camp.append(div(b.hazard?"eliteAlert":"eliteRule",
     node("b",L("深潮挑战 · 胜利额外 4 珠","Deep tide · +4 pearls on victory")),
+    node("small",bellGoals().join(" · ")),
     node("small",(b.hazard?L("本回合生效 · ","Active this turn · "):"")+eliteRule(b.site))));
   caveLoadout(v,c,camp);
   const dives=c.runs.at(-1).moves.slice(0,3).filter(m=>m===1).length;
@@ -5311,10 +5312,10 @@ function caveReplay(d,index){
         nav.append(btn(L("返回原记录","Original timeline"),()=>frame(step),"exitPractice"));
         if(!data.end && b.depth===3)nav.append(btn(L("自动试打至结束","Simulate battle"),()=>frame(step,moves,true),"autoPractice"));
       }else{
-      if(!data.end)nav.append(btn(L("从这里试演","Try another move"),()=>frame(step,[]),"enterPractice"));
-      if(step)nav.append(btn(L("上一步","Back"),()=>frame(step-1),"prevReplay"));
-      if(data.next!=null)nav.append(btn(moveName(b,d.team,data.next)+" →",()=>frame(step+1),"nextReplay"));
-      if(step<d.moves.length)nav.append(btn(L("看结局","Jump to end"),()=>frame(d.moves.length),"lastReplay"));
+        if(!data.end)nav.append(btn(L("从这里试演","Try another move"),()=>frame(step,[]),"enterPractice"));
+        if(step)nav.append(btn(L("上一步","Back"),()=>frame(step-1),"prevReplay"));
+        if(data.next!=null)nav.append(btn(moveName(b,d.team,data.next)+" →",()=>frame(step+1),"nextReplay"));
+        if(step<d.moves.length)nav.append(btn(L("看结局","Jump to end"),()=>frame(d.moves.length),"lastReplay"));
       }
       nav.append(btn(L("收起","Close"),close,"closeReplay"));
       const title=node("b",branch?L("试演 · 不存档、不发奖","Practice · no saves or rewards"):L("回放 · ","Replay · ")+step+" / "+d.moves.length);
@@ -5348,6 +5349,18 @@ function caveReplay(d,index){
   close();
   return panel;
 }
+function bellGoals(){
+  return [L("三次潜水","Dive three times"),L("发动合击","Use Twin strike"),L("结算耐力至少 7","Finish at 7+ stamina")];
+}
+function bellHonors(c){
+  const h=c.honors, medals=h.medals.reduce((a,b)=>a+b,0);
+  const box=div("bellHonors",node("b",L("深潮勋章","Deep tide medals")+" · "+medals+"/9"),
+    node("small",L("精英胜利 ","Elite wins ")+h.clears+"/3 · "+h.points+L(" 分"," points")));
+  if(h.clears===3)box.append(node("b",medals===9?L("九星领航员","Nine-star navigator"):L("三钟守望者","Keeper of three bells")));
+  box.append(node("small",L("敲钟后击败守卫，每达成一项目标获一枚勋章。普通通关后该处不再开放。","Ring before a win to earn one medal per goal. A normal win also closes that ruin.")),
+    node("small",bellGoals().join(" · ")));
+  return box;
+}
 function caveHistory(runs){
   const section=div("cavePlans",node("b",L("潮窟纪事","Cave log")));
   for(const [i,d] of [...runs].reverse().entries()){
@@ -5358,7 +5371,16 @@ function caveHistory(runs){
       (d.prize?" · "+prizeLabel(d.prize):d.outcome==="won"?L(" · 待领取"," · Claim pending"):"")+
       (d.craft?" · #"+d.craft.tick+" "+travelerName(d.craft.owner)+" · "+toolName(d.craft.tool)+" −"+cargo(d.craft.cost):"")+
       (d.equipped!=null?L(" · 携带 "," · Equipped ")+toolName(game.grotto.runs[d.equipped].craft.tool):"")));
-    if(d.outcome && d.moves.length)section.append(caveReplay(d,game.grotto.runs.length-1-i));
+    const index=game.grotto.runs.length-1-i;
+    const result=game.grotto.honors.scores.find(s=>s.run===index);
+    if(result){
+      const awards=div("bellScore",node("b","+"+result.score+L(" 分"," points")));
+      bellGoals().forEach((name,i)=>awards.append(node("small",(result.goals[i]?"★ ":"☆ ")+name)));
+      awards.append(node("small",L("余下回合 ","Turns left ")+result.left+L(" · 耐力 "," · Stamina ")+result.life+
+        L(" · 剩余潮珠 "," · Pearls left ")+result.pearls));
+      section.append(awards);
+    }
+    if(d.outcome && d.moves.length)section.append(caveReplay(d,index));
   }
   page.append(section);
 }
@@ -5380,6 +5402,7 @@ function cavePage(v,c){
     page.append(camp);
     return;
   }
+  page.append(bellHonors(c));
   if(c.runs.length){
     const last=c.runs.at(-1);
     caveHistory([last]);

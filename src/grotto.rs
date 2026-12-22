@@ -438,6 +438,34 @@ impl Voyage {
         }
         facts
     }
+    fn honors(&self, g: &Game) -> Value {
+        // Derive honors only from actual wins. Practice has no path to this log.
+        let mut medals = [0u8; 3];
+        let mut clears = 0;
+        let mut points = 0u32;
+        let mut scores = vec![];
+        for (run, d) in self.dives.iter().enumerate() {
+            if !d.bell || d.outcome != Some(End::Won) {
+                continue;
+            }
+            let Some(b) = self.replay(g, d) else {
+                continue;
+            };
+            let goals = [d.moves.starts_with(&[1, 1, 1]), b.linked, b.life >= 7];
+            let earned = goals.iter().filter(|&&ok| ok).count() as u8;
+            medals[d.site] = earned;
+            let score = 100
+                + 25 * u32::from(self.difficulty)
+                + 20 * u32::from(earned)
+                + u32::from(b.life + b.pearls)
+                + 5 * b.turns_left as u32;
+            points += score;
+            clears += 1;
+            scores.push(json!({"run":run,"goals":goals,"score":score,"life":b.life,
+                "pearls":b.pearls,"left":b.turns_left}));
+        }
+        json!({"clears":clears,"points":points,"medals":medals,"scores":scores})
+    }
     pub fn grotto_info(&self, g: &Game) -> Option<Value> {
         self.callings.as_ref()?;
         self.harbors.as_ref()?;
@@ -471,7 +499,7 @@ impl Voyage {
             .filter(|_| self.diving())
             .and_then(Board::advice);
         Some(
-            json!({"sites":sites,"crew":crew,"active":self.diving(),"runs":self.dives,"board":board,"advice":advice,"link":board.as_ref().map(Board::link),"moves":moves,"claims":claims,"cores":self.forge_info(g)}),
+            json!({"honors":self.honors(g),"sites":sites,"crew":crew,"active":self.diving(),"runs":self.dives,"board":board,"advice":advice,"link":board.as_ref().map(Board::link),"moves":moves,"claims":claims,"cores":self.forge_info(g)}),
         )
     }
 }

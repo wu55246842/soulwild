@@ -251,3 +251,44 @@ fn practice_branches_cannot_rewrite_a_completed_run() {
     assert_eq!(json!(v.replay(&g, &check).unwrap()), report["board"]);
     assert_eq!(serde_json::to_value(&v).unwrap(), before);
 }
+
+#[test]
+fn medals_are_earned_only_on_actual_elite_wins() {
+    let (g, mut v) = win(true);
+    assert_eq!(v.honors(&g)["points"], 0);
+    v.dives.clear();
+    let team = [0, v.partner(&g, 0).unwrap()];
+    assert!(v.dive_order(&g, Action::Enter { team, site: 0 }));
+    assert!(v.dive_order(&g, Action::Bell { enabled: true }));
+    for (turn, choice) in [1, 1, 1, 5, 6, 7].into_iter().enumerate() {
+        assert_eq!(v.honors(&g)["clears"], 0);
+        assert!(v.dive_order(&g, Action::Move { turn, choice }));
+    }
+    while v.diving() {
+        let b = v.replay(&g, &v.dives[0]).unwrap();
+        assert!(v.dive_order(
+            &g,
+            Action::Move {
+                turn: b.turn,
+                choice: b.advice().unwrap()
+            }
+        ));
+    }
+    let h = v.honors(&g);
+    assert_eq!(h["clears"], 1);
+    let b = v.replay(&g, &v.dives[0]).unwrap();
+    assert_eq!(h["scores"][0]["goals"], json!([true, true, b.life >= 7]));
+    let points = 125
+        + 20 * (2 + usize::from(b.life >= 7))
+        + 5 * b.turns_left
+        + usize::from(b.life + b.pearls);
+    assert_eq!(h["points"], points);
+    assert!(v.dive_order(
+        &g,
+        Action::Claim {
+            run: 0,
+            split: Split::Sell
+        }
+    ));
+    assert_eq!(v.honors(&g), h);
+}

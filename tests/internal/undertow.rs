@@ -193,3 +193,48 @@ fn three_turn_advice_is_legal_repeatable_and_optional() {
         }
     }
 }
+
+#[test]
+fn deep_tide_matrix_checks_all_pairs_with_and_without_gear() {
+    let mut clears = [0; 7];
+    let mut fixed = [0; 7];
+    let mut safe = [0; 3];
+    let mut used = [0; 10];
+    for seed in 0..32 {
+        for a in 0..6 {
+            for c in a..6 {
+                for site in 0..3 {
+                    let mut b = arena(seed, site, [a, c]);
+                    while let Some(m) = b.advice() {
+                        assert!(b.advance(m));
+                    }
+                    safe[site] += usize::from(b.end() == Some(End::Won));
+                }
+                for kit in 0..7 {
+                    let mut b = Board::new(seed, 2, 2, [a, c]);
+                    b.ring();
+                    if kit != 0 {
+                        b.tool = Some([Tool::Plate, Tool::Line, Tool::Lantern][(kit - 1) / 2]);
+                        b.rare = kit % 2 == 0;
+                        if b.tool == Some(Tool::Lantern) {
+                            b.charge = 1 + u8::from(b.rare);
+                        }
+                    }
+                    fixed[kit] += usize::from(simulate(b.clone(), [1, 1, 1], false).0);
+                    for _ in 0..3 {
+                        assert!(b.advance(1));
+                    }
+                    while let Some(m) = b.advice() {
+                        assert!(b.advance(m));
+                        used[m as usize] += 1;
+                    }
+                    clears[kit] += usize::from(b.end() == Some(End::Won));
+                }
+            }
+        }
+    }
+    println!("elite matrix of 672 high {safe:?} deep fixed {fixed:?} deep advisor {clears:?} moves {used:?}");
+    assert!(safe.iter().all(|&n| n >= 600));
+    assert!(clears[0] > fixed[0]);
+    assert!(used[7] > 0 && used[8] > 0 && used[9] > 0);
+}
