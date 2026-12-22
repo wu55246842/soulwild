@@ -625,6 +625,8 @@ impl Voyage {
             Order::Restructure { tick, firm } if tick == t => {
                 s.mutual.aid(&mut s.companies, &mut self.ledger, firm, s.era.day)
             }
+            Order::Equip{tick,hero,item,revision,craft} if tick==t && g.schema>=31 && hero<s.heroes.len() =>
+                s.era.quest.equip(hero,item,revision,craft),
             Order::Reply{tick,serial,choice} if tick==t && g.schema>=30 =>
                 s.answer(serial,choice,&mut self.ports,&mut self.ledger),
             Order::PublicWork{tick,serial,route} if tick==t=>s.resolve_work(serial,route,&mut self.ports,&mut self.ledger),

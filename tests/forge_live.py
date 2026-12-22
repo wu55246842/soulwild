@@ -54,7 +54,7 @@ def main():
         raw = save.read_bytes()
         # Before crafting, the record has no fields that were added in format 17.
         legacy = json.loads(raw)
-        assert legacy["schema"] == 30
+        assert legacy["schema"] == 31
         assert not {"craft","equipped"}.intersection(legacy["voyage"]["dives"][0])
         legacy["schema"] = 16
         for lang in ("zh","en"):
@@ -76,7 +76,7 @@ def main():
                 reject(call, "Dive", **key(paid), order=dict(kind="forge",offer=offer))
             with engine(exe, folder, env) as call:
                 call("Load", slot=1, backup=0)
-                assert json.loads(save.read_bytes())["schema"] == 30
+                assert json.loads(save.read_bytes())["schema"] == 31
                 assert call()["voyage"] == paid["voyage"]
                 call("Auto", instance=paid["voyage"]["id"], value=True)
                 call("Speed", value=8)
@@ -147,7 +147,7 @@ def main():
                 ui(lang, "study")
                 assert call()["voyage"] == result["voyage"]
                 assert save.read_bytes() == before
-                assert json.loads(before)["schema"] == 30
+                assert json.loads(before)["schema"] == 31
             print("PASS", lang, "17 to 29, elite arts, medals, replay, unchanged save", flush=True)
 
 

@@ -1,6 +1,8 @@
 //! The expedition shares the travel map, food, recovery and personal equipment.
 // Teams use a separate encounter so the three story slots and ruins stay playable.
 use super::*;
+#[path="armory.rs"]
+mod armory;
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub(super) struct Team {
     members: [usize; 3],
@@ -19,6 +21,8 @@ pub(super) struct Team {
 pub(super) struct Quest {
     #[serde(default)]
     academy: Academy,
+    #[serde(default,skip_serializing_if="armory::Armory::empty")]
+    armory:armory::Armory,
     pub(super) party: Option<Team>,
     pub(super) stance: usize,
     pub(super) cleared: [u32; 5],
@@ -39,6 +43,7 @@ impl Quest {
             m.iter().all(|&i| i < heroes.len()) && m[0] != m[1] && m[1] != m[2] && m[0] != m[2]
         };
         self.academy.valid(heroes)
+            && self.armory.valid(self,heroes.len(),g.schema)
             && (!self.academy.rest || self.party.is_none())
             && self.stance < 3
             && self.ready <= day + 4
@@ -200,7 +205,7 @@ impl Society {
         }
         if !moving && t - team.started < 3 * DAY {
             team.round += 1;
-            let skill = q.academy.effects(m, &self.heroes, team.round);
+            let mut skill = q.academy.effects(m, &self.heroes, team.round);
             let power = m
                 .iter()
                 .map(|&i| {
@@ -222,6 +227,11 @@ impl Society {
             };
             // A retreat unlocks the telegraph for everyone. This memory resets on victory.
             let intel = if team.boss { q.scouting[k] } else { 0 };
+            let extra=q.armory.apply(&team,&self.heroes,q.stance,intel,storm);
+            skill.attack+=extra.attack;
+            skill.pierce+=extra.pierce;
+            skill.guard+=extra.guard;
+            skill.heal+=extra.heal;
             let damage = (power * [10, 8, 13][q.stance] / 10
                 + skill.attack
                 + intel * 7

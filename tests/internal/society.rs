@@ -991,3 +991,53 @@ fn correspondence_survives_legacy_and_rejects_forgery(){
     assert_eq!(mail["recent"][0]["day"],4);
     assert!(mail["pending"].is_null());
 }
+
+#[test]
+fn trophy_damage_is_real_and_malformed_slots_rejected(){
+    let mut g=world(741);
+    let arm=|tick,revision,craft|Order::Equip{tick,hero:0,item:0,revision,craft};
+    assert!(!order(&mut g,arm(0,0,true)));
+    for _ in 0..60*DAY{
+        g.step();
+        if data(&g).era.quest.cleared[0]>0{break}
+    }
+    g.speed=0;
+    let tick=g.tick;
+    assert!(data(&g).era.quest.cleared[0]>0,"no clear at {tick} {:?}",json!(data(&g).era.quest));
+    assert!(data(&g).era.quest.party.is_none());
+    println!("first clear {tick}");
+    assert!(order(&mut g,Order::Govern{tick,mode:1}));
+    assert!(!order(&mut g,arm(tick,0,true)));
+    assert!(order(&mut g,Order::Govern{tick,mode:2}));
+    assert!(!order(&mut g,arm(tick-1,0,true)));
+    assert!(order(&mut g,arm(tick,0,true)));
+    assert!(!order(&mut g,arm(tick,0,true)));
+    assert!(!order(&mut g,Order::Equip{tick,hero:1,item:0,revision:1,craft:false}));
+    let mut next=reload(&g);
+    let raw=json!(next);
+    for (key,bad) in [("equipped",json!([0,0,null,null,null,null,null,null,null])),
+        ("equipped",json!([25,null,null,null,null,null,null,null,null])),
+        ("revision",json!(0)),("owned",json!(1<<26)),("owned",json!(16))]{
+        let mut x=raw.clone();
+        x["voyage"]["living"]["villages"]["society"]["era"]["quest"]["armory"][key]=bad;
+        assert!(storage::decode(&serde_json::to_vec(&x).unwrap()).is_err());
+    }
+    let mut plain=next.clone();
+    assert!(order(&mut plain,arm(tick,1,false)));
+    let mut seen=false;
+    for _ in 0..50*DAY{
+        next.step();plain.step();
+        let q=json!(data(&next).era.quest.party);
+        if q["round"]==1 && q["members"].as_array().unwrap().contains(&json!(0)){
+            let p=json!(data(&plain).era.quest.party);
+            assert_eq!(p["members"],q["members"]);
+            assert_eq!(p["last_hit"].as_u64().unwrap()+5,q["last_hit"]);
+            let now=next.tick;
+            assert!(!order(&mut next,arm(now,1,false)));
+            reload(&next);
+            seen=true;
+            break
+        }
+    }
+    assert!(seen);
+}

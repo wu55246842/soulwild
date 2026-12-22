@@ -31,6 +31,8 @@ def report():
     assert generations["hungryPortDays"]<=180 and "THREE_GENERATIONS" in generations["awards"]
     for row in [endurance,generations]:assert 0<row["shops"]<=30 and 0<row["shifts"]<=row["wages"]<=2*row["shifts"]
     for row in [*matrix,endurance,generations]:
+        if row["policy"]=="observe":assert row["pieces"]==0
+        else:assert 0<row["pieces"]<=25
         replies=row["funded"]+row["supplied"]
         assert len(row["topics"])==16 and sum(row["topics"])==row["letters"]==row["days"]//6
         assert 0<=row["fallbacks"]<=replies
@@ -43,6 +45,10 @@ def report():
     assert perf["cloudCalls"]==0 and perf["calls"]>=40 and perf["alive"]>=500
     assert perf["edgeHeadless1080"]["frames"]>=150 and perf["edgeHeadless1080"]["steps"]>0
     assert perf["edgeHeadless1080"]["unchanged"]>=3
+    assert perf["segments"]["calls"]==40 and perf["segments"]["bytes"]>100000
+    for phase in ("lock","prepare","serialize","transport","pythonParse","total"):
+        timing=perf["segments"]["milliseconds"][phase]
+        assert 0<=timing["median"]<=timing["p95"]
     log=(root/"target/rc12-release.log").read_text(encoding="utf-8-sig")
     samples=[json.loads(x.split("CAPACITY ",1)[1]) for x in log.splitlines() if "CAPACITY {" in x]
     assert [x["day"] for x in samples]==list(range(30,181,30))
@@ -59,7 +65,7 @@ def report():
         h.update(f.relative_to(root).as_posix().encode()+b"\0"+f.read_bytes()+b"\0")
     out={"source":h.hexdigest(),"wallClockSoak":False,"hardwareCertification":False,
         "trades":trades,"capacity":samples,"networkModelCalls":0,"unit":"360 steps per simulated day","runs":matrix,"extended":endurance,"generations":generations,"client":perf}
-    dst=root/"knowledge_base/qa/rc161-matrix.json"
+    dst=root/"knowledge_base/qa/rc170-matrix.json"
     blob=json.dumps(out,indent=2)+"\n"
     if "--record" in sys.argv:
         dst.write_bytes(blob.encode())

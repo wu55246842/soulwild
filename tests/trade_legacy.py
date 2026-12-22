@@ -41,7 +41,7 @@ with tempfile.TemporaryDirectory(prefix="sw-legacy-shop-") as tmp:
         after=call()
         assert shops(after)[1]["status"]!=0
         assert shops(after)[0]["wages"]>=shops(before)[0]["wages"]
-    assert json.loads(save.read_bytes())["schema"]==30
+    assert json.loads(save.read_bytes())["schema"]==31
     with engine(exe,tmp,env) as call:
         call("Load",slot=1,backup=0)
         assert after["voyage"]==call()["voyage"]

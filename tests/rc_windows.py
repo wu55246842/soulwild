@@ -5,7 +5,7 @@ Usage after a release build, launcher publish and preview assembly:
 import argparse,hashlib,json,os,subprocess,sys
 from pathlib import Path
 from package_audit import root,version,save_format,audit
-from upgrade_desktop import BASELINES,SCHEMA
+from upgrade_desktop import BASELINES,SCHEMA,PATCH_30
 
 if not __debug__:raise RuntimeError("Enable assertions")
 
@@ -23,7 +23,8 @@ def verify():
         command=["node"] if test.endswith(".cjs") else [sys.executable,"-B"]
         subprocess.run([*command,"tests/"+test,*args],cwd=root,env=env,check=True,timeout=175)
     run("steam_live.py")
-    for prior in sorted(BASELINES):run("upgrade_desktop.py","--v"+str(prior))
+    baselines={**BASELINES,30:PATCH_30}
+    for prior in sorted(baselines):run("upgrade_desktop.py","--v"+str(prior))
     run("desktop-engine.cjs",exe)
     run("webview_host.py",exe)
     run("preflight.py")
@@ -33,7 +34,7 @@ def verify():
             "previewOnly":True,"realPlatformTested":False,"cleanMachinesTested":0,"wallClockSoak":False,
             "checks":["simulated Steam profiles","isolated three-slot upgrade and rollback","desktop restart",
                       "instrumented WebView2 host","startup guard"],
-            "baselines":[{"schema":s,"build":v,"engineSha256":h,"slots":3} for s,(v,h) in sorted(BASELINES.items())],
+            "baselines":[{"schema":s,"build":v,"engineSha256":h,"slots":3} for s,(v,h) in sorted(baselines.items())],
             "scripts":{n:hashlib.sha256((root/"tests"/n).read_bytes()).hexdigest() for n in (
                 "rc_windows.py","package_audit.py","steam_live.py","upgrade_desktop.py","desktop_update.py",
                 "desktop-engine.cjs","webview_host.py","preflight.py","inventory.py")}}

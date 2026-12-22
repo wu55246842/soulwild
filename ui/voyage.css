@@ -1204,3 +1204,13 @@ body[data-font="1"] #almanac,body[data-font="2"] #almanac { font-size:var(--read
 .harborLetter .mailGoods:enabled {background:#205045;color:#ddf9d5}
 .harborReceipt {border-inline-start:3px solid #76b7ac}
 .harborReceipt b {white-space:normal}
+
+.trophyGrid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,164px),1fr));gap:10px}
+.trophyCard {display:flex;flex-direction:column;gap:7px;align-items:center;text-align:center;padding:12px;background:#16363b;border:1px solid #35605f;border-radius:8px;overflow-wrap:anywhere}
+.trophyCard.inUse {background:#284a43;border-color:#d8ae5d}
+.trophyArt {width:72px;height:72px;image-rendering:pixelated}
+.trophyCard b,.trophyHero b {color:#ffe3a5}
+.trophyCard small {flex:1}
+.trophyCard button {width:100%}
+.trophyCard .useTrophy:enabled,.islandCouncil .openTrophies {background:#514325;color:#ffe0a1}
+.trophyCard .useTrophy:disabled {opacity:.8}

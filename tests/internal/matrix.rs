@@ -45,6 +45,45 @@ fn choose(g: &mut Game, policy: u32, seed: u32, day: u32) -> u32 {
             commands += 1
         }
     }
+    // Spend at most one recipe per dawn. Only use the public raid workshop's stock and prices.
+    let q = &data(g).era.quest;
+    if q.party.is_none() && !data(g).heroes.is_empty() {
+        let a = json!(q)["armory"].clone();
+        let owned = a["owned"].as_u64().unwrap_or(0);
+        let revision = a["revision"].as_u64().unwrap_or(0) as u32;
+        let info = data(g).armory_info();
+        let slots = data(g).heroes.len();
+        let start = if policy == 1 {
+            dice as usize % 25
+        } else {
+            (day as usize % 5) * 5
+        };
+        for offset in 0..25 {
+            let item = (start + offset) % 25;
+            let k = item / 5;
+            if owned & (1 << item) != 0
+                || info["stock"][k].as_u64().unwrap() < info["cost"][item % 5].as_u64().unwrap()
+            {
+                continue;
+            }
+            let hero = if policy == 1 {
+                dice as usize % slots
+            } else {
+                revision as usize % slots
+            };
+            commands += u32::from(order(
+                g,
+                Order::Equip {
+                    tick,
+                    hero,
+                    item,
+                    revision,
+                    craft: true,
+                },
+            ));
+            break;
+        }
+    }
     // Build under normal stock constraints. Never issue management orders as observer.
     if policy != 0 && day <= 100 && day % 3 == 1 {
         for port in 0..5 {
@@ -256,7 +295,16 @@ fn policy_matrix() {
                 topics.iter().sum::<u32>() as u64,
                 mail["serial"].as_u64().unwrap()
             );
-            let summary = json!({"topics":topics,"fallbacks":fallbacks,"letters":mail["serial"],"funded":mail["paid"],"supplied":mail["supplied"],"lapsed":mail["expired"],"declined":mail["declined"],"carrierPay":carrier_pay,"shops":s.guild.len(),"shifts":shifts,"wages":wages,"seed":seed,"difficulty":level,"policy":(["observe","random","planner"][policy as usize]),
+            let pieces = json!(s.era.quest)["armory"]["owned"]
+                .as_u64()
+                .unwrap_or(0)
+                .count_ones();
+            if policy == 0 {
+                assert_eq!(pieces, 0)
+            } else if days >= 180 {
+                assert!(pieces > 0)
+            }
+            let summary = json!({"pieces":pieces,"topics":topics,"fallbacks":fallbacks,"letters":mail["serial"],"funded":mail["paid"],"supplied":mail["supplied"],"lapsed":mail["expired"],"declined":mail["declined"],"carrierPay":carrier_pay,"shops":s.guild.len(),"shifts":shifts,"wages":wages,"seed":seed,"difficulty":level,"policy":(["observe","random","planner"][policy as usize]),
                 "days":days,"restarts":restarts,"actions":actions,"peak":peak,"alive":census(&g).living_count(),"history":s.citizens.len(),"archived":s.memorial.count,
                 "hungryPortDays":food,"exposedPortDays":exposed,"deliveries":s.delivered,"bosses":s.era.quest.bosses.iter().sum::<u32>(),"defaults":defaults,
                 "posted":r["serial"],"completed":completed,"awards":v.achievements(),"maxSave":largest,

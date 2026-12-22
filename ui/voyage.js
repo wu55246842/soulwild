@@ -7429,6 +7429,79 @@ function tradeLabel(n){
   const a=tradeNames[n];
   return [L(a[0],a[2]),L(a[1],a[3]),L(a[4],a[5])];
 }
+const trophyBook=[
+  ["碎浪短矛","Breaker spear","首轮攻击 +5","First hit +5"],
+  ["钻贝锥","Shell auger","敌方举盾时穿甲 +6","Pierce +6 against shields"],
+  ["珊瑚圆盾","Coral buckler","首轮减伤 3","Block 3 on the opening round"],
+  ["潮锁链","Tide chain","守护战术下攻击 +3","Hit +3 in Guard stance"],
+  ["礁冠","Reef crest","首领战第 1、4、7、10 轮减伤 2，穿甲 +4","Boss rounds 1, 4, 7 and 10 · Block 2, pierce +4"],
+  ["落雷锤","Thunder mallet","每三轮攻击 +6","Every third hit +6"],
+  ["避风斗篷","Gale cloak","风暴期间减伤 3","Block 3 during storms"],
+  ["长鸣哨","Tin whistle","任一队员体力不高于 24 时攻击 +3","Hit +3 when any ally has 24 energy or less"],
+  ["电鳐灯","Ray lantern","每三轮减伤 3、治疗 3","Every third round · Block 3, heal 3"],
+  ["断云斧","Cloud cleaver","首领战第三轮攻击 +8、减伤 3","Boss round 3 · Hit +8, block 3"],
+  ["矿工镐","Pit pick","普通守卫战攻击 +3","Hit +3 against regular guards"],
+  ["双环甲","Double mail","偶数轮减伤 2","Block 2 on even rounds"],
+  ["重铸护膝","Iron greaves","强攻战术下减伤 2","Block 2 in Assault stance"],
+  ["铁脊罗盘","Iron compass","首领战每级情报攻击 +2","Boss fights · Hit +2 per intel tier"],
+  ["熔炉钳","Forge tongs","敌方举盾时攻击 +4、减伤 2","Hit +4 and block 2 against shields"],
+  ["苔药瓶","Moss flask","任一队员生命低于 60 时治疗 5","Heal 5 if any ally is below 60 HP"],
+  ["花苞铃","Bud bell","第二轮治疗 10","Heal 10 on round 2"],
+  ["藤心坠","Vine heart","佩戴者生命不高于 50 时减伤 3","Block 3 when the wearer has 50 HP or less"],
+  ["接骨枝","Splint rod","本场接受救援后攻击 +4、治疗 4","After rescue this fight · Hit +4, heal 4"],
+  ["双生花","Twin blooms","至少两人生命低于 60 时减伤 2、治疗 7","Two or more allies below 60 HP · Block 2, heal 7"],
+  ["弯月刀","Crescent blade","敌人生命不高于一半时攻击 +4","Hit +4 against enemies at half HP or less"],
+  ["守月沙漏","Moon glass","从第四轮起减伤 2","Block 2 from round 4"],
+  ["夜航星盘","Night dial","首领战没有情报时治疗 4","Heal 4 against a boss with no intel"],
+  ["银鳞甲","Silver scales","首领生命不高于一半时减伤 3","Block 3 against bosses at half HP or less"],
+  ["潮汐琴","Tide harp","均衡战术奇数轮攻击 +4、治疗 4","Odd rounds in Balanced stance · Hit +4, heal 4"]
+];
+function trophyIcon(n){
+  const art=node("canvas","");art.width=art.height=24;art.className="trophyArt";
+  const c=art.getContext("2d"),k=Math.floor(n/5);
+  const [deep,mid,light]=[["#26777a","#5ccebc","#d8ffde"],["#5960a3","#b2a0f4","#ffe1ff"],["#86452c","#e48742","#ffdf7d"],["#367944","#86c657","#f0f592"],["#316598","#82c8f8","#fff9d6"]][k];
+  function box(x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h)}
+  function dot(x,y,color){box(x,y,1,1,color)}
+  box(0,0,24,24,"#0f222c");box(1,1,22,22,deep);box(2,2,20,20,"#193447");
+  for(let j=0;j<4;j++){
+    const x=j%2?21:2,y=j>1?21:2;
+    box(x-1,y-1,3,3,deep);dot(x,y,light);
+  }
+  // Each row is a nine-pixel relief. Bits encode the silhouette, neighboring pixels cast the edge shade.
+  const masks=[
+    [7,15,31,14,52,120,96,192,384],
+    [4,14,28,56,112,248,192,352,128],
+    [56,254,511,511,511,254,254,124,56],
+    [14,17,23,58,56,184,464,272,224],
+    [16,146,341,511,254,124,56,124,254],
+    [28,62,127,62,60,112,224,448,128],
+    [56,124,108,254,254,511,495,455,257],
+    [7,15,28,56,112,232,216,248,112],
+    [56,68,254,124,108,124,124,254,56],
+    [12,31,63,55,115,224,192,384,256],
+    [62,127,231,386,112,224,192,384,256],
+    [198,495,511,254,238,254,238,254,124],
+    [238,238,238,238,238,102,102,231,495],
+    [56,124,239,223,511,502,478,124,56],
+    [130,130,198,108,56,108,198,198,198],
+    [56,16,56,124,254,254,254,254,124],
+    [16,56,124,124,254,254,511,0,56],
+    [387,198,108,56,254,254,124,56,16],
+    [3,39,60,24,112,224,216,392,256],
+    [198,495,198,68,108,56,186,124,16],
+    [28,60,112,224,192,192,227,126,60],
+    [254,124,124,56,16,56,108,124,254],
+    [16,124,186,341,511,341,186,124,16],
+    [198,495,254,495,124,254,124,56,16],
+    [6,206,253,181,181,181,181,126,56]
+  ][n];
+  masks.forEach((row,y)=>{for(let x=0;x<9;x++)if(row&(256>>x)){
+    const u=3+x*2,v=3+y*2;
+    box(u,v,2,2,deep);box(u,v,1,2,mid);dot(u,v,(masks[y-1]&(256>>x))?mid:light);
+    if((x+y+n)%7===0)dot(u+1,v,"#ffe4a0");
+  }});
+  return art;
+}
 function harborLetters(){
   return [
     [L("帆布病房","A sailcloth ward"),L("鱼市收摊后，帆匠把旧帆挂在两根桅杆间。医师想在这里开夜诊，也可以把草药分到每条街。","The sailmaker has hung a spare sail over the empty fish market. Pay for a night clinic or send herbs door to door."),L("值夜的医师交回了灯。","The night doctor returned the lamp."),L("药包系在了每条巷子的门环上。","Herb bundles hang from door knockers in every lane.")],
@@ -7451,7 +7524,7 @@ function harborLetters(){
 }
 function islandCouncil(v){
   const c=v.living.villages,s=c.society;
-  if(islandView.id!==v.id||!s||!(islandView.section===2&&islandView.number!=null)&&islandView.index>=(s?[5,s.heroes.length,c.residents.length,5,1,1,s.heroes.length,1,1,s.memorial?1:0,5,5,1][islandView.section]:1))islandView={id:v.id,section:0,index:0};
+  if(islandView.id!==v.id||!s||!(islandView.section===2&&islandView.number!=null)&&islandView.index>=(s?[5,s.heroes.length,c.residents.length,5,1,1,s.heroes.length,1,1,s.memorial?1:0,5,5,1,s.heroes.length][islandView.section]:1))islandView={id:v.id,section:0,index:0};
   if(islandView.section===2&&islandView.number!=null){
     const number=islandView.number;
     const next=s.memorial?s.memorial.ids.indexOf(number):number;
@@ -7837,6 +7910,14 @@ function islandCouncil(v){
       line(L("守护抵挡开场重击并提前撤退，强攻可打断第三轮重击。败退后全队共享情报，每级攻击 +7、受伤 −5，胜利后清零。暂停且队伍休整时可调整。","Guard blocks the opener and retreats early. Assault interrupts the third strike. Retreats grant shared intel, +7 attack and −5 damage taken per tier until victory. Pause between expeditions to switch.")),
       div("socTabs",...stances.map((v,i)=>action(v,"eraStance",{kind:"strategy",stance:i},L("更改后续战术为 ","Set future tactics to ")+v+"?",!!p||q.stance===i))));
     if(academy&&s.heroes.length){
+      if(game.villageInfo?.armory){
+        const pile=game.villageInfo.armory.stock;
+        box.append(btn("◆ "+L("战利品工坊","Trophy workshop")+" · "+L("材料 ","Shards ")+total(pile)+" ↗",()=>view(13,index),"openTrophies"));
+        for(const [i,item] of (q.armory?.equipped||[]).entries())if(item!=null){
+          const [zh,en,zNote,eNote]=trophyBook[item];
+          box.append(line(p?.members.includes(i)?"⚔":"◆",islanderName(i),L(zh,en),L(zNote,eNote)));
+        }
+      }
       const roleNames=[L("未受训","Untrained"),L("突击手","Striker"),L("盾卫","Warden"),L("战地医师","Medic"),L("破甲师","Sapper")];
       const grades=[L("普通","Plain"),L("精制","Fine"),L("卓越","Superior"),L("大师","Masterwork")];
       const kit=academy.kits[index],hero=s.heroes[index],xp=hero.brain.xp,g=kit.grade,rank=Math.floor(hero.brain.gear/3)+g;
@@ -7941,6 +8022,39 @@ function islandCouncil(v){
       div("lifeHead",villagePortrait(id,job),node("b",registryName(id)+" · "+jobs[job])),
       line("D"+d,harborName(k),L("享年 ","Lived to ")+age),
       line(L("遗赠 ","Estate ")+gold+" → "+(heir==null?harborName(k):registryName(heir)))));
+  }else if(section===13){
+    const hero=index,arm=q.armory||{owned:0,equipped:Array(9).fill(null),revision:0};
+    const held=arm.equipped[hero],catalog=game.villageInfo.armory;
+    const names=trophyBook.map(row=>L(row[0],row[1]));
+    const material=[L("礁晶","Reef crystal"),L("风鸣石","Gale stone"),L("铁髓","Iron core"),L("荆棘芽","Briar bud"),L("月鳞","Moon scale")];
+    box.append(btn("← "+subjects[6],()=>view(6,hero),"backToRaids"),
+      node("h3",L("战利品工坊","Trophy workshop")),
+      line(L("守卫胜利 +1，首领胜利 +3。每处遗迹有自己的材料。最早的胜场也计入，重做同一件装备不会增加副本。","Earn 1 shard per guard or 3 per boss at that ruin, including past wins. Each piece is unique.")),
+      line(L("每人一个装备位。只有出战的佩戴者为全队提供加成。治疗在敌人反击后作用于生命最低的队友。","One slot per hero. Only deployed wearers help the team. Healing goes to the weakest ally after a counterattack.")),
+      selector(s.heroes.map((_,i)=>islanderName(i)+(arm.equipped[i]!=null?" ◆":"")),hero,13));
+    const busy=!!q.party;
+    const wearer=islanderName(hero);
+    const summary=div("socPanel trophyHero",node("b",wearer+" · "+(held==null?L("空位","Empty slot"):names[held])),
+      line(busy?L("已出发，返回后才能更换","Wait for the crew to return"):L("可在休整期暂停并更换，替换下来的装备回到工坊。","Pause between raids. Replaced items return to the workshop.")));
+    if(held!=null)summary.append(action(L("卸下","Remove"),"removeTrophy",{kind:"equip",hero,item:held,revision:arm.revision,craft:false},
+      wearer+" · "+L("卸下","Remove")+" "+names[held]+"?",busy));
+    box.append(summary);
+    material.forEach((shard,k)=>{
+      const have=catalog.stock[k];
+      box.append(node("b",harborName(k)+" · "+shard+" ×"+have),line(L("守卫 ","Guards ")+q.cleared[k],L("首领 ","Bosses ")+q.bosses[k]));
+      const grid=div("trophyGrid");
+      catalog.cost.forEach((cost,i)=>{
+        const item=k*5+i,owner=arm.equipped.indexOf(item),owned=!!(arm.owned&(1<<item)),row=trophyBook[item];
+        const label=owner>=0?islanderName(owner)+" ◆":owned?L("佩戴","Equip"):L("打造并佩戴","Craft & equip")+" · "+cost;
+        const prompt=wearer+" ← "+names[item]+(owned?"":"\n"+shard+" −"+cost)+(held==null?"":"\n"+L("替换 ","Replace ")+names[held])+"?";
+        const card=div("trophyCard"+(owner===hero?" inUse":""),trophyIcon(item),node("b",names[item]),line(L(row[2],row[3])),
+          action(label,"useTrophy",{kind:"equip",hero,item,revision:arm.revision,craft:!owned},prompt,busy||owner>=0||(!owned&&have<cost)));
+        card.dataset.item=String(item);
+        if(owner>=0&&owner!==hero)card.append(btn(L("前往卸下","Go to wearer")+" ↗",()=>view(13,owner),"ownerLink"));
+        grid.append(card);
+      });
+      box.append(grid);
+    });
   }else if(section===12){
     const book=s.mail||{},l=book.pending,offer=game.villageInfo.dispatch,letters=harborLetters();
     const labels=[...lifeGoods(),L("港口信任","Trust"),L("城镇健康","Town health"),L("接诊人数","Patients treated"),L("遗迹情报","Scouting"),L("旅人生命","Traveler HP"),L("旅人体力","Traveler energy"),L("当地外交关系","Local standing"),L("居民经验","Worker XP")];

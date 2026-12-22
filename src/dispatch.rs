@@ -271,8 +271,20 @@ impl Society {
                     .take(9)
                     .position(|r| r.letter.n == n)
                     .unwrap_or(9);
-                let urgent = matches!(n, 0 | 2 | 3 | 6) && age >= 6;
-                (!urgent, 9 - age, hash(salt ^ (5 * n + k) as u32))
+                let crisis = match n {
+                    0 => ports[k].patients >= 3,
+                    2 => aftermath[k] == 2 || ports[k].stock[2] < 5,
+                    3 | 6 => true,
+                    _ => false,
+                };
+                let urgent = crisis && age >= 6;
+                // Choose a theme first. Otherwise a common issue gets up to five tickets.
+                (
+                    !urgent,
+                    9 - age,
+                    hash(salt ^ n as u32),
+                    hash(salt.rotate_left(11) ^ k as u32),
+                )
             })
         else {
             return;

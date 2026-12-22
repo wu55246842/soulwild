@@ -685,7 +685,9 @@ async fn handle(
                 .unwrap_or_default()))
         }
         (&Method::GET, "/state") => {
+            let timing=std::time::Instant::now();
             let s = state.lock().await;
+            let wait_us=timing.elapsed().as_micros();
             let g = &s.game;
             let token=format!("{:x}-{:x}-{:x}",s.session,s.changes,g.tick);
             if req.headers().get("x-soulwild-since").is_some_and(|h|h.as_bytes()==token.as_bytes()){
@@ -770,10 +772,16 @@ async fn handle(
                 #[serde(flatten)]
                 rest: serde_json::Value,
             }
+            let prepared_us=timing.elapsed().as_micros();
             let body=serde_json::to_vec(&Snapshot{voyage:&g.voyage,rest:state}).expect("state JSON");
             drop(s);
             let mut response=reply(200,"application/json",body);
+            let done_us=timing.elapsed().as_micros();
             response.headers_mut().insert("x-soulwild-state",token.parse().unwrap());
+            if req.headers().get("x-soulwild-measure").is_some_and(|h|h.as_bytes()==b"1"){
+                let steps=format!("{},{},{}",wait_us,prepared_us-wait_us,done_us-prepared_us);
+                response.headers_mut().insert("x-soulwild-micros",steps.parse().unwrap());
+            }
             response
         }
         (&Method::POST, "/command" | "/cave-study") => {
