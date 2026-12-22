@@ -79,3 +79,49 @@ fn compare_loadouts_and_roles() {
         }
     }
 }
+
+fn arena(seed: u32, site: usize, roles: [usize; 2]) -> Board {
+    let mut b = Board::new(seed, site, 2, roles);
+    b.ring();
+    for _ in 0..3 {
+        assert!(b.advance(0));
+    }
+    b
+}
+#[test]
+fn elite_traits_match_the_telegraph() {
+    for site in 0..3 {
+        let mut fired = 0;
+        for seed in 0..32 {
+            let mut b = arena(seed, site, [0, 1]);
+            if site == 2 {
+                assert!(b.advance(3) && b.advance(3));
+            }
+            if !b.hazard {
+                continue;
+            }
+            fired += 1;
+            let strength = b.foe;
+            b.charge = 1;
+            let mut guard = b.clone();
+            let preview = b.options().into_iter().find(|p| p["id"] == 2).unwrap();
+            assert!(b.advance(2));
+            assert_eq!(preview["life"], b.life);
+            assert_eq!(preview["charge"], b.charge);
+            assert_eq!(preview["foe"], b.foe);
+            match site {
+                0 => assert_eq!(b.foe, strength - 1),
+                1 => {
+                    assert_eq!(b.charge, 0);
+                    assert!(guard.advance(3));
+                    assert_eq!(guard.charge, 2);
+                }
+                _ => {
+                    assert!(guard.threat >= 2);
+                    assert_eq!(b.life, 10 - guard.threat);
+                }
+            }
+        }
+        assert!(fired > 0);
+    }
+}

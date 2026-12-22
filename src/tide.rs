@@ -3,6 +3,7 @@ use super::*;
 #[derive(Clone, Debug, Serialize, PartialEq, Eq)]
 pub(super) struct Board {
     pub bell: bool,
+    pub hazard: bool,
     pub tool: Option<Tool>,
     pub rare: bool,
     pub triggered: bool,
@@ -35,6 +36,7 @@ impl Board {
         };
         let mut b = Self {
             bell: false,
+            hazard: false,
             tool: None,
             rare: false,
             triggered: false,
@@ -73,6 +75,16 @@ impl Board {
             + u8::from(
                 self.site == 2 && self.foe <= self.max_foe / 2 && cycles[self.site][idx] > 0,
             );
+        self.hazard = self.bell
+            && self.depth == 3
+            && match self.site {
+                0 => self.threat > 0,
+                1 => self.threat >= 3,
+                _ => (self.turn - 3) % 3 == 2,
+            };
+        if self.hazard && self.site == 2 {
+            self.threat += 2;
+        }
         self.exposed = self.level > 0 && self.site > 0 && self.threat == 0 && self.depth == 3;
         self.tide = 1 + ((self.phase.rotate_left(self.turn as u32 * 5) % 3) as u8);
     }
@@ -116,6 +128,7 @@ impl Board {
                 self.used[slot] = true;
                 effect
             }
+            2 if self.hazard && self.site == 0 => (1, 0),
             2 if self.exposed => (4, 0),
             3 if self.exposed => (0, 0),
             2 => (2, 0),
@@ -135,6 +148,9 @@ impl Board {
             if hit > 0 && self.tool == Some(Tool::Plate) && !self.triggered {
                 hit = hit.saturating_sub(2 + u8::from(self.rare));
                 self.triggered = true;
+            }
+            if hit > 0 && self.hazard && self.site == 1 {
+                self.charge = 0;
             }
             self.life = self.life.saturating_sub(hit);
         }

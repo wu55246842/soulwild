@@ -5085,6 +5085,11 @@ function caveArt(b,party){
     box(212,4,80,4,ink);box(213,5,Math.ceil(78*b.foe/b.max_foe),2,sand);
     for(let i=0;i<b.threat;i++)box(213+i*5,12,3,3,"#ff916e");
   }
+  if(b.bell){
+    const tint=b.hazard?"#ff8264":sand;
+    sprite(ctx,["...ggg...","..gwwwg..",".ggggggg.",".ggg.ggg.",".ggg.ggg.","ggggggggg","...ggg..."],{g:tint,w:white},151,7,2);
+    if(b.hazard)for(let j=0;j<=1;j++)for(let i=0;i<4;i++)box(218+j*65+i,29+i*3,2,8,tint);
+  }
   for(let i=0;i<10;i++)box(12+i*10,8,8,4,i<b.life?glow:stone);
   for(let i=0;i<b.charge;i++)box(12+i*10,15,8,3,sand);
   return art;
@@ -5183,6 +5188,11 @@ function caveLoadout(v,c,camp){
     camp.append(node("b",toolName(q.tool)+" · "+toolEffect(q)+(applied?L(" · 已生效"," · Applied"):L(" · 待触发"," · Ready"))));
   }
 }
+function eliteRule(site){
+  return [L("盐壳 · 冲击大于零时，直击只造成 1 点伤害。","Salt shell · Strike deals only 1 during impacts."),
+    L("失谐 · 冲击至少为 3 且实际受伤时，蓄力清空。","Dissonance · taking damage from impact 3 or higher clears charge."),
+    L("震潮 · 每第 3 个战斗回合冲击 +2，已计入预告。","Quake · every third combat turn adds 2 to the displayed impact.")][site];
+}
 function caveTurn(v,c,camp){
   const b=c.board;
   camp.append(caveArt(b,c.runs.at(-1).team));
@@ -5190,7 +5200,9 @@ function caveTurn(v,c,camp){
     camp.append(caveAction(v,b.bell?L("收钟 · 恢复普通路线","Silence bell · normal route"):L("敲响深潮钟 · 挑战精英","Ring the deep bell · elite"),{kind:"bell",enabled:!b.bell},"bellToggle"),
       node("small",L("守卫强度 +3。胜利时额外 4 颗潮珠计入战利品。首次选路后锁定，失败照常消耗尝试次数。","Guardian strength +3. Win for 4 extra pearls at settlement. Locks at the first fork. Defeat still uses an attempt.")));
   }
-  if(b.bell)camp.append(node("b",L("深潮挑战 · 胜利额外 4 珠","Deep tide · +4 pearls on victory")));
+  if(b.bell)camp.append(div(b.hazard?"eliteAlert":"eliteRule",
+    node("b",L("深潮挑战 · 胜利额外 4 珠","Deep tide · +4 pearls on victory")),
+    node("small",(b.hazard?L("本回合生效 · ","Active this turn · "):"")+eliteRule(b.site))));
   caveLoadout(v,c,camp);
   const dives=c.runs.at(-1).moves.slice(0,3).filter(m=>m===1).length;
   const hint=dives>=2||b.depth===3?"":
@@ -5210,8 +5222,8 @@ function caveTurn(v,c,camp){
     camp.append(node("b",guardian(b.site)+" · "+b.foe+"/"+b.max_foe),
       node("small",L("下次冲击 ","Next impact ")+b.threat+L(" · 蓄力 "," · Charge ")+b.charge+"/2"+
       L(" · 剩余回合 "," · Turns left ")+b.turns_left),
-      node("small",L("直击 2。格挡减伤 4，反击 1 并蓄力。满 2 层可破甲，造成 6 点伤害并减伤 1。压制守卫后免受反击。",
-       "Strike for 2. Brace blocks 4, counters for 1 and charges up. Spend 2 charges to hit for 6 and block 1. A finishing blow prevents retaliation.")));
+      node("small",L("直击基础伤害 2。格挡减伤 4，反击 1 并蓄力。满 2 层可破甲，造成 6 点伤害并减伤 1。压制守卫后免受反击。",
+       "Strike normally deals 2. Brace blocks 4, counters for 1 and charges up. Spend 2 charges to hit for 6 and block 1. A finishing blow prevents retaliation.")));
   }
   if(b.depth===3)b.roles.forEach((k,i)=>{
     const [skill,desc]=diveSkill(k);
@@ -5220,7 +5232,7 @@ function caveTurn(v,c,camp){
   const actions=div("caveActions");
   for(const m of c.moves){
     const label=b.exposed&&m.id===2?L("破绽直击","Exploit opening"):m.id>=5?travelerName(c.runs.at(-1).team[m.id-5])+" · "+diveSkill(b.roles[m.id-5])[0]:[L("高路","Ridge"),L("潜入潮池","Dive"),L("直击","Strike"),L("格挡","Brace"),L("破甲","Shatter")][m.id];
-    const effect=b.depth<3?L(" · 潮珠 "," · Pearls ")+m.pearls:L(" · 守卫 "," · Guardian ")+m.foe;
+    const effect=b.depth<3?L(" · 潮珠 "," · Pearls ")+m.pearls:L(" · 守卫 "," · Guardian ")+m.foe+L(" · 蓄力 "," · Charge ")+m.charge;
     const action=caveAction(v,label+L(" · 耐力 "," · Stamina ")+m.life+effect+(m.end==="lost"?L(" · 败退"," · Defeat"):""),
       {kind:"move",choice:m.id,turn:b.turn},"caveMove");
     action.dataset.move=String(m.id);
