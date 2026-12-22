@@ -70,6 +70,7 @@ impl Letter {
     }
 }
 impl Mail {
+    pub(super) fn paid_count(&self)->u64{u64::from(self.paid)+u64::from(self.supplied)}
     pub(super) fn empty(&self) -> bool {
         self.serial == 0
     }
@@ -101,7 +102,9 @@ impl Mail {
             seen[a] += 1;
             if a < 2 {
                 let Some((e, q)) = r.effect else { return false };
-                if e >= AMOUNT.len()
+                if (12..=18).contains(&e) {
+                    if schema<32 || !r.fallback || q!=1 || e!=7+CASES[l.n][a+3] as usize {return false}
+                } else if e >= AMOUNT.len()
                     || q > AMOUNT[e]
                     || r.fallback != (e != CASES[l.n][a + 3] as usize)
                     || (r.fallback && !(e == 4 && q <= 1))
@@ -142,6 +145,19 @@ impl Mail {
     }
 }
 impl Society {
+    pub(super) fn valid_receipts(&self)->bool{
+        let mut seen=[[0;7];5];
+        for r in &self.mail.recent{
+            if let Some((e,_))=r.effect{
+                if (12..=18).contains(&e){
+                    let k=r.letter.k;
+                    seen[k][e-12]+=1;
+                    if seen[k][e-12]>self.received_gifts(k,e+4){return false}
+                }
+            }
+        }
+        true
+    }
     pub(in crate::living::village) fn dispatch_offer(
         &self,
         ports: &[Port; 5],
@@ -299,7 +315,7 @@ impl Society {
         });
     }
     // This is a snapshot, not a reservation. The two-day project uses the actual recipients at settlement.
-    fn capacity(&self, e: usize, k: usize, c: &Villages, t: &Town, p: &Port) -> u32 {
+    pub(super) fn capacity(&self, e: usize, k: usize, c: &Villages, t: &Town, p: &Port) -> u32 {
         let room = match e {
             0..=3 => 999_999u32.saturating_sub(p.stock[e]),
             4 => (100 - p.trust).max(0) as u32,
@@ -334,7 +350,7 @@ impl Society {
         };
         AMOUNT[e].min(room)
     }
-    fn project(
+    pub(super) fn project(
         &mut self,
         e: usize,
         k: usize,
@@ -415,6 +431,7 @@ impl Society {
         if gain > 0 {
             return (e, gain);
         }
+        if self.store_gift(k,e){return (12+e-5,1)}
         let before = p.trust;
         p.goodwill(if e == 4 { amount as i32 } else { 1 });
         (4, p.trust.abs_diff(before))
@@ -462,6 +479,39 @@ mod tests {
                 assert_eq!(s.mail.recent[0].effect, Some((6, 4)));
             }
         }
+    }
+    #[test]
+    fn reserves_intercept_redundant_treatment_without_double_counting(){
+        let mut g=world(741);
+        let v=g.voyage.as_mut().unwrap();
+        let l=v.living.as_mut().unwrap();
+        let c=l.villages.as_mut().unwrap();
+        let mut s=c.society.take().unwrap();
+        assert!(s.reserve_order(0,17,0,0,&mut v.ports[0]));
+        s.era.day=2;
+        s.mail.serial=1;
+        s.mail.pending=Some(Letter{n:0,k:0,posted:2,serial:1,reply:None});
+        let mut cash=Cargo{gold:4,..Default::default()};
+        assert!(s.answer(1,0,&mut v.ports,&mut cash));
+        s.era.day=3;
+        v.ports[0].stock[2]=0;
+        s.reserves(c,&mut l.towns,&mut v.ports,&mut l.habitats,3*DAY);
+        s.era.day=4;
+        v.ports[0].patients=0;
+        let before=v.ports[0].trust;
+        for _ in 0..2{s.mail_dawn(741,c,&mut l.towns,&mut v.ports,[0;5]);}
+        assert_eq!(s.mail.recent[0].effect,Some((13,1)));
+        assert_eq!(before,v.ports[0].trust);
+        assert_eq!((cash.gold,s.received_gifts(0,17)),(0,1));
+        s.reserves(c,&mut l.towns,&mut v.ports,&mut l.habitats,4*DAY);
+        assert!(s.valid_reserves(32)&&s.mail.valid(4,32)&&s.valid_receipts());
+        assert!(!s.mail.valid(4,31));
+        s.era.day=5;
+        v.ports[0].patients=5;
+        s.reserves(c,&mut l.towns,&mut v.ports,&mut l.habitats,5*DAY);
+        assert_eq!(v.ports[0].patients,1);
+        assert!(s.valid_reserves(32)&&s.valid_receipts());
+        s.stores.clear();assert!(!s.valid_receipts());
     }
     #[test]
     fn all_projects_use_real_funds_and_resolve_once() {

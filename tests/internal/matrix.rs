@@ -138,6 +138,16 @@ fn choose(g: &mut Game, policy: u32, seed: u32, day: u32) -> u32 {
             }
         }
     }
+    if (12..=135).contains(&day) && day%4==0 && policy!=0 {
+        for port in 0..5 {
+            let p=&g.voyage.as_ref().unwrap().ports[port];
+            let site=if policy==1{hash(dice ^ port as u32) as usize%32}
+                else{[17,16,19,20,22,18,21,31][(day as usize/4+port)%8]};
+            if policy==1 || (p.stock[1]>=9 && p.stock[3]>=5){
+                commands+=u32::from(order(g,Order::Reserve{tick,port,site,mode:0,revision:0}));
+            }
+        }
+    }
     if day % 5 == 0 && policy != 0 {
         let port = (dice / 13 % 5) as usize;
         let stance = if policy == 1 {
@@ -304,7 +314,11 @@ fn policy_matrix() {
             } else if days >= 180 {
                 assert!(pieces > 0)
             }
-            let summary = json!({"pieces":pieces,"topics":topics,"fallbacks":fallbacks,"letters":mail["serial"],"funded":mail["paid"],"supplied":mail["supplied"],"lapsed":mail["expired"],"declined":mail["declined"],"carrierPay":carrier_pay,"shops":s.guild.len(),"shifts":shifts,"wages":wages,"seed":seed,"difficulty":level,"policy":(["observe","random","planner"][policy as usize]),
+            let stores=json!(s.stores);
+            let stock_sum=|key:&str|stores.as_array().unwrap().iter().map(|b|b[key].as_u64().unwrap()).sum::<u64>();
+            let reserve=json!({"sites":s.stores.len(),"made":stock_sum("made"),"gifts":stock_sum("gifts"),"released":stock_sum("used"),
+                "types":stores.as_array().unwrap().iter().map(|b|[b["site"].as_u64().unwrap(),b["used"].as_u64().unwrap()]).collect::<Vec<_>>()});
+            let summary = json!({"reserve":reserve,"pieces":pieces,"topics":topics,"fallbacks":fallbacks,"letters":mail["serial"],"funded":mail["paid"],"supplied":mail["supplied"],"lapsed":mail["expired"],"declined":mail["declined"],"carrierPay":carrier_pay,"shops":s.guild.len(),"shifts":shifts,"wages":wages,"seed":seed,"difficulty":level,"policy":(["observe","random","planner"][policy as usize]),
                 "days":days,"restarts":restarts,"actions":actions,"peak":peak,"alive":census(&g).living_count(),"history":s.citizens.len(),"archived":s.memorial.count,
                 "hungryPortDays":food,"exposedPortDays":exposed,"deliveries":s.delivered,"bosses":s.era.quest.bosses.iter().sum::<u32>(),"defaults":defaults,
                 "posted":r["serial"],"completed":completed,"awards":v.achievements(),"maxSave":largest,

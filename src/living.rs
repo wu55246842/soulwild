@@ -487,6 +487,7 @@ impl Voyage {
 #[derive(Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Order {
+    Reserve {tick:u64,port:usize,site:usize,revision:u32,mode:u8},
     Guild { tick:u64, port:usize, craft:usize, revision:u32, open:bool },
     Suggest { tick:u64, number:u32, task:usize },
     Equip { tick:u64, hero:usize, item:usize, revision:u32, craft:bool },

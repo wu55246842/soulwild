@@ -71,6 +71,19 @@ impl Habitat {
             _=>0,
         }
     }
+    pub(super) fn restore(&mut self,kind:usize,t:u64)->u32{
+        if kind==5 {
+            if self.stock.iter().all(|&v|v>=60) || self.protected_until>t {return 0}
+            self.protected_until=t+DAY;
+            return 1;
+        }
+        let index=[0,1,2,3,4][kind];
+        let value=&mut self.stock[index];
+        if *value >= [80,75,70,85,55][kind] {return 0}
+        let gain=[12,18,20,10,6][kind];
+        *value+=gain;
+        u32::from(gain)
+    }
     fn protect(&mut self, t: u64) -> bool {
         if self.protected_until > t {
             return false;

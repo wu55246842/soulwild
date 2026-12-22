@@ -1,0 +1,55 @@
+"""Reconcile the six local evidence files against the exact engine, QA drivers and source tree.
+Does not sign, authorize release, launch a game, access user profiles or use online services.
+"""
+import hashlib,json,subprocess,sys
+from package_audit import root,version,save_format,audit
+from upgrade_desktop import BASELINES,PATCH_30
+from story_options import audit as check_options
+if not __debug__:raise RuntimeError("Enable assertions")
+def digest(name):return hashlib.sha256((root/"tests"/name).read_bytes()).hexdigest()
+def read(kind):
+    p=root/f"knowledge_base/qa/rc{version.replace('.','').lstrip('0')}-{kind}.json"
+    return json.loads(p.read_bytes())
+
+def verify():
+    package=audit(root/f"dist/Soulwild-{version}-playtest")
+    assert package==read("package")
+    h=package["files"]["Engine.exe"]
+    windows,story,offline,buildings=[read(x) for x in ("windows","story","offline","buildings")]
+    for doc in (windows,story,offline):
+        assert doc["version"]==version and doc["saveFormat"]==save_format
+        assert doc.get("zipSha256",doc.get("archive"))==package["zipSha256"]
+    for doc in (story,offline,buildings):
+        assert doc["engine"]==h
+    for doc in (windows,story):
+        assert doc["scripts"] and all(digest(n)==x for n,x in doc["scripts"].items())
+    assert {"interruption.py","rc_story.py","letters.py","story_options.py","rollback_write.py","isolated_port.py"}<=set(story["scripts"])
+    assert {"rc_windows.py","upgrade_desktop.py","steam_live.py","webview_host.py"}<=set(windows["scripts"])
+    baselines={**BASELINES,30:PATCH_30}
+    assert windows["baselines"]==[dict(schema=n,build=v,engineSha256=sha,slots=3) for n,(v,sha) in sorted(baselines.items())]
+    assert windows["previewOnly"] and not any(windows[k] for k in ("wallClockSoak","realPlatformTested","cleanMachinesTested"))
+    assert all(story[k]["engine"]==h for k in ("options","letters","rollback","interruption"))
+    assert check_options(story["options"]["routes"])==story["options"]["mainOptions"]==51
+    assert {r["decisions"][-1] for r in story["options"]["routes"]}=={0,1,2}
+    assert sorted(r["thread"] for r in story["letters"]["letters"] if r["xpGain"]==4)==list(range(6))
+    assert story["letters"]["replayBlocked"] and not story["letters"]["calls"]
+    i=story["interruption"]
+    assert i["primaryUnchanged"] and i["temporaryWriteRejected"] and i["herbsAdded"]==4 and i["calls"]==0
+    r=story["rollback"]
+    assert r["attempts"]==3 and r["after"]==[3,3,2] and r["recovered"] and r["replayRejected"] and r["beforeGold"]-r["afterGold"]==5
+    assert digest("rc_offline.py")==offline["script"]
+    assert not any(offline[k] for k in ("webview","physicalDisconnect","continuousCapture","billingChecked","releaseApproved"))
+    assert [r["reload"] for r in offline["runs"]]==[False,True,False,True]
+    for n,r in enumerate(offline["runs"]):
+        assert r["cloudCalls"]==r["otherObservedEndpoints"]==0
+        assert r["samples"]>=2 and r["rows"]["ESTABLISHED"]==r["samples"]==r["rows"]["LISTEN"]
+        assert (r["port"]==4390 if n<2 else r["port"]==4394 and r["history"]==24)
+        if n%2:assert all(r[k]==offline["runs"][n-1][k] for k in ("tick","ending","history"))
+    assert buildings["script"]==digest("buildings_live.py") and buildings["runner"]==digest("isolated_port.py")
+    assert buildings["cloudCalls"]==0 and len(buildings["runs"])==8
+    built=[(family,n) for run in buildings["runs"] for family,n,k,w,m,d in run["orders"]
+           if k in range(5) and w>0 and m>0 and d in (2,3)]
+    assert len(built)==60 and set(built)=={(f,n) for f,limit in (("cost",4),("guild",24),("reserves",32)) for n in range(limit)}
+    subprocess.run([sys.executable,"-B","tests/matrix_report.py","--check"],cwd=root,check=True)
+    print("PASS",version,"ZIP, desktop, story and recovery, offline samples, 60 builds and simulated runs agree")
+if __name__=="__main__":verify()

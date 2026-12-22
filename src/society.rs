@@ -8,6 +8,8 @@ use crate::{
 };
 #[cfg(test)]
 use serde_json::json;
+#[path = "reserves.rs"]
+mod reserves;
 #[path = "trades.rs"]
 mod trades;
 #[path = "neighbors.rs"]
@@ -184,6 +186,8 @@ pub(super) struct Society {
     circle:Vec<neighbors::Volunteer>,
     #[serde(default,skip_serializing_if="Vec::is_empty")]
     guild:Vec<trades::Shop>,
+    #[serde(default,skip_serializing_if="Vec::is_empty")]
+    stores:Vec<reserves::Depot>,
     #[serde(default,skip_serializing_if="memorial::Memorial::empty")]
     memorial:memorial::Memorial,
     #[serde(default)]
@@ -235,6 +239,7 @@ impl Society {
             mail: Default::default(),
             circle:vec![],
             guild:vec![],
+            stores:vec![],
             memorial:Default::default(),
             mutual: Default::default(),
             companies: std::array::from_fn(|_| Company {
@@ -318,6 +323,7 @@ impl Society {
         t: u64,
         seed: u32,
         aftermath: [u8;5],
+        habitats:&mut [ecology::Habitat;5],
     ) {
         self.enroll(c, seed);
         self.generation(c, towns, &mut v.ports, seed);
@@ -377,6 +383,7 @@ impl Society {
         self.think(&v.ports, t);
         self.mutual.settle(&mut self.companies, &self.fleet, self.era.day);
         self.produce(c, towns, &mut v.ports, t);
+        self.reserves(c,towns,&mut v.ports,habitats,t);
         self.post_work(seed,&mut v.ports);
     }
     pub(super) fn valid(&self, c: &Villages, g: &Game) -> bool {
@@ -405,9 +412,10 @@ impl Society {
             && self.valid_people(c, g.tick)
             && self.valid_circle(c,g.schema)
             && self.valid_shops(c,g.schema)
+            && self.valid_reserves(g.schema)
             && self.offices.iter().enumerate().all(|(k,o)|o.votes.iter().map(|&n|u64::from(n)).sum::<u64>()<=u64::from(c.districts[k].beds()))
             && self.valid_requests()
-            && self.mail.valid(self.era.day,g.schema)
+            && self.mail.valid(self.era.day,g.schema) && self.valid_receipts()
             && self.valid_trade(g.tick)
             && self.valid_heroes(g)
             && self.validate_era(c, g)
@@ -616,6 +624,11 @@ impl Voyage {
         match order {
             Order::RaidPlan { .. } | Order::Train { .. } | Order::Temper { .. } | Order::AidTeam { .. } =>
                 s.manage_raid(t, order, &mut self.ledger),
+            Order::Reserve {tick,port,site,revision,mode} if tick==t && port<5 && g.schema>=32 => {
+                let ok=s.reserve_order(port,site,revision,mode,&mut self.ports[port]);
+                if ok {self.living.as_mut().unwrap().towns[port].quote(&mut self.ports[port]);}
+                ok
+            }
             Order::Guild {tick,port,craft,revision,open} if tick==t && g.schema>=28 && port<5 => {
                 let ok=s.guild_order(port,craft,revision,open,&mut self.ports[port]);
                 if ok {self.living.as_mut().unwrap().towns[port].quote(&mut self.ports[port]);}

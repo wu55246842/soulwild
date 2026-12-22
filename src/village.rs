@@ -546,12 +546,12 @@ impl Villages {
         self.residents.push(Resident::new(k, job, t));
         self.record(t, 5, k, job, Some(i));
     }
-    pub(super) fn dawn(&mut self, towns: &mut [Town; 5], v: &mut Voyage, t: u64, seed: u32, aftermath:[u8;5]) {
+    pub(super) fn dawn(&mut self, towns: &mut [Town; 5], v: &mut Voyage, t: u64, seed: u32, aftermath:[u8;5], habitats:&mut [ecology::Habitat;5]) {
         self.socialize(t);
         self.relief(towns, &mut v.ports, t);
         self.migrate(towns, &mut v.ports, t, seed);
         if let Some(mut society) = self.society.take() {
-            society.dawn(self, towns, v, t, seed, aftermath);
+            society.dawn(self, towns, v, t, seed, aftermath, habitats);
             society.archive_families(self);
             self.society = Some(society);
         }
@@ -701,6 +701,7 @@ impl Voyage {
         };
         Some(
             serde_json::json!({"cost":COST,"limit":LIMIT,"offers":offers,
+            "reserves":c.society.as_ref().map(|s|s.reserve_plans()),
             "armory":c.society.as_ref().map(|s|s.armory_info()),
             "dispatch":c.society.as_ref().and_then(|s|s.dispatch_offer(&self.ports,&l.towns,c)),
             "guild":c.society.as_ref().map(|s|s.blueprints()),
@@ -720,7 +721,7 @@ impl Voyage {
     pub(super) fn village_order(&mut self, g: &Game, order: Order) -> bool {
         if matches!(
             order,
-            Order::Equip { .. } | Order::Reply { .. } | Order::Guild { .. } | Order::Suggest { .. } | Order::PublicWork { .. }
+            Order::Reserve { .. } | Order::Equip { .. } | Order::Reply { .. } | Order::Guild { .. } | Order::Suggest { .. } | Order::PublicWork { .. }
                 | Order::School { .. }
                 | Order::Will { .. }
                 | Order::Compact { .. }

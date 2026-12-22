@@ -7429,6 +7429,72 @@ function tradeLabel(n){
   const a=tradeNames[n];
   return [L(a[0],a[2]),L(a[1],a[3]),L(a[4],a[5])];
 }
+const depotBook=[
+  ["地窖","Root cellar","干粮箱","Ration crate","粮低于两天口粮或 12，补 2 粮","Add 2 food below two days of meals or 12 food"],
+  ["木料堆栈","Timber yard","榫卯包","Joint kit","木少于 5，补 2 木","Add 2 wood below 5"],
+  ["草药冷库","Cold room","冷藏药材","Chilled herbs","药少于 5，补 2 药","Add 2 herbs below 5"],
+  ["铜料库","Copper vault","铜坯","Copper blank","铜少于 4，补 2 铜","Add 2 ore below 4"],
+  ["浮桥站","Pontoon yard","浮桥节","Pontoon","抢通非战区关闭的航路","Reopen a closed route outside a war zone"],
+  ["隔离站","Isolation ward","防疫箱","Sanitary kit","至少 3 人待诊时接诊 3 人","Treat 3 when at least 3 are waiting"],
+  ["暖屋","Winter lodge","炭火盆","Brazier","冬季繁荣低于 95 时恢复 9","Restore 9 prosperity below 95 in winter"],
+  ["复模房","Pattern shop","替换模具","Spare die","半成品耗尽时生产 1 件","Make 1 intermediate when none remain"],
+  ["林下果园","Berry nursery","果苗盘","Berry tray","野果低于 80%，恢复 12 点","Restore 12 wild berries below 80%"],
+  ["护林站","Ranger post","树苗束","Saplings","森林低于 75%，恢复 18 点","Restore 18 timber below 75%"],
+  ["野种库","Seed bank","药草种球","Herb bulbs","野生药草低于 70%，恢复 20 点","Restore 20 wild herbs below 70%"],
+  ["育鱼池","Hatchery","鱼苗篓","Fry basket","鱼群低于 85%，恢复 10 点","Restore 10 fish below 85%"],
+  ["野保所","Wolf refuge","诱食包","Bait pouch","狼群低于 55%，恢复 6 点","Restore 6 wolves below 55%"],
+  ["巡护营地","Patrol camp","巡护物资","Patrol gear","任一生态资源低于 60% 且未受保护，保护 1 天","Protect for a day if any habitat stock is below 60% and unprotected"],
+  ["截流坝","Debris dam","拦木网","Drift net","洪灾后六天内木少于 16，打捞 3 木","Recover 3 wood below 16 within six dawns of a flood"],
+  ["避难洞","Cliff shelter","应急灯","Signal lamp","战区封锁时信任低于 40，提升 3","Gain 3 trust below 40 during a blockade"],
+  ["净水厂","Waterworks","净水罐","Water jar","恢复 8 繁荣","Restore 8 prosperity"],
+  ["流动诊所","Mobile clinic","出诊箱","House call kit","接诊最多 4 位待诊者","Treat up to 4 waiting patients"],
+  ["观星楼","Observatory","星图","Star chart","增加 1 级遗迹情报，最多 3 级","Gain 1 scouting level, up to 3"],
+  ["理疗院","Infirmary","外敷膏","Poultice","本港休整旅人中生命最低者恢复 24","Heal the weakest available local traveler by 24 HP"],
+  ["歇脚亭","Wayside inn","补给篮","Trail basket","本港休整旅人中体力最低者恢复 28","Restore 28 energy to the most tired available local traveler"],
+  ["译馆","Embassy","双语文书","Treaty draft","争议区在此的最低外交关系提升 2","Improve the weakest local diplomatic relation by 2"],
+  ["夜校","Night school","实训册","Workbook","经验最少的在业居民获得 2 经验，最多 10","Give the least experienced worker 2 XP, up to 10"],
+  ["调解室","Mediation hall","和解茶","Peace tea","缓和最差的本地关系，双方负信任各回升 2","Repair the worst local dispute by 2 per negative side"],
+  ["驿站","Postal relay","家书袋","Letter pouch","异港好友亲密低于 8 时提升 1","Add 1 rapport below 8 for friends in different ports"],
+  ["联谊馆","Social club","结伴帖","Invitation","休整旅人对最疏远同伴的好感低于 12 时提升 1","Improve a local traveler’s weakest bond below 12 by 1"],
+  ["见习所","Trade school","学徒工具","Practice tools","每业一名经验不足 3 的在业者获得 1 经验","Give 1 XP to one novice below 3 XP per trade"],
+  ["康复营","Recovery camp","复健带","Therapy bands","本港参战过、休整且生命低于 75 的旅人各恢复 10","Heal each available local veteran under 75 HP by 10"],
+  ["救济船埠","Relief quay","救济包","Food parcel","存粮至少 18 时给缺粮且人口最多的通航港送 2 粮","At 18 food or more, send 2 to the largest reachable port short of food"],
+  ["票号","Clearing house","周转凭单","Voucher","港款低于 24 时从地方金库调拨 3 金","Move 3 local treasury gold to the port below 24 cash"],
+  ["社区卫生所","Health center","家庭药箱","Family kit","人口至少 24 时接诊 1 人并恢复 3 繁荣","At 24 residents, treat 1 patient and restore 3 prosperity"],
+  ["引航塔","Pilot tower","引航旗","Pilot flag","通航时为离港商会货船缩短 30 步，余程须超过 30","Cut 30 steps from a departing freighter with over 30 left on an open route"]
+];
+function depotArt(n){
+  const a=node("canvas","");a.width=40;a.height=32;a.className="depotArt";a.setAttribute("aria-hidden","true");
+  const c=a.getContext("2d"),r=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h)};
+  const group=Math.floor(n/8),form=n%8,ink="#0e202c",gold="#ffc673",tile=["#995840","#357d71","#416593","#82527a"][group],
+    light=["#ed9b58","#78cb96","#86bed8","#d997ac"][group],wall=["#e5c48e","#d2e6ac","#c9dae1","#ead4ac"][group];
+  r(2,27,36,3,ink);r(4,26,32,2,"#6c9276");r(8,28,24,1,"#bea674");
+  const roof=(x,y,w,h)=>{
+    r(x,y,w,27-y,ink);r(x+1,y+1,w-2,25-y,wall);r(x+w-5,y+1,4,25-y,"#957459");
+    for(let i=0;i<h;i++){
+      const lo=x-2+i,span=w+4-2*i;
+      r(lo,y-i,span,1,ink);r(lo+1,y-i,span-2,1,i===h-1||i===1?light:tile);
+      r(lo+1,y-i,2,1,light);if(i>1&&i%3===0)r(lo+4,y-i,span-8,1,"#0003");
+    }
+    for(let i=x+2;i<x+w-3;i+=6){r(i,y+3,4,5,ink);r(i+1,y+4,2,3,gold)}
+  };
+  if(form===0){roof(4,19,32,7);r(8,12,24,2,light)}
+  if(form===1){roof(3,16,17,7);roof(21,16,16,7)}
+  if(form===2){roof(6,15,28,5);r(26,6,4,6,ink);r(26,5,6,2,light);r(27,2,4,2,"#abc7c4")}
+  if(form===3){roof(7,19,26,8);roof(15,10,10,6)}
+  if(form===4){roof(3,19,34,5);roof(11,14,18,7)}
+  if(form===5){roof(4,13,21,8);roof(25,19,12,6)}
+  if(form===6){roof(3,18,17,6);roof(20,11,15,8);r(27,1,1,5,ink);r(28,1,6,3,gold)}
+  if(form===7){roof(4,17,32,4);roof(12,11,16,3);r(17,5,6,3,tile);r(19,2,2,4,light)}
+  r(15,18,10,9,ink);r(16,19,8,7,"#634234");r(17,20,2,6,"#a15f3b");r(22,22,1,2,gold);
+  r(14,10,12,10,ink);r(15,11,10,8,tile);
+  const stamp=[
+    [4,14,4,14,4],[4,12,31,14,4],[4,4,31,4,4],[14,17,21,17,14]
+  ][group];
+  stamp.forEach((bits,y)=>{for(let x=0;x<5;x++)if(bits>>x&1)r(18+x,12+y,1,1,"#fff6bc")});
+  return a
+}
+
 const trophyBook=[
   ["碎浪短矛","Breaker spear","首轮攻击 +5","First hit +5"],
   ["钻贝锥","Shell auger","敌方举盾时穿甲 +6","Pierce +6 against shields"],
@@ -7524,7 +7590,7 @@ function harborLetters(){
 }
 function islandCouncil(v){
   const c=v.living.villages,s=c.society;
-  if(islandView.id!==v.id||!s||!(islandView.section===2&&islandView.number!=null)&&islandView.index>=(s?[5,s.heroes.length,c.residents.length,5,1,1,s.heroes.length,1,1,s.memorial?1:0,5,5,1,s.heroes.length][islandView.section]:1))islandView={id:v.id,section:0,index:0};
+  if(islandView.id!==v.id||!s||!(islandView.section===2&&islandView.number!=null)&&islandView.index>=(s?[5,s.heroes.length,c.residents.length,5,1,1,s.heroes.length,1,1,s.memorial?1:0,5,5,1,s.heroes.length,5][islandView.section]:1))islandView={id:v.id,section:0,index:0};
   if(islandView.section===2&&islandView.number!=null){
     const number=islandView.number;
     const next=s.memorial?s.memorial.ids.indexOf(number):number;
@@ -7783,7 +7849,7 @@ function islandCouncil(v){
     }
   }else if(section===3){
     const k=index,o=s.offices[k],town=v.living.towns[k];
-    box.append(selector(ports,index,3),line(L("历次当选 ","Election wins "),...s.parties.map((n,j)=>parties[j]+" "+n)));
+    box.append(btn("▤ "+L("城镇储备","Public stores")+" · "+(s.stores||[]).filter(b=>b.k===k).length+"/8 ↗",()=>view(14,k),"openDepots"),selector(ports,index,3),line(L("历次当选 ","Election wins "),...s.parties.map((n,j)=>parties[j]+" "+n)));
     const card=div("socPanel",node("strong",harborName(k)+" · "+(o.town?L("城镇","Town"):L("村庄","Village"))),
       line(L("人口 ","Population ")+town.residents+"/13",L("繁荣 ","Prosperity ")+town.health+"/55",L("建筑 ","Buildings ")+c.districts[k].built.reduce((a,b)=>a+b,0)+"/3"));
     if(!o.town)card.append(line(L("达到三项条件后升为城镇，由成年居民选举领袖。","Meet all three targets to elect a town leader.")));
@@ -8022,6 +8088,51 @@ function islandCouncil(v){
       div("lifeHead",villagePortrait(id,job),node("b",registryName(id)+" · "+jobs[job])),
       line("D"+d,harborName(k),L("享年 ","Lived to ")+age),
       line(L("遗赠 ","Estate ")+gold+" → "+(heir==null?harborName(k):registryName(heir)))));
+  }else if(section===14){
+    const k=index,goods=lifeGoods(),stock=v.ports[k].stock,town=v.living.towns[k],plans=game.villageInfo.reserves;
+    const local=(s.stores||[]).filter(b=>b.k===k),busy=local.some(b=>b.status===0),floor=[Math.max(18,2*(1+Math.floor(town.residents/8))),9,9,6];
+    const tabs=[L("本港设施","Built here"),L("粮仓与物资","Supplies"),L("野外与防灾","Habitats"),L("救助与教育","Relief"),L("社区与航运","Community")];
+    const modes=[L("自动","Auto"),L("只存","Fill only"),L("只用","Use only"),L("封存","Seal")];
+    const states=[L("施工中","Building"),L("空仓","Empty"),L("余量不足","Short of surplus"),L("入库","Stocked"),L("已发放","Released"),L("封存","Sealed"),L("援助入库","Aid received"),L("待命","On hand")];
+    const tab=islandView.group??(local.length?0:1);
+    islandView.group=tab;
+    const open=i=>{islandView.group=i;showDeck(10)};
+    const total=local.reduce((acc,b)=>acc+b.made+b.gifts-b.used,0);
+    box.append(btn("← "+subjects[3],()=>view(3,k),"backToTown"),
+      node("h3",L("城镇储备","Public stores")+" · "+local.length+"/8 · "+L("备品 ","Goods ")+total),selector(ports,k,14),
+      line(...goods.map((g,j)=>g+" "+stock[j]+" / "+floor[j])),
+      line(L("上方为库存 / 生产保留量。清晨先按需发放，未发放时可用余料制备 1 份。每座最多存 4 份。","Stock / production floor. At dawn, release one item if needed or make one from surplus. Each store holds four.")),
+      line(L("每港 8 块永久用地，每次建 1 座。建造直接用港口木材与铜矿。封存时停止收发。","Eight permanent plots per port. Build one at a time with local wood and ore. Sealing stops all deposits and releases.")),
+      div("socTabs depotTabs",...tabs.map((label,i)=>btn(label,()=>open(i),i===tab?"on":"depotGroup"))));
+    const grid=div("depotGrid");
+    for(const [n,row] of depotBook.entries()){
+      const b=local.find(x=>x.site===n);
+      if(tab?Math.floor(n/8)!==tab-1:!b)continue;
+      const [wood,ore,days,a,z]=plans[n],title=L(row[0],row[1]),product=L(row[2],row[3]),cost=wood+" "+goods[1]+" · "+ore+" "+goods[3];
+      const counts=goods.map((_,j)=>+(a===j)+(z===j));
+      const bill=goods.flatMap((g,j)=>counts[j]?[g+" ×"+counts[j]]:[]).join(" + ");
+      const short=goods.flatMap((g,j)=>counts[j]&&stock[j]<floor[j]+counts[j]?[g+" "+(floor[j]+counts[j]-stock[j])]:[]);
+      const card=div("depotCard"+(b?" established":""),div("depotCaption",depotArt(n),div("lifeLines",node("b",title),line(product+(b?" · "+(b.made+b.gifts-b.used)+"/4":"")))),
+        node("span",L(row[4],row[5])),line(bill+" → "+product));
+      card.dataset.depot=String(n);
+      if(n>=16&&n<=22)card.append(line(L("自动模式预留 1 格接收来信余援","Auto keeps 1 slot for unused letter aid")));
+      if(b){
+        if(!b.status)card.append(node("b",states[0]+" · D"+(b.start+days)));
+        else{
+          card.append(line(states[b.status],L("制作 ","Made ")+b.made,L("援助 ","Aid ")+b.gifts,L("发放 ","Used ")+b.used));
+          if(b.used)card.append(line(L("上次发放 ","Last release ")+"D"+b.last));
+          if(b.mode<2&&b.made+b.gifts-b.used<(b.mode===0&&n>=16&&n<=22?3:4)&&short.length)card.append(line(L("补货还缺 ","To restock, need ")+short.join(" · ")));
+          card.append(div("depotModes",...modes.map((m,j)=>action(m,"depotMode"+(j===b.mode?" on":""),{kind:"reserve",port:k,site:n,revision:b.revision,mode:j},title+" · "+m+"?",j===b.mode))));
+        }
+      }else{
+        const blocked=busy?L("施工队忙碌","Crew busy"):local.length>=8?L("用地已满","No plots left"):stock[1]<wood||stock[3]<ore?L("建材不足","Need materials"):"";
+        card.append(line(cost,days+L(" 天"," days")),action(blocked||L("建造","Build"),"startDepot",{kind:"reserve",port:k,site:n,revision:0,mode:0},
+          harborName(k)+" · "+title+"\n"+cost+"\n"+L("占用一块永久用地，确认开工？","Use one permanent plot and start construction?"),!!blocked));
+      }
+      grid.append(card);
+    }
+    if(!grid.childElementCount)box.append(line(L("本港尚未建设，选择分类查看方案。","Choose a category to plan your first store.")));
+    box.append(grid);
   }else if(section===13){
     const hero=index,arm=q.armory||{owned:0,equipped:Array(9).fill(null),revision:0};
     const held=arm.equipped[hero],catalog=game.villageInfo.armory;
@@ -8058,6 +8169,7 @@ function islandCouncil(v){
   }else if(section===12){
     const book=s.mail||{},l=book.pending,offer=game.villageInfo.dispatch,letters=harborLetters();
     const labels=[...lifeGoods(),L("港口信任","Trust"),L("城镇健康","Town health"),L("接诊人数","Patients treated"),L("遗迹情报","Scouting"),L("旅人生命","Traveler HP"),L("旅人体力","Traveler energy"),L("当地外交关系","Local standing"),L("居民经验","Worker XP")];
+    labels.push(...depotBook.slice(16,23).map(row=>L(row[2],row[3])));
     const effect=([e,n])=>labels[e]+" +"+n;
     box.append(btn("← "+subjects[8],()=>view(8),"backToWork"),node("h3",L("港口来信","Port letters")));
     if(l&&offer){
@@ -8086,8 +8198,9 @@ function islandCouncil(v){
     box.append(line(L("拨款 ","Funded ")+(book.paid||0),L("交货 ","Supplied ")+(book.supplied||0),L("谢绝 ","Declined ")+(book.declined||0),L("过期 ","Expired ")+(book.expired||0)));
     for(const r of [...book.recent||[]].reverse()){
       const a=r.letter,story=letters[a.n],choice=a.reply?.[0];
-      const note=r.fallback?L("需求已变，港口收下了这份心意。","The need passed. The harbor acknowledges your help."):r.effect?story[2+choice]:choice===2?L("已谢绝","Declined"):L("未答复","Unanswered");
+      const note=r.effect?.[0]>=12?L("需求已满足，转入城镇储备。","Need met. Aid went to public stores."):r.fallback?L("需求已变，港口收下了这份心意。","The need passed. The harbor acknowledges your help."):r.effect?story[2+choice]:choice===2?L("已谢绝","Declined"):L("未答复","Unanswered");
       const row=div("socPanel harborReceipt",line("D"+r.day,harborName(a.k),story[0]),node("b",note));
+      if(r.effect?.[0]>=12)row.append(btn(L("查看储备","View stores")+" ↗",()=>view(14,a.k),"letterStores"));
       if(r.effect)row.append(line(choice?L("交货","Supplied"):L("拨款","Funded"),effect(r.effect)));
       box.append(row);
     }

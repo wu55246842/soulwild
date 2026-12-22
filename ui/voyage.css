@@ -1214,3 +1214,14 @@ body[data-font="1"] #almanac,body[data-font="2"] #almanac { font-size:var(--read
 .trophyCard button {width:100%}
 .trophyCard .useTrophy:enabled,.islandCouncil .openTrophies {background:#514325;color:#ffe0a1}
 .trophyCard .useTrophy:disabled {opacity:.8}
+
+.depotGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:10px}
+.depotCard{display:flex;flex-direction:column;gap:8px;border:1px solid #31595a;background:#133435;border-radius:8px;padding:12px;line-height:1.45;overflow-wrap:anywhere;min-width:0}
+.depotCard.established{background:#244641;border-color:#947c49}
+.depotCaption{display:flex;gap:10px;align-items:center}
+.depotCard b{color:#ffe7ad}
+.depotArt{image-rendering:pixelated;width:80px;height:64px;background:linear-gradient(#31575f,#193b3f);border-radius:5px;flex:none}
+.depotModes{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.depotCard .startDepot,.depotModes{margin-top:auto}
+.depotModes button.on,.depotCard .startDepot:enabled,.islandCouncil .openDepots{background:#5b4923;color:#ffe5af;opacity:1}
+.depotCard button{min-width:0;white-space:normal;overflow-wrap:anywhere}

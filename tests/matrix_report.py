@@ -31,11 +31,19 @@ def report():
     assert generations["hungryPortDays"]<=180 and "THREE_GENERATIONS" in generations["awards"]
     for row in [endurance,generations]:assert 0<row["shops"]<=30 and 0<row["shifts"]<=row["wages"]<=2*row["shifts"]
     for row in [*matrix,endurance,generations]:
+        store=row["reserve"]
+        count=store["sites"]
+        assert len(store["types"])==count and 0<=count<=40
+        assert sum(pair[1] for pair in store["types"])==store["released"]
+        assert all(0<=site<32 and 0<=used<=row["days"] for site,used in store["types"])
+        assert 0<=store["made"]+store["gifts"]-store["released"]<=4*count
+        if row["policy"]=="observe":assert count==store["made"]==store["released"]==store["gifts"]==0
+        else:assert count>0 and store["made"]>0 and store["released"]>0
         if row["policy"]=="observe":assert row["pieces"]==0
         else:assert 0<row["pieces"]<=25
         replies=row["funded"]+row["supplied"]
         assert len(row["topics"])==16 and sum(row["topics"])==row["letters"]==row["days"]//6
-        assert 0<=row["fallbacks"]<=replies
+        assert 0<=store["gifts"]<=row["fallbacks"]<=replies
         assert row["letters"]-replies-row["declined"]-row["lapsed"] in (0,1)
         if row["policy"]=="observe":assert replies==row["declined"]==0
         else:assert replies>0
@@ -65,7 +73,7 @@ def report():
         h.update(f.relative_to(root).as_posix().encode()+b"\0"+f.read_bytes()+b"\0")
     out={"source":h.hexdigest(),"wallClockSoak":False,"hardwareCertification":False,
         "trades":trades,"capacity":samples,"networkModelCalls":0,"unit":"360 steps per simulated day","runs":matrix,"extended":endurance,"generations":generations,"client":perf}
-    dst=root/"knowledge_base/qa/rc170-matrix.json"
+    dst=root/"knowledge_base/qa/rc180-matrix.json"
     blob=json.dumps(out,indent=2)+"\n"
     if "--record" in sys.argv:
         dst.write_bytes(blob.encode())

@@ -65,7 +65,7 @@ with tempfile.TemporaryDirectory(prefix="sw-routes-") as tmp:
             assert result["frontier"]["rare"]==[1]+[0]*6
             assert result["frontier"]["visits"]==[1]+[0]*6
             assert not call()["cloud"]["stats"]["calls"]
-        assert json.loads(save.read_bytes())["schema"]==31
+        assert json.loads(save.read_bytes())["schema"]==32
         with engine(current,tmp,env) as call:
             call("Load",slot=1,backup=0)
             assert call()["voyage"]==result

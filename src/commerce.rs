@@ -506,7 +506,7 @@ impl Voyage {
             }
             if let Some(villages) = &mut l.villages {
                 let aftermath=std::array::from_fn(|k|l.habitats[k].aftermath(t));
-                villages.dawn(&mut l.towns, self, t, g.map.seed, aftermath);
+                villages.dawn(&mut l.towns, self, t, g.map.seed, aftermath, &mut l.habitats);
             }
             l.kin(self, g);
             l.correspond(self, t);
