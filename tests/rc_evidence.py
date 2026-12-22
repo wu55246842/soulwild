@@ -3,7 +3,7 @@ Does not sign, authorize release, launch a game, access user profiles or use onl
 """
 import hashlib,json,subprocess,sys
 from package_audit import root,version,save_format,audit
-from upgrade_desktop import BASELINES,PATCH_30
+from upgrade_desktop import BASELINES,PATCH_30,PATCH_47
 from story_options import audit as check_options
 from rc_screen import validate as check_screen
 if not __debug__:raise RuntimeError("Enable assertions")
@@ -26,7 +26,7 @@ def verify():
         assert doc["scripts"] and all(digest(n)==x for n,x in doc["scripts"].items())
     assert {"interruption.py","rc_story.py","letters.py","story_options.py","rollback_write.py","isolated_port.py"}<=set(story["scripts"])
     assert {"rc_windows.py","upgrade_desktop.py","steam_live.py","webview_host.py"}<=set(windows["scripts"])
-    baselines={**BASELINES,30:PATCH_30}
+    baselines={**BASELINES,30:PATCH_30,47:PATCH_47}
     assert windows["baselines"]==[dict(schema=n,build=v,engineSha256=sha,slots=3) for n,(v,sha) in sorted(baselines.items())]
     assert windows["previewOnly"] and not any(windows[k] for k in ("wallClockSoak","realPlatformTested","cleanMachinesTested"))
     assert all(story[k]["engine"]==h for k in ("options","letters","rollback","interruption"))

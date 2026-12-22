@@ -1,5 +1,5 @@
 """Validate release matrix output before updating the public evidence."""
-import hashlib,json,re,sys
+import csv,hashlib,json,re,sys
 from pathlib import Path
 
 if not __debug__:raise RuntimeError("Enable assertions")
@@ -8,6 +8,37 @@ def rows(path):
     log=path.read_text(encoding="utf-8-sig")
     assert "test result: ok." in log
     return [json.loads(line.split("MATRIX ",1)[1]) for line in log.splitlines() if "MATRIX {" in line]
+
+def campaign_checks(log):
+    [career]=[json.loads(x.split("CAREER ",1)[1]) for x in log.splitlines() if "CAREER {" in x]
+    assert (career["seed"],career["difficulty"])==(741,1)
+    assert career["acceptedWills"]>0 and min(career["marketUnits"][1::2])>0
+    assert 0<career["surveyTick"]<career["reloadedAt"]
+    first=career["firstObserved"]
+    assert all(0<t<=career["reloadedAt"] for t in first.values())
+    assert {"NINE_BEACONS","REOPEN","MASTERWORK","BUILDER","HEIR","EMBASSY","FIELD_MEDIC","THREE_DEPTHS"}<=set(first)
+    assert "NEW_SEASON" in career["secondSeason"] and "RUBBING" in career["manualSurvey"]
+    long=rows(root/"target/distance12.log")
+    assert len(long)==3 and {(r["seed"],r["difficulty"],r["policy"]) for r in long}=={
+        (741,1,"planner"),(19,2,"random"),(49283,0,"observe")}
+    paths={"career":sorted(first),"manual":career["manualSurvey"],"legacy":career["secondSeason"]}
+    for row in long:
+        assert row["days"]==9600 and row["restarts"]==640
+        assert row["maxSave"]<6000000 and row["archived"]>=32000 and row["history"]<3200
+        assert row["hungryPortDays"]<=row["days"]//10 and row["deliveries"]>=30000
+        assert row["actions"]>0 if row["policy"]!="observe" else row["actions"]==0
+        samples=row["campaign"]
+        assert [r["day"] for r in samples]==list(range(300,9601,300))
+        assert all(500<=r["active"]<=600 and 0<r["bytes"]<=row["maxSave"] and 0<=r["gold"]<=960 for r in samples)
+        assert all(a["delivered"]<b["delivered"] and a["archived"]<=b["archived"] for a,b in zip(samples,samples[1:]))
+        assert tuple(samples[-1][k] for k in ("active","archived","delivered"))==(row["alive"],row["archived"],row["deliveries"])
+        paths[row["policy"]]=row["awards"]
+    with (root/"desktop/achievements/catalog.csv").open(encoding="utf-8-sig",newline="") as f:
+        ids=[r["api_name"] for r in csv.DictReader(f)]
+    assert len(ids)==len(set(ids))==40
+    earned=set().union(*paths.values())
+    assert earned==set(ids),sorted(earned^set(ids))
+    return long,career,{k:[p for p,v in paths.items() if k in v] for k in ids}
 
 def report():
     matrix=rows(root/"target/rc12-release.log")
@@ -321,14 +352,16 @@ def report():
     trades={k:json.loads(row) for k,row in re.findall(r"TRADE (\d+) (\[[0-9, ]+\])",log)}
     assert sorted(map(int,trades))==[0,6,12,16,18,20]
     assert [sum(r[j] for r in trades.values()) for j in range(8)]==samples[-1]["days"]
+    long,career,coverage=campaign_checks(log)
     h=hashlib.sha256()
     for f in sorted([*root.glob("src/*.rs"),*root.glob("ui/*"),*root.glob("tests/internal/*.rs"),
-                     root/"tests/matrix_report.py",root/"tests/benchmark.py",root/"tests/performance_live.py",root/"tests/performance_browser.cjs",root/"Cargo.lock",root/"Cargo.toml"]):
+                     root/"desktop/achievements/catalog.csv",root/"tests/matrix_report.py",root/"tests/benchmark.py",root/"tests/performance_live.py",root/"tests/performance_browser.cjs",root/"Cargo.lock",root/"Cargo.toml"]):
         h.update(f.relative_to(root).as_posix().encode()+b"\0"+f.read_bytes()+b"\0")
     out={"source":h.hexdigest(),"portNetworks":networks,"echoRoutes":echoes,"echoSamples":echo_cases,"counterOutcomes":duels,"pairedPatrol":paired,"counterForks":counters,"rangerForks":patrols,"schoolForks":pupils,"envoyForks":envoys,"neighborForks":forks,"returnBranches":finds,"freightForks":freight,"freightService":service,"wallClockSoak":False,"hardwareCertification":False,
         "localNews":{"simulatedBuyers":paths[0],"realMarketsWithSurveyAndBudgetFixture":markets},
+        "fullCampaigns":long,"career":career,"earnedVia":coverage,
         "outpostsWithSurveyAndBudgetFixture":posts[0],"loadouts":trial,"publicWorks":works,"shopTools":kits,"trades":trades,"capacity":samples,"networkModelCalls":0,"unit":"360 steps per simulated day","runs":matrix,"extended":endurance,"generations":generations,"client":perf}
-    dst=root/"knowledge_base/qa/rc330-matrix.json"
+    dst=root/"knowledge_base/qa/rc340-matrix.json"
     blob=json.dumps(out,indent=2)+"\n"
     if "--record" in sys.argv:
         dst.write_bytes(blob.encode())
@@ -336,6 +369,6 @@ def report():
         assert json.loads(dst.read_text())==out
     else:
         (root/"target/matrix-local.json").write_bytes(blob.encode())
-    print("PASS nine policy runs,",sum(r["restarts"] for r in [*matrix,endurance,generations]),"reload comparisons and 1080p client sample")
+    print("PASS 40 achievements and three 9600-day campaigns plus nine policy runs,",sum(r["restarts"] for r in [*matrix,endurance,generations,*long]),"reload comparisons and 1080p client sample")
 
 if __name__=="__main__":report()

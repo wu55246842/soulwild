@@ -1391,3 +1391,13 @@ body[data-font="1"] #almanac,body[data-font="2"] #almanac { font-size:var(--read
 #paper .openStations{background:#304564;color:#d1ebff;margin:.32em;padding:.5em}
 #paper .stationDetails b{font-size:1.08em;color:#ffe3a1}
 #paper .stationDetails small{display:block;margin:.2em 0;line-height:1.45}
+
+.guideAwards .badgeOpen,.guideAwards .badgeWon {display:grid;grid-template-columns:auto 1fr auto;gap:6px 9px;align-content:center}
+.guideAwards .goalTrack {grid-column:2/-1;justify-self:start;min-height:28px;padding:3px 10px;color:#a5f7df;font-size:.9em}
+.pinnedGoal {padding:15px 18px;border:1px solid #e7bb71;background:linear-gradient(105deg,#294643,#103835);border-radius:9px;display:grid;gap:9px}
+.pinnedGoal strong {color:#ffcf81}
+.pinnedGoal span {font-size:1.1em;color:#fff6d6;line-height:1.35}
+.pinnedGoal .goalHead {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pinnedGoal .goalClear {margin-left:auto}
+.pinnedGoal .goalGo {justify-self:start;background:#ffcf81;color:#153838}
+#paper .pinnedGoal small {color:#cae3d9;line-height:1.5;overflow-wrap:anywhere}

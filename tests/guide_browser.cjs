@@ -20,6 +20,29 @@ async function main(){
       assert.ok(await page.locator("#journal").evaluate(e=>e.scrollWidth<=e.clientWidth+1));
       assert.ok(await page.locator(".guideAwards small").evaluateAll(nodes=>nodes.every(e=>e.offsetHeight<30)));
       await page.screenshot({path:"target/guide-"+lang+".png"});
+      const track=id=>page.locator('[data-goal="'+id+'"] .goalTrack').click();
+      const goal=page.locator(".pinnedGoal");
+      for(const id of ["MASTERWORK","HEIR","NINE_BEACONS","REOPEN","FIELD_MEDIC","REFUGE","ALL_CAUSES"]){
+        await track(id);
+        await goal.waitFor({timeout:2000});
+        const text=await goal.innerText();
+        assert.doesNotMatch(text,/undefined|NaN|\[object Object\]/);
+        if(lang==="en")assert.doesNotMatch(text,/\p{Script=Han}/u);
+        assert.ok(await goal.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+      }
+      assert.match(await goal.innerText(),/0\/12/);
+      await page.reload();
+      await page.waitForFunction(()=>game?.voyage?.living?.villages?.society!=null);
+      await page.evaluate(()=>{closeDeck();document.activeElement?.blur()});
+      await page.keyboard.press("g");
+      await goal.waitFor({timeout:2500});
+      assert.match(await goal.innerText(),/0\/12/);
+      await page.screenshot({path:"target/guide-pin-"+lang+".png"});
+      await goal.locator(".goalGo").click();
+      await page.locator(".openForum").waitFor({timeout:3000});
+      await page.locator(".guideTab").click();
+      await goal.locator(".goalClear").click();
+      assert.equal(await goal.count(),0);
       await page.locator(".guideAction").first().click();
       assert.equal(await page.locator(".guideAwards").count(),0);
       assert.deepEqual(errors,[]);

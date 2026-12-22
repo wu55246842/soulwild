@@ -5,7 +5,7 @@ Usage after a release build, launcher publish and preview assembly:
 import argparse,hashlib,json,os,subprocess,sys
 from pathlib import Path
 from package_audit import root,version,save_format,audit
-from upgrade_desktop import BASELINES,SCHEMA,PATCH_30
+from upgrade_desktop import BASELINES,SCHEMA,PATCH_30,PATCH_47
 
 if not __debug__:raise RuntimeError("Enable assertions")
 
@@ -23,7 +23,7 @@ def verify():
         command=["node"] if test.endswith(".cjs") else [sys.executable,"-B"]
         subprocess.run([*command,"tests/"+test,*args],cwd=root,env=env,check=True,timeout=175)
     run("steam_live.py")
-    baselines={**BASELINES,30:PATCH_30}
+    baselines={**BASELINES,30:PATCH_30,47:PATCH_47}
     for prior in sorted(baselines):run("upgrade_desktop.py","--v"+str(prior))
     run("desktop-engine.cjs",exe)
     run("webview_host.py",exe)

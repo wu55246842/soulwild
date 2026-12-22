@@ -9601,6 +9601,108 @@ function inventoryPage(v){
   page.replaceChildren(panel);
   render();
 }
+// Only a local preference. Progress always comes from the current voyage snapshot.
+function milestonePanel(v,s,specs,earned){
+  const c=v.living?.villages,r=s?.requests,known=v.frontier?.known?.slice(0,3);
+  const key="milestone."+v.id, pinned=pref(key,"");
+  const entries=specs.map(([id,zh,en,n,max])=>{
+    const won=earned.has(id);
+    const progress=max?Math.min(max,won?max:n||0)+"/"+max:"";
+    return {id,label:L(zh,en),won,progress};
+  });
+  const selected=entries.find(e=>e.id===pinned);
+  const pin=id=>{
+    keep(key,id);
+    draw();
+    const focus=id?page.querySelector(".pinnedGoal"):page.querySelector(".guideAwards");
+    if(focus){focus.tabIndex=-1;focus.focus({preventScroll:true});focus.scrollIntoView({block:"center"});}
+  };
+  const row=({id,label,won,progress})=>{
+    const track=btn(selected?.id===id?L("取消追踪","Unpin"):L("追踪","Track"),()=>pin(selected?.id===id?"":id),"goalTrack");
+    track.title=track.ariaLabel=track.textContent+" · "+label;
+    const card=div(won?"badgeWon":"badgeOpen",node("b",won?"✦":"◇"),node("span",label),node("small",progress));
+    if(card.dataset)card.dataset.goal=id;
+    if(!won)card.append(track);
+    return card;
+  };
+  const list=div("guideAwards",...entries.map(row));
+  if(!selected)return {list};
+  const {id,won,label,progress}=selected;
+  const target=div("pinnedGoal",div("goalHead",node("strong",won?L("✦ 已达成","✦ Earned"):L("◆ 追踪中","◆ Tracking")),
+    node("b",progress),btn(L("取消追踪","Unpin"),()=>pin(""),"goalClear")),node("span",label));
+  if(won)return {list,target};
+  const notes=[];
+  let go=()=>showDeck(0),where=tabs()[0];
+  const deck=(i,text)=>{where=text;go=()=>showDeck(i)};
+  const council=(i,text)=>{where=text;go=()=>openCouncil(v,i)};
+  const blocked=note=>{notes.push(note);go=null};
+  const has=ids=>ids.split(" ").includes(id);
+  if(has("NINE_BEACONS CHARTERED")){
+    notes.push([0,1,2].map(i=>isleName(i)+" "+(known?.[i]||0).toString(2).replace(/0/g,"").length+"/3").join(" · "));
+    if(game.outer&&known){
+      where=L("外岛航图","Outer chart");
+      go=()=>openOuter(v.frontier.trip?.island??Math.max(0,known.findIndex(x=>x!==7)));
+    }else blocked(L("需要带外岛航图的航程。","This goal requires an outer chart."));
+  }else if(id==="UNDERTOW"&&v.difficulty!==2){
+    notes.push(L("本局不是逆潮难度。可在空存档另开逆潮航程。","Start an Undertow voyage in a free slot for this goal."));
+    deck(4,tabs()[4]);
+  }else if(id==="NEW_SEASON"){
+    notes.push(L("终章后让外岛船队返港，选好传承再启航。","After the ending, recall your island ship and choose a legacy."));
+  }else if(id==="BUILDER"){
+    const best=(v.works||[]).map(w=>w.buildings.filter(x=>x!=null).length);
+    const k=Math.max(0,best.indexOf(Math.max(...best)));
+    notes.push(harborName(k)+L(" · 在集市查看工程，缺料可按港口报价购买。"," · Visit the market for construction and missing materials."));
+    where=tabs()[1];go=()=>{port=k;return showDeck(1)};
+  }else if(has("THREE_DEPTHS CAVE_SMITH CAVE_GIFT DEEP_LIGHT LIFELINE KEEP_WORD RUBBING")){
+    if(!game.grotto)blocked(L("请在启用远征的航程中挑战。","Enable expeditions when starting a voyage."));
+    else if(has("LIFELINE KEEP_WORD RUBBING")){
+      if(id==="RUBBING")notes.push(L("手动派出调查员，抵达后先按行列线索填图，再交卷。","Send a scout manually. After arrival, use row and column clues before submitting."));
+      if(v.ending!=null)notes.push(L("主线已结束。还没出现的机会要等下一季。","The story has ended. New opportunities return next season."));
+    }else{
+      deck(7,L("潮窟","Caves"));
+      notes.push(L("三处潮窟分别在第 1、9、17 幕开放，每处最多尝试三次。","Caves open at chapters 1, 9 and 17. Each allows three attempts."));
+    }
+  }else if(!has("LANDFALL FIRST_CHOICE UNDERTOW")){
+    if(!v.living){
+      if(game.grotto)deck(8,L("开启生计","Enable livelihoods"));
+      else blocked(L("需要启用远征和生计的航程。","Requires expeditions and livelihoods."));
+    }else if(id==="REFUGE"){
+      where=L("物候历","Almanac");
+      notes.push((v.living.habitats||[]).flatMap((h,i)=>h.refuges?[]:[harborName(i)]).join(" · "));
+      go=()=>{closeDeck();$("weather").click()};
+    }else if(has("LESSON REOPEN PORT_CALL STORM_RUN")){
+      deck(8,L("五港生计","Livelihoods"));
+      if(id==="REOPEN")notes.push(L("周转金低于 3 金或禁止经商会停业。允许经商并攒到 12 金后才能重开。","Under 3 gold or a trade ban closes a stall. Reopening requires trade permission and 12 gold."));
+    }else if(!c)deck(9,L("村庄","Villages"));
+    else if(!s)council(0,L("开启群岛自治","Enable society"));
+    else if(has("TWO_WAYS ALL_CAUSES PUBLIC_WORK SUPPLY_ORDER")){
+      council(8,L("委托","Requests"));
+      if(r&&has("TWO_WAYS ALL_CAUSES")){
+        const {titles}=requestBook();
+        const left=r.deliveries.flatMap((n,i)=>(id==="TWO_WAYS"?!!n!==!!r.projects[i]:!n&&!r.projects[i])?[titles[i]]:[]);
+        notes.push((id==="TWO_WAYS"?L("只完成一种方式的委托　","One route completed for "):L("还缺　","Still needed　"))+(left.join(L("、",", "))||"—"));
+      }
+    }else if(has("EMBASSY COMMONWEALTH"))council(5,L("外交","Diplomacy"));
+    else if(has("LONG_TIDE METROPOLIS"))council(7,L("世界管理","World"));
+    else if(has("TWELVE VETERAN"))council(1,L("旅人","Travelers"));
+    else if(has("FIELD_MEDIC MASTERWORK DELVER FIVE_CROWNS")){
+      council(6,L("遗迹远征","Raids"));
+      if(id==="MASTERWORK")notes.push(L("先训练职业。三次精炼需 0、6、15 经验和 1、2、3 铜矿，队伍出发前操作。","Train a role. Temper before departure at 0, 6 and 15 XP for 1, 2 and 3 ore."));
+      if(id==="FIELD_MEDIC")notes.push(L("战斗开始后，队员生命降到 70 或以下时用 2 药草救援。","After combat starts, use 2 herbs when a member has 70 HP or less."));
+    }else if(id==="TRADE_WINDS")council(0,L("商会","Trade"));
+    else if(id==="FIVE_TOWNS")council(3,L("城镇","Town halls"));
+    else{
+      council(2,L("家庭","Families"));
+      if(id==="HEIR")notes.push(L("为有积蓄的成年人指定在世的配偶或孩子。财产实际转交后才计入。","Name a living spouse or child. The transfer of savings must take place."));
+    }
+  }
+  for(const note of notes)if(note)target.append(node("small",note));
+  if(go){
+    if(game.grotto?.active)deck(7,L("继续潮窟","Resume cave"));
+    target.append(btn(where+" ↗",go,"goalGo"));
+  }
+  return {list,target};
+}
 function voyageGuide(v){
   const s=v.living?.villages?.society;
   const q=s?.era.quest, raid=q?.party, calls=[];
@@ -9665,10 +9767,13 @@ function voyageGuide(v){
     if(s)add(L("五港暂无紧急消息","No urgent alerts"),L("查看最近的选举、家庭和远征记录。","Catch up on elections, families and raids."),L("看年表","Chronicle"),()=>openCouncil(v,4));
     else add(L("继续航行","Continue sailing"),L("打开日志，查看旅人和当前目标。","Open your journal to review your crew and objective."),L("日志","Journal"),()=>showDeck(0));
   }
+  const districts=v.living?.villages?.districts;
+  const sites=v.frontier?.known?.slice(0,3);
+  const work=s?.requests;
   const specs=[
     ["FIRST_CHOICE","作出第一次航行选择","Make your first voyage choice"],
     ["LANDFALL","达成航行结局","Reach a voyage ending"],
-    ["TWELVE","集齐十二名旅人","Recruit all twelve travelers"],
+    ["TWELVE","集齐十二名旅人","Recruit all twelve travelers",s?s.heroes.length+3:3,12],
     ["NEW_LIFE","迎接首名新生儿","Welcome a newborn"],
     ["TRADE_WINDS","商会完成 100 单货运","Deliver 100 guild shipments",s?.delivered,100],
     ["FIVE_TOWNS","五港全部升为城镇","Develop all five towns",s?.offices.filter(o=>o.town).length,5],
@@ -9678,19 +9783,19 @@ function voyageGuide(v){
     ["DEEP_LIGHT","赢下一场潮窟战斗","Win a tide cave fight"],
     ["CAVE_SMITH","用洞窟战利品锻造装备","Forge a piece of cave gear"],
     ["CAVE_GIFT","向港口捐赠洞窟战利品","Donate a cave prize"],
-    ["THREE_DEPTHS","征服全部三处潮窟","Win at all three cave sites"],
-    ["CHARTERED","带回前三座外岛的调查成果","Survey the first three outer islands"],
-    ["NINE_BEACONS","发现前三座外岛的九处地标","Find all nine sites on the first three outer islands"],
+    ["THREE_DEPTHS","征服全部三处潮窟","Win at all three cave sites",game.grotto?.sites?.filter(x=>x.won).length,3],
+    ["CHARTERED","带回前三座外岛的调查成果","Survey the first three outer islands",sites?.filter(Boolean).length,3],
+    ["NINE_BEACONS","发现前三座外岛的九处地标","Find all nine sites on the first three outer islands",sites?.reduce((n,x)=>n+x.toString(2).replace(/0/g,"").length,0),9],
     ["RUBBING","不使用提示完成一幅拓印","Solve a rubbing without hints"],
     ["LIFELINE","派出接应者抵达救援地点","Reach a stranded scout with a helper"],
     ["KEEP_WORD","履行一封信中的约定","Fulfill a promise from a letter"],
-    ["BUILDER","在同一港口建成两种公共工程","Finish two different port works in one port"],
+    ["BUILDER","在同一港口建成两种公共工程","Finish two different port works in one port",Math.max(0,...(v.works||[]).map(w=>w.buildings.filter(x=>x!=null).length)),2],
     ["UNDERTOW","用逆潮难度达成结局","Reach an ending on Undertow"],
     ["NEW_SEASON","带着传承开始新旅程","Start a voyage with a legacy"],
-    ["PORT_CALL","每名主角各完成一次贸易航行","Complete trade trips with all three travelers"],
+    ["PORT_CALL","每名主角各完成一次贸易航行","Complete trade trips with all three travelers",v.living?.people.filter(p=>p.trips>0).length,3],
     ["REOPEN","停业后重新开店","Reopen a closed shop"],
     ["STORM_RUN","完成一次遭遇风暴的贸易航行","Complete a stormy trade run"],
-    ["REFUGE","在每座主岛设立过保护区","Establish refuges on all five main islands"],
+    ["REFUGE","在每座主岛设立过保护区","Establish refuges on all five main islands",v.living?.habitats?.filter(h=>h.refuges>0).length,5],
     ["LESSON","旅人根据商路经验改选路线","Let a traveler change a route after reflection"],
     ["THREE_GENERATIONS","家谱中出现第三代","Trace a third generation"],
     ["GRADUATE","培养一名获得行业经验的毕业生","Graduate a student with trade experience"],
@@ -9698,24 +9803,25 @@ function voyageGuide(v){
     ["MEDIATOR","调解一次邻里争执","Mediate a neighborhood dispute"],
     ["EMBASSY","通过互助约实际调拨物资","Ship supplies through a mutual aid pact"],
     ["COMMONWEALTH","三个势力均建立过国家","Found all three states"],
-    ["METROPOLIS","建成全部四十个街区","Build all forty wards"],
+    ["METROPOLIS","建成全部四十个街区","Build all forty wards",districts?.reduce((n,d)=>n+d.wards,0),40],
     ["FIELD_MEDIC","救治一支交战中的远征队","Heal a party during a raid"],
-    ["MASTERWORK","精炼出一件大师级远征装备","Temper raid gear to masterwork quality"],
-    ["VETERAN","一名旅人获得六级战斗装备","Reach combat gear level six"],
+    ["MASTERWORK","精炼出一件大师级远征装备","Temper raid gear to masterwork quality",Math.max(0,...(q?.academy?.kits||[]).map(t=>t.grade)),3],
+    ["VETERAN","一名旅人获得六级战斗装备","Reach combat gear level six",Math.max(0,...(s?.heroes||[]).map(h=>h.brain.gear)),6],
     ["SUPPLY_ORDER","直接交货完成一次委托","Fulfill a public request with supplies"],
     ["PUBLIC_WORK","用实际工作完成一次委托","Complete a public request through work"],
-    ["ALL_CAUSES","完成全部十二类港口委托","Resolve all twelve public request types"],
+    ["ALL_CAUSES","完成全部十二类港口委托","Resolve all twelve public request types",work?.deliveries.filter((n,i)=>n+work.projects[i]>0).length,12],
     ["TWO_WAYS","用两种方式完成同类委托","Resolve one request type both ways"]
   ];
+  const goals=milestonePanel(v,s,specs,earned);
   page.replaceChildren(div("islandCouncil",
+    ...(goals.target?[goals.target]:[]),
     btn(L("物品图鉴","Field guide")+" ↗",()=>openStock(v),"stockLink"),
     ...(s?[btn(L("事件手册","Event guide")+" ↗",()=>showDeck(14),"eventLink")]:[]),
     node("h3",L("当前要事","Priorities")),...calls,
     ...firstVoyageHelp(v,s),
     node("h3",L("本航程成就","Voyage achievements")+" · "+earned.size+" / "+specs.length),
     node("small",game.steam?L("Steam 账号存档 · 平台解锁以客户端为准","Steam profile · Check unlocks in the client"):L("本地存档 · 每个航程独立记录","Local profile · Tracked per voyage")),
-    div("guideAwards",...specs.map(([id,zh,en,n,max])=>div(earned.has(id)?"badgeWon":"badgeOpen",
-      node("b",earned.has(id)?"✦":"◇"),node("span",L(zh,en)),node("small",max?Math.min(max,n||0)+"/"+max:"")))),
+    goals.list,
     node("small",L("G 打开指南　M 查看全图　F 跟随旅人　空格 暂停或继续","G Guide　M Map　F Follow　Space Pause or resume"))));
 }
 

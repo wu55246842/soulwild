@@ -1500,3 +1500,13 @@ pub async fn run(port: u16, file: PathBuf, brain_port: Option<u16>) {
         .await
         .unwrap()
 }
+
+#[cfg(test)]
+pub(crate) fn full_campaign(seed:u32,difficulty:u8)->Game{
+    let settings=Departure{
+        seed,difficulty,slot:1,auto:true,expeditions:true,delegate_letters:true,survey_priority:1,
+        livelihoods:true,villages:true,society:true,roles:Some([0,1,2]),personas:vec![]
+    };
+    assert!(settings.valid());
+    settings.build("campaign-benchmark".into())
+}

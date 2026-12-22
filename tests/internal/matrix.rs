@@ -2,7 +2,7 @@
 use super::*;
 use std::time::Instant;
 
-fn choose(g: &mut Game, policy: u32, seed: u32, day: u32) -> u32 {
+pub(super) fn choose(g: &mut Game, policy: u32, seed: u32, day: u32) -> u32 {
     choose_with_patrol(g,policy,seed,day,true)
 }
 fn choose_with_patrol(g:&mut Game,policy:u32,seed:u32,day:u32,patrol:bool)->u32{
@@ -330,10 +330,14 @@ fn policy_matrix() {
         "profile" => 90,
         "endurance" => 540,
         "generations" => 1800,
+        "distance" => 9600,
         _ => 8,
     };
     for (seed, level) in [(741, 1), (19, 2), (49283, 0)] {
         for policy in 0..3 {
+            if extended == "distance" && !matches!((seed, policy), (741, 2) | (19, 1) | (49283, 0)) {
+                continue;
+            }
             if extended == "profile" && (seed != 741 || policy != 0) {
                 continue;
             }
@@ -342,8 +346,14 @@ fn policy_matrix() {
             {
                 continue;
             }
-            let mut g = world(seed);
-            g.voyage.as_mut().unwrap().difficulty = level;
+            let mut g = if extended == "distance" {
+                crate::server::full_campaign(seed, level)
+            } else {
+                let mut base = world(seed);
+                base.voyage.as_mut().unwrap().difficulty = level;
+                base
+            };
+            g.speed = 0;
             assert!(order(
                 &mut g,
                 Order::Expand {
@@ -354,6 +364,7 @@ fn policy_matrix() {
             let mut actions = 0;
             let mut food = 0u32;
             let mut exposed = 0;
+            let mut samples = vec![];
             let mut durations = vec![];
             let mut peak = 0;
             let mut largest = 0;
@@ -394,6 +405,11 @@ fn policy_matrix() {
                 if d % 15 == 0 || d == days {
                     let raw = serde_json::to_vec(&g).unwrap();
                     largest = largest.max(raw.len());
+                    if extended=="distance" && d%300==0 {
+                        assert!(v.guild.is_some() && v.journal.is_some() && v.ending.is_some());
+                        samples.push(json!({"day":d,"gold":v.ledger.gold,"active":census(&g).living_count(),
+                         "archived":data(&g).memorial.count,"bytes":raw.len(),"delivered":data(&g).delivered}));
+                    }
                     let mut loaded = storage::decode(&raw)
                         .unwrap_or_else(|_| panic!("bad save {seed} policy {policy} day {d}"));
                     let mut control = g.clone();
@@ -482,6 +498,10 @@ fn policy_matrix() {
                 "stepLoopUs":durations.iter().sum::<u64>(),"dayP95Us":durations[(days as usize*95+99)/100-1],"fingerprint":format!("{checksum:016x}")});
             let mut signals=json!(s.era.quest)["signals"].clone();
             if let Some(x)=signals.as_object_mut(){x.remove("recent");}
+            if extended=="distance"{
+                assert_eq!(samples.len(),32);
+                summary["campaign"]=json!(samples);
+            }
             summary["signals"]=signals;
             summary["schoolhouse"]=json!(s.schoolhouse);
             summary["rangers"]=json!(s.rangers);
