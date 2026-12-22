@@ -1,0 +1,1206 @@
+{
+  "source": "36ea21eeeb4b0340bc15df2efe41825dbebd0b3e965d2bf91d7ae460730bc08c",
+  "target": 300,
+  "distinct": 85,
+  "workCountsAreLowerBounds": true,
+  "postSurveysAndBudgetPreloaded": true,
+  "groups": {
+    "work": [
+      {
+        "zh": "空仓的码头",
+        "en": "Empty wharves",
+        "rule": [
+          0,
+          4,
+          3
+        ],
+        "observations": 35
+      },
+      {
+        "zh": "工坊复工",
+        "en": "Restart the mill",
+        "rule": [
+          1,
+          3,
+          2
+        ],
+        "observations": 35
+      },
+      {
+        "zh": "药师的订单",
+        "en": "An apothecary’s order",
+        "rule": [
+          2,
+          2,
+          1
+        ],
+        "observations": 35
+      },
+      {
+        "zh": "石门下的路",
+        "en": "Beyond the stone gate",
+        "rule": [
+          3,
+          2,
+          1
+        ],
+        "observations": 35
+      },
+      {
+        "zh": "守夜人的晚餐",
+        "en": "Night watch supper",
+        "rule": [
+          0,
+          5,
+          2
+        ],
+        "observations": 35
+      },
+      {
+        "zh": "灯油税",
+        "en": "The lamplight levy",
+        "rule": [
+          1,
+          2,
+          3
+        ],
+        "observations": 35
+      },
+      {
+        "zh": "邻里的药箱",
+        "en": "A neighbor’s medicine",
+        "rule": [
+          2,
+          3,
+          1
+        ],
+        "observations": 35
+      },
+      {
+        "zh": "悬赏令",
+        "en": "A bounty at sea",
+        "rule": [
+          3,
+          1,
+          1
+        ],
+        "observations": 35
+      },
+      {
+        "zh": "新生礼",
+        "en": "A cradle of grain",
+        "rule": [
+          0,
+          3,
+          1
+        ],
+        "observations": 35
+      },
+      {
+        "zh": "一张和谈桌",
+        "en": "A table for two",
+        "rule": [
+          1,
+          4,
+          1
+        ],
+        "observations": 35
+      },
+      {
+        "zh": "磨砺新兵",
+        "en": "A recruit’s trial",
+        "rule": [
+          2,
+          1,
+          2
+        ],
+        "observations": 35
+      },
+      {
+        "zh": "群岛补给线",
+        "en": "The last mile",
+        "rule": [
+          3,
+          3,
+          1
+        ],
+        "observations": 35
+      }
+    ],
+    "letters": [
+      {
+        "zh": "帆布病房",
+        "en": "A sailcloth ward",
+        "rule": [
+          4,
+          2,
+          2,
+          6,
+          5
+        ],
+        "observations": 86
+      },
+      {
+        "zh": "捞起破网",
+        "en": "Torn nets",
+        "rule": [
+          5,
+          1,
+          2,
+          0,
+          4
+        ],
+        "observations": 53
+      },
+      {
+        "zh": "盐沼白花",
+        "en": "Marsh blossoms",
+        "rule": [
+          3,
+          0,
+          3,
+          2,
+          6
+        ],
+        "observations": 79
+      },
+      {
+        "zh": "漂木湾",
+        "en": "Driftwood Bay",
+        "rule": [
+          6,
+          3,
+          1,
+          1,
+          7
+        ],
+        "observations": 67
+      },
+      {
+        "zh": "井底铜绿",
+        "en": "Verdigris",
+        "rule": [
+          4,
+          1,
+          2,
+          3,
+          8
+        ],
+        "observations": 4
+      },
+      {
+        "zh": "最后一班岗",
+        "en": "The last watch",
+        "rule": [
+          3,
+          2,
+          1,
+          9,
+          5
+        ],
+        "observations": 48
+      },
+      {
+        "zh": "界石两边",
+        "en": "Across the border",
+        "rule": [
+          5,
+          0,
+          2,
+          10,
+          7
+        ],
+        "observations": 11
+      },
+      {
+        "zh": "雾中三声",
+        "en": "Three notes in fog",
+        "rule": [
+          4,
+          1,
+          3,
+          7,
+          9
+        ],
+        "observations": 28
+      },
+      {
+        "zh": "学徒的第一艘船",
+        "en": "A first boat",
+        "rule": [
+          3,
+          3,
+          1,
+          4,
+          1
+        ],
+        "observations": 7
+      },
+      {
+        "zh": "苦泉",
+        "en": "Bitter spring",
+        "rule": [
+          5,
+          2,
+          2,
+          5,
+          8
+        ],
+        "observations": 3
+      },
+      {
+        "zh": "废墟下的绳结",
+        "en": "Knots beneath the ruins",
+        "rule": [
+          6,
+          0,
+          4,
+          8,
+          3
+        ],
+        "observations": 55
+      },
+      {
+        "zh": "屋顶温室",
+        "en": "Rooftop gardens",
+        "rule": [
+          4,
+          3,
+          2,
+          2,
+          0
+        ],
+        "observations": 55
+      },
+      {
+        "zh": "客栈的长桌",
+        "en": "The long table",
+        "rule": [
+          4,
+          0,
+          2,
+          11,
+          9
+        ],
+        "observations": 49
+      },
+      {
+        "zh": "灯下识字班",
+        "en": "Lessons by lamplight",
+        "rule": [
+          5,
+          1,
+          2,
+          11,
+          4
+        ],
+        "observations": 48
+      },
+      {
+        "zh": "两种潮汐表",
+        "en": "Two tide tables",
+        "rule": [
+          3,
+          2,
+          1,
+          10,
+          11
+        ],
+        "observations": 13
+      },
+      {
+        "zh": "渡口零钱匣",
+        "en": "The ferry tin",
+        "rule": [
+          6,
+          3,
+          1,
+          7,
+          6
+        ],
+        "observations": 54
+      }
+    ],
+    "forum": [
+      {
+        "zh": "被冲走的栈桥",
+        "en": "The missing jetty",
+        "rule": [
+          [
+            4,
+            12,
+            1
+          ],
+          [
+            3,
+            6,
+            5
+          ]
+        ],
+        "observations": 31
+      },
+      {
+        "zh": "灰烬里的树根",
+        "en": "Roots in the ashes",
+        "rule": [
+          [
+            5,
+            13,
+            1
+          ],
+          [
+            4,
+            2,
+            6
+          ]
+        ],
+        "observations": 18
+      },
+      {
+        "zh": "海水变色的清晨",
+        "en": "A red morning",
+        "rule": [
+          [
+            4,
+            14,
+            0
+          ],
+          [
+            3,
+            6,
+            0
+          ]
+        ],
+        "observations": 43
+      },
+      {
+        "zh": "结冰的风车",
+        "en": "The frozen mill",
+        "rule": [
+          [
+            6,
+            0,
+            5
+          ],
+          [
+            3,
+            8,
+            2
+          ]
+        ],
+        "observations": 40
+      },
+      {
+        "zh": "关卡外的白旗",
+        "en": "White flags",
+        "rule": [
+          [
+            6,
+            10,
+            6
+          ],
+          [
+            4,
+            3,
+            5
+          ]
+        ],
+        "observations": 6
+      },
+      {
+        "zh": "空筐里的果核",
+        "en": "An empty basket",
+        "rule": [
+          [
+            3,
+            15,
+            1
+          ],
+          [
+            5,
+            0,
+            2
+          ]
+        ],
+        "observations": 47
+      },
+      {
+        "zh": "拆船木的归宿",
+        "en": "Salvage rights",
+        "rule": [
+          [
+            4,
+            1,
+            13
+          ],
+          [
+            3,
+            16,
+            3
+          ]
+        ],
+        "observations": 4
+      },
+      {
+        "zh": "最后一捆止血草",
+        "en": "The last bundle",
+        "rule": [
+          [
+            4,
+            2,
+            17
+          ],
+          [
+            6,
+            6,
+            8
+          ]
+        ],
+        "observations": 35
+      },
+      {
+        "zh": "废井下的蓝光",
+        "en": "A blue glimmer",
+        "rule": [
+          [
+            3,
+            3,
+            1
+          ],
+          [
+            6,
+            7,
+            3
+          ]
+        ],
+        "observations": 2
+      },
+      {
+        "zh": "等候室的长凳",
+        "en": "Waiting room",
+        "rule": [
+          [
+            4,
+            6,
+            2
+          ],
+          [
+            5,
+            5,
+            6
+          ]
+        ],
+        "observations": 42
+      },
+      {
+        "zh": "旧街的借宿簿",
+        "en": "The lodging book",
+        "rule": [
+          [
+            3,
+            5,
+            0
+          ],
+          [
+            4,
+            18,
+            5
+          ]
+        ],
+        "observations": 14
+      },
+      {
+        "zh": "码头的欠账单",
+        "en": "Unpaid bills",
+        "rule": [
+          [
+            5,
+            16,
+            1
+          ],
+          [
+            4,
+            19,
+            0
+          ]
+        ],
+        "observations": 48
+      },
+      {
+        "zh": "第一个独立订单",
+        "en": "A first commission",
+        "rule": [
+          [
+            3,
+            11,
+            16
+          ],
+          [
+            6,
+            3,
+            11
+          ]
+        ],
+        "observations": 47
+      },
+      {
+        "zh": "折断的手杖",
+        "en": "The broken cane",
+        "rule": [
+          [
+            5,
+            8,
+            9
+          ],
+          [
+            3,
+            7,
+            8
+          ]
+        ],
+        "observations": 38
+      },
+      {
+        "zh": "换岗前的铃声",
+        "en": "The watch bell",
+        "rule": [
+          [
+            4,
+            9,
+            0
+          ],
+          [
+            5,
+            20,
+            9
+          ]
+        ],
+        "observations": 43
+      },
+      {
+        "zh": "石门后的脚印",
+        "en": "Footprints beyond the gate",
+        "rule": [
+          [
+            4,
+            7,
+            9
+          ],
+          [
+            5,
+            1,
+            7
+          ]
+        ],
+        "observations": 40
+      },
+      {
+        "zh": "两张不同的界图",
+        "en": "Two charts",
+        "rule": [
+          [
+            3,
+            10,
+            18
+          ],
+          [
+            5,
+            4,
+            10
+          ]
+        ],
+        "observations": 8
+      },
+      {
+        "zh": "停火后的第一市集",
+        "en": "A truce market",
+        "rule": [
+          [
+            6,
+            18,
+            10
+          ],
+          [
+            4,
+            19,
+            4
+          ]
+        ],
+        "observations": 4
+      },
+      {
+        "zh": "窗台上的药盆",
+        "en": "The windowsill garden",
+        "rule": [
+          [
+            3,
+            17,
+            11
+          ],
+          [
+            5,
+            0,
+            17
+          ]
+        ],
+        "observations": 45
+      },
+      {
+        "zh": "公井的两把锁",
+        "en": "Two locks on the well",
+        "rule": [
+          [
+            4,
+            20,
+            11
+          ],
+          [
+            3,
+            18,
+            2
+          ]
+        ],
+        "observations": 46
+      },
+      {
+        "zh": "迟到的帆影",
+        "en": "The missing sail",
+        "rule": [
+          [
+            4,
+            19,
+            16
+          ],
+          [
+            5,
+            13,
+            3
+          ]
+        ],
+        "observations": 45
+      },
+      {
+        "zh": "浅滩上的夏营",
+        "en": "Summer in the shallows",
+        "rule": [
+          [
+            5,
+            14,
+            15
+          ],
+          [
+            3,
+            0,
+            19
+          ]
+        ],
+        "observations": 42
+      },
+      {
+        "zh": "挤满新人的坡地",
+        "en": "Hillside newcomers",
+        "rule": [
+          [
+            6,
+            15,
+            17
+          ],
+          [
+            3,
+            11,
+            5
+          ]
+        ],
+        "observations": 49
+      },
+      {
+        "zh": "庆典剩下的灯油",
+        "en": "The last lamp oil",
+        "rule": [
+          [
+            4,
+            4,
+            20
+          ],
+          [
+            6,
+            16,
+            10
+          ]
+        ],
+        "observations": 48
+      }
+    ],
+    "posts": [
+      {
+        "zh": "冰河涨潮",
+        "en": "Rising ice",
+        "rule": [
+          0,
+          2,
+          1,
+          7,
+          1,
+          2,
+          1
+        ],
+        "observations": 15
+      },
+      {
+        "zh": "镜塔偏光",
+        "en": "A crooked beam",
+        "rule": [
+          1,
+          0,
+          4,
+          1,
+          2,
+          2,
+          2
+        ],
+        "observations": 15
+      },
+      {
+        "zh": "冰窖裂缝",
+        "en": "The cracked icehouse",
+        "rule": [
+          2,
+          2,
+          3,
+          6,
+          1,
+          1,
+          8
+        ],
+        "observations": 26
+      },
+      {
+        "zh": "长夜信号",
+        "en": "The long night",
+        "rule": [
+          3,
+          0,
+          3,
+          5,
+          1,
+          1,
+          3
+        ],
+        "observations": 20
+      },
+      {
+        "zh": "树屋的客人",
+        "en": "Guests in the canopy",
+        "rule": [
+          4,
+          0,
+          3,
+          5,
+          0,
+          1,
+          2
+        ],
+        "observations": 19
+      },
+      {
+        "zh": "芦苇结网",
+        "en": "A weaver’s bargain",
+        "rule": [
+          5,
+          1,
+          2,
+          1,
+          0,
+          2,
+          4
+        ],
+        "observations": 20
+      },
+      {
+        "zh": "夜渡无声",
+        "en": "The silent ferry",
+        "rule": [
+          6,
+          2,
+          1,
+          3,
+          0,
+          3,
+          2
+        ],
+        "observations": 19
+      },
+      {
+        "zh": "沉钟复响",
+        "en": "The bell sounds twice",
+        "rule": [
+          7,
+          1,
+          2,
+          8,
+          1,
+          1,
+          6
+        ],
+        "observations": 20
+      },
+      {
+        "zh": "隔火带",
+        "en": "The firebreak",
+        "rule": [
+          2,
+          2,
+          1,
+          7,
+          2,
+          2,
+          3
+        ],
+        "observations": 17
+      },
+      {
+        "zh": "温泉梯田",
+        "en": "Hot spring terraces",
+        "rule": [
+          1,
+          0,
+          2,
+          2,
+          1,
+          3,
+          1
+        ],
+        "observations": 13
+      },
+      {
+        "zh": "熔岩封路",
+        "en": "Lava across the road",
+        "rule": [
+          6,
+          2,
+          2,
+          3,
+          1,
+          3,
+          4
+        ],
+        "observations": 17
+      },
+      {
+        "zh": "烽台轮值",
+        "en": "Beacon duty",
+        "rule": [
+          3,
+          0,
+          4,
+          5,
+          0,
+          2,
+          8
+        ],
+        "observations": 28
+      },
+      {
+        "zh": "回游季",
+        "en": "The returning shoal",
+        "rule": [
+          4,
+          0,
+          4,
+          4,
+          1,
+          1,
+          6
+        ],
+        "observations": 22
+      },
+      {
+        "zh": "鲸歌远去",
+        "en": "Fading whale song",
+        "rule": [
+          5,
+          1,
+          2,
+          1,
+          0,
+          3,
+          3
+        ],
+        "observations": 21
+      },
+      {
+        "zh": "晒网棚漏雨",
+        "en": "Rain on the racks",
+        "rule": [
+          0,
+          1,
+          3,
+          7,
+          2,
+          1,
+          1
+        ],
+        "observations": 14
+      },
+      {
+        "zh": "听潮石下",
+        "en": "Under the tide stone",
+        "rule": [
+          7,
+          2,
+          1,
+          6,
+          2,
+          2,
+          8
+        ],
+        "observations": 21
+      },
+      {
+        "zh": "逆风磨盘",
+        "en": "The mill turns backward",
+        "rule": [
+          0,
+          1,
+          3,
+          4,
+          2,
+          1,
+          7
+        ],
+        "observations": 12
+      },
+      {
+        "zh": "轨道的尽头",
+        "en": "End of the track",
+        "rule": [
+          1,
+          0,
+          3,
+          2,
+          2,
+          1,
+          3
+        ],
+        "observations": 14
+      },
+      {
+        "zh": "粮袋失窃",
+        "en": "A missing sack",
+        "rule": [
+          2,
+          2,
+          1,
+          7,
+          1,
+          2,
+          6
+        ],
+        "observations": 26
+      },
+      {
+        "zh": "风车招工",
+        "en": "Hands for the mill",
+        "rule": [
+          4,
+          0,
+          5,
+          5,
+          0,
+          2,
+          4
+        ],
+        "observations": 26
+      },
+      {
+        "zh": "雾室凝露",
+        "en": "Mist-house dew",
+        "rule": [
+          5,
+          0,
+          2,
+          2,
+          1,
+          1,
+          6
+        ],
+        "observations": 21
+      },
+      {
+        "zh": "泉水的去处",
+        "en": "The diverted spring",
+        "rule": [
+          3,
+          1,
+          2,
+          1,
+          0,
+          4,
+          5
+        ],
+        "observations": 12
+      },
+      {
+        "zh": "行医亭的药糖",
+        "en": "Lozenges for the clinic",
+        "rule": [
+          7,
+          2,
+          1,
+          8,
+          2,
+          1,
+          6
+        ],
+        "observations": 22
+      },
+      {
+        "zh": "霉雨季",
+        "en": "A damp season",
+        "rule": [
+          6,
+          2,
+          1,
+          7,
+          0,
+          3,
+          4
+        ],
+        "observations": 21
+      },
+      {
+        "zh": "引雷针",
+        "en": "The lightning rod",
+        "rule": [
+          0,
+          0,
+          3,
+          2,
+          2,
+          1,
+          7
+        ],
+        "observations": 16
+      },
+      {
+        "zh": "桥上的旧缆",
+        "en": "Cable on the bridge",
+        "rule": [
+          6,
+          2,
+          1,
+          3,
+          1,
+          3,
+          1
+        ],
+        "observations": 23
+      },
+      {
+        "zh": "雷声下的熔炉",
+        "en": "The thunder forge",
+        "rule": [
+          1,
+          0,
+          2,
+          4,
+          0,
+          2,
+          5
+        ],
+        "observations": 17
+      },
+      {
+        "zh": "信号房值守",
+        "en": "A signal in the dark",
+        "rule": [
+          4,
+          1,
+          3,
+          8,
+          1,
+          2,
+          6
+        ],
+        "observations": 20
+      }
+    ],
+    "hazards": [
+      {
+        "zh": "洪水",
+        "en": "Flood",
+        "rule": [
+          [
+            0,
+            5,
+            2,
+            0
+          ],
+          12,
+          2
+        ],
+        "observations": 260
+      },
+      {
+        "zh": "林火",
+        "en": "Wildfire",
+        "rule": [
+          [
+            0,
+            7,
+            3,
+            1
+          ],
+          14,
+          3
+        ],
+        "observations": 135
+      },
+      {
+        "zh": "赤潮",
+        "en": "Red tide",
+        "rule": [
+          [
+            6,
+            0,
+            1,
+            0
+          ],
+          10,
+          3
+        ],
+        "observations": 416
+      },
+      {
+        "zh": "霜冻",
+        "en": "Frost",
+        "rule": [
+          [
+            4,
+            2,
+            3,
+            0
+          ],
+          13,
+          2
+        ],
+        "observations": 278
+      },
+      {
+        "zh": "战区封锁",
+        "en": "Blockade",
+        "rule": [
+          [
+            0,
+            1,
+            0,
+            3
+          ],
+          8,
+          1
+        ],
+        "observations": 20
+      }
+    ]
+  }
+}

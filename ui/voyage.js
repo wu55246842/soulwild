@@ -989,7 +989,7 @@ function draw() {
   if (!v && (tab < 4 || tab>=7)) tab = 4;
   if(v&&tab>=7&&tab<11&&!game.grotto)tab=0;
   if(game.grotto?.active && tab<3)tab=7;
-  $("caption").textContent = tab === 6 ? L("启航", "Set sail") : tab===7?L("潮窟远征","Tide caves"):tab===8?L("五港生计","Livelihoods"):tab===9?L("村庄与居民","Village life"):tab===10?L("群岛议事厅","Island council"):tab===13?L("物品图鉴","Field guide"):tab===12?L("外岛航图","Outer chart"):tab===11?L("航行指南","Voyage guide"):tabs()[tab];
+  $("caption").textContent = tab === 6 ? L("启航", "Set sail") : tab===7?L("潮窟远征","Tide caves"):tab===8?L("五港生计","Livelihoods"):tab===9?L("村庄与居民","Village life"):tab===10?L("群岛议事厅","Island council"):tab===14?L("事件手册","Event guide"):tab===13?L("物品图鉴","Field guide"):tab===12?L("外岛航图","Outer chart"):tab===11?L("航行指南","Voyage guide"):tabs()[tab];
   $("tabs").replaceChildren(
     ...tabs()
       .map((s, i) => btn(s, () => showDeck(i), i === tab ? "on" : ""))
@@ -1009,11 +1009,12 @@ function draw() {
     if(v.living?.villages)$("tabs").append(btn(L("群岛","Council"),()=>showDeck(10),tab===10?"on":"councilTab"));
   }
   if(v){
-    $("tabs").append(btn(L("指南 · G","Guide · G"),()=>showDeck(11),tab===11||tab===13?"on":"guideTab"));
+    $("tabs").append(btn(L("指南 · G","Guide · G"),()=>showDeck(11),tab===11||tab===13||tab===14?"on":"guideTab"));
     if(game.outer&&v.frontier){
       $("tabs").append(btn(L("外岛 · O","Isles · O")+(v.frontier.trip?.phase==="ashore"?" ✦":""),()=>openOuter(),tab===12?"on":"outerTab"));
       if(tab===12)return outerBook(v);
     }
+    if(tab===14)return eventPage(v);
     if(tab===13)return inventoryPage(v);
     if(tab===11)return voyageGuide(v);
   }
@@ -6218,7 +6219,7 @@ function journalUpdate() {
       tab===8 && [Math.floor(game.tick/15),game.generation,game.speed,v.event],
       tab===9 && [Math.floor(game.tick/60),game.generation,game.speed],
       tab===12 && [game.tick,game.generation,game.speed,v.frontier?.revision],
-      tab===13 && [Math.floor(game.tick/20),game.generation,game.speed],
+      (tab===13||tab===14) && [Math.floor(game.tick/20),game.generation,game.speed],
       tab===11 && [Math.floor(game.tick/12),game.generation,game.speed,game.achievements],
       tab===10 && [Math.floor(game.tick/30),game.generation,game.speed],
       game.council,
@@ -7727,7 +7728,7 @@ function forumStories(){
     ["A first commission","The master offers two orders. One has a deadline. The other gives an apprentice time to work copper.","Work alongside the master","Practice copperwork"],
     ["The broken cane","A wounded scout insists on drawing the map before the trail fades. The medic wants them in bed.","Arrange convalescence","Record the route first"],
     ["The watch bell","The shift bell rang and nobody came. The cooks and sailors have different ideas about night duty.","Bring food and relief","Pair the night watch"],
-    ["Beyond the stone gate","A mason spots ancient trail marks. The guide would rather follow fresh footprints.","Track the prints","Brace the entrance"],
+    ["Footprints beyond the gate","A mason spots ancient trail marks. The guide would rather follow fresh footprints.","Track the prints","Brace the entrance"],
     ["Two charts","Two pilots mark the same rock on opposite sides of the border. Fishers are afraid to sail.","Survey together","Publish old logs"],
     ["A truce market","Two former rivals must share a stall. The fleet wants to resume trade first.","Host reconciliation talks","Send a trial shipment"],
     ["The windowsill garden","Pupils want to gather plants with the healer. Their teacher notices some have missed breakfast.","Teach herb gardening","Serve school breakfasts"],
@@ -8378,16 +8379,10 @@ function islandCouncil(v){
   }else if(section===15){
     const history=s.incidents||{events:[0,0,0,0,0],protected:0,deployments:0,avoided:[0,0,0,0],recent:[],reopen:[0,0,0,0,0]};
     const warnings=game.villageInfo.warnings;
-    const title=i=>i===4?L("战区封锁","Blockade"):disasterName(i);
+    const {title,threat}=hazardBook();
     const goods=q=>lifeGoods().flatMap((name,i)=>q[i]?[q[i]+" "+name]:[]).join(" · ")||L("无","None");
     const response=[[1,2,4,8,14,16],[1,2,3,8,9,16],[0,2,11,16],[0,1,2,6,8,9,16],[1,3,15]];
     const store=k=>btn(L("本港储备","Local stores")+" ↗",()=>view(14,k),"riskStores");
-    const threat=[
-      L("损失 5 木和 2 药，繁荣 −12，2 人待诊。通航港封航两天。","Lose 5 wood and 2 herbs, 12 prosperity and add 2 patients. Open routes close for two days."),
-      L("损失 7 木、3 药和 1 铜，繁荣 −14，3 人待诊。","Lose 7 wood, 3 herbs, 1 ore and 14 prosperity. Add 3 patients."),
-      L("损失 6 粮和 1 药，繁荣 −10，3 人待诊。","Lose 6 grain, 1 herb and 10 prosperity. Add 3 patients."),
-      L("损失 4 粮、2 木和 3 药，繁荣 −13，2 人待诊。","Lose 4 grain, 2 wood, 3 herbs and 13 prosperity. Add 2 patients.")
-    ];
     box.append(btn("← "+subjects[7],()=>view(7),"backToWorld"),
       node("h3",L("港口预警","Harbor warnings")+" · D"+era.day),
       line(L("结局后预报未来两次清晨的自然灾害。损失为上限。保护可免洪水封航，其他损失降至约三分之一。","After the ending, see the next two dawns. Losses are upper limits. Protection prevents flood closures and cuts other natural damage to about a third.")),
@@ -8544,17 +8539,7 @@ function islandCouncil(v){
     const letter=s.mail?.pending;
     box.append(btn("✉ "+L("港口来信","Port letters")+(letter?" · "+harborName(letter.k)+" · "+(letter.reply?L("等待回信","In progress"):L("待回复","Pending")):"")+" ↗",()=>view(12),"readDispatch"));
     const r=s.requests;
-    const titles=[
-      L("空仓的码头","Empty wharves"),L("工坊复工","Restart the mill"),L("药师的订单","An apothecary’s order"),
-      L("石门下的路","Beyond the stone gate"),L("守夜人的晚餐","Night watch supper"),L("灯油税","The lamplight levy"),
-      L("邻里的药箱","A neighbor’s medicine"),L("悬赏令","A bounty at sea"),L("新生礼","A cradle of grain"),
-      L("一张和谈桌","A table for two"),L("磨砺新兵","A recruit’s trial"),L("群岛补给线","The last mile")];
-    const work=[
-      L("商会送达货物","Guild shipments delivered"),L("本港产出原料","Local workshop production"),L("本港加工成品","Finished products made here"),
-      L("队伍攻克遗迹","Ruins cleared"),L("旅人在本港积累服务分","Traveler service here"),L("商会缴税","Guild tax paid"),
-      L("居民互相照料","Acts of neighborly care"),L("击败遗迹首领","Ruin bosses defeated"),L("群岛新生儿","Children born"),
-      L("成功调解争执","Disputes mediated"),L("远征队获得经验","Raider XP earned"),L("五港中最低累计收货量提升","Raise the lowest port delivery total")];
-    const quantities=[4,3,2,2,5,2,3,1,3,4,1,3],targets=[3,2,1,1,2,3,1,1,1,1,2,1];
+    const {titles,work,quantities,targets}=requestBook();
     const a=r.open;
     box.append(node("h3",L("委托告示板","Request board")),
       line(L("每三天征集一次，六天内完成。可直接交货或先接单，成果在清晨统计。","New postings every three days. Deliver now or accept a project. Progress updates at dawn. Claim within six days.")));
@@ -9055,6 +9040,7 @@ function voyageGuide(v){
   ];
   page.replaceChildren(div("islandCouncil",
     btn(L("物品图鉴","Field guide")+" ↗",()=>openStock(v),"stockLink"),
+    ...(s?[btn(L("事件手册","Event guide")+" ↗",()=>showDeck(14),"eventLink")]:[]),
     node("h3",L("当前要事","Priorities")),...calls,
     ...firstVoyageHelp(v,s),
     node("h3",L("本航程成就","Voyage achievements")+" · "+earned.size+" / "+specs.length),
@@ -9775,4 +9761,206 @@ function harborVista(c,k,d,town,era,hour,season,storm,clock){
   ship(15+Math.sin(clock/1600)*7,103+Math.cos(clock/390),1);
   if(storm||snow)for(let n=0;n<96;n++)p((rand(n)*320+clock/85)%320,(rand(91+n)*120+clock/(storm?6:40))%120,1,storm?4:1,"#efffff99");
   if(night)p(0,0,320,120,"#201c5a29");
+}
+
+function requestBook(){
+    const titles=[
+      L("空仓的码头","Empty wharves"),L("工坊复工","Restart the mill"),L("药师的订单","An apothecary’s order"),
+      L("石门下的路","Beyond the stone gate"),L("守夜人的晚餐","Night watch supper"),L("灯油税","The lamplight levy"),
+      L("邻里的药箱","A neighbor’s medicine"),L("悬赏令","A bounty at sea"),L("新生礼","A cradle of grain"),
+      L("一张和谈桌","A table for two"),L("磨砺新兵","A recruit’s trial"),L("群岛补给线","The last mile")];
+    const work=[
+      L("商会送达货物","Guild shipments delivered"),L("本港产出原料","Local workshop production"),L("本港加工成品","Finished products made here"),
+      L("队伍攻克遗迹","Ruins cleared"),L("旅人在本港积累服务分","Traveler service here"),L("商会缴税","Guild tax paid"),
+      L("居民互相照料","Acts of neighborly care"),L("击败遗迹首领","Ruin bosses defeated"),L("群岛新生儿","Children born"),
+      L("成功调解争执","Disputes mediated"),L("远征队获得经验","Raider XP earned"),L("五港中最低累计收货量提升","Raise the lowest port delivery total")];
+    const quantities=[4,3,2,2,5,2,3,1,3,4,1,3],targets=[3,2,1,1,2,3,1,1,1,1,2,1];
+    return {titles,work,quantities,targets};
+}
+function hazardBook(){
+    const title=i=>i===4?L("战区封锁","Blockade"):disasterName(i);
+    const threat=[
+      L("损失 5 木和 2 药，繁荣 −12，2 人待诊。通航港封航两天。","Lose 5 wood and 2 herbs, 12 prosperity and add 2 patients. Open routes close for two days."),
+      L("损失 7 木、3 药和 1 铜，繁荣 −14，3 人待诊。","Lose 7 wood, 3 herbs, 1 ore and 14 prosperity. Add 3 patients."),
+      L("损失 6 粮和 1 药，繁荣 −10，3 人待诊。","Lose 6 grain, 1 herb and 10 prosperity. Add 3 patients."),
+      L("损失 4 粮、2 木和 3 药，繁荣 −13，2 人待诊。","Lose 4 grain, 2 wood, 3 herbs and 13 prosperity. Add 2 patients.")
+    ];
+    return {title,threat};
+}
+
+// Read-only references. Every preview uses the current snapshot, never a simulated order.
+const eventHints=[
+  [
+    ["有候诊者","Someone is waiting for care"],
+    ["粮少于 22 加人口的四分之一","Food below 22 plus one quarter of the population"],
+    ["林火或霜冻造成损失未满六天，或药少于 15 加人口的五分之一","Herbs below 15 plus a fifth of residents, or wildfire or frost damage in the last six days"],
+    ["封航或洪水造成损失未满六天","Closed route or flood damage within six days"],
+    ["铜矿不足 12","Fewer than 12 ore"],
+    ["本港旅人体力低于 70","A local traveler below 70 energy"],
+    ["处于战区封锁","A blockade"],
+    ["首领情报为零","No boss intel"],
+    ["木材不足 16","Fewer than 16 wood"],
+    ["繁荣低于 80","Prosperity below 80"],
+    ["已攻克本港遗迹","Local ruins cleared at least once"],
+    ["人口至少 24","At least 24 residents"],
+    ["有本港旅人","A traveler calls this port home"],
+    ["已成为城镇","Town status"],
+    ["相关势力的外交关系低于 2","Local diplomatic standing below 2"],
+    ["通航且港款不足 20 金","Open route with less than 20 port gold"]
+  ],
+  [
+    ["当日洪水且航路关闭","Flood today and route closed"],
+    ["当日林火","Wildfire today"],
+    ["当日赤潮","Red tide today"],
+    ["当日霜冻","Frost today"],
+    ["处于战区封锁","A blockade"],
+    ["粮食不超过两天口粮与 18 中较大者","Food at or below two days of meals or 18, whichever is higher"],
+    ["木材不足 10","Fewer than 10 wood"],
+    ["药草低于一周用量加 12 和每名候诊者 2 份","Herbs below one week of doses plus 12 and 2 per waiting patient"],
+    ["铜矿不足 7","Fewer than 7 ore"],
+    ["至少两人候诊","At least two waiting patients"],
+    ["繁荣低于 88","Prosperity below 88"],
+    ["港款低于 23 金且通航","Open route with less than 23 port gold"],
+    ["在世成年居民未满 30 岁且经验不足 10","A living adult below 30 with less than 10 XP"],
+    ["本港旅人生命低于 80","A local traveler below 80 HP"],
+    ["本港旅人体力低于 60","A local traveler below 60 energy"],
+    ["攻克过遗迹且情报少于 2","Local ruins cleared and fewer than 2 intel"],
+    ["相关势力的外交关系为负且双方未交战","Negative standing without active war in this zone"],
+    ["本港处于休战区","A local truce"],
+    ["有未成年居民","A child lives here"],
+    ["涉及本港居民的关系中存在单向负信任","A resident has a tie with negative trust in either direction"],
+    ["本港有出发后还需超过 30 步才到的货船","An outbound shipment has over 30 ticks left"],
+    ["夏季且通航","Open summer route"],
+    ["居民至少 60 人","At least 60 residents"],
+    ["已成镇且至少 18 粮","Town with at least 18 food"]
+  ],
+  [
+    ["风暴影响商站","Storm at the post"],
+    ["当地丰产季","Local harvest season"],
+    ["至少 2 箱待运","At least 2 crates"],
+    ["不足 12 人且口粮至少 3","Fewer than 12 residents and at least 3 rations"],
+    ["已成交过且口粮至少 3","A sale on record and at least 3 rations"],
+    ["有原料且无风暴","Raw material in stock without a storm"],
+    ["航路中断或至少 4 箱待运","Route closed or at least 4 crates"],
+    ["已装过箱且仍有存货","At least one crate packed and still holding cargo"]
+  ]
+];
+const eventGroups=()=>[L("全部","All"),L("委托","Requests"),L("港口来信","Letters"),L("公议","Assembly"),L("商站","Posts"),L("灾情","Hazards")];
+function eventRows(v){
+  const s=v.living?.villages?.society;
+  if(!s)return [];
+  const rows=[],goods=lifeGoods();
+  const section=n=>()=>openCouncil(game.voyage,n);
+  const add=(group,i,title,condition,detail,when,link)=>{
+    rows.push({group,id:group+"-"+i,title,condition,detail,when,link});
+  };
+  const deadline=(k,d)=>harborName(k)+L(" · 截止于清晨 D"," · Due at dawn D")+d;
+  const wait=(k,d)=>harborName(k)+L(" · 结算 D"," · Result D")+d;
+  const r=s.requests,a=r.open;
+  const {titles,work,quantities,targets}=requestBook();
+  titles.forEach((name,n)=>{
+    const done=r.deliveries[n]+r.projects[n];
+    add(1,n,name,L("每三天征集，需通航且港款至少 18 金。每轮十二类各一次。","Checks every third day. Open route, 18 port gold or more. Each type once per cycle."),
+      goods[n%4]+" ×"+quantities[n]+L(" 换 5 金，或 "," for 5 gold or ")+work[n]+" ×"+targets[n]+L(" 换 8 金 · 完成 "," for 8 gold · Completed ")+done,
+      a?.kind===n?deadline(a.port,a.posted+6):"",section(8));
+  });
+  const l=s.mail?.pending;
+  harborLetters().forEach(([title,body],n)=>{
+    add(2,n,title,L("第 2 天起每六天 · ","Every six days from D2 · ")+L(...eventHints[0][n]),body,
+      l?.n===n?(l.reply?wait(l.k,l.reply[1]+2):deadline(l.k,l.posted+4)):"",section(12));
+  });
+  const m=s.forum?.open;
+  forumStories().forEach(([title,body,x,y],n)=>{
+    add(3,n,title,L("结局后 · ","After the ending · ")+L(...eventHints[1][n]),
+      x+" / "+y+L(" · 提案 "," · Proposed ")+(s.forum?.offered[n]||0),
+      m?.n===n?(m.vote?wait(m.k,m.vote[1]+3):deadline(m.k,m.day+3)):"",section(16));
+  });
+  if(v.frontier&&game.outer)petitionBook.forEach((line,n)=>{
+    const k=Math.floor(n/4),post=v.frontier.posts?.find(b=>b.island===k),p=post?.petitions?.current;
+    const cond=game.outer.islands[k].petitions[n%4][0];
+    const status=p?.topic!==n?"":(p.choice==null?L("截止商站日 D","Due on post day D")+(p.posted+3):L("商站结算 D","Post result D")+(p.started+4));
+    add(4,n,L(line[0],line[1]),isleName(k)+" · "+(post?"":L("需设站 · ","Found a post · "))+L(...eventHints[2][cond]),
+      L(line[4],line[5])+" / "+L(line[6],line[7])+L(" · 收到 "," · Received ")+(post?.petitions?.offered[n%4]||0),
+      status,async()=>{await openOuter(k);(page.querySelector(".localNews")||page.querySelector(".outpost"))?.scrollIntoView({block:"center"})});
+  });
+  const hazards=hazardBook();
+  for(let n=0;n<5;n++){
+    const forecast=(game.villageInfo.warnings||[]).filter(([,k,i])=>i===n).map(([d,k])=>harborName(k)+" · D"+d);
+    const threat=n===4?L("战争爆发，争议港可能损失 1 木、3 铜和 8 繁荣，新增 1 位候诊者。","When war starts the disputed port can lose 1 wood, 3 ore and 8 prosperity, adding a patient."):hazards.threat[n];
+    add(5,n,hazards.title(n),L("结局后 · 可能损失上限","After the ending · Maximum impact"),threat+L(" · 遭遇 "," · Recorded ")+(s.incidents?.events[n]||0),
+      forecast.join(" / "),section(15));
+  }
+  return rows;
+}
+let eventView=null;
+function eventPage(v){
+  if(!v.living?.villages?.society)return showDeck(11);
+  if(!eventView||eventView.id!==v.id)eventView={id:v.id,category:0,active:false,query:"",offset:0};
+  const state=eventView,old=page.querySelector(".eventIndex");
+  if(old?.ref===state&&old.langEN===en){old.refresh();return}
+  const search=node("input","");
+  search.type="search";
+  search.placeholder=L("查名称、条件、港口或效果","Find a name, condition, port or effect");
+  search.setAttribute("aria-label",search.placeholder);
+  search.value=state.query;
+  const change=patch=>{Object.assign(state,{offset:0},patch);render()};
+  const active=btn("",()=>change({active:!state.active}),"eventActive");
+  const pageSize=6,stats=node("small","");
+  stats.setAttribute("aria-live","polite");
+  const turn=dir=>{state.offset+=pageSize*dir;render();journal.scrollTop=0};
+  const prev=btn(L("上一页","Previous"),()=>turn(-1),"eventPrev"),next=btn(L("下一页","Next"),()=>turn(1),"eventNext");
+  const list=div("stockList"),names=eventGroups();
+  const buttons=names.map((name,i)=>btn(name,()=>change({category:i}),"eventGroup"));
+  const panel=div("itemLedger islandCouncil eventIndex",
+    div("stockTools",btn(L("← 指南","← Guide"),()=>showDeck(11),"eventBack"),search,active),
+    div("socTabs stockFilter",...buttons),
+    node("small",L("符合条件后才有机会出现。商站从当地第 4 天开始，还需能支付至少一种方案。亮起的条目包括待处理、执行中和预警。","Conditions allow an event but do not guarantee it. Posts require day 4 and one affordable choice. Highlights include open decisions, work underway and warnings.")),
+    div("stockHeader",prev,stats,next),list);
+  panel.ref=state;
+  panel.langEN=en;
+  let signature="";
+  function render(){
+    const world=game.voyage;
+    if(world?.id!==state.id)return;
+    const rows=eventRows(world);
+    $("caption").textContent=L("事件手册","Event guide")+" · "+rows.length;
+    const needle=state.query.trim().toLowerCase();
+    const matches=rows.filter(r=>(!state.active||r.when)&&[r.title,r.condition,r.detail,r.when].some(t=>t.toLowerCase().includes(needle)));
+    const chosen=matches.filter(r=>state.category===0||r.group===state.category);
+    chosen.sort((a,b)=>Number(!!b.when)-Number(!!a.when));
+    const count=chosen.length;
+    state.offset=Math.max(0,Math.min(state.offset,(Math.ceil(count/pageSize)-1)*pageSize));
+    const slice=chosen.slice(state.offset,state.offset+pageSize);
+    const counts=names.map((_,j)=>matches.filter(r=>j===0||r.group===j).length);
+    const live=rows.filter(r=>r.when).length;
+    const key=JSON.stringify([slice,counts,state.category,state.active,state.offset,live,rows.length]);
+    if(signature===key)return;
+    signature=key;
+    active.textContent=L("当前","Active")+" "+live;
+    active.setAttribute("aria-pressed",String(state.active));
+    buttons.forEach((b,j)=>{
+      b.textContent=names[j]+" "+counts[j];
+      b.hidden=j!==0&&!rows.some(r=>r.group===j);
+      b.setAttribute("aria-pressed",String(j===state.category));
+    });
+    prev.disabled=!state.offset;
+    next.disabled=state.offset+pageSize>=count;
+    stats.textContent=count?(state.offset+1)+"–"+(state.offset+slice.length)+" / "+count:L("没有匹配项","No matches");
+    const cards=slice.map(r=>{
+      const badge=r.group===5?hazardArt(Number(r.id.split("-")[1])):node("b",["","⚓","✉","◆","⚑"][r.group]);
+      const go=btn(L("前往","Open")+" ↗",()=>{if(game.voyage?.id===state.id)r.link()},"eventGo");
+      go.setAttribute("aria-label",r.title+" · "+go.textContent);
+      const text=div("stockText",node("b",r.title+" · "+names[r.group]),node("small",r.condition),node("small",r.detail));
+      if(r.when)text.append(node("strong",r.when));
+      const card=div("inventoryRow"+(r.when?" liveEvent":""),div("stockStamp",badge),text,go);
+      card.dataset.event=r.id;
+      return card;
+    });
+    if(!count)cards.push(btn(L("清除筛选条件","Clear all filters"),()=>{search.value="";change({category:0,active:false,query:""})},"eventClear"));
+    list.replaceChildren(...cards);
+  }
+  search.oninput=()=>change({query:search.value});
+  panel.refresh=render;
+  page.replaceChildren(panel);
+  render();
 }

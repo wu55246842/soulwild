@@ -1,0 +1,76 @@
+"""Count playable event definitions, once each. Only use shipped labels and measured runs."""
+import ast,json,re,sys
+from package_audit import root,version
+if not __debug__:raise RuntimeError("Enable assertions")
+
+def section(text,start,stop):
+    return text.split(start,1)[1].split(stop,1)[0]
+def rules(module,name):
+    src=(root/f"src/{module}.rs").read_text(encoding="utf8")
+    raw=section(src.split(f"const {name}:",1)[1]," = [","\n];")
+    arr=ast.literal_eval("["+re.sub("//[^\n]*","",raw)+"]")
+    assert len(set(map(str,arr)))==len(arr),(module,name)
+    return arr
+def pairs(text):
+    return re.findall(r'L\("([^"]+)","([^"]+)"\)',text)
+def load_data(m):
+    ui=(root/"ui/voyage.js").read_text(encoding="utf8")
+    runs=[*m["runs"],m["extended"],m["generations"]]
+    assert len(runs)==11
+    def sums(rows):
+        return [sum(a) for a in zip(*rows,strict=True)]
+    def table(labels,plans,frequency,expected):
+        assert len(labels)==len(plans)==len(frequency)==expected
+        assert all(isinstance(n,int) and n>0 for n in frequency)
+        return [dict(zh=zh,en=en,rule=plan,observations=n) for (zh,en),plan,n in zip(labels,plans,frequency)]
+    # One full 12-offer cycle permutes all work types. Ignore partial cycles.
+    req=(root/"src/requests.rs").read_text(encoding="utf8")
+    assert "self.requests.serial % 12" in req and "self.requests.serial / 12" in req
+    assert "phase * [1, 5, 7, 11][(cycle % 4) as usize] + cycle % 12" in req
+    for offset in range(12):
+        for step in (1,5,7,11):
+            assert len({(i*step+offset)%12 for i in range(12)})==12
+    cycles=sum(r["posted"]//12 for r in runs)
+    names=pairs(section(ui,"function requestBook(){\n    const titles=[","];"))
+    goals=json.loads("["+section(req,"const TARGET: [u32; 12] = [","];")+"]")
+    needs=[[a,b,g] for (a,b),g in zip(rules("requests","NEED"),goals,strict=True)]
+    qty,goals_ui=section(ui,"const quantities=[","];\n    return {titles,work,quantities,targets}").split("],targets=[")
+    assert [g for _,_,g in needs]==json.loads("["+goals_ui+"]")
+    assert [v for _,v,_ in needs]==json.loads("["+qty+"]")
+    assert all(t==i%4 for i,(t,_,_) in enumerate(needs))
+    work=table(names,needs,[cycles]*12,12)
+    mail=section(ui,"function harborLetters(){","function islandCouncil(")
+    headings=[pairs(line)[0] for line in mail.splitlines() if line.strip().startswith("[L(")]
+    letters=table(headings,rules("dispatch","CASES"),sums(r["topics"] for r in runs),16)
+    forum=section(ui,"function forumStories(){","function harborLetters(){")
+    en,zh=section(forum,"return en?[","\n  ];").split("]:[")
+    titles=[(z[0],e[0]) for z,e in zip(json.loads("["+zh+"]"),json.loads("["+en+"]"),strict=True)]
+    motions=table(titles,rules("forum","PLANS"),sums(r["forum"]["offered"] for r in runs),24)
+    posts=m["localNews"]["realMarketsWithSurveyAndBudgetFixture"]
+    assert len(posts)==3
+    book=json.loads("["+section(ui,"const petitionBook=[","\n];")+"]")
+    petitions=table([x[:2] for x in book],rules("petitions","TERMS"),sums(r["offered"] for r in posts),28)
+    en,zh=section(ui,"const disasterName=k=>(en?",")[k]").split(":")
+    names=list(zip(json.loads(zh),json.loads(en),strict=True))
+    names+=pairs(section(ui,"const title=i=>i===4?",":disasterName(i)"))
+    disasters=table(names,[list(x) for x in rules("hazards","DAMAGE")],sums(r["incidents"]["events"] for r in runs),5)
+    categories={"work":work,"letters":letters,"forum":motions,"posts":petitions,"hazards":disasters}
+    items=[x for group in categories.values() for x in group]
+    for lang in ("zh","en"):
+        labels=[a[lang].casefold().strip() for a in items]
+        duplicates={s for s in labels if labels.count(s)>1}
+        assert all(labels) and not duplicates,(lang,duplicates)
+        assert all(bool(re.search("[一-鿿]",s))==(lang=="zh") for s in labels)
+    return dict(source=m["source"],target=300,distinct=len(items),workCountsAreLowerBounds=True,
+                postSurveysAndBudgetPreloaded=True,groups=categories)
+
+def verify():
+    tag=version.replace(".","").lstrip("0")
+    folder=root/"knowledge_base/qa"
+    data=load_data(json.loads((folder/f"rc{tag}-matrix.json").read_bytes()))
+    dst=folder/f"rc{tag}-events.json"
+    if "--record" in sys.argv:dst.write_bytes((json.dumps(data,indent=2,ensure_ascii=False)+"\n").encode("utf8"))
+    else:assert data==json.loads(dst.read_bytes())
+    print("PASS",data["distinct"],"event definitions covered",{k:len(v) for k,v in data["groups"].items()})
+
+if __name__=="__main__":verify()

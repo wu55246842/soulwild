@@ -1297,3 +1297,8 @@ body[data-font="1"] #almanac,body[data-font="2"] #almanac { font-size:var(--read
 .shopKit small:first-child{color:#f5d694;font-weight:bold}
 .shopKit .fitKit:enabled{color:#102c30;background:#f3ce82}
 .itemLedger .inventoryRow canvas.shopArt{height:auto;max-width:100%}
+
+.eventIndex .inventoryRow.liveEvent{border-color:#d4ad67;background:#1d4440}
+.eventIndex .stockText strong{color:#9fe6b2;font-size:.88em}
+.eventIndex .eventGo,.eventLink{background:#285555;color:#ffedcd}
+@media(max-width:590px){.eventIndex .eventGo{grid-column:1/-1}}
