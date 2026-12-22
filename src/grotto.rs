@@ -398,6 +398,10 @@ impl Voyage {
     }
 }
 #[cfg(test)]
+#[path = "../tests/internal/undertow.rs"]
+mod undertow;
+
+#[cfg(test)]
 mod tests {
     use super::*;
     fn game() -> (Game, Voyage) {
