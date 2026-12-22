@@ -7,6 +7,24 @@ fn choose(g: &mut Game, policy: u32, seed: u32, day: u32) -> u32 {
     let dice = hash(seed ^ day.wrapping_mul(1039));
     let r = json!(data(g).requests);
     let mut commands = 0;
+    let school=json!(data(g).schoolhouse);
+    let offer=&school["open"];
+    if let Some(serial)=offer["serial"].as_u64(){
+        let topic=offer["topic"].as_u64().unwrap() as usize;
+        let other=data(g).courses(census(g))["rules"][topic][2].as_u64().unwrap() as usize;
+        let port=offer["home"].as_u64().unwrap() as usize;
+        let choice=if policy==1{(dice%3) as usize}else{
+            let shops=json!(data(g).guild);
+            let demand=|n|shops.as_array().unwrap().iter().any(|shop|shop["k"]==port&&shop["craft"]==n&&shop["open"]==true);
+            if demand(topic){0}else if demand(other){1}else{
+                let counts=census(g).labor_counts()[port];
+                usize::from(counts[other/6]<counts[topic/6])
+            }
+        };
+        if choice<2&&(policy==1||g.voyage.as_ref().unwrap().ledger.gold>=21){
+            commands+=u32::from(order(g,Order::Scholarship{tick,serial:serial as u32,choice}));
+        }
+    }
     let missions=json!(data(g).missions);
     for (j,o) in missions["active"].as_array().unwrap().iter().enumerate(){
         let Some(serial)=o["id"].as_u64() else{continue};
@@ -22,7 +40,7 @@ fn choose(g: &mut Game, policy: u32, seed: u32, day: u32) -> u32 {
             1
         }else if h.is_some()&&(r.standing<0||p.stock[item as usize]<qty*4){
             0
-        }else if v.ledger.gold>=fee+18&&(r.war>0||slots>0&&p.patients>1){
+        }else if v.ledger.gold>=fee+18&&(r.war>0||slots>0&&p.patients>1||p.cash<20){
             1
         }else{continue};
         if method==2||method==0&&h.is_none(){continue}
@@ -411,11 +429,12 @@ fn policy_matrix() {
             if let Some(row)=bag.as_object_mut(){row.remove("log");}
             let mut missions=json!(s.missions);
             missions.as_object_mut().unwrap().remove("recent");
-            let summary = json!({"missions":missions,"questions":questions,"satchel":bag,"forum":forum,"incidents":incidents,"reserve":reserve,"pieces":pieces,"topics":topics,"fallbacks":fallbacks,"letters":mail["serial"],"funded":mail["paid"],"supplied":mail["supplied"],"lapsed":mail["expired"],"declined":mail["declined"],"carrierPay":carrier_pay,"shops":s.guild.len(),"shifts":shifts,"wages":wages,"seed":seed,"difficulty":level,"policy":(["observe","random","planner"][policy as usize]),
+            let mut summary = json!({"missions":missions,"questions":questions,"satchel":bag,"forum":forum,"incidents":incidents,"reserve":reserve,"pieces":pieces,"topics":topics,"fallbacks":fallbacks,"letters":mail["serial"],"funded":mail["paid"],"supplied":mail["supplied"],"lapsed":mail["expired"],"declined":mail["declined"],"carrierPay":carrier_pay,"shops":s.guild.len(),"shifts":shifts,"wages":wages,"seed":seed,"difficulty":level,"policy":(["observe","random","planner"][policy as usize]),
                 "days":days,"restarts":restarts,"actions":actions,"peak":peak,"alive":census(&g).living_count(),"history":s.citizens.len(),"archived":s.memorial.count,
                 "hungryPortDays":food,"exposedPortDays":exposed,"deliveries":s.delivered,"bosses":s.era.quest.bosses.iter().sum::<u32>(),"defaults":defaults,
                 "posted":r["serial"],"completed":completed,"awards":v.achievements(),"maxSave":largest,
                 "stepLoopUs":durations.iter().sum::<u64>(),"dayP95Us":durations[(days as usize*95+99)/100-1],"fingerprint":format!("{checksum:016x}")});
+            summary["schoolhouse"]=json!(s.schoolhouse);
             println!("MATRIX {summary}");
             if days >= 1200 {
                 assert!(s.memorial.count >= 3200 && s.citizens.len() < 3200);
@@ -959,4 +978,148 @@ fn envoy_repeated_orders(){
     let b=&mut raw["voyage"]["living"]["villages"]["society"]["missions"];
     b["recent"][0]["after"]=json!(9);
     assert!(storage::decode(&serde_json::to_vec(&raw).unwrap()).is_err());
+}
+
+#[test]
+fn pupil_paths(){
+    let long=std::env::var("SW_MATRIX").as_deref()==Ok("long");
+    let days=if long{180}else{38};
+    let mut samples=vec![json!(null);24];
+    for seed in [741,19,49283]{
+        let mut g=world(seed);
+        assert!(order(&mut g,Order::Expand{tick:0,active:true}));
+        for day in 1..=days{
+            for _ in 0..DAY{g.step()}
+            g.speed=0;
+            let s=data(&g);
+            let b=json!(s.schoolhouse);
+            let o=&b["open"];
+            if o["day"]!=day{continue}
+            let topic=o["topic"].as_u64().unwrap() as usize;
+            if !samples[topic].is_null(){continue}
+            let serial=o["serial"].as_u64().unwrap() as u32;
+            let id=o["person"].as_u64().unwrap() as u32;
+            let i=s.memorial.index(id).unwrap();
+            let r=&census(&g).residents[i];
+            let age=r.age;
+            let k=r.home;
+            let rules=s.courses(census(&g));
+            let rule=&rules["rules"][topic];
+            let other=rule[2].as_u64().unwrap() as usize;
+            assert_ne!(other/6,topic/6);
+            let tick=g.tick;
+            let cmd=|choice|Order::Scholarship{tick,serial,choice};
+            let school=||Order::School{tick,student:i,trade:topic/6};
+            let mut control=g.clone();
+            assert!(!order(&mut control,cmd(2)));
+            assert!(!order(&mut control,Order::Scholarship{tick:tick-1,serial,choice:0}));
+            assert!(!order(&mut control,Order::Scholarship{tick,serial:0,choice:0}));
+            assert!(order(&mut control,school()));
+            assert!(!order(&mut control,cmd(0)));
+            assert!(json!(data(&reload(&control)).schoolhouse)["open"].is_null());
+            for mode in [0,1]{
+                let mut denied=g.clone();
+                assert!(order(&mut denied,Order::Govern{tick,mode}));
+                assert!(!order(&mut denied,cmd(0)));
+            }
+            let mut paths=vec![];
+            for choice in 0..2{
+                let mut branch=g.clone();
+                let v=branch.voyage.as_ref().unwrap();
+                let (gold,balance)=(v.ledger.gold,v.ports[k].cash);
+                let fee=2+choice as u32;
+                let mut low=g.clone();
+                low.voyage.as_mut().unwrap().ledger.gold=fee-1;
+                assert!(!order(&mut low,cmd(choice)));
+                assert_eq!(low.voyage.as_ref().unwrap().ledger.gold,fee-1);
+                assert!(order(&mut branch,cmd(choice)));
+                assert!(!order(&mut branch,cmd(1-choice)));
+                assert!(!order(&mut branch,school()));
+                branch=reload(&branch);
+                let v=branch.voyage.as_ref().unwrap();
+                assert_eq!((v.ledger.gold+fee,v.ports[k].cash),(gold,balance+fee));
+                let craft=if choice==0{topic}else{other};
+                for _ in age..18{
+                    let idx=data(&branch).memorial.index(id).unwrap();
+                    assert_eq!(census(&branch).residents[idx].experience,0);
+                    assert!(!data(&branch).preference(idx,craft));
+                    for _ in 0..DAY{branch.step()}
+                }
+                let done=reload(&branch);
+                let finished=data(&done);
+                let j=finished.memorial.index(id).unwrap();
+                let adult=&census(&done).residents[j];
+                let book=json!(finished.citizens[j].book);
+                assert!(adult.age==18&&adult.child.is_none()&&adult.experience>0);
+                assert!(finished.preference(j,craft));
+                assert_eq!(adult.job,craft/6);
+                assert_eq!(book["study"]["offer"],*o);
+                assert_eq!(book["study"]["choice"],choice);
+                assert_eq!(book["honors"],(18-age).min(8));
+                paths.push(json!({"craft":craft,"job":adult.job,"bonus":book["honors"],"fee":fee}));
+            }
+            samples[topic]=json!({"seed":seed,"offer":o,"rule":rule,"paths":paths});
+        }
+        let b=json!(data(&reload(&g)).schoolhouse);
+        println!("PUPILS {}",json!({"seed":seed,"days":days,"offered":b["offered"],"samples":samples}));
+    }
+    assert!(samples.iter().any(|x|!x.is_null()));
+    if long{assert!(samples.iter().all(|x|!x.is_null()),"{:?}",samples.iter().map(|x|x.is_null()).collect::<Vec<_>>());}
+}
+
+#[test]
+fn pupil_first_wage_has_a_real_payer(){
+    let mut g=world(741);
+    assert!(order(&mut g,Order::Expand{tick:0,active:true}));
+    for day in 1..=75{
+        for _ in 0..DAY{g.step()}
+        let b=json!(data(&g).schoolhouse);
+        let o=&b["open"];
+        if o["topic"]!=0 {continue}
+        g.speed=0;
+        let tick=g.tick;
+        let k=o["home"].as_u64().unwrap() as usize;
+        let id=o["person"].as_u64().unwrap() as u32;
+        let age=o["age"].as_u64().unwrap() as u32;
+        let serial=o["serial"].as_u64().unwrap() as u32;
+        assert!(order(&mut g,Order::Scholarship{tick,serial,choice:0}));
+        for _ in 0..(18-age) as u64*DAY{g.step()}
+        g.speed=0;
+        let tick=g.tick;
+        let v=g.voyage.as_mut().unwrap();
+        v.ports[k].stock=[40,40,40,40,0];
+        assert!(order(&mut g,Order::Guild{tick,port:k,craft:0,revision:0,open:true}));
+        for _ in 0..2*DAY{g.step()}
+        let v=g.voyage.as_mut().unwrap();
+        let l=v.living.as_mut().unwrap();
+        let c=l.villages.as_mut().unwrap();
+        let mut s=c.society.take().unwrap();
+        let i=s.memorial.index(id).unwrap();
+        assert_eq!(c.residents[i].home,k);
+        assert!(s.preference(i,0));
+        // Prepare demand and input only. The game must choose the employee and fund the shift.
+        let d=s.era.day;
+        assert_eq!(json!(s.schoolhouse)["placed"],0);
+        assert!(c.residents.iter().any(|r|!r.dead&&r.home==k&&r.age>=18&&r.age<64&&r.job==0&&r.experience>c.residents[i].experience));
+        let prior=s.citizens[i].purse;
+        v.ports[k].stock=[1,40,40,40,0];
+        v.ports[k].cash=40;
+        s.shifts(c,&mut l.towns,&mut v.ports);
+        assert_eq!(s.citizens[i].purse,prior+1);
+        assert_eq!(json!(s.guild)[0]["worker"],id);
+        assert_eq!(json!(s.citizens[i].book)["study"]["first"],json!([d,k,1]));
+        assert_eq!(v.ports[k].cash,39);
+        s.shifts(c,&mut l.towns,&mut v.ports);
+        assert_eq!(v.ports[k].cash,39);
+        c.society=Some(s);
+        let g=reload(&g);
+        assert_eq!(json!(data(&g).schoolhouse)["placed"],1);
+        for (field,bad) in [("choice",json!(1)),("first",json!([day,k,1])),("started",json!(day+3))]{
+            let mut doc=json!(g);
+            doc["voyage"]["living"]["villages"]["society"]["citizens"][i]["book"]["study"][field]=bad;
+            assert!(storage::decode(&serde_json::to_vec(&doc).unwrap()).is_err());
+        }
+        return
+    }
+    panic!("No smokehouse applicant");
 }

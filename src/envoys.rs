@@ -238,6 +238,19 @@ impl Society {
                 continue;
             }
             let k = r.zone;
+            let port = &ports[k];
+            // Fully respected allies only need an invitation if a resource is scarce.
+            // Occasional fiscal hearings remain when local wages are at risk.
+            if r.standing == 8 && r.war == 0 && r.truce == 0 && port.trust >= 100 {
+                let shortage = port.patients > 0
+                    || port.stock[0] < 18
+                    || port.stock[1] < 11
+                    || port.stock[2] < 5
+                    || port.stock[3] < 9;
+                if !shortage && (port.cash >= 20 || (day + j as u32) % 20 != 0) {
+                    continue;
+                }
+            }
             let best = (0..N)
                 .filter(|&i| eligible(i, r, &ports[k], self.era.control[k].is_some()))
                 .min_by_key(|&i| {

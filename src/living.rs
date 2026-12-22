@@ -493,6 +493,7 @@ pub enum Order {
     Reserve {tick:u64,port:usize,site:usize,revision:u32,mode:u8},
     Fit { tick:u64, port:usize, craft:usize, revision:u32, batches:u32 },
     Guild { tick:u64, port:usize, craft:usize, revision:u32, open:bool },
+    Scholarship {tick:u64,serial:u32,choice:usize},
     Negotiate {tick:u64,serial:u32,source:usize},
     Counsel {tick:u64,serial:u32,choice:usize},
     Suggest { tick:u64, number:u32, task:usize },

@@ -37,6 +37,14 @@ def report():
             assert len(bag["made"])==len(bag["used"])==30
             assert all(0<=m-u<=3 for m,u in zip(bag["made"],bag["used"]))
             assert 0<sum(bag["made"])<=bag["revision"]
+        school=row["schoolhouse"]
+        assert len(school["enrolled"])==len(school["offered"])==24
+        assert school["serial"]==sum(school["offered"])>0 and school["last"]<=row["days"]
+        assert all(sum(pay)<=offers for pay,offers in zip(school["enrolled"],school["offered"]))
+        paid=sum(map(sum,school["enrolled"]))
+        assert 0<=school["placed"]<=school["graduated"]<=paid
+        if row["policy"]=="observe":assert not paid
+        else:assert paid>0 and school["graduated"]>0
         missions=row["missions"]
         assert len(missions["offered"])==len(missions["settled"])==24
         assert sum(missions["offered"])==missions["serial"]>0
@@ -88,6 +96,16 @@ def report():
         timing=perf["segments"]["milliseconds"][phase]
         assert 0<=timing["median"]<=timing["p95"]
     log=(root/"target/rc12-release.log").read_text(encoding="utf-8-sig")
+    assert all(row["schoolhouse"]["placed"]>0 for row in matrix if row["policy"]=="planner")
+    pupils=[json.loads(x.split("PUPILS ",1)[1]) for x in log.splitlines() if "PUPILS {" in x]
+    assert [b["seed"] for b in pupils]==[741,19,49283]
+    for b in pupils:
+        assert b["days"]==180 and len(b["offered"])==len(b["samples"])==24 and sum(b["offered"])<=60
+    for i,sample in enumerate(pupils[-1]["samples"]):
+        o=sample["offer"]
+        family,age,other=sample["rule"]
+        assert family==i//6 and o["topic"]==i and age<=o["age"]<=age+1<=17 and other//6!=family
+        assert sample["paths"]==[dict(craft=n,job=n//6,bonus=min(8,18-o["age"]),fee=j+2) for j,n in enumerate([i,other])]
     envoys=[json.loads(x.split("ENVOYS ",1)[1]) for x in log.splitlines() if "ENVOYS {" in x]
     assert [b["seed"] for b in envoys]==[741,19,49283]
     for b in envoys:
@@ -215,10 +233,10 @@ def report():
     for f in sorted([*root.glob("src/*.rs"),*root.glob("ui/*"),*root.glob("tests/internal/*.rs"),
                      root/"tests/matrix_report.py",root/"tests/benchmark.py",root/"tests/performance_live.py",root/"tests/performance_browser.cjs",root/"Cargo.lock",root/"Cargo.toml"]):
         h.update(f.relative_to(root).as_posix().encode()+b"\0"+f.read_bytes()+b"\0")
-    out={"source":h.hexdigest(),"envoyForks":envoys,"neighborForks":forks,"returnBranches":finds,"freightForks":freight,"freightService":service,"wallClockSoak":False,"hardwareCertification":False,
+    out={"source":h.hexdigest(),"schoolForks":pupils,"envoyForks":envoys,"neighborForks":forks,"returnBranches":finds,"freightForks":freight,"freightService":service,"wallClockSoak":False,"hardwareCertification":False,
         "localNews":{"simulatedBuyers":paths[0],"realMarketsWithSurveyAndBudgetFixture":markets},
         "outpostsWithSurveyAndBudgetFixture":posts[0],"loadouts":trial,"publicWorks":works,"shopTools":kits,"trades":trades,"capacity":samples,"networkModelCalls":0,"unit":"360 steps per simulated day","runs":matrix,"extended":endurance,"generations":generations,"client":perf}
-    dst=root/"knowledge_base/qa/rc280-matrix.json"
+    dst=root/"knowledge_base/qa/rc290-matrix.json"
     blob=json.dumps(out,indent=2)+"\n"
     if "--record" in sys.argv:
         dst.write_bytes(blob.encode())

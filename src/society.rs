@@ -12,6 +12,8 @@ use serde_json::json;
 mod waybills;
 #[path="envoys.rs"]
 mod envoys;
+#[path="pupils.rs"]
+mod pupils;
 #[path = "forum.rs"]
 mod forum;
 #[path = "hazards.rs"]
@@ -196,6 +198,8 @@ pub(super) struct Society {
     questions:neighbors::questions::Questions,
     #[serde(default,skip_serializing_if="envoys::Missions::empty")]
     missions:envoys::Missions,
+    #[serde(default,skip_serializing_if="pupils::Schoolhouse::empty")]
+    schoolhouse:pupils::Schoolhouse,
     #[serde(default,skip_serializing_if="Vec::is_empty")]
     guild:Vec<trades::Shop>,
     #[serde(default,skip_serializing_if="Vec::is_empty")]
@@ -258,6 +262,7 @@ impl Society {
             circle:vec![],
             questions:Default::default(),
             missions:Default::default(),
+            schoolhouse:Default::default(),
             guild:vec![],
             stores:vec![],
             incidents:Default::default(),
@@ -416,6 +421,7 @@ impl Society {
         self.post_work(seed,&mut v.ports);
         self.post_bills(seed,&v.ports,towns);
         self.envoys(seed,&v.ports);
+        self.school_dawn(c,seed);
     }
     pub(super) fn valid(&self, c: &Villages, g: &Game) -> bool {
         self.born >= c.born
@@ -442,6 +448,7 @@ impl Society {
             && self.memorial.valid(c.residents.len(),self.era.day,g.schema)
             && self.valid_people(c, g.tick)
             && self.valid_circle(c,g.schema)
+            && self.valid_schoolhouse(c,g.schema)
             && self.missions.valid(&self.era,g.schema)
             && self.questions.valid(self.era.day,self.memorial.count+c.residents.len() as u32,g.schema,&self.circle)
             && self.valid_shops(c,g.schema)
@@ -675,6 +682,8 @@ impl Voyage {
                 if ok {self.living.as_mut().unwrap().towns[port].quote(&mut self.ports[port]);}
                 ok
             }
+            Order::Scholarship{tick,serial,choice} if tick==t && g.schema>=43 =>
+                s.scholarship(&c.residents,&mut self.ports,&mut self.ledger,serial,choice,tick),
             Order::Negotiate{tick,serial,source} if tick==t && g.schema>=42 && source<=5 =>{
                 let donor=(source<5).then_some(source);
                 let Some(k)=s.negotiate(serial,donor,&mut self.ports,&mut self.ledger) else{return false};

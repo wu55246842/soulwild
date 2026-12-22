@@ -74,7 +74,13 @@ def load_data(m):
     assert all(len({row[j] for row in book})==24 for j in range(8))
     assert terms==[x["terms"] for x in m["envoyForks"][-1]["samples"]]
     missions=table([x[:2] for x in book],terms,sums(b["offered"] for b in m["envoyForks"]),24)
-    categories={"envoys":missions,"neighbors":questions,"freight":bills,"finds":finds,"work":work,"letters":letters,"forum":motions,"posts":petitions,"hazards":disasters}
+    book=json.loads("["+section(ui,"const pupilBook=[","\n];")+"]")
+    tracks=rules("pupils","TRACKS")
+    assert all(len({row[j] for row in book})==24 for j in range(4))
+    assert tracks==[x["rule"] for x in m["schoolForks"][-1]["samples"]]
+    assert len({(a,b) for a,b,_ in tracks})==24
+    pupils=table([x[:2] for x in book],tracks,sums(b["offered"] for b in m["schoolForks"]),24)
+    categories={"school":pupils,"envoys":missions,"neighbors":questions,"freight":bills,"finds":finds,"work":work,"letters":letters,"forum":motions,"posts":petitions,"hazards":disasters}
     items=[x for group in categories.values() for x in group]
     for lang in ("zh","en"):
         labels=[a[lang].casefold().strip() for a in items]
@@ -82,7 +88,7 @@ def load_data(m):
         assert all(labels) and not duplicates,(lang,duplicates)
         assert all(bool(re.search("[一-鿿]",s))==(lang=="zh") for s in labels)
     return dict(source=m["source"],target=300,distinct=len(items),workCountsAreLowerBounds=True,
-                envoysForkedFromLiveOffers=True,freightTrialsForkedFromPublicOffers=True,postSurveysAndBudgetPreloaded=True,returnVisitsForkedWithSuppliesGoldAndPortCapacityFixture=True,groups=categories)
+                schoolForksFollowedToAdulthood=True,envoysForkedFromLiveOffers=True,freightTrialsForkedFromPublicOffers=True,postSurveysAndBudgetPreloaded=True,returnVisitsForkedWithSuppliesGoldAndPortCapacityFixture=True,groups=categories)
 
 def verify():
     tag=version.replace(".","").lstrip("0")

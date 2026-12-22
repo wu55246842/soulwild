@@ -6,9 +6,11 @@ pub(super) struct FamilyBook {
     pub(super) tutor: Option<usize>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(super) former_tutor: Option<u32>,
-    course: Option<usize>,
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    pub(super) study:Option<pupils::Study>,
+    pub(super) course: Option<usize>,
     lessons: u32,
-    start: Option<u32>,
+    pub(super) start: Option<u32>,
     honors: Option<u32>,
     pub(super) nominated: Option<usize>,
 }
@@ -92,6 +94,7 @@ impl Society {
                 r.job = trade;
                 r.experience = bonus;
                 b.honors = Some(bonus);
+                if b.study.is_some(){self.schoolhouse.graduated+=1;}
             }
         }
     }
@@ -124,6 +127,8 @@ impl Society {
                 {
                     return false;
                 }
+                if ports[r.home].cash>=999_998{return false}
+                self.schoolhouse.supersede(self.memorial.number(student));
                 cash.gold -= 2;
                 ports[r.home].cash += 2;
                 b.start = Some(self.era.day);

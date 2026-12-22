@@ -368,7 +368,7 @@ impl Society {
                         && r.experience >= 3
                         && !hired.contains(i)
                 })
-                .max_by_key(|(i, r)| (Some(self.memorial.number(*i)) == b.worker, r.experience))
+                .max_by_key(|(i, r)| (Some(self.memorial.number(*i)) == b.worker, self.preference(*i,n), r.experience))
             else {
                 b.status = 1;
                 continue;
@@ -435,6 +435,7 @@ impl Society {
                 a.extra = extra;
             }
             self.citizens[i].purse += wage;
+            self.hired(i,n,k,wage);
             self.era.deposited += wage;
             b.status = 5;
             b.streak = if same { b.streak + 1 } else { 1 };

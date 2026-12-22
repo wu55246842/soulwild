@@ -1340,3 +1340,13 @@ body[data-font="1"] #almanac,body[data-font="2"] #almanac { font-size:var(--read
 #paper .sendEnvoy:disabled{opacity:.62}
 #paper .sendEnvoy:is(:hover,:focus-visible):enabled{background:#ffdd98;color:#0c302d}
 .envoyReceipt{border-left-color:#73c7ae}
+
+.pupilCard{margin:.75em 0;overflow-wrap:anywhere;scroll-margin-top:108px;border-left:4px solid #e8b765}
+.pupilCard strong{color:#ffe3ab;font-size:1.16em}
+#paper .pupilCard p{line-height:1.55;margin:.55em 0}
+#paper .pupilCard button{display:block;margin:.45em 0;width:100%;white-space:pre-line;text-align:left;line-height:1.4;padding:.55em}
+#paper .pupilCard .fundPupil{background:#1b4942;color:#fff8e6;border:1px solid #73af93}
+#paper .pupilCard .fundPupil+.fundPupil{background:#3c4165;border-color:#9da3cc}
+#paper .pupilCard .fundPupil:is(:hover,:focus-visible):enabled{background:#ffdd98;color:#0c302d}
+#paper .pupilCard .fundPupil:disabled{opacity:.59}
+.pupilRecord{border-left-color:#70c5aa}

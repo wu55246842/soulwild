@@ -7929,12 +7929,12 @@ function envoyPage(v,s,box,action,view,parties,line){
     node("h3",L("双边使团","Bilateral missions")+" · "+offers.length),
     line(L("仅管理权限可执行。议题按发布时的局势选定，关系阶段或受援港改变即撤回。交战议题当日有效，其余最多两天。","Manage authority required. Topics follow conditions at posting and lapse when the phase or receiving port changes. Wartime offers last one day, others up to two.")),
     line(L("关系上限 8，民心增至 100 为止。战时关系升至 −2 或更高可立即停战，关系重置为 1，休战八天。","Standing caps at 8 and trust gains stop at 100. Reach −2 in war to end it at standing 1 with an eight-day truce.")));
-  if(!offers.length)box.append(line(L("各方每五日轮流递交。开战后每天及停战首日加议。","Each pair checks every five days, every day at war and on the first dawn of a truce.")));
+  if(!offers.length)box.append(line(L("各方每五日检查，开战后每天及停战首日加议。关系和民心已满且无短缺时，仅在港金低于 20 时每二十日检查。","Checks run every five days, daily at war and on the first dawn of a truce. At full trust and standing without shortages, only ports below 20 gold are checked, every 20 days.")));
   for(const o of offers){
     const d=envoyDetails(o.topic),h=rules.sources[o.pair],p=v.ports[o.zone],r=s.era.relations[o.pair];
     const deadline=o.day+(d.state?2:1);
     const card=div("socPanel envoyCard",line(heading(o),d.phase,L("清晨到期 D","Due at dawn D")+deadline),
-      node("strong",d.title),node("p",d.body),line(L("关系 ","Standing ")+r.standing,L("民心 ","Trust ")+p.trust,L("候诊 ","Waiting ")+p.patients,lifeGoods()[d.n]+" × "+p.stock[d.n]));
+      node("strong",d.title),node("p",d.body),line(L("关系 ","Standing ")+r.standing,L("民心 ","Trust ")+p.trust,L("港金 ","Port gold ")+p.cash,L("候诊 ","Waiting ")+p.patients,lifeGoods()[d.n]+" × "+p.stock[d.n]));
     for(let j=0;j<2;j++){
       const from=j?L("公账余额 ","Shared balance ")+v.ledger.gold:h==null?L("需双方通航且供港有余量","Both routes and a surplus required"):harborName(h)+" · "+v.ports[h].stock[d.n]+" → "+(v.ports[h].stock[d.n]-d.qty);
       const moved=Math.min(8,r.standing+d.gain[j]),peace=r.war&&moved>=-2;
@@ -7956,9 +7956,89 @@ function envoyPage(v,s,box,action,view,parties,line){
       ...(a.peace?[node("b",L("达成八日休战","Eight-day truce agreed"))]:[])));
   }
 }
+const pupilBook=[
+  ["烟囱边的水汽","Steam by the Chimney","厨房的蒸汽会凝成一颗颗水珠。想研究留住鱼香的烟，还是留住热气的水池？","Droplets gather above the stove. Study the smoke that cures fish or the water that stores heat?"],
+  ["潮池小苗","Tide Pool Sprouts","同一只篮子里装着海藻和草苗。我该记录潮池的盐分，还是苗圃的光照？","Kelp and seedlings share a basket. Should I chart the salt in tide pools or the light in a nursery?"],
+  ["船舷的两道线","Two Marks on the Hull","粮袋和矿石压出的水线不同。我想学着为一种货物绘制安全装载图。","Grain sacks and ore make different waterlines. Which cargo should I learn to chart?"],
+  ["送到病房门口","At the Ward Door","家人送粥去病房。我想学着照顾病人，从做软食开始，还是从设计担架开始？","My family brings porridge to the ward. Should I learn to prepare soft food or design a litter?"],
+  ["远行人的歇脚处","Rest for a Long Walk","有个旅人走到门口便坐下了。长途跋涉后，需要热饭还是舒缓酸痛的手法？","A traveler sank down at our door. Should I study camp meals or relief for sore muscles?"],
+  ["一桌人都笑了","Laughter at the Table","上次筵席让两家人言归于好。我想试着排一场木偶戏，也想学会如何请客。","Our feast brought two families together. Should I learn to host the next meal or stage a puppet show?"],
+  ["水轮旁的火星","Sparks by the Waterwheel","我画了两种能转的轮子。一种能带动锯片，另一种给炉子送风。","I drew two wheels. One drives a saw and the other feeds air to a furnace."],
+  ["漂流的午饭","Lunch Adrift","小木筏把饭盒送过了水沟。我想知道运一捆木头和运一船粮有什么不同。","My toy raft carried lunch across a ditch. How does a raft of logs differ from a grain ferry?"],
+  ["搁浅的模型船","The Stranded Model","模型在沙洲上搁浅。是学着改造船底，还是先把浅滩画上图？","My model ran aground. Should I learn to reshape a hull or map the shallows?"],
+  ["屋瓦上的印子","A Mark on the Tile","屋顶漏雨，旧瓦又找不到相同的尺寸。可以学补屋面，也可以学做模具。","Our roof leaks and the old tiles are an odd size. Learn to patch the roof or make a matching die?"],
+  ["巷子太窄","The Narrow Alley","旧巷的转角过不了担架。我想改良搬运方式，也想让医生直接上门。","A litter cannot turn the corner. Could I study patient transport or bring medical care to the house?"],
+  ["开场前的空座","An Empty Seat Before Curtain","两户人家仍在赌气。我想演一出关于他们的戏，或者请大家吃顿饭。","Two households still quarrel. I could learn to tell their tale on stage or bring them to one table."],
+  ["一盆两种绿","Two Greens in a Pot","窗边长出两种嫩芽。陆地的草药和海里的藻，哪一种更怕干旱？","Two shoots sit by the window. Which needs more water, medicinal seedlings or kelp?"],
+  ["药箱过河","The Medicine Crossing","山洪冲走了小桥。药箱可以沿岸接力，也能跟木排一起走水路。","Floodwater took the bridge. Study a shore relay for medicines or how to float them with timber?"],
+  ["走不完的长坡","The Endless Hill","队伍在山腰停了下来。我要学习恢复脚力，还是研究方便携带的饭菜？","The party rested halfway uphill. Should I study muscle recovery or meals that travel well?"],
+  ["留住一池热水","Keeping the Bath Warm","公共浴池一到夜里就变凉。我能学着管理水温，也能学着给屋顶保温。","Our baths cool at night. I could study water temperature or how to insulate the roof."],
+  ["候诊室的食单","A Waiting Room Menu","候诊室里有位老人吃不下饭。我想学懂病因，也想学怎么改食单。","An elder in the waiting room has no appetite. Study the ailment or how to adapt a meal?"],
+  ["雨后留下的气味","The Scent after Rain","同一种叶子，晾干和蒸过的香味并不相同。想学调香，还是研究蒸馏？","A leaf smells different when dried and steamed. Should I study scent blending or distillation?"],
+  ["炉火的两种颜色","Two Colors of Flame","晚餐时我画了红火和蓝火。矿炉和熏鱼棚为什么用不同的火？","At supper I sketched red and blue flames. Why do smelters and fish smokers need different fires?"],
+  ["装矿船的吃水","The Ore Boat’s Draft","驳船卸下矿石后高出水面一截。我想学操船，也想研究船体。","The barge rose as it unloaded. I would like to study piloting or hull design."],
+  ["山路的三处岔口","Three Forks on the Trail","药驿想找出最近的山路。我能帮忙学绘地图，也能学递送时如何保存药材。","The remedy post needs a shortcut. Study mapping the trail or keeping herbs fresh in transit?"],
+  ["香盒的花纹","A Pattern for the Scent Box","家里收到一只空香盒。我想学着刻出相同的花纹，或调回原来的味道。","An empty scent box arrived at home. Learn to reproduce its pattern or restore its fragrance?"],
+  ["木纹和斧刃","Grain and Edge","为什么同一把斧头有时会卡住？我想研究刃口的形状，也想学会读木纹。","Why does the same axe sometimes stick? I could study edge shapes or learn to read wood grain."],
+  ["屋檐下的铜管","Copper beneath the Eaves","旧铜管接住了雨水。我想用它试做冷凝器，也想给老屋重画排水图。","A copper pipe catches rain. I want to study condensers or draw a better roof drainage plan."]
+];
+function pupilInfo(i){
+  const [z,e,zh,eng]=pupilBook[i];
+  const [family,age,other]=game.villageInfo.courses.rules[i];
+  const jobs=[L("渔农","Fisher"),L("木匠","Carpenter"),L("药师","Herbalist"),L("矿工","Miner")];
+  const track=[i,other];
+  const goals=track.map((craft,j)=>jobs[Math.floor(craft/6)]+" → "+tradeLabel(craft)[1]+" · "+(2+j)+L(" 金"," gold"));
+  return {title:L(z,e),body:L(zh,eng),track,goals,family:jobs[family],age};
+}
+function studySummary(b,r){
+  const a=b.study,craft=pupilInfo(a.offer.topic).track[a.choice];
+  return tradeLabel(craft)[1]+" · "+(a.first?L("首次对口领薪 D","First matching shift D")+a.first[0]+" · "+harborName(a.first[1])+" +"+a.first[2]+L(" 金"," gold"):
+    r.child!=null?L("在读","Studying"):b.honors==null?L("未修完","Not completed"):
+    r.dead||r.age>=64?L("未曾对口上岗","No matching shift"):L("毕业 · 尚无对口班次","Graduated · No matching shift yet"));
+}
+function schoolPage(v,c,s,box,action,view,line){
+  const b=s.schoolhouse,o=b?.open,teachers=game.villageInfo.courses.faculty;
+  const paid=b?.enrolled.reduce((n,[a,b])=>n+a+b,0)||0;
+  box.append(btn("← "+L("家庭与往来","Families"),()=>view(2),"backFamily"),
+    node("h3",L("学堂来信","School letters")),line(L("已资助 ","Funded ")+paid,L("已毕业 ","Graduated ")+(b?.graduated||0),L("对口领薪 ","Paid in specialty ")+(b?.placed||0)),
+    line(L("仅管理权限可资助。学费由公账转入本港。只能选一次，从下一天重新计课。18 岁前不工作。","Manage authority required. Pay this port from shared gold. One choice per student. Lessons restart next dawn. No work before 18.")));
+  if(o){
+    const i=c.residents.findIndex((r,n)=>censusId(n)===o.person),r=c.residents[i];
+    const d=pupilInfo(o.topic),k=o.home,due=o.day+Math.min(2,18-o.age);
+    const card=div("socPanel pupilCard",line(harborName(k),L("年龄 ","Age ")+r.age,L("清晨到期 D","Due at dawn D")+due),
+      node("strong",d.title),node("p",registryName(o.person)+L("说，"," asks, “")+d.body+L("","”")),
+      line(L("当前公账 ","Shared gold ")+v.ledger.gold,L("成年 D","Turns 18 on D")+(o.day+18-o.age),L("最多毕业经验 +","Max graduation XP +")+Math.min(8,18-r.age)));
+    d.track.forEach((n,j)=>{
+      const p=v.ports[k],shop=s.guild?.find(b=>b.k===k&&b.craft===n);
+      const site=tradeLabel(n)[0],teacher=teachers[k][Math.floor(n/6)];
+      const status=!shop?L("未建","Unbuilt"):!shop.open?L("暂停","Suspended"):!shop.status?L("在建","Under construction"):L("已开业","Open");
+      const label=d.goals[j]+"\n"+site+" · "+status+(!teacher?L(" · 缺教师"," · No teacher"):"");
+      card.append(action(label,"fundPupil",{kind:"scholarship",serial:o.serial,choice:j},
+        [registryName(o.person),label,L("从公账支付，重置课次且不能改选。成年后不保证上岗。确认？","Spend shared gold and restart lessons? The choice is final. A job is not guaranteed.")].join("\n"),
+        !teacher||v.ledger.gold<2+j||p.cash>=1000000-2-j));
+    });
+    card.append(btn(L("查看家庭与课程","View family and lessons")+" ↗",()=>view(2,i),"visitPupil"));
+    box.append(card);
+  }else box.append(line(L("等待 6 至 17 岁、未选课的孩子来信。两种课程在本港均须有教师，来信至少相隔三天。","Letters come from ages 6–17 before enrollment. Both paths need local teachers. Letters are at least three days apart.")));
+  box.append(line(L("至少上过一课才能毕业，最多获得 8 经验。工坊要有需求和原料，先续聘，再优先考虑本港有 3 经验的对口毕业生。","Graduation needs one lesson and grants up to 8 XP. Shops need demand and supplies. They rehire first, then favor qualified local graduates with 3 XP.")),
+    node("h3",L("最近资助 · 在册学生","Recently sponsored · Current records")));
+  const records=s.citizens.flatMap((p,i)=>p.book?.study?[{i,b:p.book}]:[]).sort((x,y)=>y.b.study.started-x.b.study.started).slice(0,12);
+  for(const {i,b:book} of records){
+    const a=book.study,r=c.residents[i],d=pupilInfo(a.offer.topic);
+    box.append(div("socPanel pupilCard pupilRecord",node("strong",villagerName(i)+" · "+d.title),
+      line("D"+a.started,d.goals[a.choice],L("课次 ","Lessons ")+book.lessons),line(studySummary(book,r)),
+      btn(L("查看传记","Biography")+" ↗",()=>view(2,i),"pupilBio"),
+      btn(harborName(r.home)+" · "+tradeLabel(d.track[a.choice])[0]+" ↗",async()=>{
+        const craft=d.track[a.choice];
+        islandView={id:v.id,section:11,index:r.home,tradeGroup:Math.floor(craft/6)};
+        await showDeck(10);
+        page.querySelector("[data-craft='"+craft+"']")?.scrollIntoView({block:"center"});
+      },"pupilShop")));
+  }
+}
 function islandCouncil(v){
   const c=v.living.villages,s=c.society;
-  if(islandView.id!==v.id||!s||!(islandView.section===2&&islandView.number!=null)&&islandView.index>=(s?[5,s.heroes.length,c.residents.length,5,1,1,s.heroes.length,1,1,s.memorial?1:0,5,5,1,s.heroes.length,5,1,1,5,5,1,1][islandView.section]:1))islandView={id:v.id,section:0,index:0};
+  if(islandView.id!==v.id||!s||!(islandView.section===2&&islandView.number!=null)&&islandView.index>=(s?[5,s.heroes.length,c.residents.length,5,1,1,s.heroes.length,1,1,s.memorial?1:0,5,5,1,s.heroes.length,5,1,1,5,5,1,1,1][islandView.section]:1))islandView={id:v.id,section:0,index:0};
   if(islandView.section===2&&islandView.number!=null){
     const number=islandView.number;
     const next=s.memorial?s.memorial.ids.indexOf(number):number;
@@ -8118,6 +8198,7 @@ function islandCouncil(v){
     box.append(card,node("b",L("最近十二次行动","Last twelve actions")));
     for(const [t,k,n,gold] of [...h.diary].reverse())box.append(line("#"+t,harborName(k),words[n],"+"+gold+L(" 金"," gold")));
   }else if(section===2){
+    box.append(btn(L("学堂来信","School letters")+(s.schoolhouse?.open?" ✉":"")+" ↗",()=>view(21),"openSchool"));
     const i=index,a=s.citizens[i],r=c.residents[i];
     const ties=s.ties.filter(e=>e.a===i||e.b===i);
     const volunteer=circle.find(m=>m.id===censusId(i));
@@ -8176,6 +8257,8 @@ function islandCouncil(v){
                 villagerName(i)+" → "+label+L("，向本港支付 2 金？仅可资助一次。"," for 2 gold paid to this port? One course only."),!teacher||v.ledger.gold<2);
             })));
         }
+        if(b.study)school.append(line(studySummary(b,r)));
+        if(s.schoolhouse?.open?.person===censusId(i))school.append(btn(L("另有职业课程来信，普通入学将撤回此信","Specialty offer · regular enrollment cancels it")+" ↗",()=>view(21),"schoolOffer"));
         card.append(school);
       }
       if(r.child==null&&(family.length||b.nominated!=null||a.legacy)){
@@ -8402,7 +8485,7 @@ function islandCouncil(v){
       line(...goods.map((x,i)=>x+" "+p.stock[i]+L("（留 "," (keep ")+reserves[i]+L("）",")"))),
       line(L("港款不足时，营业中且无欠款的商会可用贸易盈余代付，每家保留 60 金。","When port cash runs low, debt-free trading firms can cover wages from profits. Each keeps 60 gold.")),
       line(L("专用工具每件可生效六次，无额外收益不磨损。工具耗尽后正常开工，可手动重做。","A tool lasts six effective uses. No bonus means no wear. Shifts continue after wear-out. Refit manually.")),
-      line(L("每日清晨优先续聘上次工人，每人限一班。通常完工时扣 1 原料并付 1 金，运输和修航工具会改变耗料，同一人连做五班后每班 2 金。","At dawn, offer the previous worker first refusal. One shift per person. A shift costs 1 input unless a transport or hull tool changes it. Pay is 1 gold, rising to 2 after five shifts by the same worker."))),
+      line(L("每日清晨优先续聘上次工人，其次选对口毕业生，每人限一班。通常完工时扣 1 原料并付 1 金，运输和修航工具会改变耗料，同一人连做五班后每班 2 金。","At dawn, rehire first, then favor matching graduates. One shift per person. A shift costs 1 input unless a transport or hull tool changes it. Pay is 1 gold, rising to 2 after five shifts by the same worker."))),
       line(L("每港可建六座，逐座开工，建成后可暂停，不能拆除。需本港经验至少 3 的在业成年人。","Six permanent plots per port. Build one at a time. Suspend finished shops as needed. Hire working local adults with at least 3 XP.")));
     const card=n=>{
       const [w,m,d,raw,job]=plans[n],b=local.find(x=>x.craft===n);
@@ -8449,6 +8532,8 @@ function islandCouncil(v){
     const choices=plans.map((_,n)=>n).filter(n=>Math.floor(n/6)===group&&!local.some(b=>b.craft===n));
     box.append(div("craftGrid shopPlans",...choices.map(card)));
     box.append(btn(L("返回商会与产业","Back to trade"),()=>view(0,k),"backTrade"));
+  }else if(section===21){
+    schoolPage(v,c,s,box,action,view,line);
   }else if(section===20){
     envoyPage(v,s,box,action,view,parties,line);
   }else if(section===19){
@@ -10049,7 +10134,7 @@ const eventHints=[
     ["已装过箱且仍有存货","At least one crate packed and still holding cargo"]
   ]
 ];
-const eventGroups=()=>[L("全部","All"),L("委托","Requests"),L("港口来信","Letters"),L("公议","Assembly"),L("商站","Posts"),L("灾情","Hazards"),L("回访","Finds"),L("货单","Freight"),L("邻里","Neighbors"),L("使团","Missions")];
+const eventGroups=()=>[L("全部","All"),L("委托","Requests"),L("港口来信","Letters"),L("公议","Assembly"),L("商站","Posts"),L("灾情","Hazards"),L("回访","Finds"),L("货单","Freight"),L("邻里","Neighbors"),L("使团","Missions"),L("学堂","School")];
 function eventRows(v){
   const s=v.living?.villages?.society;
   if(!s)return [];
@@ -10112,6 +10197,11 @@ function eventRows(v){
     const d=envoyDetails(i),pending=s.missions?.active.filter(o=>o?.topic===i)||[];
     const when=pending.map(o=>deadline(o.zone,o.day+(d.state?2:1))).join(" / ");
     add(9,i,d.title,d.phase+" · "+d.body,d.terms.join(" / ")+L(" · 发布 "," · Posted ")+(s.missions?.offered[i]||0),when,section(20));
+  });
+  if(game.villageInfo.courses)pupilBook.forEach((_,i)=>{
+    const d=pupilInfo(i),o=s.schoolhouse?.open;
+    const when=o?.topic===i?deadline(o.home,o.day+Math.min(2,18-o.age)):"";
+    add(10,i,d.title,d.family+L(" · 年龄 "," · Age ")+d.age+"–"+(d.age+1),d.body+" · "+d.goals.join(" / ")+L(" · 来信 "," · Letters ")+(s.schoolhouse?.offered[i]||0),when,section(21));
   });
   return rows;
 }
