@@ -111,6 +111,30 @@ fn choose(g: &mut Game, policy: u32, seed: u32, day: u32) -> u32 {
             break;
         }
     }
+    if day%3==0 && data(g).era.quest.party.is_none(){
+        let s=data(g);
+        let bag=json!(s.era.quest)["satchel"].clone();
+        // Review the active slot every fifteen days, reuse stock before crafting.
+        if !bag["armed"].is_null() && day%15==0 {
+            let item=bag["armed"].as_u64().unwrap() as usize;
+            let revision=bag["revision"].as_u64().unwrap() as u32;
+            commands+=u32::from(order(g,Order::Pack{tick,item,revision,craft:false}));
+        } else if bag["armed"].is_null(){
+            let info=s.armory_info();
+            let start=if policy==1 { dice as usize%30 } else {day as usize/3%30};
+            for offset in 0..30 {
+                let item=(start+offset)%30;
+                let k=item/6;
+                let reserve=if policy==2 && day<100{8}else{0};
+                let stocked=bag["made"][item].as_u64().unwrap_or(0)>bag["used"][item].as_u64().unwrap_or(0);
+                if stocked || info["stock"][k].as_u64().unwrap()>=info["provisions"][item%6].as_u64().unwrap()+reserve {
+                    let revision=bag["revision"].as_u64().unwrap_or(0) as u32;
+                    commands+=u32::from(order(g,Order::Pack{tick,item,revision,craft:!stocked}));
+                    break
+                }
+            }
+        }
+    }
     // Build under normal stock constraints. Never issue management orders as observer.
     if policy != 0 && day <= 100 && day % 3 == 1 {
         for port in 0..5 {
@@ -349,7 +373,9 @@ fn policy_matrix() {
             incidents.as_object_mut().unwrap().remove("recent");
             let mut forum=json!(s.forum);
             forum.as_object_mut().unwrap().retain(|k,_|k!="open" && k!="log");
-            let summary = json!({"forum":forum,"incidents":incidents,"reserve":reserve,"pieces":pieces,"topics":topics,"fallbacks":fallbacks,"letters":mail["serial"],"funded":mail["paid"],"supplied":mail["supplied"],"lapsed":mail["expired"],"declined":mail["declined"],"carrierPay":carrier_pay,"shops":s.guild.len(),"shifts":shifts,"wages":wages,"seed":seed,"difficulty":level,"policy":(["observe","random","planner"][policy as usize]),
+            let mut bag=json!(s.era.quest)["satchel"].clone();
+            if let Some(row)=bag.as_object_mut(){row.remove("log");}
+            let summary = json!({"satchel":bag,"forum":forum,"incidents":incidents,"reserve":reserve,"pieces":pieces,"topics":topics,"fallbacks":fallbacks,"letters":mail["serial"],"funded":mail["paid"],"supplied":mail["supplied"],"lapsed":mail["expired"],"declined":mail["declined"],"carrierPay":carrier_pay,"shops":s.guild.len(),"shifts":shifts,"wages":wages,"seed":seed,"difficulty":level,"policy":(["observe","random","planner"][policy as usize]),
                 "days":days,"restarts":restarts,"actions":actions,"peak":peak,"alive":census(&g).living_count(),"history":s.citizens.len(),"archived":s.memorial.count,
                 "hungryPortDays":food,"exposedPortDays":exposed,"deliveries":s.delivered,"bosses":s.era.quest.bosses.iter().sum::<u32>(),"defaults":defaults,
                 "posted":r["serial"],"completed":completed,"awards":v.achievements(),"maxSave":largest,

@@ -7519,6 +7519,54 @@ function depotArt(n){
   return a
 }
 
+const supplyBook=[
+  ["破浪弹","Surf bomb","首轮增伤 10","Opening hit +10"],
+  ["碎壳盐","Shell salt","敌方有盾时增伤为盾值加 4","Against a shield, add its strength plus 4 damage"],
+  ["船首楔","Prow wedge","守护首轮增伤 6，减伤 6","Guard opening · hit +6, block 6"],
+  ["虹贝膏","Shell balm","第二轮有人生命低于 70，减伤 4，治疗 14","Round 2 with an ally below 70 HP · block 4, heal 14"],
+  ["裂礁钉","Coral spike","礁甲巨蟹举盾轮增伤 16，减伤 5","Reef crab shield turn · hit +16, block 5"],
+  ["落潮锚","Ebb anchor","首领挨打后剩余生命不高于 24，补足致命伤害","Finish a boss left with 24 HP or less"],
+  ["避雷索","Grounding cord","风暴中减伤 8，全队体力 +10","Storm · block 8, party energy +10"],
+  ["醒风茶","Gale tea","有人体力不高于 24，全队体力 +22","Any energy at 24 or less · party energy +22"],
+  ["炸雷珠","Thunder bead","第三轮增伤 9，减伤 7","Round 3 · hit +9, block 7"],
+  ["急行香","Runner incense","强攻第二轮增伤 7，全队体力 +17","Assault round 2 · hit +7, party energy +17"],
+  ["引电鳍","Storm fin","风暴鳐每第三轮增伤 14，减伤 12","Storm ray every third round · hit +14, block 12"],
+  ["风眼酒","Eye of the storm","首领第四轮起有人体力不高于 30，增伤 10，全队生命 +10、体力 +25","Boss round 4+ with energy at 30 or less · hit +10, party HP +10 and energy +25"],
+  ["护面砂","Iron grit","普通守卫首轮减伤 4，全队体力 +8","Guard enemy opening · block 4, party energy +8"],
+  ["赤铁粉","Rust powder","强攻时有人生命不高于 60，减伤 8，治疗 8","Assault with any HP at 60 or less · block 8, heal 8"],
+  ["铸盾蜡","Shield wax","均衡或守护遇盾减伤 8，全队生命 +6","Balanced or Guard against a shield · block 8, party HP +6"],
+  ["矿灯芯","Miner wick","无情报首领战首轮增伤 8，减伤 5","Boss opening without intel · hit +8, block 5"],
+  ["穿岩钻","Stone drill","铁脊巨像第二轮增伤 20，全队体力 +12","Iron colossus round 2 · hit +20, party energy +12"],
+  ["破阵图","Breach chart","首领战有至少两级情报，每级增伤 6，全队生命 +9","Boss with 2+ intel · hit +6 per tier, party HP +9"],
+  ["止血苔","Clotting moss","有人生命不高于 60，治疗 22","Any HP at 60 or less · heal 22"],
+  ["露水丸","Dewdrops","两人生命低于 70，全队生命 +10","At least two below 70 HP · party HP +10"],
+  ["救生藤","Rescue vine","已接受救援，减伤 6，全队体力 +15","After rescue · block 6, party energy +15"],
+  ["回春膏","Revival paste","有人生命不高于 35，减伤 4，治疗 36","Any HP at 35 or less · block 4, heal 36"],
+  ["除荆油","Thorn oil","荆棘树王第二轮增伤 12，全队生命 +18","Briar king round 2 · hit +12, party HP +18"],
+  ["花雨瓶","Petal rain","三人生命均低于 70，减伤 3，全队生命 +20","All below 70 HP · block 3, party HP +20"],
+  ["残月片","Moon chip","敌方半血及以下增伤 8，全队体力 +4","Enemy at half HP or less · hit +8, party energy +4"],
+  ["月白帷","Lunar veil","均衡第二轮减伤 5，全队生命 +7","Balanced round 2 · block 5, party HP +7"],
+  ["星轨墨","Starlight ink","有情报首领战首轮增伤 4 加每级 2，减伤 3，全队体力 +8","Boss opening with intel · hit +4 and +2 per tier, block 3, party energy +8"],
+  ["长夜烛","Midnight candle","首领战第四轮起增伤 13，减伤 5","Boss round 4+ · hit +13, block 5"],
+  ["蛇影镜","Serpent mirror","月潮巨蛇半血及以下增伤 11，减伤 10","Moon serpent at half HP or less · hit +11, block 10"],
+  ["归航灯","Homeward light","第三轮起有人生命不高于 45，增伤 12，减伤 4，治疗 24","Round 3+ with any HP at 45 or less · hit +12, block 4, heal 24"]
+];
+function supplyArt(n){
+  const a=node("canvas","");a.width=a.height=24;a.className="trophyArt";a.setAttribute("aria-hidden","true");
+  const c=a.getContext("2d"),r=(x,y,w,h,t)=>{c.fillStyle=t;c.fillRect(x,y,w,h)};
+  const [ink,light]=[["#337c88","#9bece2"],["#654a99","#dfc1ff"],["#a4573d","#ffc46d"],["#438663","#c0ee8b"],["#4565a7","#bbdcff"]][Math.floor(n/6)];
+  const form=n%6,dark="#101d29";
+  const draw=(x,y,rows,color)=>rows.forEach((row,i)=>{for(let j=0;j<5;j++)if(row>>j&1)r(x+j,y+i,1,1,color)});
+  r(4,20,16,2,dark);r(8,1,8,4,dark);r(9,2,6,3,"#dba664");r(9,5,6,3,light);
+  for(let i=0;i<13;i++){
+    const w=[Math.min(8,i+3,16-i),5+Math.min(i,2),Math.min(8,3+i,15-i),4+Math.floor(i/3),Math.min(9,4+i,18-i),Math.min(9,4+i*2,18-i*2+5)][form];
+    r(11-w,7+i,w*2+2,1,dark);r(12-w,7+i,w*2,1,i<3?"#72868a":ink);
+    if(i>0&&i<9)r(13-w,7+i,1,1,light);
+  }
+  r(7,6,10,2,"#edc376");r(8,11,8,7,dark);
+  draw(10,12,[[4,14,31,14,4],[17,10,4,10,17],[14,31,31,14,4],[4,6,31,12,4],[14,17,17,17,14],[4,4,31,4,4]][form],light);
+  return a
+}
 const trophyBook=[
   ["碎浪短矛","Breaker spear","首轮攻击 +5","First hit +5"],
   ["钻贝锥","Shell auger","敌方举盾时穿甲 +6","Pierce +6 against shields"],
@@ -7667,7 +7715,7 @@ function harborLetters(){
 }
 function islandCouncil(v){
   const c=v.living.villages,s=c.society;
-  if(islandView.id!==v.id||!s||!(islandView.section===2&&islandView.number!=null)&&islandView.index>=(s?[5,s.heroes.length,c.residents.length,5,1,1,s.heroes.length,1,1,s.memorial?1:0,5,5,1,s.heroes.length,5,1,1][islandView.section]:1))islandView={id:v.id,section:0,index:0};
+  if(islandView.id!==v.id||!s||!(islandView.section===2&&islandView.number!=null)&&islandView.index>=(s?[5,s.heroes.length,c.residents.length,5,1,1,s.heroes.length,1,1,s.memorial?1:0,5,5,1,s.heroes.length,5,1,1,5][islandView.section]:1))islandView={id:v.id,section:0,index:0};
   if(islandView.section===2&&islandView.number!=null){
     const number=islandView.number;
     const next=s.memorial?s.memorial.ids.indexOf(number):number;
@@ -8057,6 +8105,9 @@ function islandCouncil(v){
     if(academy&&s.heroes.length){
       if(game.villageInfo?.armory){
         const pile=game.villageInfo.armory.stock;
+        const armed=q.satchel?.armed;
+        box.append(btn("✦ "+L("远征补给包","Raid satchel")+" · "+(armed==null?L("空","Empty"):L(supplyBook[armed][0],supplyBook[armed][1]))+" ↗",()=>view(17,armed==null?0:Math.floor(armed/6)),"openSatchel"));
+        if(p?.spent!=null)box.append(line(L("本场已用 ","Used in this raid ")+L(supplyBook[p.spent][0],supplyBook[p.spent][1])));
         box.append(btn("◆ "+L("战利品工坊","Trophy workshop")+" · "+L("材料 ","Shards ")+total(pile)+" ↗",()=>view(13,index),"openTrophies"));
         for(const [i,item] of (q.armory?.equipped||[]).entries())if(item!=null){
           const [zh,en,zNote,eNote]=trophyBook[item];
@@ -8167,6 +8218,35 @@ function islandCouncil(v){
       div("lifeHead",villagePortrait(id,job),node("b",registryName(id)+" · "+jobs[job])),
       line("D"+d,harborName(k),L("享年 ","Lived to ")+age),
       line(L("遗赠 ","Estate ")+gold+" → "+(heir==null?harborName(k):registryName(heir)))));
+  }else if(section===17){
+    const catalogue=game.villageInfo.armory,materials=[L("礁晶","Reef crystal"),L("风鸣石","Gale stone"),L("铁髓","Iron core"),L("荆棘芽","Briar bud"),L("月鳞","Moon scale")];
+    const bag=q.satchel||{made:Array(30).fill(0),used:Array(30).fill(0),armed:null,revision:0,log:[]};
+    const name=n=>L(supplyBook[n][0],supplyBook[n][1]);
+    const busy=!!q.party;
+    box.append(btn("← "+subjects[6],()=>view(6),"backToRaids"),node("h3",L("远征补给包","Raid satchel")),
+      line(L("与战利品工坊共用材料。每种最多存 3 份。制作后自动装入，换下的补给仍在库存。","Shares shards with the trophy workshop. Hold up to 3 each. Crafting arms the new supply and keeps the previous one.")),
+      line(L("每场最多用 1 份，条件满足时自动生效。普通攻击足以获胜或效果为零时不消耗。治疗给生命最低的队友，减伤对全队每人有效。","One automatic use per battle. A lethal normal hit or no benefit costs nothing. Healing targets the weakest ally. Block applies to each ally.")),
+      line(L("装入 ","Ready ")+(bag.armed==null?L("空","Empty"):name(bag.armed)),L("已用 ","Used ")+bag.used.reduce((a,b)=>a+b,0),busy?L("出征期间锁定","Locked during a raid"):L("可整备","Ready to pack")),
+      selector(materials.map((m,j)=>m+" ×"+catalogue.stock[j]),index,17));
+    const grid=div("trophyGrid supplyGrid");
+    for(let slot=0;slot<6;slot++){
+      const item=index*6+slot,have=bag.made[item]-bag.used[item],cost=catalogue.provisions[slot],armed=bag.armed===item;
+      const data={kind:"pack",item,revision:bag.revision};
+      const title=name(item),price=materials[index]+" −"+cost;
+      const card=div("trophyCard supplyCard"+(armed?" inUse":""),supplyArt(item),node("b",title+(armed?" ◆":"")+" ×"+have),
+        line(L(supplyBook[item][2],supplyBook[item][3])),
+        action(L("制作并装入","Craft & arm")+" · "+cost,"craftSupply",{...data,craft:true},title+"\n"+price+"\n"+L("制作并装入补给包？","Craft and arm this supply?"),busy||have>=3||catalogue.stock[index]<cost),
+        action(armed?L("收回","Stow"):L("装入","Arm"),"armSupply",{...data,craft:false},title+"\n"+(armed?L("放回库存？","Return to stock?"):L("换用此补给？","Arm this supply?")),busy||!have));
+      card.dataset.supply=item;
+      grid.append(card);
+    }
+    box.append(grid,node("h3",L("实际使用记录","Supply log")));
+    if(!bag.log.length)box.append(line(L("尚未使用补给","No supplies used yet")));
+    for(const d of [...bag.log].reverse()){
+      const titles=[L("增伤","Damage"),L("治疗","Healing"),L("体力","Energy"),L("减伤","Blocked")];
+      box.append(div("socPanel supplyLog",node("b",name(d.item)),line("D"+d.day,harborName(d.k),d.boss?L("首领","Boss"):L("守卫","Guard"),L("第 ","Round ")+d.round+L(" 轮","")),
+        line(...d.result.flatMap((n,j)=>n?[titles[j]+" +"+n]:[]))));
+    }
   }else if(section===16){
     const book=s.forum,offer=game.villageInfo.proposal,stories=forumStories();
     const effects=[...lifeGoods(),L("信任","Trust"),L("繁荣","Prosperity"),L("接诊人数","Treated"),L("遗迹情报","Intel"),

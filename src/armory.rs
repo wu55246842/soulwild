@@ -37,16 +37,16 @@ impl Armory {
             }
             wear |= 1 << n;
         }
-        (0..5).all(|k| self.spent(k) <= q.cleared[k].saturating_add(q.bosses[k].saturating_mul(3)))
+        (0..5).all(|k| u64::from(self.spent(k))+q.satchel.spent(k) <= u64::from(q.cleared[k])+3*u64::from(q.bosses[k]))
     }
 }
 impl Quest {
-    fn shard_count(&self, k: usize) -> u32 {
-        self.cleared[k] + 3 * self.bosses[k] - self.armory.spent(k)
+    pub(super) fn shard_count(&self, k: usize) -> u32 {
+        self.cleared[k] + 3 * self.bosses[k] - self.armory.spent(k) - self.satchel.spent(k) as u32
     }
     pub(in crate::living::village) fn armory_info(&self) -> serde_json::Value {
         let stock: [u32; 5] = std::array::from_fn(|k| self.shard_count(k));
-        serde_json::json!({"stock":stock,"cost":PRICE})
+        serde_json::json!({"stock":stock,"cost":PRICE,"provisions":self.pack_prices()})
     }
     pub(in crate::living::village::society) fn equip(
         &mut self,
@@ -185,6 +185,7 @@ mod tests {
             round: 1,
             last_hit: 0,
             rescued: false,
+            spent:None,
         }
     }
     #[test]

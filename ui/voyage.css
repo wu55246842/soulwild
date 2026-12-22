@@ -1242,3 +1242,9 @@ body[data-font="1"] #almanac,body[data-font="2"] #almanac { font-size:var(--read
 .islandCouncil .shiftResult{display:flex;flex-wrap:wrap;gap:4px 14px;padding:5px 10px;border-left:3px solid #9c896c;color:#decfbb}
 .islandCouncil .shiftResult.settled{border-color:#67ceac;color:#a0e8cf;background:#13433f}
 .islandCouncil .openMotion p{margin:4px 0;line-height:1.6}
+
+.trophyGrid.supplyGrid {grid-template-columns:repeat(auto-fit,minmax(min(100%,206px),1fr))}
+.supplyGrid .craftSupply:enabled,.islandCouncil .openSatchel {background:#244e46;color:#caffec}
+.supplyGrid .trophyArt {width:54px;height:54px}
+.supplyCard small {text-wrap:pretty}
+.supplyLog b {color:#ffe3a5}

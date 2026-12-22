@@ -1085,3 +1085,53 @@ fn assembly_across_seasons_and_lapsed_motions(){
     assert_eq!(settled["log"][0]["gains"][0],partial["open"]["gains"][0]);
     assert_eq!(settled["log"][0]["gains"].as_array().unwrap().len(),3);
 }
+
+#[test]
+fn supplies_compete_with_trophies_and_never_repeat(){
+    let mut g=world(741);
+    let pack=|tick,revision,craft|Order::Pack{tick,item:0,revision,craft};
+    assert!(!order(&mut g,pack(0,0,true)));
+    for _ in 0..60*DAY{
+        g.step();
+        if data(&g).era.quest.cleared[0]>0{break}
+    }
+    g.speed=0;
+    let tick=g.tick;
+    let mut baseline=g.clone();
+    assert!(order(&mut g,pack(tick,0,true)));
+    assert!(!order(&mut g,pack(tick,0,true)));
+    assert!(!order(&mut g,Order::Equip{tick,hero:0,item:0,revision:0,craft:true}));
+    g=reload(&g);
+    let mut active=false;
+    for _ in 0..12*DAY{
+        g.step();baseline.step();
+        if data(&g).era.quest.party.is_none(){if active{break}continue}
+        let party=json!(data(&g).era.quest.party);
+        let bag=json!(data(&g).era.quest)["satchel"].clone();
+        if !active && party["round"]==1{
+            let other=json!(data(&baseline).era.quest.party);
+            assert_eq!(other["members"],party["members"]);
+            assert_eq!(other["last_hit"].as_u64().unwrap()+10,party["last_hit"]);
+            assert_eq!(party["spent"],0);
+            assert_eq!(bag["log"][0]["result"],json!([10,0,0,0]));
+            let now=g.tick;
+            assert!(!order(&mut g,pack(now,1,false)));
+            g=reload(&g);
+            let raw=json!(g);
+            for (field,value) in [("armed",json!(0)),("revision",json!(0)),("used",json!([1])),("log",json!([]))]{
+                let mut fake=raw.clone();
+                fake["voyage"]["living"]["villages"]["society"]["era"]["quest"]["satchel"][field]=value;
+                assert!(storage::decode(&serde_json::to_vec(&fake).unwrap()).is_err());
+            }
+            active=true;
+        }
+        if active{
+            assert_eq!(bag["used"][0],1);
+            assert_eq!(bag["log"].as_array().unwrap().len(),1);
+        }
+    }
+    assert!(active);
+    let saved=json!(data(&reload(&g)).era.quest);
+    assert_eq!(saved["satchel"]["used"][0],1);
+    assert!(saved["satchel"]["armed"].is_null());
+}

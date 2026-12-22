@@ -3,6 +3,8 @@
 use super::*;
 #[path="armory.rs"]
 mod armory;
+#[path="satchel.rs"]
+mod satchel;
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub(super) struct Team {
     members: [usize; 3],
@@ -16,6 +18,8 @@ pub(super) struct Team {
     last_hit: u32,
     #[serde(default)]
     rescued: bool,
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    spent:Option<usize>,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, Default)]
 pub(super) struct Quest {
@@ -23,6 +27,8 @@ pub(super) struct Quest {
     academy: Academy,
     #[serde(default,skip_serializing_if="armory::Armory::empty")]
     armory:armory::Armory,
+    #[serde(default,skip_serializing_if="satchel::Satchel::empty")]
+    satchel:satchel::Satchel,
     pub(super) party: Option<Team>,
     pub(super) stance: usize,
     pub(super) cleared: [u32; 5],
@@ -43,6 +49,7 @@ impl Quest {
             m.iter().all(|&i| i < heroes.len()) && m[0] != m[1] && m[1] != m[2] && m[0] != m[2]
         };
         self.academy.valid(heroes)
+            && self.satchel.valid(self,day,g.schema)
             && self.armory.valid(self,heroes.len(),g.schema)
             && (!self.academy.rest || self.party.is_none())
             && self.stance < 3
@@ -64,7 +71,7 @@ impl Quest {
                     && p.k < 5
                     && p.round <= 12
                     && (!p.rescued || (self.academy.saves > 0 && p.round > 0))
-                    && p.last_hit < 200
+                    && p.last_hit < if p.spent.is_some() {224} else {200}
                     && p.started <= g.tick
                     && g.tick - p.started <= 3 * DAY
                     && p.next <= g.tick + 45
@@ -171,6 +178,7 @@ impl Society {
                 round: 0,
                 last_hit: 0,
                 rescued: false,
+                spent:None,
             });
         }
         let Some(mut team) = q.party.take() else {
@@ -237,6 +245,9 @@ impl Society {
                 + intel * 7
                 + hash(g.map.seed ^ day ^ team.round) % 6)
                 .saturating_sub(shield.saturating_sub(skill.pierce));
+            let (extra,block,dose)=q.satchel.resolve(&mut team,&mut self.heroes,day,q.stance,intel,storm,shield,damage);
+            let damage=damage+extra;
+            let mut prevented=0;
             team.last_hit = damage;
             team.hp = team.hp.saturating_sub(damage);
             let heal = m.iter().any(|&i| matches!(self.heroes[i].purpose, 5 | 8));
@@ -277,7 +288,10 @@ impl Society {
                     let harm =
                         (hit + [0, -4, 6][q.stance] - i32::from(heal) * 2 - h.brain.gear as i32)
                             .max(3);
-                    h.agent.hp = (h.agent.hp - harm).max(1);
+                    let after=(harm-block).max(3);
+                    let risk=(h.agent.hp-1).max(0);
+                    prevented+=(harm.min(risk)-after.min(risk)) as u32;
+                    h.agent.hp = (h.agent.hp - after).max(1);
                     h.agent.energy = (h.agent.energy - 3).max(0);
                 }
                 if skill.heal > 0 {
@@ -286,6 +300,7 @@ impl Society {
                     a.hp = (a.hp + skill.heal).min(100);
                 }
             }
+            q.satchel.finish(&mut team,dose,prevented);
             team.next = t + 45;
             if team.hp > 0
                 && team.round < 12

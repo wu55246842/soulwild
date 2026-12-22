@@ -189,7 +189,13 @@ impl Society {
             4 => self.era.blockaded(k),
             5 => p.stock[0] <= (2 * (1 + t.residents / 8)).max(18),
             6 => p.stock[1] < 10,
-            7 => p.stock[2] < 12,
+            // A week of daily doses for the local population, two
+            // per patient and the emergency stock kept by the dispensary.
+            7 => {
+                p.stock[2]
+                    < 12 + 7 * (u32::from(t.residents >= 12) + t.residents / 36)
+                        + p.patients.min(10) * 2
+            }
             8 => p.stock[3] < 7,
             9 => p.patients >= 2,
             10 => t.health < 88,

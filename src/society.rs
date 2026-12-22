@@ -657,6 +657,8 @@ impl Voyage {
             }
             Order::Equip{tick,hero,item,revision,craft} if tick==t && g.schema>=31 && hero<s.heroes.len() =>
                 s.era.quest.equip(hero,item,revision,craft),
+            Order::Pack{tick,item,revision,craft} if tick==t && g.schema>=35 =>
+                s.era.quest.prepare_item(item,revision,craft),
             Order::Vote{tick,serial,choice} if tick==t && g.schema>=34 =>
                 s.forum.vote(s.era.day,serial,choice,&mut self.ports,&mut self.ledger),
             Order::Reply{tick,serial,choice} if tick==t && g.schema>=30 =>
