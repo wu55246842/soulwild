@@ -5242,6 +5242,7 @@ function caveTurn(v,c,camp){
       const [title,stats]=gearArt(b.tool,b.rare);
       camp.append(node("small",title+" · "+linkDescription(stats)+(b.invoked?L(" · 已用"," · Spent"):L(" · 每战一次"," · Once per battle"))));
     }
+    if(!b.offered)camp.append(node("small",L("献珠 · 花 3 珠，回复 3 耐力，蓄力 +1，击 1 挡 3。每战一次，胜利加成不能预支。","Offer pearls · Spend 3 to heal 3, charge 1, hit 1 and guard 3. Once per battle. Victory pearls arrive later.")));
     const state=b.linked?L("已用","Spent"):b.used.every(Boolean)?L("就绪","Ready"):
       L("双方各用一次职业技后解锁","Use both profession skills to unlock");
     camp.append(node("small",L("同心合击 · ","Twin strike · ")+state+" · "+linkDescription(c.link)));
@@ -5252,8 +5253,9 @@ function caveTurn(v,c,camp){
   });
   const actions=div("caveActions");
   for(const m of c.moves){
-    const label=m.id===8?gearArt(b.tool,b.rare)[0]:m.id===7?L("同心合击","Twin strike"):b.exposed&&m.id===2?L("破绽直击","Exploit opening"):m.id>=5?travelerName(c.runs.at(-1).team[m.id-5])+" · "+diveSkill(b.roles[m.id-5])[0]:[L("高路","Ridge"),L("潜入潮池","Dive"),L("直击","Strike"),L("格挡","Brace"),L("破甲","Shatter")][m.id];
-    const effect=b.depth<3?L(" · 潮珠 "," · Pearls ")+m.pearls:L(" · 守卫 "," · Guardian ")+m.foe+L(" · 蓄力 "," · Charge ")+m.charge;
+    const label=m.id===9?L("献珠回潮","Offer pearls"):m.id===8?gearArt(b.tool,b.rare)[0]:m.id===7?L("同心合击","Twin strike"):b.exposed&&m.id===2?L("破绽直击","Exploit opening"):m.id>=5?travelerName(c.runs.at(-1).team[m.id-5])+" · "+diveSkill(b.roles[m.id-5])[0]:[L("高路","Ridge"),L("潜入潮池","Dive"),L("直击","Strike"),L("格挡","Brace"),L("破甲","Shatter")][m.id];
+    const effect=b.depth<3?L(" · 潮珠 "," · Pearls ")+m.pearls:L(" · 守卫 "," · Guardian ")+m.foe+L(" · 蓄力 "," · Charge ")+m.charge+
+      (m.pearls!==b.pearls?L(" · 潮珠 "," · Pearls ")+m.pearls:"");
     const action=caveAction(v,label+L(" · 耐力 "," · Stamina ")+m.life+effect+(m.end==="lost"?L(" · 败退"," · Defeat"):""),
       {kind:"move",choice:m.id,turn:b.turn},"caveMove");
     action.dataset.move=String(m.id);

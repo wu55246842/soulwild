@@ -172,3 +172,33 @@ fn bell_requires_current_save_and_locks_at_first_fork() {
     assert!(!v.dive_order(&g, toggle(false)));
     assert!(v.dives_valid(&g));
 }
+
+#[test]
+fn pearl_offering_spends_only_earned_pearls_and_reduces_actual_prize() {
+    let mut b = Board::new(19, 1, 1, [3, 3]);
+    b.ring();
+    for _ in 0..3 {
+        assert!(b.advance(0));
+    }
+    assert!(!b.advance(9));
+    assert!(b.advance(5));
+    let mut plain = b.clone();
+    plain.bell = false;
+    assert!(!plain.advance(9));
+    let old = b.clone();
+    let expected = b.options().into_iter().find(|p| p["id"] == 9).unwrap();
+    assert!(b.advance(9));
+    assert_eq!(expected["pearls"], 0);
+    assert_eq!(b.pearls, 0);
+    assert_eq!(
+        b.prize(19, Split::Sell).gold + 3,
+        old.prize(19, Split::Sell).gold
+    );
+    assert_eq!(
+        b.prize(19, Split::Supply).herbs + 1,
+        old.prize(19, Split::Supply).herbs
+    );
+    assert!(b.advance(6));
+    assert_eq!(b.pearls, 3);
+    assert!(!b.advance(9));
+}

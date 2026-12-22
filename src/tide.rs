@@ -6,6 +6,7 @@ pub(super) struct Board {
     pub hazard: bool,
     pub linked: bool,
     pub invoked: bool,
+    pub offered: bool,
     pub tool: Option<Tool>,
     pub rare: bool,
     pub triggered: bool,
@@ -41,6 +42,7 @@ impl Board {
             hazard: false,
             linked: false,
             invoked: false,
+            offered: false,
             tool: None,
             rare: false,
             triggered: false,
@@ -150,6 +152,13 @@ impl Board {
                 self.used[slot] = true;
                 effect
             }
+            9 if self.bell && !self.offered && self.pearls >= 3 => {
+                self.offered = true;
+                self.pearls -= 3;
+                self.life = (self.life + 3).min(10);
+                self.charge = (self.charge + 1).min(2);
+                (1, 3)
+            }
             8 if self.bell && !self.invoked => {
                 let Some(tool) = self.tool else {
                     return false;
@@ -233,7 +242,7 @@ impl Board {
         true
     }
     pub fn options(&self) -> Vec<Value> {
-        (0..=8).filter_map(|m|{
+        (0..=9).filter_map(|m|{
             let mut b=self.clone();
             b.advance(m).then(||json!({"id":m,"life":b.life,"pearls":b.pearls,"foe":b.foe,"charge":b.charge,"end":b.end()}))
         }).collect()
