@@ -9,18 +9,19 @@ from steam_package import scripts,ids
 
 def test():
     if not __debug__:raise RuntimeError("Enable assertions")
-    archive=Path(sys.argv[1]) if len(sys.argv)>1 else root/"dist/Soulwild-0.37.1-playtest.zip"
+    archive=Path(sys.argv[1]) if len(sys.argv)>1 else root/"dist/Soulwild-0.37.2-playtest.zip"
     stage=archive.parent/archive.stem
     manifest=json.loads((stage/"review.json").read_text())
-    assert manifest["version"]=="0.37.1" and manifest["saveFormat"]==50 and manifest["previewOnly"] is True
+    assert manifest["version"]=="0.37.2" and manifest["saveFormat"]==50 and manifest["previewOnly"] is True
     guide=(stage/"content/PLAY.txt").read_text(encoding="utf8")
     assert f'格式 {manifest["saveFormat"]}。' in guide
+    assert "--backups" in guide and "snapshot.pending" in guide
     assert f'Save format {manifest["saveFormat"]}.' in guide
     assert manifest["root"]=="WinAppDataLocal" and not manifest["recursive"]
     assert manifest["subdirectory"]=="Soulwild/steam/{Steam3AccountID}/saves"
     assert manifest["patterns"]==["world.json","world.slot1.json","world.slot2.json","world.slot3.json"]
     assert set(manifest["sha256"])=={"Soulwild.exe","Engine.exe","steam_api64.dll","PLAY.txt","LICENSE.txt","ThirdParty.txt"}
-    assert {"desktop/Program.cs","desktop/SteamBridge.cs","desktop/achievements/catalog.csv","src/server.rs","ui/voyage.js"}<=manifest["sources"].keys()
+    assert {"desktop/Program.cs","desktop/SteamBridge.cs","desktop/SaveVault.cs","desktop/BackupWindow.cs","desktop/achievements/catalog.csv","src/server.rs","ui/voyage.js"}<=manifest["sources"].keys()
     for path,digest in manifest["sources"].items():
         file=(root/path).resolve()
         assert file.is_relative_to(root) and hashlib.sha256(file.read_bytes()).hexdigest()==digest

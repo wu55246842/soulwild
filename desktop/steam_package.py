@@ -3,7 +3,7 @@ from pathlib import Path
 import argparse, hashlib, json, os, re, subprocess, zipfile
 
 root=Path(__file__).resolve().parents[1]
-version="0.37.1"
+version="0.37.2"
 save_format=int(re.findall(r"^pub const LATEST: u32 = (\d+);$",(root/"src/storage.rs").read_text(encoding="utf8"),re.M)[0])
 ids=["FIRST_CHOICE","LANDFALL","TWELVE","NEW_LIFE","TRADE_WINDS","FIVE_TOWNS","DELVER","FIVE_CROWNS","LONG_TIDE","DEEP_LIGHT","CAVE_SMITH","CAVE_GIFT","THREE_DEPTHS","CHARTERED","NINE_BEACONS","RUBBING","LIFELINE","KEEP_WORD","BUILDER","UNDERTOW","NEW_SEASON","PORT_CALL","REOPEN","STORM_RUN","REFUGE","LESSON","THREE_GENERATIONS","GRADUATE","HEIR","MEDIATOR","EMBASSY","COMMONWEALTH","METROPOLIS","FIELD_MEDIC","MASTERWORK","VETERAN","SUPPLY_ORDER","PUBLIC_WORK","ALL_CAUSES","TWO_WAYS"]
 
@@ -77,6 +77,10 @@ def assemble(app,depot,tag):
            "PLAY.txt":(f"Soulwild {version} / Windows x64 · WebView2 Runtime\n"
              "解压后运行 Soulwild.exe。请先备份旧存档，选择空槽开启完整旅程，按 O 进入外岛航图。\n"
              "Extract and run Soulwild.exe. Back up old saves, start a full voyage in an empty slot and press O to chart the outer islands.\n"
+             "启动器首次发现已有存档时按版本自动备份。按住 Shift 启动或使用 --backups 可备份及恢复全部槽位。\n"
+             "The launcher backs up existing saves once per version. Hold Shift at launch or use --backups to back up or restore all slots.\n"
+             "备份在当前资料目录的 Snapshots 文件夹，请另存到其他磁盘。恢复后重新启动。请勿删除 snapshot.pending。\n"
+             "Keep a second copy of Snapshots on another drive. Relaunch after restore. Keep snapshot.pending if interrupted.\n"
              "按 G 查看指南，在群岛议会的世界管理中批准扩建，暂停后在委托中查看港口来信。\n"
              "Press G for help. Authorize growth under Council > World. Pause and read port letters under Requests.\n"
              "第一幕选择后按 G 打开引航图，第二幕后可分派三人救援。管理模式下暂停操作。按空格暂停或继续。\n"
@@ -114,7 +118,7 @@ def assemble(app,depot,tag):
     (dst/"scripts").mkdir()
     (dst/"output").mkdir()
     (dst/"scripts"/("app_build.vdf" if app else "app_build.vdf.in")).write_text(pipe)
-    versioned=["desktop/Program.cs","desktop/SteamBridge.cs","desktop/Soulwild.csproj","desktop/packages.lock.json",
+    versioned=["desktop/SaveVault.cs","desktop/BackupWindow.cs","desktop/Program.cs","desktop/SteamBridge.cs","desktop/Soulwild.csproj","desktop/packages.lock.json",
                "desktop/steam_package.py","desktop/Facepunch-LICENSE.txt","desktop/achievements/catalog.csv","Cargo.toml","Cargo.lock","LICENSE"]
     versioned.extend(str(f.relative_to(root).as_posix()) for d in ("src","ui") for f in (root/d).glob("*") if f.is_file())
     versioned.append("desktop/award_art.cjs")

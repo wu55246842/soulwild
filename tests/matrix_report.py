@@ -389,7 +389,7 @@ def report():
         "localNews":{"simulatedBuyers":paths[0],"realMarketsWithSurveyAndBudgetFixture":markets},
         "crewResponse":{"seasons":crews,"hard":grid,"replay":orders},"pilotage":pilot,"drydock":dock,"fullCampaigns":long,"career":career,"earnedVia":coverage,
         "outpostsWithSurveyAndBudgetFixture":posts[0],"loadouts":trial,"publicWorks":works,"shopTools":kits,"trades":trades,"capacity":samples,"networkModelCalls":0,"unit":"360 steps per simulated day","runs":matrix,"extended":endurance,"generations":generations,"client":perf}
-    dst=root/"knowledge_base/qa/rc371-matrix.json"
+    dst=root/"knowledge_base/qa/rc372-matrix.json"
     blob=json.dumps(out,indent=2)+"\n"
     if "--record" in sys.argv:
         dst.write_bytes(blob.encode())

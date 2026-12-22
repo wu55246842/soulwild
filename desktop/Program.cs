@@ -52,6 +52,8 @@ internal sealed class GameWindow : Form {
         var warning=SavePreflight.Check(Environment.GetEnvironmentVariable("LOCALAPPDATA"),steam.Account);
         if(warning!=null){MessageBox.Show(warning,"Soulwild",MessageBoxButtons.OK,MessageBoxIcon.Warning);return;}
         ApplicationConfiguration.Initialize();
+        bool backups=args.Contains("--backups")||Control.ModifierKeys.HasFlag(Keys.Shift);
+        if(!BackupWindow.Prepare(Environment.GetEnvironmentVariable("LOCALAPPDATA")!,steam.Account,backups))return;
         using var game = new GameWindow(steam);
         Application.Run(game);
         instance.ReleaseMutex();

@@ -172,6 +172,35 @@ fn steam_account() -> Option<u32> {
         .filter(|&n| n > 0)
 }
 
+// The desktop host completes interrupted folder swaps before launch. A direct
+// Engine.exe invocation must not create fresh saves between the two renames.
+fn desktop_ready(local: &std::path::Path, account: Option<u32>) -> bool {
+    use std::io::ErrorKind;
+    fn folder(path: &std::path::Path) -> bool {
+        match std::fs::symlink_metadata(path) {
+            Ok(meta) => {
+                #[cfg(windows)]
+                if std::os::windows::fs::MetadataExt::file_attributes(&meta) & 0x400 != 0 {
+                    return false;
+                }
+                meta.is_dir()
+            }
+            Err(e) => e.kind() == ErrorKind::NotFound,
+        }
+    }
+    let clear = |path| matches!(std::fs::symlink_metadata(path), Err(e) if e.kind() == ErrorKind::NotFound);
+    if !local.is_absolute() || !folder(local) { return false; }
+    let mut home = local.join("Soulwild");
+    if !folder(&home) || !clear(home.join("restore.pending")) { return false; }
+    if let Some(id) = account {
+        home.push("steam");
+        if !folder(&home) { return false; }
+        home.push(id.to_string());
+        if !folder(&home) { return false; }
+    }
+    clear(home.join("snapshot.pending")) && folder(&home.join("saves"))
+}
+
 #[tokio::main]
 async fn main() {
     let root = std::env::current_exe()
@@ -228,9 +257,12 @@ async fn main() {
     }
     println!("Starting Soulwild. Once ready, open http://127.0.0.1:{port}/");
     let root = if desktop {
-        let local =
-            PathBuf::from(std::env::var_os("LOCALAPPDATA").expect("Missing local data directory"))
-                .join("Soulwild");
+        let local = PathBuf::from(std::env::var_os("LOCALAPPDATA").unwrap_or_default());
+        if !desktop_ready(&local, steam_account()) {
+            eprintln!("Check the save folder or resume recovery with the launcher.");
+            std::process::exit(2);
+        }
+        let local = local.join("Soulwild");
         match steam_account() {
             Some(id) => local.join("steam").join(id.to_string()),
             None => local,

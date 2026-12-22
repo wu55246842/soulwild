@@ -28,16 +28,17 @@ def verify():
     run("desktop-engine.cjs",exe)
     run("webview_host.py",exe)
     run("preflight.py")
+    run("snapshot_live.py",exe)
     assert audit(stage)==evidence
     print("PASS Windows",version,"sha256",expected)
     return {"version":version,"saveFormat":save_format,"zipSha256":expected,"offlineOnly":True,
             "previewOnly":True,"realPlatformTested":False,"cleanMachinesTested":0,"wallClockSoak":False,
             "checks":["simulated Steam profiles","isolated three-slot upgrade and rollback","desktop restart",
-                      "instrumented WebView2 host","startup guard"],
+                      "instrumented WebView2 host","startup guard","snapshot restore across three interruptions"],
             "baselines":[{"schema":s,"build":v,"engineSha256":h,"slots":3} for s,(v,h) in sorted(baselines.items())],
             "scripts":{n:hashlib.sha256((root/"tests"/n).read_bytes()).hexdigest() for n in (
                 "rc_windows.py","package_audit.py","steam_live.py","upgrade_desktop.py","desktop_update.py",
-                "desktop-engine.cjs","webview_host.py","preflight.py","inventory.py")}}
+                "desktop-engine.cjs","webview_host.py","preflight.py","snapshot_live.py","inventory.py")}}
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser()

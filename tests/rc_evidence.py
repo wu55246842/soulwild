@@ -25,9 +25,10 @@ def verify():
     for doc in (windows,story):
         assert doc["scripts"] and all(digest(n)==x for n,x in doc["scripts"].items())
     assert {"interruption.py","rc_story.py","letters.py","story_options.py","rollback_write.py","isolated_port.py"}<=set(story["scripts"])
-    assert {"rc_windows.py","upgrade_desktop.py","steam_live.py","webview_host.py"}<=set(windows["scripts"])
+    assert {"rc_windows.py","upgrade_desktop.py","steam_live.py","webview_host.py","snapshot_live.py"}<=set(windows["scripts"])
     baselines={**BASELINES,30:PATCH_30}
     assert windows["baselines"]==[dict(schema=n,build=v,engineSha256=sha,slots=3) for n,(v,sha) in sorted(baselines.items())]
+    assert "snapshot restore across three interruptions" in windows["checks"]
     assert windows["previewOnly"] and not any(windows[k] for k in ("wallClockSoak","realPlatformTested","cleanMachinesTested"))
     assert all(story[k]["engine"]==h for k in ("options","letters","rollback","interruption"))
     assert check_options(story["options"]["routes"])==story["options"]["mainOptions"]==51
