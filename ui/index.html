@@ -1891,8 +1891,9 @@
       let seq = 0,
         refreshing = false,
         stopped = false;
+      let worldToken = null;
       function refreshIfReady() {
-        if (!refreshing) return poll();
+        if (!refreshing) return poll(true);
       }
       async function readWorld(url) {
         const signal = globalThis.AbortSignal?.timeout?.(8000);
@@ -1900,12 +1901,19 @@
         if (response.ok === false) throw Error("World unavailable");
         return response.json();
       }
-      async function poll() {
+      async function poll(periodic = false) {
         if (stopped) return;
         const id = ++seq;
         refreshing = true;
         try {
-          const g = await readWorld("/state");
+          const reuse = periodic === true && worldToken && game && map;
+          const signal = globalThis.AbortSignal?.timeout?.(8000);
+          const response = await fetch("/state", reuse
+            ? {signal,headers:{"x-soulwild-since":worldToken}}
+            : signal ? {signal} : undefined);
+          if (id !== seq || (reuse && response.status === 204)) return;
+          if (response.ok === false) throw Error("World unavailable");
+          const g = await response.json();
           if (id !== seq) return;
           const m =
             !map || map.seed !== g.seed
@@ -1942,7 +1950,9 @@
             started = performance.now();
           }
           game = g;
+          worldToken = null;
           show();
+          if(id===seq)worldToken = response.headers?.get?.("x-soulwild-state") || null;
         } catch (err) {
           if (stopped || id !== seq) return;
           toast("连接中断，请检查本地游戏服务");

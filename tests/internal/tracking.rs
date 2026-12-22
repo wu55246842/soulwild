@@ -108,6 +108,8 @@ fn matched_campaign_routes() {
 }
 fn state(seed: u32) -> State {
     State {
+        session:1,
+        changes:0,
         cloud: cloud::Cloud::new(3),
         since: 0,
         progress: vec![Progress::default(); 3],

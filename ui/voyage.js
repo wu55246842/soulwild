@@ -7412,7 +7412,7 @@ const tradeNames=[
   ["民居修缮所","屋匠","Repair yard","Roofer","繁荣低于 85 时修缮房屋，恢复 5 点","Repair homes for 5 prosperity below 85"],
   ["临时病舍","担架工","Field ward","Stretcher bearer","至少 3 人候诊时救治 1 人","Treat 1 patient when 3 or more await care"],
   ["木偶剧场","木偶师","Puppet stage","Puppeteer","每三天演出一次，信任低于 30 时增加 3","Every third day add 3 trust below 30"],
-  ["育苗圃","育苗师","Seed nursery","Propagator","药草不足 14 时培育 3 药草","Grow 3 herbs below 14"],
+  ["育苗圃","育苗师","Seed nursery","Propagator","药草不足目标时培育 3 药草","Grow 3 herbs below target"],
   ["药驿","送药人","Remedy post","Medicine courier","给最缺药的通航港送 1 药草","Send 1 herb to the open port most short of herbs"],
   ["疗养院","理疗师","Infirmary","Therapist","本港旅人生命低于 80 时治疗 20，远征中除外","Heal a home traveler below 80 HP for 20, off raid"],
   ["浴场","浴场侍者","Bathhouse","Bath attendant","繁荣低于 95 时开放药浴，恢复 3 点","Herbal baths add 3 prosperity below 95"],
@@ -7517,6 +7517,7 @@ function islandCouncil(v){
         line(L("每日仓租 2 金，每艘在途船另付 1 金。无船且现金不足 4 金时可借 12 金。欠款未清再陷困境将停业、减半信誉，三日后尝试复业。","Daily rent is 2 gold plus 1 per ship at sea. Idle firms below 4 gold can borrow 12. Another shortfall before repayment halves standing and closes bidding for at least three days.")),
         div("mutualBook",...m.accounts.map((a,i)=>div("socPanel firmAccount",node("b",firms[i]),
           node("strong",a.suspended?L("停业重整","Insolvent"):L("营业中","Trading")),
+          line(L("累计代付工钱 ","Wages covered ")+(a.payroll||0)),
           line(L("今日实付 ","Rent today ")+a.last_fee,L("累计 ","Total ")+a.dues,L("减免 ","Waived ")+a.arrears),
           line(L("待还 ","Owed ")+(a.borrowed-a.returned-a.written_off),L("已还 ","Repaid ")+a.returned,L("核销 ","Written off ")+a.written_off),
           line(L("停业 ","Closures ")+a.defaults,L("重开 ","Restarts ")+a.restarts,L("救助 ","Aid ")+a.grants),
@@ -7849,16 +7850,17 @@ function islandCouncil(v){
     const jobs=[L("渔农","Fisher"),L("木匠","Carpenter"),L("药师","Herbalist"),L("矿工","Miner")];
     const reserves=[Math.max(12,2*(1+Math.floor(town.residents/8))),5,5,4];
     const ready=jobs.map((_,j)=>c.residents.filter(r=>r.home===k&&!r.dead&&r.age<64&&r.child==null&&r.job===j&&r.experience>=3).length);
-    const labels=[L("施工中","Building"),L("没有空闲熟手","No eligible worker free"),L("港款不足","Low funds"),L("需保留原料","Reserve protected"),L("暂无需求或未到工期","No demand or not due"),L("已完工","Shift complete"),L("已停工","Suspended"),L("等待开工","Restart queued")];
+    const labels=[L("施工中","Building"),L("没有空闲熟手","No eligible worker free"),L("港款不足且无商会承付","No port or carrier funding"),L("需保留原料","Reserve protected"),L("暂无需求或未到工期","No demand or not due"),L("已完工","Shift complete"),L("已停工","Suspended"),L("等待开工","Restart queued")];
     const target=Math.max(18,reserves[0]);
     box.append(node("h3",L("专职工坊","Specialist shops")+" · "+local.length+"/6"),selector(ports,k,11),
       div("socPanel",line(L("港款 ","Port gold ")+p.cash,L("周转金下限 18","Keep 18 gold"),L("存粮安全线 ","Food target ")+target),
       line(...goods.map((x,i)=>x+" "+p.stock[i]+L("（留 "," (keep ")+reserves[i]+L("）",")"))),
+      line(L("港款不足时，营业中且无欠款的商会可用贸易盈余代付，每家保留 60 金。","When port cash runs low, debt-free trading firms can cover wages from profits. Each keeps 60 gold.")),
       line(L("每日清晨优先续聘上次工人，每人限一班。只在实际完工时扣 1 原料并付 1 金，同一人连做五班后每班 2 金。","At dawn, offer the previous worker first refusal. One shift per person. A completed shift costs 1 input and pays 1 gold, rising to 2 after five shifts by the same worker."))),
       line(L("每港可建六座，逐座开工，建成后可暂停，不能拆除。需本港经验至少 3 的在业成年人。","Six permanent plots per port. Build one at a time. Suspend finished shops as needed. Hire working local adults with at least 3 XP.")));
     const card=n=>{
       const [w,m,d,raw,job]=plans[n],b=local.find(x=>x.craft===n);
-      const [name,role,effect]=tradeLabel(n);
+      const [name,role,desc]=tradeLabel(n),effect=desc+(n===12?L(" · 目标 "," · Target ")+(14+Math.floor(town.residents/4)):"");
       const panel=div("socPanel craftCard",div("shopHead",shopPicture(n,b?.status),div("shopTitle",node("strong",name),node("b",role))),line(effect),
         line(L("合格","Eligible ")+jobs[job]+" ×"+ready[job],goods[raw]+" −1"));
       panel.dataset.craft=n;
@@ -7868,7 +7870,10 @@ function islandCouncil(v){
         if(b.worker!=null){
           const i=s.memorial?s.memorial.ids.indexOf(b.worker):b.worker;
           const who=[4,14].includes(n)?islanderName(b.target):harborName(b.target);
-          panel.append(line("D"+b.last,who+" +"+b.amount,L("连续 ","Streak ")+b.streak),
+          const cover=(b.backed||[]).reduce((sum,x)=>sum+x,0);
+          panel.append(div("paySplit",line(L("港付 ","Port ")+(b.wages-cover),L("商会代付 ","Carrier ")+cover),
+            line(L("上班次付款方 ","Last payer ")+(b.sponsor==null?harborName(k):firms[b.sponsor]))),
+            line("D"+b.last,who+" +"+b.amount,L("连续 ","Streak ")+b.streak),
             i>=0?btn(registryName(b.worker)+" ↗",()=>view(2,i),"tradeWorker"):line(registryName(b.worker),L("已归档","Archived")));
         }
         if(b.status!==0)panel.append(action(b.open?L("暂停营业","Suspend"):L("恢复营业","Resume"),"toggleShop",data,

@@ -30,16 +30,27 @@ def report():
     assert generations["archived"]>=3200 and generations["history"]<3200 and generations["maxSave"]<6000000
     assert generations["hungryPortDays"]<=180 and "THREE_GENERATIONS" in generations["awards"]
     for row in [endurance,generations]:assert 0<row["shops"]<=30 and 0<row["shifts"]<=row["wages"]<=2*row["shifts"]
+    for row in [*matrix,endurance,generations]:
+        assert 0<=row["carrierPay"]<=row["wages"]
+        if row["policy"]=="planner":assert row["carrierPay"]>0
     perf=json.loads((root/"target/rc12-ui.json").read_text())
     assert perf["cloudCalls"]==0 and perf["calls"]>=40 and perf["alive"]>=500
     assert perf["edgeHeadless1080"]["frames"]>=150 and perf["edgeHeadless1080"]["steps"]>0
+    assert perf["edgeHeadless1080"]["unchanged"]>=3
+    log=(root/"target/rc12-release.log").read_text(encoding="utf-8-sig")
+    samples=[json.loads(x.split("CAPACITY ",1)[1]) for x in log.splitlines() if "CAPACITY {" in x]
+    assert [x["day"] for x in samples]==list(range(30,181,30))
+    measured=next(r for r in matrix if r["seed"]==741 and r["policy"]=="planner")
+    assert samples[-1]["shifts"]==measured["shifts"]==samples[-1]["days"][5]
+    assert samples[-1]["pay"]==measured["wages"] and samples[-1]["carrierPay"]==measured["carrierPay"]
+    assert all(sum(s["days"][1:])==s["live"] for s in samples)
     h=hashlib.sha256()
     for f in sorted([*root.glob("src/*.rs"),*root.glob("ui/*"),*root.glob("tests/internal/*.rs"),
                      root/"tests/matrix_report.py",root/"tests/benchmark.py",root/"tests/performance_live.py",root/"tests/performance_browser.cjs",root/"Cargo.lock",root/"Cargo.toml"]):
         h.update(f.relative_to(root).as_posix().encode()+b"\0"+f.read_bytes()+b"\0")
     out={"source":h.hexdigest(),"wallClockSoak":False,"hardwareCertification":False,
-        "networkModelCalls":0,"unit":"360 steps per simulated day","runs":matrix,"extended":endurance,"generations":generations,"client":perf}
-    dst=root/"knowledge_base/qa/rc150-matrix.json"
+        "capacity":samples,"networkModelCalls":0,"unit":"360 steps per simulated day","runs":matrix,"extended":endurance,"generations":generations,"client":perf}
+    dst=root/"knowledge_base/qa/rc151-matrix.json"
     blob=json.dumps(out,indent=2)+"\n"
     if "--record" in sys.argv:
         dst.write_bytes(blob.encode())

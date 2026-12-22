@@ -8,13 +8,25 @@ fn choose(g: &mut Game, policy: u32, seed: u32, day: u32) -> u32 {
     let r = json!(data(g).requests);
     let mut commands = 0;
     // Build under normal stock constraints. Never issue management orders as observer.
-    if policy!=0 && day<=100 && day%3==1 {
+    if policy != 0 && day <= 100 && day % 3 == 1 {
         for port in 0..5 {
-            let craft=if policy==1 {(hash(dice ^ (port as u32))%24) as usize}
-                else { [20,0,12,18,6,16][((day/3) as usize+port)%6] };
-            let p=&g.voyage.as_ref().unwrap().ports[port];
-            if policy==1 || (p.stock[1]>=7 && p.stock[3]>=4) {
-                commands+=u32::from(order(g,Order::Guild{tick,port,craft,revision:0,open:true}));
+            let craft = if policy == 1 {
+                (hash(dice ^ (port as u32)) % 24) as usize
+            } else {
+                [20, 0, 12, 18, 6, 16][((day / 3) as usize + port) % 6]
+            };
+            let p = &g.voyage.as_ref().unwrap().ports[port];
+            if policy == 1 || (p.stock[1] >= 7 && p.stock[3] >= 4) {
+                commands += u32::from(order(
+                    g,
+                    Order::Guild {
+                        tick,
+                        port,
+                        craft,
+                        revision: 0,
+                        open: true,
+                    },
+                ));
             }
         }
     }
@@ -166,14 +178,27 @@ fn policy_matrix() {
                 .unwrap()
                 .iter()
                 .fold(0u64, |x, &y| x.wrapping_mul(31).wrapping_add(u64::from(y)));
-            let shops=json!(s.guild);
-            let sum=|field:&str|shops.as_array().unwrap().iter().map(|b|b[field].as_u64().unwrap()).sum::<u64>();
-            let shifts=sum("shifts");
-            let wages=sum("wages");
-            assert!((shifts..=2*shifts).contains(&wages));
-            if policy==0{assert!(s.guild.is_empty())}
-            if days>=180&&policy!=0{assert!(shifts>0)}
-            let summary = json!({"shops":s.guild.len(),"shifts":shifts,"wages":wages,"seed":seed,"difficulty":level,"policy":(["observe","random","planner"][policy as usize]),
+            let shops = json!(s.guild);
+            let sum = |field: &str| {
+                shops
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .map(|b| b[field].as_u64().unwrap())
+                    .sum::<u64>()
+            };
+            let shifts = sum("shifts");
+            let wages = sum("wages");
+            assert!((shifts..=2 * shifts).contains(&wages));
+            if policy == 0 {
+                assert!(s.guild.is_empty())
+            }
+            if days >= 180 && policy != 0 {
+                assert!(shifts > 0)
+            }
+            let carrier_pay: u64 = s.mutual.accounts.iter().map(|a| u64::from(a.payroll)).sum();
+            assert!(carrier_pay <= wages);
+            let summary = json!({"carrierPay":carrier_pay,"shops":s.guild.len(),"shifts":shifts,"wages":wages,"seed":seed,"difficulty":level,"policy":(["observe","random","planner"][policy as usize]),
                 "days":days,"restarts":restarts,"actions":actions,"peak":peak,"alive":census(&g).living_count(),"history":s.citizens.len(),"archived":s.memorial.count,
                 "hungryPortDays":food,"exposedPortDays":exposed,"deliveries":s.delivered,"bosses":s.era.quest.bosses.iter().sum::<u32>(),"defaults":defaults,
                 "posted":r["serial"],"completed":completed,"awards":v.achievements(),"maxSave":largest,
@@ -195,4 +220,74 @@ fn policy_matrix() {
             }
         }
     }
+}
+
+// Instrument daily specialist capacity under the same expansion policy as the release matrix.
+// Unfinished buildings do not contribute operational shop-days.
+#[test]
+fn staffing_profile() {
+    let mut g = world(741);
+    assert!(order(
+        &mut g,
+        Order::Expand {
+            tick: 0,
+            active: true
+        }
+    ));
+    let mut counts = [0u32; 8];
+    let mut trades = [[0u32; 8]; 24];
+    let mut low_funds = 0u32;
+    let mut reserve = 0u32;
+    let mut used = 0u32;
+    let mut shifts = 0u64;
+    let mut pay = 0u64;
+    for d in 1..=180 {
+        for _ in 0..DAY {
+            g.step();
+        }
+        g.speed = 0;
+        choose(&mut g, 2, 741, d);
+        let s = data(&g);
+        let shops = json!(s.guild);
+        let fund = json!(s.mutual);
+        let backed: u32 = s.mutual.accounts.iter().map(|a| a.payroll).sum();
+        reserve = fund["reserve"].as_u64().unwrap() as u32;
+        low_funds += g
+            .voyage
+            .as_ref()
+            .unwrap()
+            .ports
+            .iter()
+            .filter(|p| p.cash <= 18)
+            .count() as u32;
+        shifts = 0;
+        pay = 0;
+        for b in shops.as_array().unwrap() {
+            let n = b["craft"].as_u64().unwrap() as usize;
+            let status = b["status"].as_u64().unwrap() as usize;
+            counts[status] += 1;
+            trades[n][status] += 1;
+            if status != 0 {
+                used += 1;
+            }
+            shifts += b["shifts"].as_u64().unwrap();
+            pay += b["wages"].as_u64().unwrap();
+        }
+        if d % 30 == 0 {
+            let v = g.voyage.as_ref().unwrap();
+            println!(
+                "CAPACITY {}",
+                json!({"day":d,"shops":s.guild.len(),"carrierPay":backed,"portFunds":v.ports.iter().map(|p|p.cash).collect::<Vec<_>>(),"companies":s.companies.iter().map(|b|b.funds).collect::<Vec<_>>(),"reserve":reserve,"lowFunds":low_funds,"shifts":shifts,"pay":pay,"days":counts,"live":used})
+            );
+        }
+    }
+    for (n, row) in trades.iter().enumerate() {
+        if row.iter().any(|&x| x != 0) {
+            println!("TRADE {n} {:?}", row);
+        }
+    }
+    assert_eq!(u64::from(counts[5]), shifts);
+    assert_eq!(used, counts[1..].iter().sum::<u32>());
+    assert!((shifts..=2 * shifts).contains(&pay));
+    assert!(reserve <= 500_000_000);
 }

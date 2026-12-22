@@ -55,7 +55,7 @@ def main():
             assert len(society(first)["heroes"])==3
         raw=save.read_bytes()
         old=json.loads(raw)
-        assert old["schema"]==28
+        assert old["schema"]==29
         old["schema"]=20
         del old["voyage"]["living"]["villages"]["society"]
         for r in old["voyage"]["living"]["villages"]["residents"]:
@@ -166,7 +166,7 @@ def main():
             wait(call,lambda s:s["tick"]>=1200)
             call("Speed",value=0)
             check(call())
-        print("PASS society 20 to 28, bilingual interface, 60 days, 12 agents, households, tenders, elections, mediation and season")
+        print("PASS society 20 to 29, bilingual interface, 60 days, 12 agents, households, tenders, elections, mediation and season")
 
 
 if __name__=="__main__":

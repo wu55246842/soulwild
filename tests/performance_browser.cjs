@@ -11,6 +11,13 @@ async function main(){
     await page.goto("http://127.0.0.1:4388/");
     await page.waitForFunction(()=>game?.voyage?.living?.villages?.society?.era?.day>=80);
     await page.evaluate(()=>{closeDeck();closePort();document.activeElement?.blur();});
+    const idle=[];
+    const record=r=>{if(new URL(r.url()).pathname==="/state")idle.push(r.status())};
+    page.on("response",record);
+    await page.waitForFunction(()=>!game.speed && !!worldToken && !refreshing);
+    await page.waitForTimeout(1250);
+    page.off("response",record);
+    assert.ok(idle.filter(x=>x===204).length>=3,JSON.stringify(idle));
     const stats=await page.evaluate(async()=>{
       const before=game.tick;
       if(!game.speed)await command({action:"Speed",value:1});
@@ -37,6 +44,7 @@ async function main(){
     assert.doesNotMatch(await page.locator(".islandCouncil").innerText(),/undefined|NaN|\[object Object\]/);
     assert.equal(await page.evaluate(()=>game.speed),0);
     assert.deepEqual(errors,[]);
+    stats.unchanged=idle.filter(x=>x===204).length;
     console.log(JSON.stringify(stats));
   } finally {await browser.close()}
 }

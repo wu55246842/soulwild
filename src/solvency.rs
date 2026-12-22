@@ -15,6 +15,11 @@ pub(super) struct Account {
     restarts: u32,
     grants: u32,
     last_fee: u32,
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub(super) payroll: u32,
+}
+fn is_zero(n: &u32) -> bool {
+    *n == 0
 }
 impl Account {
     fn due(&self) -> u32 {
@@ -30,6 +35,7 @@ impl Account {
             self.defaults,
             self.restarts,
             self.grants,
+            self.payroll,
         ]
         .iter()
         .all(|&n| n <= 500_000_000)
@@ -52,7 +58,7 @@ impl Account {
 pub(super) struct Mutual {
     reserve: u32,
     support: u32,
-    accounts: [Account; 3],
+    pub(super) accounts: [Account; 3],
     aid_day: Option<u32>,
 }
 impl Mutual {
@@ -77,12 +83,30 @@ impl Mutual {
                 + u64::from(b.taxes)
                 + u64::from(a.dues)
                 + u64::from(a.returned)
+                + u64::from(a.payroll)
                 != 60 + u64::from(b.sales) + u64::from(a.borrowed) + u64::from(a.grants)
             {
                 return false;
             }
         }
         inflow == outflow && grants == u64::from(self.support)
+    }
+    pub(super) fn sponsor(&self, companies: &[Company; 3], wage: u32) -> Option<usize> {
+        (0..3)
+            .filter(|&i| {
+                let a = &self.accounts[i];
+                let b = &companies[i];
+                a.suspended == 0
+                    && a.due() == 0
+                    && b.funds >= 60 + wage
+                    && u64::from(b.sales)
+                        >= u64::from(b.taxes)
+                            + u64::from(b.purchases)
+                            + u64::from(a.dues)
+                            + u64::from(a.payroll)
+                            + u64::from(wage)
+            })
+            .max_by_key(|&i| companies[i].funds)
     }
     pub(super) fn bidding(&self, i: usize) -> bool {
         self.accounts[i].suspended == 0

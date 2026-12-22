@@ -205,6 +205,18 @@ impl Society {
         m.appeal = Some((task, self.era.day + 3));
         true
     }
+    // Schedule once, before both staffed and voluntary care see the queue.
+    pub(super) fn checkups(&self, towns: &[Town; 5], ports: &mut [Port; 5]) {
+        for (k, t) in towns.iter().enumerate() {
+            if t.residents >= 12
+                && ports[k].patients == 0
+                && (self.era.day + k as u32) % 5 == 0
+                && t.output.iter().sum::<u32>() >= 8
+            {
+                ports[k].patients = 1;
+            }
+        }
+    }
     pub(super) fn volunteer(
         &mut self,
         c: &mut Villages,
@@ -254,15 +266,6 @@ impl Society {
                     self.memorial.number(i),
                 )
             });
-            // On the fifth shift, a town with heavy production needs an
-            // occupational health visit. Existing patients take precedence.
-            if towns[k].residents >= 12
-                && ports[k].patients == 0
-                && (day + k as u32) % 5 == 0
-                && towns[k].output.iter().sum::<u32>() >= 8
-            {
-                ports[k].patients = 1;
-            }
             let port = &ports[k];
             let dest = (0..5)
                 .filter(|&h| k != h && ports[h].route && ports[h].stock[0] < target[h])

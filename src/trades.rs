@@ -30,12 +30,19 @@ pub(super) struct Shop {
     status: u8,
     shifts: u32,
     wages: u32,
+    #[serde(default, skip_serializing_if = "no_backing")]
+    backed: [u32; 3],
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    sponsor: Option<usize>,
     last: u32,
     worker: Option<u32>,
     streak: u32,
     // Receiver of most recent actual output and its magnitude.
     target: usize,
     amount: u32,
+}
+fn no_backing(x: &[u32; 3]) -> bool {
+    *x == [0; 3]
 }
 impl Shop {
     fn new(k: usize, craft: usize, start: u32) -> Self {
@@ -48,6 +55,8 @@ impl Shop {
             status: 0,
             shifts: 0,
             wages: 0,
+            backed: [0; 3],
+            sponsor: None,
             last: 0,
             worker: None,
             streak: 0,
@@ -109,7 +118,7 @@ impl Society {
     }
     pub(super) fn valid_shops(&self, c: &Villages, schema: u32) -> bool {
         if self.guild.is_empty() {
-            return true;
+            return self.mutual.accounts.iter().all(|a| a.payroll == 0);
         }
         let d = self.era.day;
         if schema < 28 || self.guild.len() > 5 * MAX_SHOPS || d > 10_000_000 {
@@ -121,6 +130,7 @@ impl Society {
         let mut workers = std::collections::HashSet::new();
         let end = self.memorial.count + c.residents.len() as u32;
         let mut paid = 0u64;
+        let mut firms = [0u64; 3];
         for b in &self.guild {
             let k = b.k;
             if k >= 5
@@ -179,6 +189,16 @@ impl Society {
             {
                 return false;
             }
+            if b.backed.iter().map(|&n| u64::from(n)).sum::<u64>() > u64::from(b.wages)
+                || schema < 29 && !no_backing(&b.backed)
+                || b.sponsor
+                    .is_some_and(|i| i >= 3 || b.backed[i] < 1 + u32::from(b.streak > 5))
+            {
+                return false;
+            }
+            for (i, amount) in b.backed.iter().enumerate() {
+                firms[i] += u64::from(*amount);
+            }
             paid += u64::from(b.wages);
             counts[k] += 1;
             if counts[k] > MAX_SHOPS {
@@ -188,6 +208,10 @@ impl Society {
             free[k] = b.ready();
         }
         paid <= u64::from(self.era.deposited)
+            && firms
+                .iter()
+                .enumerate()
+                .all(|(i, n)| *n == u64::from(self.mutual.accounts[i].payroll))
     }
     pub(super) fn shifts(&mut self, c: &Villages, towns: &mut [Town; 5], ports: &mut [Port; 5]) {
         let d = self.era.day;
@@ -232,10 +256,15 @@ impl Society {
             let same = b.worker == Some(id);
             let wage = 1 + u32::from(same && b.streak >= 5);
             let p = &ports[k];
-            if p.cash < 18 + wage {
-                b.status = 2;
-                continue;
-            }
+            let sponsor = if p.cash >= 18 + wage {
+                None
+            } else {
+                let Some(firm) = self.mutual.sponsor(&self.companies, wage) else {
+                    b.status = 2;
+                    continue;
+                };
+                Some(firm)
+            };
             let raw = INPUT[n];
             if p.stock[raw] <= floor(towns[k].residents, raw) {
                 b.status = 3;
@@ -247,7 +276,14 @@ impl Society {
             };
             hired.insert(i);
             let p = &mut ports[k];
-            p.cash -= wage;
+            b.sponsor = sponsor;
+            if let Some(firm) = sponsor {
+                self.companies[firm].funds -= wage;
+                self.mutual.accounts[firm].payroll += wage;
+                b.backed[firm] += wage;
+            } else {
+                p.cash -= wage;
+            }
             p.stock[raw] -= 1;
             p.spent[raw] += 1;
             self.citizens[i].purse += wage;
@@ -281,7 +317,7 @@ impl Society {
                     0 => (0, reserve, 5),
                     1 => (0, reserve + 12, 2),
                     6 => (1, 16, 4),
-                    12 => (2, 14, 3),
+                    12 => (2, 14 + t.residents / 4, 3),
                     _ => (3, 12, 3),
                 };
                 if p.stock[out] >= threshold {
@@ -556,4 +592,71 @@ fn rotating_shifts_never_double_book_and_one_crew_per_port() {
     }
     s.guild[1].worker = Some(1_000_000);
     assert!(!s.valid_shops(c, 28));
+}
+
+#[cfg(test)]
+#[test]
+fn freight_profit_pays_only_for_completed_shifts() {
+    let mut g = super::tests::world(741);
+    let v = g.voyage.as_mut().unwrap();
+    let l = v.living.as_mut().unwrap();
+    let c = l.villages.as_mut().unwrap();
+    let mut s = c.society.take().unwrap();
+    let r = &mut c.residents[0];
+    r.job = 0;
+    r.experience = 8;
+    v.ports[0].cash = 12;
+    assert!(s.guild_order(0, 0, 0, true, &mut v.ports[0]));
+    s.era.day = 3;
+    s.companies[1].sales = 1;
+    s.companies[1].funds = 61;
+    s.shifts(c, &mut l.towns, &mut v.ports);
+    assert_eq!(s.guild[0].status, 4);
+    assert_eq!(s.companies[1].funds, 61);
+    v.ports[0].stock[0] = 1;
+    s.era.day += 1;
+    s.shifts(c, &mut l.towns, &mut v.ports);
+    assert_eq!(s.guild[0].sponsor, Some(1));
+    assert_eq!(s.guild[0].backed, [0, 1, 0]);
+    assert_eq!(s.companies[1].funds, 60);
+    assert_eq!(s.citizens[0].purse, 1);
+    assert_eq!(v.ports[0].cash, 12);
+    assert!(s.valid_shops(c, 29));
+    assert!(!s.valid_shops(c, 28));
+    assert!(s.mutual.valid(&s.companies, 4));
+    s.era.day += 1;
+    s.shifts(c, &mut l.towns, &mut v.ports);
+    assert_eq!(s.guild[0].status, 2);
+    assert_eq!(s.citizens[0].purse, 1);
+    s.mutual.accounts[1].payroll = 0;
+    assert!(!s.valid_shops(c, 29));
+    assert!(!s.mutual.valid(&s.companies, 5));
+}
+
+#[cfg(test)]
+#[test]
+fn one_occupational_visit_for_both_care_systems() {
+    let mut g = super::tests::world(741);
+    let v = g.voyage.as_mut().unwrap();
+    let l = v.living.as_mut().unwrap();
+    let c = l.villages.as_mut().unwrap();
+    let mut s = c.society.take().unwrap();
+    let r = &mut c.residents[0];
+    r.job = 2;
+    r.experience = 10;
+    let p = &mut v.ports[0];
+    p.patients = 0;
+    p.stock[2] = 8;
+    assert!(s.guild_order(0, 16, 0, true, p));
+    l.towns[0].residents = 12;
+    l.towns[0].output = [2; 4];
+    s.era.day = 5;
+    s.checkups(&l.towns, &mut v.ports);
+    assert_eq!(v.ports[0].patients, 1);
+    s.shifts(c, &mut l.towns, &mut v.ports);
+    s.volunteer(c, &mut l.towns, &mut v.ports, 5 * DAY, 741);
+    assert_eq!(v.ports[0].patients, 0);
+    assert_eq!(v.ports[0].served, 1);
+    assert_eq!(s.guild[0].shifts, 1);
+    assert_eq!(v.ports[0].stock[2], 7);
 }

@@ -361,6 +361,7 @@ impl Society {
                 }
             }
         }
+        self.checkups(towns,&mut v.ports);
         self.shifts(c,towns,&mut v.ports);
         self.volunteer(c,towns,&mut v.ports,t,seed);
         self.govern(c, towns, &mut v.ports, t);

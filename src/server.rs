@@ -28,6 +28,9 @@ struct Progress {
     kinds: std::collections::BTreeMap<String, u64>,
 }
 struct State {
+    // Browser refresh token only. It never becomes part of a save.
+    session:u128,
+    changes:u64,
     cloud: cloud::Cloud,
     progress: Vec<Progress>,
     since: u64,
@@ -241,6 +244,7 @@ async fn plan_loop(state: Shared, port: Option<u16>) {
         if online && s.cloud.router {
             obs.push_str(&s.progress[i].tracking.feedback());
         }
+        s.changes+=1;
         s.thinking = Some(i);
         let origin = s.file.clone();
         if online {
@@ -258,6 +262,7 @@ async fn plan_loop(state: Shared, port: Option<u16>) {
             drop(s);
             let response = cloud::send(request).await;
             s = state.lock().await;
+            s.changes+=1;
             s.thinking = None;
             s.finish_request(i, &origin, &view.key, response, start);
             continue;
@@ -265,6 +270,7 @@ async fn plan_loop(state: Shared, port: Option<u16>) {
         drop(s);
         let result = brain::think(port.unwrap(), obs).await;
         s = state.lock().await;
+        s.changes+=1;
         s.thinking = None;
         if s.closing {
             return;
@@ -681,6 +687,10 @@ async fn handle(
         (&Method::GET, "/state") => {
             let s = state.lock().await;
             let g = &s.game;
+            let token=format!("{:x}-{:x}-{:x}",s.session,s.changes,g.tick);
+            if req.headers().get("x-soulwild-since").is_some_and(|h|h.as_bytes()==token.as_bytes()){
+                return Ok(reply(204,"application/json",Body::empty()));
+            }
             let mut state = json!({"tick":g.tick,"speed":g.speed,"agents":g.agents,"sites":g.map.sites,"storm":g.storm(),"seed":g.map.seed,"saved":s.saving,"thinking":s.thinking,"model":s.model,"generation":s.generation,
                 "cloud":{"active":s.cloud.active(),"limit":s.cloud.limit,"stats":s.cloud.stats,"router":s.cloud.router,"exhausted":s.cloud.exhausted(),"budget":cloud::BUDGET},
                 "progress":s.progress,"since":s.since,"slot":s.slot,"desktop":std::env::args().any(|a|a=="--desktop"),
@@ -762,7 +772,9 @@ async fn handle(
             }
             let body=serde_json::to_vec(&Snapshot{voyage:&g.voyage,rest:state}).expect("state JSON");
             drop(s);
-            reply(200,"application/json",body)
+            let mut response=reply(200,"application/json",body);
+            response.headers_mut().insert("x-soulwild-state",token.parse().unwrap());
+            response
         }
         (&Method::POST, "/command" | "/cave-study") => {
             let study = req.uri().path() == "/cave-study";
@@ -800,6 +812,8 @@ async fn handle(
             if s.closing {
                 return Ok(bad());
             }
+            // A command can change an order, a slot, or a setting without advancing time.
+            s.changes+=1;
             let tick = s.game.tick;
             let request = serde_json::from_slice::<Command>(&data);
             if s.game.voyage.as_ref().is_some_and(|v| v.diving())
@@ -1420,6 +1434,8 @@ pub async fn run(port: u16, file: PathBuf, brain_port: Option<u16>) {
         }
     }
     let shared = Arc::new(Mutex::new(State {
+        session:storage::stamp(),
+        changes:0,
         cloud,
         since,
         progress,

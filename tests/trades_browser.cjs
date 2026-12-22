@@ -59,6 +59,9 @@ async function main(){
      const card=panel.locator(".builtShops .craftCard");
      await card.waitFor();
      assert.ok((await current()).shifts>=1);
+     const pay=await card.locator(".paySplit").innerText();
+     assert.doesNotMatch(pay,/undefined|NaN/);
+     assert.match(pay,lang==="en"?/Last payer/:/上班次付款方/);
      const toggle=card.locator(".toggleShop");
      await confirm(toggle,true);
      await ready(2);
