@@ -43,6 +43,7 @@ with tempfile.TemporaryDirectory(prefix="sw-restored-") as tmp:
         assert villages.pop("mode")==2 and not villages.pop("expansion")
         for district in villages["districts"]:
             assert not district.pop("wards")
+        assert villages["society"].pop("requests")["serial"]==0
         assert before["voyage"]==now["voyage"]
         assert before["sites"]==now["sites"] and before["tick"]==now["tick"]
         call("Outer",instance=now["voyage"]["id"],generation=now["generation"],revision=0,order={"kind":"sail","island":0})

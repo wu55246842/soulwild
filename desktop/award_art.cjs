@@ -14,7 +14,44 @@ const sprites={
   FIVE_CROWNS:[".....w.....","..w..y..w..","w.y.ywy.y.w","y.wyywyyw.y","yywyyyyywyy","yyyyrwryyyy",".yyyrwryyy.",".yyyyyyyyy.",".rsssssssr.",".ywywywywy.","..rrrrrrr.."],
   LONG_TIDE:["yyyyyyyyyyy",".rsssssssr.",".bwwwwwwwb.","..bryyyrb..","...bryrb...","....bwb....","...bwywb...","..bwwywwb..",".bwwyyywwb.",".ryyyyyyyr.","yyyyyyyyyyy"]
 };
-const canvas=createCanvas(9*80,160),sheet=canvas.getContext("2d");
+const marks={
+  DEEP_LIGHT:["..yyy..",".y...y.",".sssss.",".yryry.",".ywrwy.",".yyyyy.","..sss.."],
+  CAVE_SMITH:["..ww...",".wwwss.","..ws.ss","...s...","wwwwwww",".bbbbb.","..bbb.."],
+  CAVE_GIFT:[".y...y.","ywy.ywy",".yyryy.","gggwggg","wywwwyw","gygggyg","yyyyyyy"],
+  THREE_DEPTHS:["...y...","..yry..",".y...y.","y.yy..y",".y...y.","..yry..","...y..."],
+  CHARTERED:["ww..g.w","w.ww.gg","y.wwggw","wbb.g.w","w.bw..w",".ww.y.w","..ww.ww"],
+  NINE_BEACONS:["y..y..y",".......","...y...","y.ywy.y","...y...",".......","y..y..y"],
+  RUBBING:[".wwwww.","wbbbbbw","wbww.bw","wbb.bbw","wb.wwbw","wbbbbbw",".wwwww."],
+  LIFELINE:["..rrr..",".rwwwr.","rw...wr","rw...wr","rw...wr",".rwwwr.","..rrr.."],
+  KEEP_WORD:["wwwwwww","ywwwwwy","wywwwyw","wwyryww","wwwywww","ywwwwwy","yyyyyyy"],
+  BUILDER:["yywwyyy","..ww...","..ww...","..ww...",".gwwg..","ggggggg","ss.s.ss"],
+  UNDERTOW:[".b...b.","bwwbwbb","gbwgbbg",".gbbbb.","..grg..","...r...","...y..."],
+  NEW_SEASON:["...srrr","...srr.","...s...","..ws...",".wws...","yyyyyyy",".bbbbb."],
+  PORT_CALL:["..ggg..",".ggwgg.",".gwwwg.",".ggwgg.","..ggg..","y..g..y",".yyyyy."],
+  REOPEN:["rrrrrrr","ywywywy",".sssss.",".swwws.",".swggs.",".swwws.","yyyyyyy"],
+  STORM_RUN:["..www..",".wwwww.","wwwwwww","...yy..","..yy...",".yyyy..","..yy..."],
+  REFUGE:["...g...",".ggwgg.","gggwggg","gwwwwwg",".ggwgg.","..gwg..","...g..."],
+  LESSON:["..www..",".w.g.w.","wggg..w","w..y..w","w..yy.w",".w...w.","..www.."],
+  THREE_GENERATIONS:["..ggg..",".ggrgg.","ggwggwg",".ggggg.","...s...",".yysyy.","y..s..y"],
+  GRADUATE:["...y...",".yyyyy.","yyyyyyy",".bgggb.",".bgggb.",".b...r.",".....y."],
+  HEIR:["..www..",".wyyyw.",".wyryw.","..wyw..","...y...","...yy..","...y..."],
+  MEDIATOR:["..gg...",".ggg.w.","gg..www",".gyyyw.","wwyyyrw",".wwwrr.","...r..."],
+  EMBASSY:["...y...","..yyy..",".yyryy.","yyyyyyy",".w.w.w.",".w.w.w.","yyyyyyy"],
+  COMMONWEALTH:["r..g..y","rrsggyy","r..g..y","s..s..s","s..s..s","wwwwwww",".bbbbb."],
+  METROPOLIS:["...ww..",".ggww..",".gwwwyy","wggwyyw","wwwwwyy","wgwgryg","ggggggg"],
+  FIELD_MEDIC:["..www..","..wrw..","wwwrwww","wrrrrrw","wwwrwww","..wrw..","..www.."],
+  MASTERWORK:[".yy.yy.","ywwywwy","wywywyw",".wywyw.","..wyw..","...w...","...y..."],
+  VETERAN:["rww.wwr","rrw.wrr",".rr.rr.","..yyy..",".yywyy.",".ywwwy.","..yyy.."],
+  SUPPLY_ORDER:["yyyyyyy","ywwswwy","ywswswy","yswgwsy","ywswswy","ywwswwy","yyyyyyy"],
+  PUBLIC_WORK:["...w...","..ww...",".wwb...","..br...",".b.rrr.","b...rrr","ggggggg"],
+  ALL_CAUSES:["..yyy..",".ywwwy.","yw.y.wy","ywyrywy","yw.y.wy",".ywwwy.","..yyy.."],
+  TWO_WAYS:["..g.r..",".gg.rr.","ggg.rrr",".g...r.",".gg.rr.","..gyr..","...y..."]
+};
+for(const [id,mark] of Object.entries(marks)){
+  const blank="...........";
+  sprites[id]=[blank,blank,...mark.map(s=>".."+s+".."),blank,blank];
+}
+const canvas=createCanvas(10*80,8*80),sheet=canvas.getContext("2d");
 const pal={y:"#ffc85e",s:"#98583d",b:"#437393",w:"#fff6ca",r:"#e9614d",g:"#43cda1"};
 function color(hex,off){
   if(!off)return hex;
@@ -22,7 +59,7 @@ function color(hex,off){
   const l=Math.round((r*.26+g*.62+b*.12)*.65);
   return "rgb("+[l,l+10,l+16].join(",")+")";
 }
-sheet.fillStyle="#0c212b";sheet.fillRect(0,0,720,160);
+sheet.fillStyle="#0c212b";sheet.fillRect(0,0,800,640);
 for(const [n,[id,rows]] of Object.entries(sprites).entries())for(const off of [0,1]){
   const pic=createCanvas(64,64),c=pic.getContext("2d");
   function box(x,y,w,h,col){c.fillStyle=color(col,off);c.fillRect(x,y,w,h)}
@@ -39,7 +76,7 @@ for(const [n,[id,rows]] of Object.entries(sprites).entries())for(const off of [0
     if(shade)box(9+i*4,10+j*4,6,7,"#091e2d");
     else box(10+i*4,9+j*4,4,4,pal[ch]);
   }));
-  sheet.drawImage(pic,8+80*n,8+80*off);
+  sheet.drawImage(pic,8+80*(n%10),8+80*(off+Math.floor(n/10)*2));
   fs.writeFileSync(path.join(dir,id+(off?"_locked":"")+".png"),pic.toBuffer("image/png"));
 }
 fs.writeFileSync(path.join(dir,"catalog.png"),canvas.toBuffer("image/png"));

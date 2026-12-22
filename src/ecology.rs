@@ -14,7 +14,7 @@ pub(crate) struct Habitat {
     #[serde(default)]
     disturbance: Option<Disturbance>,
     protected_until: u64,
-    refuges: u32,
+    pub(super) refuges: u32,
     events: u32,
     spared: u32,
     deer: u8,

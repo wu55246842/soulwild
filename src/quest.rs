@@ -30,6 +30,7 @@ pub(super) struct Quest {
     log: Vec<(u32, usize, usize, [usize; 3], u32)>,
 }
 impl Quest {
+    pub(super) fn school_awards(&self)->[bool;2]{[self.academy.saves>0,self.academy.kits.iter().any(|k|k.grade==3)]}
     pub(super) fn on_team(&self, i: usize) -> bool {
         self.party.as_ref().is_some_and(|p| p.members.contains(&i))
     }

@@ -19,6 +19,8 @@ mod solvency;
 #[path = "islanders.rs"]
 mod islanders;
 
+#[path = "requests.rs"]
+mod requests;
 #[path = "charters.rs"]
 mod charters;
 #[path = "era.rs"]
@@ -167,6 +169,8 @@ struct Tie {
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub(super) struct Society {
     #[serde(default)]
+    requests:requests::Requests,
+    #[serde(default)]
     era: Era,
     born: u64,
     parties: [u32; 3],
@@ -211,6 +215,7 @@ impl Society {
             born: g.tick,
             parties: [0; 3],
             offices: std::array::from_fn(Office::new),
+            requests: Default::default(),
             mutual: Default::default(),
             companies: std::array::from_fn(|_| Company {
                 funds: 60,
@@ -346,6 +351,7 @@ impl Society {
         self.think(&v.ports, t);
         self.mutual.settle(&mut self.companies, &self.fleet, self.era.day);
         self.produce(c, towns, &mut v.ports, t);
+        self.post_work(seed,&mut v.ports);
     }
     pub(super) fn valid(&self, c: &Villages, g: &Game) -> bool {
         self.born >= c.born
@@ -371,6 +377,7 @@ impl Society {
             })
             && self.valid_people(c, g.tick)
             && self.offices.iter().enumerate().all(|(k,o)|o.votes.iter().map(|&n|u64::from(n)).sum::<u64>()<=u64::from(c.districts[k].beds()))
+            && self.valid_requests()
             && self.valid_trade(g.tick)
             && self.valid_heroes(g)
             && self.validate_era(c, g)
@@ -385,12 +392,30 @@ impl Voyage {
         if self.ending.is_some() {
             ids.push("LANDFALL");
         }
-        if let Some(s) = self
-            .living
-            .as_ref()
-            .and_then(|l| l.villages.as_ref())
-            .and_then(|c| c.society.as_ref())
-        {
+        for (ok,id) in [
+                (self.dives.iter().any(|d|d.outcome==Some(crate::grotto::End::Won)), "DEEP_LIGHT"),
+                (self.dives.iter().any(|d|d.craft.is_some()), "CAVE_SMITH"),
+                (self.dives.iter().any(|d|d.prize.as_ref().is_some_and(|p|p.split==crate::grotto::Split::Gift)), "CAVE_GIFT"),
+                ((0..3).all(|i|self.dives.iter().any(|d|d.site==i&&d.outcome==Some(crate::grotto::End::Won))), "THREE_DEPTHS"),
+                (self.frontier.survey_awards()[0], "CHARTERED"),
+                (self.frontier.survey_awards()[1], "NINE_BEACONS"),
+                (self.journal.as_ref().is_some_and(|j|j.missions.iter().any(|m|m.rubbing.as_ref().is_some_and(|r|r.solved&&r.hints==0))), "RUBBING"),
+                (self.rescues.as_ref().is_some_and(|rr|rr.iter().any(|r|r.helper.is_some()&&r.reached.is_some())), "LIFELINE"),
+                (self.letters.iter().any(|x|x.fulfilled), "KEEP_WORD"),
+                (self.works.iter().any(|w|w.buildings.iter().flatten().count()>=2), "BUILDER"),
+                (self.ending.is_some()&&self.difficulty==2, "UNDERTOW"),
+                (self.legacy.is_some(), "NEW_SEASON"),
+        ] {if ok {ids.push(id)}}
+        let Some(l)=self.living.as_ref() else{return ids};
+        for (ok,id) in [
+                (l.people.iter().all(|p|p.trips>0), "PORT_CALL"),
+                (l.people.iter().any(|p|p.closures>0&&p.openings>1), "REOPEN"),
+                (l.people.iter().any(|p|p.storm_trips>0), "STORM_RUN"),
+                (l.habitats.iter().all(|h|h.refuges>0), "REFUGE"),
+                (l.journals.iter().any(|j|j.changed>0), "LESSON"),
+        ] {if ok {ids.push(id)}}
+        let Some(c)=l.villages.as_ref() else{return ids};
+        if let Some(s)=c.society.as_ref() {
             let q = &s.era.quest;
             for (ok, id) in [
                 (s.heroes.len() == 9, "TWELVE"),
@@ -400,6 +425,20 @@ impl Voyage {
                 (q.cleared.iter().any(|&n| n > 0), "DELVER"),
                 (q.bosses.iter().all(|&n| n > 0), "FIVE_CROWNS"),
                 (s.era.day >= 180, "LONG_TIDE"),
+                (s.citizens.iter().any(|p|p.parents.is_some_and(|r|r.iter().any(|&i|s.citizens[i].parents.is_some()))), "THREE_GENERATIONS"),
+                (s.citizens.iter().any(|p|p.book.graduated()), "GRADUATE"),
+                (s.citizens.iter().any(|p|p.legacy.is_some_and(|(j,n,_)|j.is_some()&&j==p.book.nominated&&n>0)), "HEIR"),
+                (s.mediations>0, "MEDIATOR"),
+                (s.era.charters.shared_goods(), "EMBASSY"),
+                (s.era.charters.founded_all(), "COMMONWEALTH"),
+                (c.districts.iter().all(|d|d.wards==8), "METROPOLIS"),
+                (q.school_awards()[0], "FIELD_MEDIC"),
+                (q.school_awards()[1], "MASTERWORK"),
+                (s.heroes.iter().any(|h|h.brain.gear==6), "VETERAN"),
+                (s.requests.awards()[0], "SUPPLY_ORDER"),
+                (s.requests.awards()[1], "PUBLIC_WORK"),
+                (s.requests.awards()[2], "ALL_CAUSES"),
+                (s.requests.awards()[3], "TWO_WAYS"),
             ] {
                 if ok {
                     ids.push(id);
@@ -549,6 +588,7 @@ impl Voyage {
             Order::Restructure { tick, firm } if tick == t => {
                 s.mutual.aid(&mut s.companies, &mut self.ledger, firm, s.era.day)
             }
+            Order::PublicWork{tick,serial,route} if tick==t=>s.resolve_work(serial,route,&mut self.ports,&mut self.ledger),
             Order::School { .. } | Order::Will { .. } =>
                 s.family_order(order,t,&c.residents,&mut self.ports,&mut self.ledger),
             Order::Compact { tick, pair } if tick == t && pair < 3 => {

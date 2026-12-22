@@ -11,6 +11,7 @@ pub(super) struct FamilyBook {
     pub(super) nominated: Option<usize>,
 }
 impl FamilyBook {
+    pub(super) fn graduated(&self)->bool{self.honors.is_some()}
     pub(super) fn valid(
         &self,
         i: usize,

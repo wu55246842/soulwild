@@ -14,7 +14,7 @@ async function main(){
       await page.evaluate(()=>{closeDeck();document.activeElement?.blur();});
       await page.keyboard.press("g");
       await page.locator(".guideAwards").waitFor({timeout:5000});
-      assert.equal(await page.locator(".guideAwards>div").count(),9);
+      assert.equal(await page.locator(".guideAwards>div").count(),40);
       const title=await page.locator("#caption").innerText();
       assert.equal(title,lang==="zh"?"航行指南":"Voyage guide");
       assert.ok(await page.locator("#journal").evaluate(e=>e.scrollWidth<=e.clientWidth+1));

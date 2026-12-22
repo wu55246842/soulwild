@@ -7329,7 +7329,7 @@ function drawIslanders(now,w,h,occupied=[]){
 }
 function islandCouncil(v){
   const c=v.living.villages,s=c.society;
-  if(islandView.id!==v.id||!s||islandView.index>=(s?[5,s.heroes.length,c.residents.length,5,1,1,s.heroes.length,1][islandView.section]:1))islandView={id:v.id,section:0,index:0};
+  if(islandView.id!==v.id||!s||islandView.index>=(s?[5,s.heroes.length,c.residents.length,5,1,1,s.heroes.length,1,1][islandView.section]:1))islandView={id:v.id,section:0,index:0};
   const {section,index}=islandView;
   const box=div("islandCouncil");page.append(box);
   const tick=game.tick,generation=game.generation;
@@ -7361,7 +7361,7 @@ function islandCouncil(v){
   const firms=[L("金穗商行","Amber Grain"),L("月桂药商","Laurel"),L("铁帆商会","Iron Sail")];
   const items=[L("谷粉","Flour"),L("草木油","Herbal oil"),L("铜钉","Copper nails"),L("木匣","Wood cases"),L("海盐","Sea salt")];
   const products=[L("腌渍口粮","Preserved rations"),L("药饼","Herbal cakes"),L("防锈工具","Treated tools"),L("加固梁","Braced beams"),L("随行药箱","Medicine kits")];
-  const subjects=[L("商会与产业","Trade"),L("核心旅人","Travelers"),L("家庭与往来","Families"),L("城镇议会","Town halls"),L("群岛年表","Chronicle"),L("势力外交","Diplomacy"),L("遗迹远征","Raids"),L("世界管理","World")];
+  const subjects=[L("商会与产业","Trade"),L("核心旅人","Travelers"),L("家庭与往来","Families"),L("城镇议会","Town halls"),L("群岛年表","Chronicle"),L("势力外交","Diplomacy"),L("遗迹远征","Raids"),L("世界管理","World"),L("委托","Requests")];
   const era=s.era,q=era.quest;
   const metrics=[[L("旅人","Travelers"),s.heroes.length+3],[L("居民","Residents"),c.residents.length-era.deaths],
     [L("城镇","Towns"),s.offices.filter(o=>o.town).length+"/5"],[L("家庭","Marriages"),s.citizens.filter((a,i)=>a.married&&!c.residents[i].dead&&!c.residents[a.partner].dead).length/2],
@@ -7702,6 +7702,40 @@ function islandCouncil(v){
     giants.forEach((name,k)=>box.append(div("eraQuote",node("b",name),line(harborName(k),skills[k]),line("✦ "+q.bosses[k],L("情报 ","Intel ")+q.scouting[k]+"/3"))));
     for(const [day,k,outcome,m,round] of [...q.log].reverse())box.append(div("socPanel",
       line("D"+day,harborName(k),[L("撤退","Retreated"),L("攻克遗迹","Cleared"),giants[k]+" ✓",L("主动撤离","Recalled")][outcome],round+L(" 回合"," rounds")),crew(m)));
+  }else if(section===8){
+    const r=s.requests;
+    const titles=[
+      L("空仓的码头","Empty wharves"),L("工坊复工","Restart the mill"),L("药师的订单","An apothecary’s order"),
+      L("石门下的路","Beyond the stone gate"),L("守夜人的晚餐","Night watch supper"),L("灯油税","The lamplight levy"),
+      L("邻里的药箱","A neighbor’s medicine"),L("悬赏令","A bounty at sea"),L("新生礼","A cradle of grain"),
+      L("一张和谈桌","A table for two"),L("磨砺新兵","A recruit’s trial"),L("群岛补给线","The last mile")];
+    const work=[
+      L("商会送达货物","Guild shipments delivered"),L("本港产出原料","Local workshop production"),L("本港加工成品","Finished products made here"),
+      L("队伍攻克遗迹","Ruins cleared"),L("旅人在本港积累服务分","Traveler service here"),L("商会缴税","Guild tax paid"),
+      L("居民互相照料","Acts of neighborly care"),L("击败遗迹首领","Ruin bosses defeated"),L("群岛新生儿","Children born"),
+      L("成功调解争执","Disputes mediated"),L("远征队获得经验","Raider XP earned"),L("五港中最低累计收货量提升","Raise the lowest port delivery total")];
+    const quantities=[4,3,2,2,5,2,3,1,3,4,1,3],targets=[3,2,1,1,2,3,1,1,1,1,2,1];
+    const a=r.open;
+    box.append(node("h3",L("委托告示板","Request board")),
+      line(L("每三天征集一次，六天内完成。可直接交货或先接单，成果在清晨统计。","New postings every three days. Deliver now or accept a project. Progress updates at dawn. Claim within six days.")));
+    if(a){
+      const {serial,kind:n,port:k,accepted}=a,p=v.ports[k],i=n%4,qty=quantities[n],need=lifeGoods()[i]+" × "+qty;
+      const count=v.ledger[["food","wood","herb","ore"][i]],data={kind:"public_work",serial};
+      const reward=L("金 · 好感 +"," gold · Trust +");
+      box.append(div("socPanel",
+        node("b","#"+serial+"　"+titles[n]+" · "+harborName(k)),
+        line("D"+era.day,L("截止于第 ","Expires at dawn on day ")+(a.posted+6)+L(" 天清晨","")),
+        line(L("委托方资金 ","Port gold ")+p.cash,L("另已预付 8 金","8 gold held for payment"),p.route?"✓":L("航线中断","Route closed")),
+        line(L("公仓持有 ","Shared stock ")+lifeGoods()[i]+" × "+count),
+        action(need+" → 5"+reward+1,"workSupply",{...data,route:0},L("从公仓交付 ","Deliver from shared stock ")+need+L(" 并结案？"," and close this request?"),count<qty||!p.route),
+        node("b",work[n]+"　"+r.progress+" / "+targets[n]),
+        accepted?action(L("结算","Claim")+" · 8"+reward+2,"workClaim",{...data,route:2},L("提交成果，领取 8 金？","Report progress and collect 8 gold?"),r.progress<targets[n]||!p.route):
+          action(L("接单","Accept project")+" · 8"+reward+2,"workAccept",{...data,route:1},L("从现在开始统计，仍可改用物资交付。","Start tracking now? You can still deliver supplies.")),
+        btn(L("前往","Go to")+" · "+subjects[[0,0,0,6,1,0,2,6,2,2,6,0][n]],()=>view([0,0,0,6,1,0,2,6,2,2,6,0][n],n===1||n===2?k:0),"workLink")));
+    }else box.append(line(L("等待有资金且通航的港口发布新委托","Waiting for a funded port with an open route"),"D"+(era.day+3-(era.day+2)%3)));
+    box.append(node("h3",L("结案簿","Receipts")),line(L("已完成 ","Completed ")+(r.serial-r.expired-Number(!!a)),L("已过期 ","Expired ")+r.expired));
+    for(const [serial,n,k,project,d] of [...r.recent].reverse())box.append(div("socPanel",node("b","D"+d+" · #"+serial+"　"+titles[n]),
+      line(harborName(k),project?L("成果 · +8 金","Project · +8 gold"):L("交货 · +5 金","Supplies · +5 gold"))));
   }else{
     const labels=[L("中标","Contract"),L("到港","Delivery"),L("加工","Processing"),L("成为好友","Friendship"),L("争执","Dispute"),L("恋爱","Dating"),L("结婚","Marriage"),L("出生","Birth"),L("成年","Adulthood"),L("和解","Truce"),L("升为城镇","Town charter"),L("选举","Election"),L("临时政策","Mandate"),L("旅人加入","New traveler"),L("改变心愿","New wish"),L("修港","Pier repaired")];
     box.append(line(L("最近 72 条事件，点击查看当事人或港口。","Latest 72 events. Select a person or port for details.")));
@@ -7914,6 +7948,10 @@ function voyageGuide(v){
     const r=v.frontier.trip;
     add(isleName(r.island),outerStatus(r),L("查看勘探","Survey"),()=>openOuter());
   }
+  if(s?.requests?.open){
+    const t=s.requests.open;
+    add(harborName(t.port)+L(" · 限时委托"," · Timed request"),L("剩余天数 ","Days remaining ")+(t.posted+6-s.era.day),L("查看委托","Requests"),()=>openCouncil(v,8),t.port);
+  }
   if(!calls.length){
     if(s)add(L("五港暂无紧急消息","No urgent alerts"),L("查看最近的选举、家庭和远征记录。","Catch up on elections, families and raids."),L("看年表","Chronicle"),()=>openCouncil(v,4));
     else add(L("继续航行","Continue sailing"),L("打开日志，查看旅人和当前目标。","Open your journal to review your crew and objective."),L("日志","Journal"),()=>showDeck(0));
@@ -7927,7 +7965,38 @@ function voyageGuide(v){
     ["FIVE_TOWNS","五港全部升为城镇","Develop all five towns",s?.offices.filter(o=>o.town).length,5],
     ["DELVER","首次攻克遗迹","Clear a ruin"],
     ["FIVE_CROWNS","在五岛各击败一名首领","Defeat a boss on every island",q?.bosses.filter(n=>n>0).length,5],
-    ["LONG_TIDE","自治历达到 180 天","Reach council day 180",s?.era.day,180]
+    ["LONG_TIDE","自治历达到 180 天","Reach council day 180",s?.era.day,180],
+    ["DEEP_LIGHT","赢下一场潮窟战斗","Win a tide cave fight"],
+    ["CAVE_SMITH","用洞窟战利品锻造装备","Forge a piece of cave gear"],
+    ["CAVE_GIFT","向港口捐赠洞窟战利品","Donate a cave prize"],
+    ["THREE_DEPTHS","征服全部三处潮窟","Win at all three cave sites"],
+    ["CHARTERED","带回三座外岛的调查成果","Survey all three outer islands"],
+    ["NINE_BEACONS","发现外岛全部九处地标","Discover all nine outer landmarks"],
+    ["RUBBING","不使用提示完成一幅拓印","Solve a rubbing without hints"],
+    ["LIFELINE","派出接应者抵达救援地点","Reach a stranded scout with a helper"],
+    ["KEEP_WORD","履行一封信中的约定","Fulfill a promise from a letter"],
+    ["BUILDER","在同一港口建成两种公共工程","Finish two different port works in one port"],
+    ["UNDERTOW","用逆潮难度达成结局","Reach an ending on Undertow"],
+    ["NEW_SEASON","带着传承开始新旅程","Start a voyage with a legacy"],
+    ["PORT_CALL","每名主角各完成一次贸易航行","Complete trade trips with all three travelers"],
+    ["REOPEN","停业后重新开店","Reopen a closed shop"],
+    ["STORM_RUN","完成一次遭遇风暴的贸易航行","Complete a stormy trade run"],
+    ["REFUGE","在每座主岛设立过保护区","Establish refuges on all five main islands"],
+    ["LESSON","旅人根据商路经验改选路线","Let a traveler change a route after reflection"],
+    ["THREE_GENERATIONS","家谱中出现第三代","Trace a third generation"],
+    ["GRADUATE","培养一名获得行业经验的毕业生","Graduate a student with trade experience"],
+    ["HEIR","依照指定传下一笔积蓄","Transfer savings to a named heir"],
+    ["MEDIATOR","调解一次邻里争执","Mediate a neighborhood dispute"],
+    ["EMBASSY","通过互助约实际调拨物资","Ship supplies through a mutual aid pact"],
+    ["COMMONWEALTH","三个势力均建立过国家","Found all three states"],
+    ["METROPOLIS","建成全部四十个街区","Build all forty wards"],
+    ["FIELD_MEDIC","救治一支交战中的远征队","Heal a party during a raid"],
+    ["MASTERWORK","精炼出一件大师级远征装备","Temper raid gear to masterwork quality"],
+    ["VETERAN","一名旅人获得六级战斗装备","Reach combat gear level six"],
+    ["SUPPLY_ORDER","直接交货完成一次委托","Fulfill a public request with supplies"],
+    ["PUBLIC_WORK","用实际工作完成一次委托","Complete a public request through work"],
+    ["ALL_CAUSES","完成全部十二类港口委托","Resolve all twelve public request types"],
+    ["TWO_WAYS","用两种方式完成同类委托","Resolve one request type both ways"]
   ];
   page.replaceChildren(div("islandCouncil",
     node("h3",L("当前要事","Priorities")),...calls,

@@ -8,7 +8,7 @@ namespace Soulwild;
 internal sealed class Awards {
     internal static readonly string[] Catalog = {
         "FIRST_CHOICE","LANDFALL","TWELVE","NEW_LIFE","TRADE_WINDS",
-        "FIVE_TOWNS","DELVER","FIVE_CROWNS","LONG_TIDE"
+        "FIVE_TOWNS","DELVER","FIVE_CROWNS","LONG_TIDE","DEEP_LIGHT","CAVE_SMITH","CAVE_GIFT","THREE_DEPTHS","CHARTERED","NINE_BEACONS","RUBBING","LIFELINE","KEEP_WORD","BUILDER","UNDERTOW","NEW_SEASON","PORT_CALL","REOPEN","STORM_RUN","REFUGE","LESSON","THREE_GENERATIONS","GRADUATE","HEIR","MEDIATOR","EMBASSY","COMMONWEALTH","METROPOLIS","FIELD_MEDIC","MASTERWORK","VETERAN","SUPPLY_ORDER","PUBLIC_WORK","ALL_CAUSES","TWO_WAYS"
     };
     readonly HashSet<string> known = new(), pending = new(), writing = new();
     public void Observe(IEnumerable<string> earned) {

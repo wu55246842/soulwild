@@ -8,3 +8,34 @@ FIVE_TOWNS,灯火连城,五座港口全部升为城镇,Five Towns,Develop all fi
 DELVER,遗迹之下,首次攻克一处遗迹,Delver,Clear a ruin.
 FIVE_CROWNS,五岛之冠,每座岛至少击败一次首领,Five Crowns,Defeat a boss on every island.
 LONG_TIDE,潮来潮往,自治历达到一百八十天,Long Tide,Reach council day 180.
+DEEP_LIGHT,窟中灯火,赢下一场潮窟战斗,A Light Below,Win a tide cave fight
+CAVE_SMITH,潮火匠人,用洞窟战利品锻造装备,Tidal Smith,Forge a piece of cave gear
+CAVE_GIFT,共同分享,向港口捐赠洞窟战利品,A Shared Find,Donate a cave prize
+THREE_DEPTHS,三窟归来,征服全部三处潮窟,Three Depths,Win at all three cave sites
+CHARTERED,远岛志,带回三座外岛的调查成果,Charted Waters,Survey all three outer islands
+NINE_BEACONS,九处足迹,发现外岛全部九处地标,Nine Footprints,Discover all nine outer landmarks
+RUBBING,石上谜语,不使用提示完成一幅拓印,Reading Stone,Solve a rubbing without hints
+LIFELINE,风浪之中,派出接应者抵达救援地点,Lifeline,Reach a stranded scout with a helper
+KEEP_WORD,守信之人,履行一封信中的约定,As Promised,Fulfill a promise from a letter
+BUILDER,落成之日,在同一港口建成两种公共工程,Ribbon Cutting,Finish two different port works in one port
+UNDERTOW,迎浪而上,用逆潮难度达成结局,Into the Undertow,Reach an ending on Undertow
+NEW_SEASON,再度启程,带着传承开始新旅程,Set Sail Again,Start a voyage with a legacy
+PORT_CALL,商路初开,每名主角各完成一次贸易航行,Port of Call,Complete trade trips with all three travelers
+REOPEN,重整旗鼓,停业后重新开店,Back in Business,Reopen a closed shop
+STORM_RUN,逐浪,完成一次遭遇风暴的贸易航行,Storm Runner,Complete a stormy trade run
+REFUGE,庇护群岛,在每座主岛设立过保护区,Safe Shores,Establish refuges on all five main islands
+LESSON,亲历为证,旅人根据商路经验改选路线,Live and Learn,Let a traveler change a route after reflection
+THREE_GENERATIONS,三代同源,家谱中出现第三代,Family Tree,Trace a third generation
+GRADUATE,学有所成,培养一名获得行业经验的毕业生,Graduation,Graduate a student with trade experience
+HEIR,遗愿,依照指定传下一笔积蓄,Last Wishes,Transfer savings to a named heir
+MEDIATOR,握手言和,调解一次邻里争执,Good Neighbors,Mediate a neighborhood dispute
+EMBASSY,互通有无,通过互助约实际调拨物资,Open Borders,Ship supplies through a mutual aid pact
+COMMONWEALTH,三邦鼎立,三个势力均建立过国家,Three Flags,Found all three states
+METROPOLIS,港城连片,建成全部四十个街区,Metropolis,Build all forty wards
+FIELD_MEDIC,紧急救援,救治一支交战中的远征队,Field Medic,Heal a party during a raid
+MASTERWORK,千锤百炼,精炼出一件大师级远征装备,Masterwork,Temper raid gear to masterwork quality
+VETERAN,身经百战,一名旅人获得六级战斗装备,Veteran,Reach combat gear level six
+SUPPLY_ORDER,雪中送炭,直接交货完成一次委托,Relief Shipment,Fulfill a public request with supplies
+PUBLIC_WORK,群策群力,用实际工作完成一次委托,Public Service,Complete a public request through work
+ALL_CAUSES,十二份心愿,完成全部十二类港口委托,Twelve Causes,Resolve all twelve public request types
+TWO_WAYS,因地制宜,用两种方式完成同类委托,Two Ways,Resolve one request type both ways

@@ -47,7 +47,7 @@ pub(super) struct Journal {
     credibility: [i8; 3],
     sent: u32,
     heard: u32,
-    changed: u32,
+    pub(super) changed: u32,
     checked: u32,
     correct: u32,
     #[serde(default)]

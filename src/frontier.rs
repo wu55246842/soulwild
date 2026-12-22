@@ -139,6 +139,9 @@ fn yield_for(choice: u8) -> u32 {
     [1, 2, 3][choice as usize]
 }
 impl Chart {
+    pub(crate) fn survey_awards(&self)->[bool;2]{
+        [self.known.iter().all(|&n|n!=0),self.known.iter().all(|&n|n.count_ones()==3)]
+    }
     pub fn next_season(&self) -> Self {
         let mut c = self.clone();
         // A new seed resets the shoreline and the regeneration clock.

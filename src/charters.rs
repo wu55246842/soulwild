@@ -35,6 +35,8 @@ pub(super) struct Charters {
     reports: Vec<Report>,
 }
 impl Charters {
+    pub(super) fn shared_goods(&self)->bool{self.pacts.iter().any(|p|p.shared.iter().any(|&n|n>0))}
+    pub(super) fn founded_all(&self)->bool{self.realms.iter().all(|p|p.founded.is_some())}
     pub(super) fn valid(&self, e: &Era) -> bool {
         self.realms.iter().enumerate().all(|(i, r)| {
             let count = e.control.iter().filter(|&&p| p == Some(i)).count();

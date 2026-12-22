@@ -25,7 +25,7 @@ module.exports=async function society({lang,branch,els,run,commands,errors,ctx,f
   if(branch==="news"){
     await els.tabs.children.find(e=>e.className==="guideTab").click();
     assert.match(read(),lang==="zh"?/本航程成就/:/Voyage achievements/);
-    assert.equal(all("badgeOpen").length+all("badgeWon").length,9);
+    assert.equal(all("badgeOpen").length+all("badgeWon").length,40);
     assert.ok(all("badgeWon").length>=5 && all("guideAction").length>0);
     assert.deepEqual(commands,[]);
   }

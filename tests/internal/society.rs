@@ -1,6 +1,6 @@
 use super::*;
 use crate::{calling::Calling, storage};
-fn world(seed: u32) -> Game {
+pub(super) fn world(seed: u32) -> Game {
     let mut g = Game::new(seed);
     g.schema = storage::LATEST;
     let mut v = Voyage::new("society".into(), true, 1);
@@ -787,4 +787,81 @@ fn authority_and_urban_growth() {
     for _ in 0..DAY*2 {g.step();}
     assert_eq!(census(&g).districts.clone().map(|d|d.wards),wards);
     reload(&g);
+}
+
+fn request(g:&mut Game,serial:u32,route:u8)->bool{
+    order(g,Order::PublicWork{tick:g.tick,serial,route})
+}
+#[test]
+fn request_rotation_and_payment(){
+    let mut g=world(741);
+    let mut types=std::collections::BTreeSet::new();
+    let mut paid=0;
+    for _ in 1..=80{
+        for _ in 0..359{g.step()}
+        for p in &mut g.voyage.as_mut().unwrap().ports {p.cash=p.cash.max(60);}
+        g.step();
+        g.speed=0;
+        let row=json!(data(&g).requests);
+        let c=&row["open"];
+        if c.is_null(){continue}
+        let s=c["serial"].as_u64().unwrap()as u32;
+        if paid>=17 {continue}
+        let k=c["port"].as_u64().unwrap()as usize;
+        types.insert(c["kind"].as_u64().unwrap());
+        let v=g.voyage.as_mut().unwrap();
+        let gold=v.ledger.gold;
+        let cash=v.ports[k].cash;
+        v.ledger.food=20;v.ledger.herb=20;v.ledger.wood=20;v.ledger.ore=20;
+        v.ports[k].route=false;
+        let before=json!(g);
+        assert!(!request(&mut g,s-1,0));
+        assert!(!request(&mut g,s,2));
+        assert!(!request(&mut g,s,0));
+        assert_eq!(before,json!(g));
+        g.voyage.as_mut().unwrap().ports[k].route=true;
+        assert!(request(&mut g,s,1));
+        assert!(!request(&mut g,s,1));
+        g=reload(&g);
+        assert!(request(&mut g,s,0),"day {} {} cash={} route={} speed={} gold={}",data(&g).era.day,row,cash,g.voyage.as_ref().unwrap().ports[k].route,g.speed,gold);
+        paid+=1;
+        let v=g.voyage.as_ref().unwrap();
+        assert_eq!(v.ledger.gold,gold+5);
+        assert_eq!(v.ports[k].cash,cash+3);
+        assert!(v.achievements().contains(&"SUPPLY_ORDER"));
+        if paid==12 {assert_eq!(types.len(),12);assert!(v.achievements().contains(&"ALL_CAUSES"));}
+        g=reload(&g);
+        assert!(!request(&mut g,s,0));
+    }
+    assert_eq!(paid,17);
+    assert!(json!(data(&reload(&g)).requests)["expired"].as_u64().unwrap()>0);
+}
+#[test]
+fn request_project_and_tamper(){
+    let mut g=world(19);
+    for _ in 1..=85{
+        for _ in 0..360{g.step()}
+        g.speed=0;
+        let row=json!(data(&g).requests);
+        let c=&row["open"];
+        if c.is_null(){continue}
+        let s=c["serial"].as_u64().unwrap()as u32;
+        if c["accepted"]==false{
+            assert!(request(&mut g,s,1));
+            let mut fake=json!(g);
+            fake["voyage"]["living"]["villages"]["society"]["requests"]["progress"]=json!(1);
+            assert!(storage::decode(&serde_json::to_vec(&fake).unwrap()).is_err());
+            assert!(!request(&mut g,s,2));
+        }else{
+            let gold=g.voyage.as_ref().unwrap().ledger.gold;
+            if request(&mut g,s,2){
+                g=reload(&g);
+                assert!(!request(&mut g,s,2));
+                assert_eq!(g.voyage.as_ref().unwrap().ledger.gold,gold+8);
+                assert!(g.voyage.as_ref().unwrap().achievements().contains(&"PUBLIC_WORK"));
+                return
+            }
+        }
+    }
+    panic!("no project completed");
 }

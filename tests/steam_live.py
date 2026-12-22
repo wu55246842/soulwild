@@ -18,15 +18,21 @@ def test():
         assert hashlib.sha256((stage/"content"/name).read_bytes()).hexdigest()==digest
     assert (stage/"scripts/app_build.vdf.in").read_text()==scripts()
     assert '"Preview" "1"' in scripts(123456,123457) and "@" not in scripts(123456,123457)
-    assert len(set(ids))==9
+    assert len(set(ids))==40
     awards=root/"desktop/achievements"
     with (awards/"catalog.csv").open(encoding="utf8",newline="") as f:
         catalog=list(csv.DictReader(f))
     assert [r["api_name"] for r in catalog]==ids==manifest["achievements"]
+    hashes=set()
+    for code in ("src/society.rs","ui/voyage.js","desktop/SteamBridge.cs"):
+        text=(root/code).read_text(encoding="utf8")
+        assert all('"'+a+'"' in text for a in ids),code
     for award in ids:
         for suffix in (".png","_locked.png"):
             data=(awards/(award+suffix)).read_bytes()
+            hashes.add(hashlib.sha256(data).digest())
             assert data[:8]==b"\x89PNG\r\n\x1a\n" and data[16:24]==(64).to_bytes(4,"big")*2
+    assert len(hashes)==80
     for pair in [(None,123),(480,481),(0,123),(1,2**32)]:
         try:scripts(*pair)
         except ValueError:continue
