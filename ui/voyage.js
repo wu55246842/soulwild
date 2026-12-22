@@ -66,7 +66,7 @@ function naturalHistory(g){
       calendarStamp="";updateCalendar(game);
     },"ecoProtect");
     b.dataset.area=k;
-    b.disabled=!!(g.speed||left>0||g.grotto?.active||v.ledger.gold<3);
+    b.disabled=!!(g.speed||left>0||g.grotto?.active||v.ledger.gold<3||v.living.villages?.mode===0);
     const row=div("ecoArea",div("ecoHead",node("b",harborName(k)),node("small",L("鹿 ","Deer ")+h.deer+L(" · 水獭 "," · Otters ")+h.otters),b));
     const grid=div("ecoBars");
     for(const [n,value] of h.stock.entries()){
@@ -6911,6 +6911,7 @@ function lifeContracts(v){
 
 function lifeFunding(v){
   const box=div("lifeFunding");
+  if(v.living?.villages?.mode===0){box.append(node("small",L("正在观察，可在议会切换权限。","Observing. Change permissions in Council.")));return box;}
   const generation=game.generation, tick=game.tick;
   const send=async (b,order,text)=>{
     if(b.disabled)return;
@@ -7039,7 +7040,7 @@ function villageBook(v){
       if(!await command({action:"Enterprise",instance:v.id,generation,order:{tick,...order}}))await poll();
       if(game.voyage?.id===v.id)draw();
     },cls);
-    b.disabled=disabled||locked;
+    b.disabled=disabled||locked||c?.mode===0||(c?.mode===1&&order.kind!=="invite");
     return b;
   }
   const box=div("villageBook");page.append(box);
@@ -7199,7 +7200,7 @@ function drawIslanders(now,w,h,occupied=[]){
 }
 function islandCouncil(v){
   const c=v.living.villages,s=c.society;
-  if(islandView.id!==v.id||!s||islandView.index>=(s?[5,s.heroes.length,c.residents.length,5,1,1,s.heroes.length][islandView.section]:1))islandView={id:v.id,section:0,index:0};
+  if(islandView.id!==v.id||!s||islandView.index>=(s?[5,s.heroes.length,c.residents.length,5,1,1,s.heroes.length,1][islandView.section]:1))islandView={id:v.id,section:0,index:0};
   const {section,index}=islandView;
   const box=div("islandCouncil");page.append(box);
   const tick=game.tick,generation=game.generation;
@@ -7213,7 +7214,10 @@ function islandCouncil(v){
       if(!await command({action:"Enterprise",instance:v.id,generation,order:{...data,tick}}))await poll();
       if(game.voyage?.id===v.id)draw();
     },cls);
-    b.disabled=locked||disabled;
+    const guidance=["protect","invite","school","mediate","wish","raid_plan","strategy","aid_team","back","summit"];
+    const denied=data.kind!=="govern"&&(c.mode===0||c.mode===1&&!guidance.includes(data.kind));
+    b.disabled=locked||disabled||denied;
+    if(denied)b.title=L("请在世界管理切换权限","Switch permissions under World");
     return b;
   }
   if(game.grotto.active)box.append(line(L("请先结束远征","Finish your expedition first")));
@@ -7228,13 +7232,15 @@ function islandCouncil(v){
   const firms=[L("金穗商行","Amber Grain"),L("月桂药商","Laurel"),L("铁帆商会","Iron Sail")];
   const items=[L("谷粉","Flour"),L("草木油","Herbal oil"),L("铜钉","Copper nails"),L("木匣","Wood cases"),L("海盐","Sea salt")];
   const products=[L("腌渍口粮","Preserved rations"),L("药饼","Herbal cakes"),L("防锈工具","Treated tools"),L("加固梁","Braced beams"),L("随行药箱","Medicine kits")];
-  const subjects=[L("商会与产业","Trade"),L("核心旅人","Travelers"),L("家庭与往来","Families"),L("城镇议会","Town halls"),L("群岛年表","Chronicle"),L("势力外交","Diplomacy"),L("遗迹远征","Raids")];
+  const subjects=[L("商会与产业","Trade"),L("核心旅人","Travelers"),L("家庭与往来","Families"),L("城镇议会","Town halls"),L("群岛年表","Chronicle"),L("势力外交","Diplomacy"),L("遗迹远征","Raids"),L("世界管理","World")];
   const era=s.era,q=era.quest;
   const metrics=[[L("旅人","Travelers"),s.heroes.length+3],[L("居民","Residents"),c.residents.length-era.deaths],
     [L("城镇","Towns"),s.offices.filter(o=>o.town).length+"/5"],[L("家庭","Marriages"),s.citizens.filter((a,i)=>a.married&&!c.residents[i].dead&&!c.residents[a.partner].dead).length/2],
     [L("新生","Births"),s.births],[L("公账","Shared gold"),v.ledger.gold]];
   box.append(div("socSummary",...metrics.map(([k,n])=>div("socMetric",line(k),node("b",""+n)))),
     div("socTabs",...subjects.map((label,n)=>btn(label,()=>view(n),n===section?"on":"socSection"))));
+  const modes=[L("观察","Observe"),L("引导","Guide"),L("管理","Manage")];
+  if(c.mode<2&&section!==7)box.append(btn(L("当前权限 · ","Authority · ")+modes[c.mode]+" ↗",()=>view(7),"worldShortcut"));
   const selector=(list,n,group)=>div("socTabs",...list.map((name,i)=>btn(name,()=>view(group,i),i===n?"on":"socPick")));
   const ports=s.offices.map((o,k)=>harborName(k)+(o.town?" ✦":""));
   const member=i=>btn(villagerName(i)+" ↗",()=>view(2,i),"socRelative");
@@ -7482,6 +7488,29 @@ function islandCouncil(v){
         box.append(btn(text.join(" · "),()=>view(3,e.zone),"stateDispatch"));
       }
     }
+  }else if(section===7){
+    const notes=[
+      L("查看群岛自治，不下达经济、村务或议会指令。","Watch island society without changing commerce, villages or council policy."),
+      L("可以保护生态、邀请移居、资助学习、调解、调整心愿、资助商队、和谈及调整远征战术与救援。","Protect habitats, invite settlers, sponsor studies or trade, mediate, guide wishes, broker peace, set raid policy and rescue teams."),
+      L("另可扩建街区、安排工程和遗产、调整政令、训练、救助商会、签约或支援战局。","Also manage urban growth, construction, wills, mandates, training, business aid, treaties and wartime support.")
+    ];
+    box.append(node("h3",L("群岛权限","Island authority")+" · "+modes[c.mode]),
+      line(L("仅影响生计、村庄与群岛议会。主线、个人探险、时间、存档和自动选择保持原设置。已生效的政策继续执行。","Applies to livelihoods, villages and the council. Story choices, personal expeditions, time, saves and automation remain accessible. Existing policies continue.")),
+      div("worldModes",...modes.map((m,mode)=>div("socPanel",
+        action(m+(c.mode===mode?" ✓":""),"worldMode",{kind:"govern",mode},m+" · "+notes[mode],c.mode===mode),line(notes[mode])))));
+    const beds=c.districts.map(d=>12+4*d.built[0]+12*d.wards);
+    const sum=arr=>arr.reduce((a,b)=>a+b,0);
+    const change=c.expansion?L("停止扩建，保留居民与产业","Stop expansion and retain homes and jobs"):L("批准五港扩建","Authorize urban growth");
+    box.append(node("h3",L("港城扩建","Urban growth")),
+      line(L("在世 ","Living ")+(c.residents.length-era.deaths),L("床位 ","Beds ")+sum(beds)+"/600",L("街区 ","Wards ")+sum(c.districts.map(d=>d.wards))+"/40"),
+      line(L("每港最多 8 个街区。每区花本港 4 木 2 铜，增加 12 床及渔获处理能力。每港每天最多额外接纳两人，每人消耗 2 粮。","Up to 8 wards per port. Each costs 4 local wood and 2 ore for 12 beds and extra fish processing. Each port can welcome up to two extra settlers daily for 2 food each.")),
+      line(L("满 3 住宅、有农田、通航、繁荣至少 60 且余床不超过 5 时，按库存逐日施工。停止后保留街区和普通移民。","Construction requires three houses, a field, an open route, 60 prosperity, at most five free beds and enough stock. Stopping retains wards and ordinary migration.")),
+      action(change,"worldExpand",{kind:"expand",active:!c.expansion},change+"? "+L("自动使用本港库存，建好的街区长期保留。","Uses port supplies automatically. Built wards persist.")));
+    c.districts.forEach((d,k)=>{
+      const p=v.ports[k],t=v.living.towns[k],free=beds[k]-t.residents;
+      const status=!p.route?L("封航","Closed"):t.health<60?L("繁荣不足","Low prosperity"):d.built[0]<3||!d.built[1]?L("需住宅与农田","Need homes and field"):p.stock[0]<16?L("粮食储备不足","Need 16 food"):d.wards===8?L("全部建成","Complete"):d.site?L("工地占用","Crew busy"):free>5?L("等待入住","Vacancies"):p.stock[1]<7||p.stock[3]<4?L("需至少 7 木 4 铜","Need 7 wood and 4 ore"):L("满足施工条件","Ready to build");
+      box.append(div("wardLine",btn(harborName(k),()=>view(3,k),"worldPort"),line(t.residents+"/"+beds[k],d.wards+L(" 区"," wards")),line(L("日需粮 ","Food per day ")+(1+Math.floor(t.residents/8)),L("库存 ","Stock ")+p.stock[0]),line(status)));
+    });
   }else if(section===6){
     const total=arr=>arr.reduce((n,x)=>n+x,0);
     const stances=[L("均衡","Balanced"),L("守护","Guard"),L("强攻","Assault")];

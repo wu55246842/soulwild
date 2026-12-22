@@ -320,13 +320,13 @@ impl Society {
                 || o.town != o.governor.is_some()
                 || o.governor
                     .is_some_and(|i| !self.heroes.get(i).is_some_and(|h| h.party == o.leader))
-                || o.votes.iter().any(|&n| n > 24)
+                || o.votes.iter().any(|&n| n > 120)
                 || (o.town && o.votes.iter().sum::<u32>() == 0)
                 || o.mandate.is_some_and(|(p, end)| {
                     !o.town || p != o.policy || end > t + 5 * DAY || end.saturating_add(DAY) <= t
                 })
                 || o.intermediate > 8
-                || o.votes.iter().sum::<u32>() > 24
+                || o.votes.iter().sum::<u32>() > 120
                 || o.grants % 3 != 0
                 || o.spent % 3 != 0
                 || (o.mandate.is_none() && o.policy != o.leader)

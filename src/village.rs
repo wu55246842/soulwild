@@ -1,6 +1,9 @@
 //! Stable resident IDs are indices into an append-only census. No personal names
 //! or gameplay effects are generated in the client save.
 use super::*;
+#[path = "municipal.rs"]
+mod municipal;
+fn full_control()->u8 {2}
 #[path = "society.rs"]
 mod society;
 use crate::{voyage::Port, world::hash};
@@ -56,6 +59,8 @@ struct SiteWork {
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 struct District {
+    #[serde(default)]
+    wards: u8,
     built: [usize; 4],
     site: Option<SiteWork>,
     sent: u32,
@@ -66,7 +71,7 @@ struct District {
 }
 impl District {
     fn beds(&self) -> u32 {
-        12 + 4 * self.built[0] as u32
+        12 + 4 * self.built[0] as u32 + 12 * u32::from(self.wards)
     }
     fn start(&mut self, p: &mut Port, t: u64, plan: usize, guided: bool) -> bool {
         if plan >= 4 || self.site.is_some() || self.built[plan] >= LIMIT[plan] {
@@ -101,6 +106,10 @@ struct Story {
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub(super) struct Villages {
+    #[serde(default="full_control")]
+    mode:u8,
+    #[serde(default)]
+    expansion:bool,
     born: u64,
     residents: Vec<Resident>,
     districts: [District; 5],
@@ -138,6 +147,8 @@ impl Villages {
             }
         }
         Self {
+            mode:full_control(),
+            expansion:false,
             born: t,
             residents,
             districts,
@@ -156,6 +167,7 @@ impl Villages {
             towns[k].residents = 0;
             *d = District {
                 built: d.built,
+                wards:d.wards,
                 ..Default::default()
             };
         }
@@ -236,6 +248,8 @@ impl Villages {
         let mut out = labor.map(|n| (n / 4).min(3));
         if labor[0] > 0 {
             out[0] += 1 + 2 * b[1] as u32;
+            // Additional docks let urban fishers land the catch beyond farm capacity.
+            if self.districts[k].wards>0 {out[0]+=(labor[0]/3).min(24);}
         }
         if labor[2] > 0 {
             out[2] += 2 * b[2] as u32;
@@ -362,7 +376,7 @@ impl Villages {
             .filter(|r| !r.dead && r.age < 64 && r.child.is_none() && r.home == k && r.job == job)
             .count()
     }
-    fn can_move(&self, i: usize, h: usize, towns: &[Town; 5], ports: &[Port; 5], t: u64) -> bool {
+    fn can_move(&self, i: usize, h: usize, towns: &[Town; 5], ports: &[Port; 5], t: u64, counts:&[[usize;4];5]) -> bool {
         let r = &self.residents[i];
         let k = r.home;
         h != k
@@ -377,11 +391,11 @@ impl Villages {
             && towns[h].residents < self.districts[h].beds()
             && ports[h].stock[0] >= 6
             && towns[h].health >= 40
-            && self.workers(k, r.job) > 1
+            && counts[k][r.job] > 1
     }
     // Shared between the preview and the write path. The engine chooses
     // a specific reason to display when a resident declines.
-    fn refusal(&self, i: usize, k: usize, towns: &[Town; 5], ports: &[Port; 5], t: u64) -> u8 {
+    fn refusal(&self, i: usize, k: usize, towns: &[Town; 5], ports: &[Port; 5], t: u64, counts:&[[usize;4];5]) -> u8 {
         let r = &self.residents[i];
         if k == r.home {
             return 1;
@@ -405,13 +419,13 @@ impl Villages {
         if ports[k].stock[0] < 6 || towns[k].health < 40 {
             return 5;
         }
-        if !self.can_move(i, k, towns, ports, t) {
+        if !self.can_move(i, k, towns, ports, t,counts) {
             return 6;
         }
         let friend = r.friend.map(|j| self.residents[j].home);
         if r.rapport >= 3
             && friend == Some(r.home)
-            && self.workers(k, r.job) >= self.workers(r.home, r.job)
+            && counts[k][r.job] >= counts[r.home][r.job]
             && towns[k].health < towns[r.home].health + 15
         {
             return 7;
@@ -438,6 +452,7 @@ impl Villages {
         // One voluntary crossing per day; the rotating start avoids a fixed
         // preference for the first name in the census.
         let len = self.residents.len();
+        let counts=self.labor_counts();
         let start = hash(seed ^ day as u32) as usize % len;
         let mut best = None;
         let mut score = 0;
@@ -450,18 +465,18 @@ impl Villages {
                 .filter(|_| r.rapport >= 3)
                 .map(|j| self.residents[j].home);
             for h in 0..5 {
-                if !self.can_move(i, h, towns, ports, t) {
+                if !self.can_move(i, h, towns, ports, t,&counts) {
                     continue;
                 }
                 let gain = towns[h].health - towns[k].health;
-                let jobs = self.workers(k, r.job) as i32 - self.workers(h, r.job) as i32;
+                let jobs = counts[k][r.job] as i32 - counts[h][r.job] as i32;
                 let reunion = close == Some(h);
                 // A scarce local good can pay better even with the same headcount.
                 let demand = towns[h].bids[r.job] as i32 - towns[k].bids[r.job] as i32;
                 let shortage = ports[h].stock[r.job] < [16, 9, 9, 6][r.job]
                     && ports[k].stock[r.job] >= ports[h].stock[r.job] + 5
                     && demand > 0
-                    && self.workers(h, r.job) < 6;
+                    && counts[h][r.job] < 6;
                 // Do not chase tiny price fluctuations every three days.
                 let placement = shortage && (r.moves == 0 || t >= r.since + 3600);
                 let why = if reunion {
@@ -496,8 +511,9 @@ impl Villages {
         }
         // External settlement is separate from internal moves. Each new
         // resident needs a free bed, food, an open route and a job.
+        self.settle_wards(towns,ports,t);
         if (day % 2 != 0 && (self.society.is_none() || self.living_count() >= 80))
-            || self.residents.len() >= 1024
+            || self.residents.len() >= municipal::HISTORY
             || self.living_count() >= if self.society.is_some() { 90 } else { 100 }
         {
             return;
@@ -568,8 +584,10 @@ impl Villages {
         let count = self.residents.len();
         if self.born < l.born
             || self.born > t
-            || !(30..=1024).contains(&count)
-            || self.living_count() > 120
+            || !(30..=municipal::HISTORY).contains(&count)
+            || self.mode>2
+            || (self.society.is_none() && (self.mode!=2 || self.expansion || self.growing()))
+            || self.living_count() > if self.growing(){600}else{120}
             || self.stories.len() > 48
         {
             return false;
@@ -603,7 +621,8 @@ impl Villages {
         let mut total = 0u64;
         let mut settled = 0u64;
         for (k, d) in self.districts.iter().enumerate() {
-            if d.built.iter().zip(LIMIT).any(|(&b, n)| b > n)
+            if d.wards>8 || (d.wards>0 && (d.built[0]!=3 || d.built[1]==0))
+                || d.built.iter().zip(LIMIT).any(|(&b, n)| b > n)
                 || heads[k] != l.towns[k].residents
                 || heads[k] > d.beds()
                 || [d.exits, d.arrivals, d.sent, d.received, d.newcomers]
@@ -663,11 +682,12 @@ impl Voyage {
         let l = self.living.as_ref()?;
         let c = l.villages.as_ref()?;
         let offers: Vec<[u8; 5]> = if g.speed == 0 {
+            let counts=c.labor_counts();
             c.residents
                 .iter()
                 .enumerate()
                 .map(|(i, _)| {
-                    std::array::from_fn(|k| c.refusal(i, k, &l.towns, &self.ports, g.tick))
+                    std::array::from_fn(|k| c.refusal(i, k, &l.towns, &self.ports, g.tick,&counts))
                 })
                 .collect()
         } else {
@@ -719,6 +739,8 @@ impl Voyage {
             return false;
         };
         match order {
+            Order::Govern {tick,mode} if tick==g.tick && mode<=2 && mode!=c.mode && c.society.is_some()=>{c.mode=mode;true}
+            Order::Expand {tick,active} if tick==g.tick && c.society.is_some() && active!=c.expansion=>{c.expansion=active;true}
             Order::Construct {
                 tick,
                 port: k,
@@ -738,7 +760,7 @@ impl Voyage {
                 let Some(r) = c.residents.get(i) else {
                     return false;
                 };
-                if self.ledger.gold < 2 || c.refusal(i, k, &l.towns, &self.ports, tick) != 0 {
+                if self.ledger.gold < 2 || c.refusal(i, k, &l.towns, &self.ports, tick,&c.labor_counts()) != 0 {
                     return false;
                 }
                 let from = r.home;

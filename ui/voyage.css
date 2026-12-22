@@ -1144,3 +1144,7 @@ body[data-font="1"] #almanac,body[data-font="2"] #almanac { font-size:var(--read
 .familyStudy,.familyWill{display:grid;gap:10px;padding:12px;background:#0c2e30;border-left:3px solid #8ad6c4;min-width:0}
 .familyWill{border-color:#e5bf83}
 .familyStudy .socTabs,.familyWill .socTabs{grid-template-columns:repeat(auto-fit,minmax(min(100%,128px),1fr))}
+.worldModes,.wardLine{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,162px),1fr));gap:8px}
+.wardLine{align-items:center;background:#103434;border-left:3px solid #76cbb2;padding:9px;grid-template-columns:1fr 1fr 1.3fr 1fr}
+.worldShortcut{justify-self:start;color:#fad38e}
+@media(max-width:700px){.wardLine{grid-template-columns:1fr 1fr}}

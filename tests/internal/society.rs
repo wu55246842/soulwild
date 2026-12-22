@@ -743,3 +743,48 @@ fn schooling_and_wills_across_generations() {
     broken["voyage"]["living"]["villages"]["society"]["citizens"][child]["book"]["honors"]=json!(999);
     assert!(storage::decode(&serde_json::to_vec(&broken).unwrap()).is_err());
 }
+
+#[test]
+fn authority_and_urban_growth() {
+    let mut g=world(741);
+    let active=|active|Order::Expand{tick:0,active};
+    let mode=|mode|Order::Govern{tick:0,mode};
+    let strategy=||Order::Strategy{tick:0,stance:1};
+    assert!(!order(&mut g,mode(3)));
+    assert!(order(&mut g,mode(0)));
+    let mut g=reload(&g);
+    let before=json!(g.voyage);
+    assert!(!order(&mut g,active(true)));
+    assert!(!order(&mut g,strategy()));
+    assert!(!order(&mut g,Order::Protect{tick:0,port:0}));
+    assert_eq!(before,json!(g.voyage));
+    assert!(order(&mut g,mode(1)));
+    assert!(order(&mut g,strategy()));
+    assert!(!order(&mut g,active(true)));
+    assert!(order(&mut g,mode(2)));
+    assert!(order(&mut g,active(true)));
+    assert!(!order(&mut g,active(true)));
+    let mut peak=0;
+    for d in 1..=125 {
+        for _ in 0..DAY {g.step();}
+        let c=census(&g);
+        peak=peak.max(c.living_count());
+        if d%20==0 || d==125 {
+            let l=g.voyage.as_ref().unwrap().living.as_ref().unwrap();
+            println!("urban {d} living={} wards={:?} food={:?} hungry={:?} deliveries={} bytes={}",c.living_count(),c.districts.clone().map(|d|d.wards),g.voyage.as_ref().unwrap().ports.clone().map(|p|p.stock[0]),l.towns.clone().map(|t|t.hungry),data(&g).delivered,serde_json::to_vec(&g).unwrap().len());
+            g=reload(&g);
+        }
+        assert!(g.voyage.as_ref().unwrap().valid(&g),"invalid day {d}");
+    }
+    assert!(peak>=500 && census(&g).living_count()>=500);
+    assert!(g.voyage.as_ref().unwrap().living.as_ref().unwrap().towns.iter().all(|t|t.hungry==0));
+    let tick=g.tick;
+    g.speed=0;
+    assert!(!order(&mut g,active(false)));
+    assert!(order(&mut g,Order::Expand{tick,active:false}));
+    let mut g=reload(&g);
+    let wards=census(&g).districts.clone().map(|d|d.wards);
+    for _ in 0..DAY*2 {g.step();}
+    assert_eq!(census(&g).districts.clone().map(|d|d.wards),wards);
+    reload(&g);
+}

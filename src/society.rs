@@ -370,6 +370,7 @@ impl Society {
                     }
             })
             && self.valid_people(c, g.tick)
+            && self.offices.iter().enumerate().all(|(k,o)|o.votes.iter().map(|&n|u64::from(n)).sum::<u64>()<=u64::from(c.districts[k].beds()))
             && self.valid_trade(g.tick)
             && self.valid_heroes(g)
             && self.validate_era(c, g)

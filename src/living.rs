@@ -487,6 +487,8 @@ impl Voyage {
 #[derive(Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Order {
+    Govern { tick:u64, mode:u8 },
+    Expand { tick:u64, active:bool },
     Protect { tick:u64, port:usize },
     Restructure { tick:u64, firm:usize },
     School { tick:u64, student:usize, trade:usize },
@@ -557,6 +559,7 @@ impl Voyage {
         {
             return false;
         }
+        if self.living.as_ref().and_then(|l|l.villages.as_ref()).is_some_and(|c|!c.permits(&order)) {return false}
         if let Order::Protect { tick, port } = order {
             return tick == g.tick && self.sanctuary(port,tick);
         }
@@ -701,15 +704,15 @@ impl Living {
                     || e.value.unsigned_abs() > 200
             })
             || self.towns.iter().any(|t| {
-                !(6..=24).contains(&t.residents)
+                !(6..=if self.villages.as_ref().is_some_and(|c|c.growing()) {120} else {24}).contains(&t.residents)
                     || !(0..=100).contains(&t.health)
                     || t.bids.iter().any(|b| !(1..=16).contains(b))
                     || t.output
                         .iter()
-                        .any(|x| *x > if self.villages.is_some() { 18 } else { 8 })
+                        .any(|x| *x > if self.villages.as_ref().is_some_and(|c|c.growing()) { 40 } else if self.villages.is_some() { 18 } else { 8 })
                     || t.consumed
                         .iter()
-                        .any(|x| *x > if self.villages.is_some() { 16 } else { 6 })
+                        .any(|x| *x > if self.villages.as_ref().is_some_and(|c|c.growing()) { 28 } else if self.villages.is_some() { 16 } else { 6 })
             })
         {
             return false;

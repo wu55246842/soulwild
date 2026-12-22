@@ -214,8 +214,8 @@ impl Society {
                 || !self.citizens[a].willing
                 || !self.citizens[b].willing
                 || towns[k].residents >= c.districts[k].beds()
-                || c.residents.len() >= 1024
-                || c.living_count() >= 100
+                || c.residents.len() >= municipal::HISTORY
+                || c.living_count() >= if c.growing() {600} else {100}
                 || c.residents[a].age >= 64
                 || c.residents[b].age >= 64
                 || towns[k].health < 55
@@ -248,7 +248,7 @@ impl Society {
         let n = c.residents.len();
         if self.citizens.len() != n
             || self.ties.len() > 3 * n
-            || self.births > 1024
+            || self.births > municipal::HISTORY as u32
             || self.debates > 100_000_000
             || self.mediations > 100_000_000
         {
