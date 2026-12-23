@@ -61,7 +61,7 @@ def plan():
         "-p:IncludeSourceRevisionInInformationalVersion=false","-o","target/steam-win"],{}
     yield "bundle",[*py,"desktop/steam_package.py","--tag","playtest"],{}
     yield "ui",["node","--v8-pool-size=1","tests/ui.cjs"],{}
-    for suite in "brief controls study refresh mixer catalog reflection performance".split():
+    for suite in "brief controls study refresh mixer catalog reflection performance sunletters".split():
         yield suite,[*py,"tests/"+suite+"_live.py"],{}
     for suite in ("matrix_report event_inventory package_audit rc_windows rc_story rc_return buildings_live rc_paired "
                   "rc_offline rc_budget rc_field rc_assets rc_screen rc_readiness").split():

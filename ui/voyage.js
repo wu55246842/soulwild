@@ -1158,11 +1158,12 @@ function draw() {
     if(v.living?.villages)$("tabs").append(btn(L("群岛","Council"),()=>showDeck(10),tab===10?"on":"councilTab"));
   }
   if(v){
-    $("tabs").append(btn(L("指南 · ","Guide · ")+keyFor("g"),()=>showDeck(11),tab===11||tab===13||tab===14||tab===15||tab===16||tab===17||tab===18?"on":"guideTab"));
+    $("tabs").append(btn(L("指南 · ","Guide · ")+keyFor("g"),()=>showDeck(11),tab===11||tab===13||tab===14||tab===15||tab===16||tab===17||tab===18||tab===19?"on":"guideTab"));
     if(game.outer&&v.frontier){
       $("tabs").append(btn(L("外岛 · ","Isles · ")+keyFor("o")+(v.frontier.trip?.phase==="ashore"?" ✦":""),()=>openOuter(),tab===12?"on":"outerTab"));
       if(tab===12)return outerBook(v);
     }
+    if(tab===19)return sunPage(v);
     if(tab===18)return returnBrief(v);
     if(tab===17)return mentorPage(v);
     if(tab===16)return lifeboatPage(v);
@@ -3478,7 +3479,9 @@ function scene(v) {
   const e = v.event,
     line = story(e),
     f = v.fleet;
-  banner(e);
+  const chapter=[3,9,13,17,25].indexOf(e);
+  if(chapter>=0&&v.living?.villages?.society&&game.saveFormat>=51)page.append(sunArt(chapter,game.villageInfo?.sunletters?.stamp));
+  else banner(e);
   page.append(
     node(
       "small",
@@ -3488,6 +3491,7 @@ function scene(v) {
     ),
   );
   if(game.villageInfo?.pilotage?.charts.length&&[2,4,7,10,13,15,18,21,23,25].includes(e))page.append(pilotLink(v));
+  if([3,9,13,17,25].includes(e)&&v.living?.villages?.society&&game.saveFormat>=51)page.append(sunLink(v));
   if([3,6,9,11,13,16,18,20,24].includes(e)&&v.living?.villages?.society&&game.saveFormat>=50)page.append(lifeboatLink(v));
   if (e === 25) {
     const legacyPanel=game.villageInfo?.stationPlans&&v.living?.villages?.society;
@@ -3500,7 +3504,7 @@ function scene(v) {
             L(
               "将本季归档，在当前槽位开启新一季？",
               "Archive this season and start the next in this slot?",
-            )+(legacyPanel?"\n"+(v.living.network?.heir!=null?stationGoal(v):L("未选择设施，下一季将不继承五港接力设施。","No port legacy site selected. None will carry over."))+L(" 本季未完成的邀约和在建工程将结束。"," Open letters and construction end here."):"")+seasonNotice(v),
+            )+(game.villageInfo?.sunletters?.next?L("\n还有《绿色太阳》来信未回。本季信册将关闭，集齐五封才能获得印记。","\nUnanswered Green Sun letters will expire. Reply to all five to earn a seal."):"")+(legacyPanel?"\n"+(v.living.network?.heir!=null?stationGoal(v):L("未选择设施，下一季将不继承五港接力设施。","No port legacy site selected. None will carry over."))+L(" 本季未完成的邀约和在建工程将结束。"," Open letters and construction end here."):"")+seasonNotice(v),
           )
         )
           return;
@@ -6489,6 +6493,7 @@ function journalUpdate() {
       tab===8 && [Math.floor(game.tick/15),game.generation,game.speed,v.event],
       tab===9 && [Math.floor(game.tick/60),game.generation,game.speed],
       tab===12 && [game.tick,game.generation,game.speed,v.frontier?.revision],
+      tab===19 && [game.generation,game.speed,game.villageInfo?.sunletters?.revision],
       tab===18 && [game.generation,game.speed,Math.floor(game.tick/10)],
       tab===17 && [game.generation,game.speed,mentor.task?.receipt?.tick,mentor.task?.settled?.tick,mentor.task?.interrupted,game.cloud?.active],
       tab===16 && [game.generation,game.speed,game.villageInfo?.lifeboat?.revision],
@@ -10352,6 +10357,7 @@ function voyageGuide(v){
     ...(v.living&&!v.auto&&(v.event<=6||mentor.task)?[mentorCard(v)]:[]),
     btn(L("物品图鉴","Field guide")+" ↗",()=>openStock(v),"stockLink"),
     ...(game.villageInfo?.pilotage?.charts.length?[pilotLink(v)]:[]),
+    ...(s&&game.saveFormat>=51?[sunLink(v)]:[]),
     ...(s&&game.saveFormat>=50&&v.history.length>=2?[lifeboatLink(v)]:[]),
     ...(s?[btn(L("事件手册","Event guide")+" ↗",()=>showDeck(14),"eventLink")]:[]),
     node("h3",L("当前要事","Priorities")),...calls,
@@ -11870,4 +11876,254 @@ function mentorPage(v){
     button.disabled=locked||!game.harvestAllowed?.[index]?.[job]||[...prompt].length>300||duplicate;
     jobs.append(button);
   }
+}
+
+// A linocut postcard for each crossing. Whole pixels, even at low frame rates.
+function sunArt(n,seal){
+  const art=node("canvas",""),w=352,h=84;
+  art.className="sunArt";art.width=w;art.height=h;
+  art.setAttribute("role","img");
+  art.setAttribute("aria-label",L("绿色太阳下，三位旅人在灯塔对岸等船。","Three travelers wait across from the lighthouse under a green sun."));
+  const c=art.getContext("2d"),ink="#142639",foam="#ffdf9d",jade="#89ffc0";
+  const box=(x,y,a,b,color)=>{c.fillStyle=color;c.fillRect(Math.floor(x),Math.floor(y),a,b)};
+  function circle(x,y,r,col){
+    for(let i=-r;i<=r;i++){
+      const k=Math.round(Math.sqrt(r*r-i*i));box(x-k,y+i,2*k+1,1,col);
+    }
+  }
+  function pine(x,y,r,col){
+    box(x,y-r,1,r,col);
+    for(let j=2;j<r-1;j++){
+      const k=Math.floor(j*.27+j%4*.46);box(x-k,y-r+j,k*2+1,1,col);
+    }
+  }
+  function sail(x,y,k,col){
+    box(x,y-k-3,1,k+3,ink);box(x,y-k-3,5,2,"#fc8058");
+    for(let j=1;j<k;j++){
+      const a=Math.ceil(j*.62);
+      box(x-a,y-k-1+j,a,1,col);
+      box(x+2,y-k+j,Math.ceil(j*.36),1,"#d78866");
+    }
+    box(x-k+2,y,2*k-4,2,ink);box(x-k+4,y+2,2*k-8,1,ink);
+    box(x-k+1,y+3,k+1,1,foam);
+  }
+  function home(x,y,t){
+    box(x-5,y-8,10,8,"#a25950");box(x-5,y-8,5,8,"#ffb276");
+    box(x-4,y-5,2,3,foam);box(x+1,y-5,2,3,jade);
+    box(x+2,y-13,2,6,ink);
+    for(let j=0;j<=6;j++)box(x-j,y-14+j,2*j+1,1,j<2?"#f58061":ink);
+    box(x-5,y-8,4,1,"#db714f");
+    for(let j=0;j<4;j++)box(x+2+j,y-15-j*2-(t%3),2,1,"#ffe1ae99");
+  }
+  const palette=[
+    ["#463871","#ed7371","#ffd48c","#327786"],
+    ["#192646","#435880","#93b8bb","#234563"],
+    ["#203c70","#9986ac","#ffbe86","#25607c"],
+    ["#101936","#26365d","#946ba1","#18314d"],
+    ["#14455c","#37a39a","#ffe799","#216877"],
+  ][seal==null?n:[0,2,4][seal]];
+  const sky=c.createLinearGradient(0,0,0,53);
+  sky.addColorStop(0,palette[0]);sky.addColorStop(.64,palette[1]);sky.addColorStop(1,palette[2]);
+  const water=c.createLinearGradient(0,52,0,h);
+  water.addColorStop(0,palette[3]);water.addColorStop(1,ink);
+  const sx=[134,171,208,195,159][n],sy=[30,23,27,18,24][n];
+  let last=-1000;
+  function paint(t){
+    box(0,0,w,54,sky);box(0,54,w,30,water);
+    for(let i=0;i<46;i++){
+      const x=(i*131+7)%352,y=i*13%32;
+      if((i+t)%13===0){box(x-1,y,3,1,foam);box(x,y-1,1,3,foam)}
+      else box(x,y,1,1,"#fff9d088");
+    }
+    for(let i=0;i<12;i++){
+      const a=Math.PI*i/6;
+      for(let k=16;k<21;k++)box(sx+Math.cos(a)*k,sy+Math.sin(a)*k,2,2,jade);
+    }
+    circle(sx,sy,13,"#45ca91");circle(sx,sy-1,12,jade);circle(sx-3,sy-4,8,"#c5ffb0");
+    for(let i=0;i<12;i++){
+      const x=(i*73+Math.floor(t/6))%412-53,y=13+i*19%32;
+      box(x,y,27,2,"#ffcd9766");box(x+7,y-2,12,2,"#ffdeb380");box(x+4,y+3,36,1,"#ffda9c88");
+    }
+    for(let layer=0;layer<2;layer++)for(let x=0;x<w;x++){
+      const r=Math.max(0,Math.floor(6+Math.sin(x*.08+layer)*3+Math.cos(x*.142)*2+Math.abs(x-165)*.056-layer*6));
+      box(x,54-r,1,r,layer?"#314362":"#655478a8");
+    }
+    box(0,54,w,1,palette[2]);
+    for(let i=0;i<175;i++){
+      const x=(i*107+Math.floor(t%12/3)*((i%3)-1))%352,y=i*17%29+55;
+      box(x,y,2+i%9,1,Math.abs(x-sx)<8+(y-55)*.75?jade:i%6?"#65d4d456":"#ffc78099");
+    }
+    // Eastern cliff and lantern room
+    for(let i=0;i<11;i++)box(245+i*3,54+i,110,1,i%3?"#153049":"#215069");
+    for(let i=0;i<12;i++)pine(299+i*5,56,14+i*7%18,i%3?ink:"#20505a");
+    for(let i=0;i<21;i++){
+      const a=4+Math.floor(i*.13);
+      box(278-a,33+i,2*a,1,i>=7&&i<12?"#dc594c":"#fff1bf");box(279,33+i,a,1,i>=7&&i<12?"#993d4a":"#d58d75");
+    }
+    box(270,31,17,3,ink);box(273,23,11,8,ink);box(275,25,7,6,foam);
+    for(let i=0;i<7;i++)box(278-i,18+i,2*i+1,1,i===6?ink:"#e56758");
+    box(278,15,1,4,ink);box(279,15,6,2,jade);box(275,43,2,4,ink);
+    for(let i=0;i<75;i++)box(274-i,27-Math.floor(i/9),1,2+Math.floor(i/5),"#ffe89235");
+    circle(276,27,t%16<4?3:2,"#ffffcb");
+    home(295,55,t);home(260,55,t);if(seal===0)home(315,55,t);
+    for(let i=0;i<16;i++)pine(i*6,56,13+Math.floor(22*Math.abs(Math.cos(i/6))),i%3?"#172d43":"#214955");
+    for(let j=0;j<23;j++)box(0,54+j,105-Math.floor(j*.95),1,j%5?ink:"#245064");
+    home(82,56,t);home(65,54,t);home(97,58,t);
+    sail(188+Math.round(Math.sin(t*.05)*5),63+Math.round(Math.sin(t*.3)),17,seal===1?jade:foam);
+    if(n>1||seal!=null)sail(224,57+t%8%2,10,jade);
+    if(seal===1)sail(144,60,12,foam);
+    if(seal===2)for(let i=0;i<21;i++)box(108+i*7,56+Math.round(Math.sin(i*.33+t*.16)),2,2,foam);
+    for(let i=0;i<4;i++){
+      const x=98+i*12+(t/2)%90,y=11+(i*13)%18;
+      box(x,y,3,1,ink);box(x-2,y-1,2,1,ink);box(x+3,y-1,2,1,ink);
+    }
+    for(let x=6;x<130;x+=16){box(x,73,5,11,ink);box(x,73,1,10,"#a46253")}
+    box(0,72,133,5,ink);box(0,72,133,2,"#bc7354");
+    for(let x=0;x<132;x+=11)box(x,72,9,1,foam);
+    for(const x of [12,48,122]){
+      box(x,59,4,16,ink);box(x-1,55,6,7,ink);box(x,56,4,5,foam);box(x-1,55,6,1,"#e3784e");
+    }
+    [0,1,2].forEach(i=>traveler(c,69+i*18,72,i,1,"idle",Math.floor(t/4)%4,2));
+    for(let i=0;i<6;i++)pine(i*7,85,29+i*11%27,ink);
+    if(n===1&&seal==null)for(let i=0;i<90;i++)box((i*79+352-t*2%352)%352,(i*23+t*4)%84,1,3,"#91deea77");
+  }
+  function run(now){
+    if(!art.isConnected||!journal.open||reduced)return;
+    if(!document.hidden&&now-last>124){last=now;paint(Math.floor(now/125))}
+    requestAnimationFrame(run);
+  }
+  paint(0);
+  if(!reduced)requestAnimationFrame(run);
+  return art;
+}
+
+let sunIndex=0,sunBusy=false;
+function sunLink(v){
+  const book=game.villageInfo?.sunletters,rev=v.living?.sunletters?.entries.length||0;
+  return btn("☀ "+L("绿色太阳","The Green Sun")+" · "+rev+"/5 "+(book?.next?L("新来信","New letter"):L("信册","Album"))+" ↗",()=>{
+    sunIndex=Math.min(rev,4);showDeck(19);
+  },"sunLink");
+}
+function sunLetter(n,last){
+  return [
+    [L("药袋上的画","The picture on the satchel"),
+     L("「你们好。我把太阳涂成了绿色。这样药袋落在草丛里，就有一个小小的白天。你们能让谁看见它？」","“Hello. I painted the sun green. If my medicine falls in the grass it will still be daytime there. Who will you show it to?”"),
+     [L("印在诊所的门上","Paint the clinic door"),L("绣上送药船的帆","Stitch it on a sail")],
+     [L("夜里有人来敲门。孩子说，太阳第一次替人开了门。","Someone knocks at midnight. The child says the sun has opened a door for the first time."),L("一张小帆被摊在桌上。针脚歪歪扭扭，远远看去却比灯还亮。","A sail lies across the table. The stitches wobble, but from the pier they shine brighter than a lamp.")]],
+    [L("暴风眼","Eye of the storm"),
+     (last?L("那张帆裂了。","The sail has split. "):L("诊所的门被吹倒了。","The clinic door blew down. "))+L("「爸爸的船还没回来。手里这罐绿漆只够再画一次。画在哪儿，他才找得到家？」","“Papa’s boat is still out there. I have enough green paint for one more sun. Where will he see it?”"),
+     [L("点亮岸边的旧钟楼","Light the old bell tower"),L("给搜救艇漆上绿顶","Mark the search boat")],
+     [L("钟楼下传来三声回应。是父亲的桨敲在木桩上。","Three knocks from beneath the tower. A father taps his oar on the piles."),L("小艇回港时多拖了一条船。孩子认出了船头缺的那颗牙。","The search boat tows a skiff home. The child knows that gap-toothed bow.")]],
+    [L("多出来的名字","One name too many"),
+     (last?L("拖缆上夹着一张纸。","A scrap is caught in the towline. "):L("钟楼门后贴了一张纸。","A note hangs inside the tower. "))+L("「爸爸带回来的名单上多了一个人。她不记得自己住哪儿，只会哼一首歌。你们会怎么找？」","“Papa brought one more name than we expected. She remembers a song, but no address. Where should we ask?”"),
+     [L("挨家挨户唱给人听","Sing it door to door"),L("让商船捎去曲谱","Send the tune by ship")],
+     [L("第三户传出下半句。姐妹俩隔着一扇窗，把整首歌唱完了。","The third house answers with the next line. Two sisters finish the song through a window."),L("返航的商船上站着她的姐姐。她一路唱到岸上。","Her sister is aboard the returning trader, singing all the way to the quay.")]],
+    [L("没有灯的海峡","The dark strait"),
+     (last?L("姐姐把曲谱折成纸船。","Her sister folds the score into a boat. "):L("隔窗的歌传遍了渔市。","The song fills the fish market. "))+L("「原来每一句都告诉船家哪里有暗礁。可最后一段没人记得。谁来补上？」","“Each verse marks a reef. Nobody remembers the last one. Who can finish it?”"),
+     [L("向老舵手收集潮音","Record the pilots’ tides"),L("随勘测船去听回声","Sound the channel")],
+     [L("舵手用拐杖敲出三短一长。纸船底下，是他年轻时的名字。","Three taps and a long scrape of a cane. The old pilot signs the paper boat with his childhood name."),L("礁壁答了三短一长。孩子说，海也想给自己写一行。","Three short echoes and one long. The child says the sea wanted to write a line of its own.")]],
+    [L("第六个白天","The sixth sunrise"),
+     (last?L("礁石的回声有了歌词。","The echoes have words now. "):L("老舵手的节拍有了歌词。","The pilot’s rhythm has words now. "))+L("「我把五座岛画齐了。太阳底下还有一小块空白，正好放得下你们三个。最后一幅，要挂在哪里？」","“I’ve drawn all five islands. There’s just enough room under the sun for all three of you. Where shall we hang the last picture?”"),
+     [L("留在港口等人回家","Keep it at the quay"),L("送上明早出发的船","Send it with the morning ship")],
+     [L("候船的人在画旁添上归期。","People pencil their return dates beside the picture."),L("船长给它留了一个靠窗的座位。","The captain saves it a window seat.")]]
+  ][n];
+}
+function sunVoice(q){
+  const phrases=[
+    [L("近处出了事，来得及救。","Here we can help in time."),L("先探路，后船才安全。","Scout first. Others follow safely.")],
+    [L("最难的是留下。我守着。","Staying is hard. I’ll stand watch."),L("我去船头。给我一根绳。","Give me a line. I’ll take the bow.")],
+    [L("我还想听听街坊的说法。","Let’s hear the neighbors out."),L("海图边上还空着呢。","There’s still room on the chart.")],
+    [L("别让等船的人独自过夜。","Nobody should wait alone."),L("海上也有人盼着我们。","Someone at sea needs us too.")],
+    [L("岸上的人手就够了。","We have the hands ashore."),L("趁顺风，一趟能跑两港。","Fair wind. Two ports in one trip.")]
+  ];
+  const reason=Math.abs(q.memory)===3?L("上次我没说服你。","You overruled me last time. "):
+    q.memory?L("这回也听听另一边。","Let’s hear the other side. "):"";
+  return reason+phrases[q.nature][q.vote];
+}
+function sunPage(v){
+  $("caption").textContent=L("绿色太阳 · 来信","The Green Sun · Letters");
+  const book=game.villageInfo?.sunletters,box=div("sunAlbum");
+  const back=btn("← "+L("航程","Story"),()=>showDeck(0),"sunBack");
+  page.replaceChildren(box);
+  if(!book){
+    box.append(back,btn(L("暂停世界，拆开来信","Pause to open the mail"),()=>command({action:"Speed",value:0}),"sunPause"));
+    return;
+  }
+  const rev=book.revision,rows=v.living.sunletters?.entries||[],n=Math.min(sunIndex,rev,4),past=rows[n],next=!past&&book.next;
+  const select=i=>{sunIndex=i;showDeck(19)};
+  const [title,letter,labels,replies]=sunLetter(n,rows[n-1]?.result);
+  const nav=div("sunNav",back);
+  book.after.forEach((gate,i)=>{
+    const b=btn((rows[i]?"✓ ":"")+(i+1),()=>select(i),i===n?"on":"");
+    b.disabled=i>rev;b.title=L("完成后解锁 · ","Unlocks after ")+code(gate);
+    b.setAttribute("aria-label",L("来信 ","Letter ")+(i+1)+" · "+b.title);
+    b.setAttribute("aria-pressed",String(i===n));nav.append(b);
+  });
+  nav.append(node("small",rev+" / 5 "+L("已寄","sent")));
+  box.append(nav,sunArt(n,n===4?book.stamp:null));
+  if(!past&&!next){
+    box.append(node("h3",L("信使还在路上","The courier is at sea")),node("p",L("完成主线并等候船队回报 · ","Finish the episode and wait for the ships · ")+code(book.after[n])),btn(L("继续航程","Continue story"),()=>showDeck(0)));
+  }else{
+    box.append(div("sunText",node("h3",title),node("p",letter)));
+    const tags=[L("谨慎","Cautious"),L("勇敢","Bold"),L("好奇","Curious"),L("仁慈","Kind"),L("精明","Shrewd")];
+    const panel=div("sunVoices");
+    const votes=past?past.votes:next.voices.map(q=>q.vote);
+    votes.forEach((vote,i)=>{
+      const face=node("canvas","");face.width=36;face.height=40;
+      traveler(face.getContext("2d"),18,37,i,2,"idle",0);
+      const q=next?.voices?.[i],nature=past?past.nature[i]:q.nature;
+      const who=div("sunWho",face,div("",node("b",travelerName(i)),node("small",tags[nature])));
+      const card=div("sunVote side"+vote,who,node("strong",(vote?"B":"A")+" · "+labels[vote]));
+      if(!past)card.append(node("small",sunVoice(q)));
+      panel.append(card);
+    });
+    if(past){
+      box.append(div("sunReceipt",node("b","✓ "+(past.choice===2?L("多数决定","Crew vote"):L("你的回信","Your reply"))+" · "+labels[past.result]),node("p",replies[past.result])),panel);
+      if(n<4)box.append(btn((n+1<rev||book.next?L("拆开下一封","Next letter"):L("下一封 · ","Next · ")+code(book.after[n+1]))+" →",()=>select(n+1),"sunNext"));
+    }else{
+      const storySign=next.voices[0].story;
+      const tie=storySign===0?L("两船同进退","Both ships fared alike"):(
+        storySign<0?[L("亲口许诺","Personal promise"),L("药船误期","Late medicine"),L("共同护送","Joint escort"),L("安排归途","Safe passage"),L("守灯人","Lamplighter")]:
+        [L("托人相助","Asked for help"),L("灯船误期","Late beacon"),L("各自交易","Separate deals"),L("教授航海","Taught navigation"),L("再出发","Setting out again")]
+      )[n];
+      box.append(node("small",code(book.after[n])+"  ·  "+(n===4&&storySign===0?L("盟约港","Treaty port"):tie)+(storySign?L(" 影响投票 → "," sways votes → ")+(storySign<0?"A":"B"):"")),panel);
+      const generation=game.generation,tick=game.tick,mode=v.living.villages.mode;
+      async function send(choice){
+        if(sunBusy)return;
+        sunBusy=true;
+        try{
+          const ok=await command({action:"Enterprise",instance:v.id,generation,order:{kind:"sunletter",tick,revision:rev,choice}});
+          if(!ok)await poll();
+          if(journal.open&&tab===19&&game.voyage?.id===v.id){draw();journal.scrollTop=0}
+        }finally{sunBusy=false}
+      }
+      if(game.grotto?.active)box.append(btn(L("先返回潮窟","Resume cave first"),()=>showDeck(7)));
+      else if(mode!==2)box.append(btn(L("切换至管理模式 ↗","Switch to Manage ↗"),()=>openCouncil(v,7),"sunMode"));
+      else{
+        const actions=div("sunActions"),signed=d=>(d>0?"+":"")+d;
+        next.options.forEach(({port,gain,bonds},j)=>{
+          const b=btn((j?"B":"A")+" · "+labels[j],()=>send(j),"sunSend side"+j);
+          b.append(node("small",harborName(port)+" "+signed(gain)+" · "+L("关系","Bonds")+" "+bonds.map(([,d])=>signed(d)).join(" / ")));
+          actions.append(b);
+        });
+        const tally=votes.filter(x=>x===next.majority).length;
+        const explain=node("details","");
+        explain.append(node("summary",L("谁会信任谁？","Whose trust changes?")),node("small",next.options[0].bonds.map(([other],i)=>travelerName(i)+" → "+travelerName(other)).join(" · ")));
+        if(n===4){
+          const far=rows.filter(r=>r.result===1).length;
+          [...actions.children].forEach((b,i)=>b.append(node("small",L("另获印记 · ","Seal bonus · ")+(far+i<=1?harborName(1)+" +5":far+i>=4?harborName(0)+" +5":L("全港 +1","All ports +1")))));
+        }
+        box.append(actions,btn(L("听多数意见","Follow the vote")+"  "+tally+" ∶ "+(3-tally)+"  →  "+(next.majority?"B":"A"),()=>send(2),"sunSend sunVoteBtn"),explain);
+      }
+    }
+  }
+  const seals=[L("长明灯","Everlight"),L("追潮者","Tidechaser"),L("摆渡人","Ferryman")];
+  const ports=[1,0,3];
+  if(n===4&&past)box.append(div("sunFinal",node("b","☀ "+seals[book.stamp]),
+    node("p",[L("每当有人晚归，孩子就在画上多点一盏灯。今晚港口亮得像白天。","For every late arrival the child adds a light. Tonight the quay is bright as day."),L("三个月后，海图外的岛寄来一封信。信封上没有地址，只有一轮绿太阳。","Months later a letter comes from beyond the chart. No address. Just a green sun."),L("岸上的孩子和海上的孩子约好，每天日出，隔海各唱半支歌。","At sunrise children ashore sing half a song. Children at sea sing the rest.")][book.stamp])));
+  const album=node("details","");album.className="sunSeals";album.open=n===4;
+  album.append(node("summary",L("跨季印记 · ","Season seals · ")+seals.filter((_,i)=>book.collection&(1<<i)).length+"/3 · B × "+rows.filter(r=>r.result===1).length),
+    node("small",L("五封回信中选 B 的次数决定印记。每种印记在以后每季开局生效一次，港口信赖上限 100。","B replies determine the seal. Each distinct seal applies once per future season. Port trust caps at 100.")));
+  seals.forEach((s,i)=>album.append(node("small",((book.collection&(1<<i))?"◆ ":"◇ ")+s+" · B × "+["0–1","4–5","2–3"][i]+" · "+(i===2?L("全港 +1","All ports +1"):harborName(ports[i])+" +5")+L(" · 后续每季 "," · Future seasons ")+harborName(ports[i])+" +2")));
+  box.append(album);
 }

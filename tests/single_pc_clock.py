@@ -18,7 +18,7 @@ def simulate():
     version = manifest["version"]
     stem = f"Soulwild-{version}-playtest"
     assert "if fast { 10 } else { 420 }" in (ROOT / "src/server.rs").read_text("utf8")
-    kernel = Path(__file__).with_suffix(".rs").read_bytes()
+    kernel = ROOT.joinpath("tests/fixtures/single_pc_clock.rs").read_bytes()
     with tempfile.TemporaryDirectory(dir=ROOT/"target", prefix="sim-time-") as tmp:
         stage = Path(tmp).resolve()
         src = stage / "game"

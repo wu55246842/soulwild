@@ -1,0 +1,134 @@
+{
+  "version": "0.38.0",
+  "saveFormat": 51,
+  "engine": "17f1425d372558a4f570c27cc43b2448285a8e51e44f1ae5ea2b4337cbd2cc15",
+  "archive": "eadac89231da6be88922d5462babd5f69e4e48c905844dfdaccd7d27f6e945e1",
+  "previous": "0.37.8-playtest",
+  "previousEngine": "7f6e2417da84e98f3027263d1e8ad23c561a80c90449063f1bd284831fbb5f8f",
+  "routes": [
+    {
+      "lang": "en",
+      "choices": "20000",
+      "results": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "votes": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1
+        ]
+      ],
+      "seal": 0,
+      "inherited": 1
+    },
+    {
+      "lang": "zh",
+      "choices": "21111",
+      "results": [
+        0,
+        1,
+        1,
+        1,
+        1
+      ],
+      "votes": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ]
+      ],
+      "seal": 1,
+      "inherited": 2
+    },
+    {
+      "lang": "zh",
+      "choices": "20101",
+      "results": [
+        0,
+        0,
+        1,
+        0,
+        1
+      ],
+      "votes": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          0
+        ]
+      ],
+      "seal": 2,
+      "inherited": 4
+    }
+  ],
+  "scripts": {
+    "sunletters_live.py": "d87afff03158b9d2afc89100141473792eaa7cdde6e6505d210413812e0dabf3",
+    "sunletters_browser.cjs": "92f60f640c95b69b3e3802281cdcadbf106ab4d548259b728bec488bc9c242d8"
+  }
+}

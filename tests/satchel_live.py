@@ -52,7 +52,7 @@ with tempfile.TemporaryDirectory(prefix="sw-supply-") as tmp:
                 bad(kind="pack",item=item,revision=rev,craft=craft)
             bad(kind="equip",hero=0,item=0,revision=0,craft=True)
             assert call()["voyage"]==now["voyage"]
-        assert json.loads(save.read_bytes())["schema"]==50
+        assert json.loads(save.read_bytes())["schema"]==51
         with engine(exe,tmp,env) as call:
             call("Load",slot=1,backup=0)
             assert now["voyage"]==call()["voyage"]

@@ -1,0 +1,65 @@
+{
+  "version": "0.38.0",
+  "engine": "17f1425d372558a4f570c27cc43b2448285a8e51e44f1ae5ea2b4337cbd2cc15",
+  "archive": "eadac89231da6be88922d5462babd5f69e4e48c905844dfdaccd7d27f6e945e1",
+  "driver": "4058838ca3c6b5ec92283203a644f953d8d89772b161d74c8b7b04fcd6d1d865",
+  "seasons": [
+    {
+      "season": 1,
+      "route": "00000",
+      "seal": 0,
+      "collection": 1,
+      "tick": 3620,
+      "delta": [
+        0,
+        2,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "season": 2,
+      "route": "11111",
+      "seal": 1,
+      "collection": 3,
+      "tick": 3575,
+      "delta": [
+        2,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "season": 3,
+      "route": "01100",
+      "seal": 2,
+      "collection": 7,
+      "tick": 3589,
+      "delta": [
+        0,
+        0,
+        0,
+        2,
+        0
+      ]
+    },
+    {
+      "season": 4,
+      "route": "11111",
+      "seal": 1,
+      "collection": 7,
+      "tick": 3562,
+      "delta": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "finalColdRead": true
+}

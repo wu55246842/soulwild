@@ -1,4 +1,4 @@
-"""Reconcile the thirteen local evidence files against the exact engine, QA drivers and source tree.
+"""Reconcile the local evidence files against the exact engine, QA drivers and source tree.
 Does not sign, authorize release, launch a game, access user profiles or use online services.
 """
 import hashlib,json,subprocess,sys
@@ -12,12 +12,26 @@ def read(kind):
     p=root/f"knowledge_base/qa/rc{version.replace('.','').lstrip('0')}-{kind}.json"
     return json.loads(p.read_bytes())
 
+def check_sunletters(doc,engine,archive):
+    assert doc["engine"]==engine and doc["archive"]==archive
+    assert doc["version"]==version and doc["saveFormat"]==save_format
+    assert (doc["previous"],doc["previousEngine"])==BASELINES[50]
+    assert doc["scripts"]=={n:digest(n) for n in ("sunletters_live.py","sunletters_browser.cjs")}
+    assert [(r["lang"],r["choices"]) for r in doc["routes"]]==[("en","20000"),("zh","21111"),("zh","20101")]
+    for i,r in enumerate(doc["routes"]):
+        assert len(r["votes"])==5 and all(len(v)==3 and set(v)<={0,1} for v in r["votes"])
+        expected=[int(sum(v)>=2) if c=="2" else int(c) for v,c in zip(r["votes"],r["choices"])]
+        assert r["results"]==expected
+        assert r["seal"]==i==(0 if sum(expected)<2 else 1 if sum(expected)>3 else 2)
+        assert r["inherited"]==1<<i
+
 def verify():
     package=audit(root/f"dist/Soulwild-{version}-playtest")
     assert package==read("package")
     h=package["files"]["Engine.exe"]
     from rc_return import validate
     validate(read("return"),h,package["zipSha256"])
+    check_sunletters(read("sunletters"),h,package["zipSha256"])
     windows,story,offline,buildings=[read(x) for x in ("windows","story","offline","buildings")]
     for doc in (windows,story,offline):
         assert doc["version"]==version and doc["saveFormat"]==save_format

@@ -49,7 +49,7 @@ with tempfile.TemporaryDirectory(prefix="sw-pilot-") as tmp:
         deny(0,0,0)
         progress=call()
         assert progress["tick"]==tick and progress["villageInfo"]["pilotage"]["charts"][0]["boat"]["rescued"]
-    assert json.loads(save.read_bytes())["schema"]==50
+    assert json.loads(save.read_bytes())["schema"]==51
     with engine(exe,tmp,env) as call:
         call("Load",slot=1,backup=0)
         assert call()["voyage"]==progress["voyage"]

@@ -85,7 +85,7 @@ def travel(blob,path,old_only=False):
             assert not s["speed"]
             prev[:]=[s["voyage"]]
             stages.append(dict(stage=name,tick=s["tick"],event=s["voyage"]["event"],day=day(s)))
-        assert json.loads(save.read_bytes())["schema"]==save_format
+        assert json.loads(save.read_bytes())["schema"]==(50 if sha(exe.read_bytes())==known else save_format)
         print("PASS",stages[-1],flush=True)
     prev=[]
     with run("mid-rescue") as call:

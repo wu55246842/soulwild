@@ -1566,3 +1566,53 @@ body.contrast .pilotArea,body.contrast .pilotTides span {border:2px solid #fff}
 .briefBody .briefHead small,.briefBody .briefLast small{margin:0}
 .briefBody .briefTrack{color:#f1e9d1}
 body.contrast .briefNext,body.contrast .briefLast{color:#fff;background:#092427}
+
+/* The Green Sun · correspondence */
+#journal:has(.sunAlbum) .journalHead {padding-block:6px 2px}
+#journal:has(.sunAlbum) .journalHead small {display:none}
+#journal:has(.sunAlbum) #tabs {padding-block:4px;gap:5px}
+#journal:has(.sunAlbum) #paper {padding-top:6px}
+#paper .sunLink {color:#ffdf95;background:#204843;border-color:#ba995b;margin:4px 5px 4px 0}
+.sunAlbum {display:grid;gap:7px;min-width:0;overflow-wrap:anywhere}
+.sunArt {display:block;width:100%;border-radius:7px;image-rendering:pixelated;margin-bottom:6px;box-shadow:0 0 0 1px #e8bf7855}
+.sunAlbum .sunArt {margin:0}
+#paper .sunAlbum button {margin:0;padding:6px 9px;line-height:1.28;min-width:36px;white-space:normal}
+#paper .sunAlbum small {line-height:1.36;color:#bcd8ce}
+.sunNav,.sunWho {display:flex;align-items:center;gap:6px}
+.sunNav {flex-wrap:wrap}
+.sunNav small {margin-left:auto}
+#paper .sunNav button {padding:3px 9px}
+#paper .sunNav button[aria-pressed=true] {background:#ffda88;color:#203637;border-color:#ffe6bb}
+.sunText {padding:9px 14px 11px;background:linear-gradient(110deg,#feeac2,#f2d39a);border-radius:6px;border-left:4px solid #c98647}
+#paper .sunText h3 {color:#673621;font-size:1.23em;margin:0 0 3px}
+#paper .sunText p {color:#2c2c29;margin:0;line-height:1.46}
+.sunVoices,.sunActions {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.sunActions {grid-template-columns:repeat(2,minmax(0,1fr))}
+.sunVote {background:#193938;border-radius:6px;border-top:2px solid var(--mark);padding:5px 8px 8px;line-height:1.32}
+.sunWho canvas {image-rendering:pixelated}
+.sunVote strong {display:block;font-size:.94em;margin:3px 0;color:var(--mark)}
+.sunAlbum .side0 {--mark:#ffce87}
+.sunAlbum .side1 {--mark:#80eed1}
+#paper .sunActions button {border-color:var(--mark);color:var(--mark);background:#193435}
+#paper .sunActions button:hover {background:#315756}
+#paper .sunVoteBtn,#paper .sunNext {background:#ffda88;color:#1d3534;font-weight:bold}
+#paper .sunVoteBtn:hover,#paper .sunNext:hover {background:#ffebbc}
+.sunReceipt,.sunFinal {background:#244747;border:1px solid #a48654;border-radius:6px;padding:7px 12px;color:#ffda88}
+#paper .sunReceipt p,#paper .sunFinal p {margin:0;line-height:1.4}
+.sunAlbum summary {cursor:pointer;color:#f2ce87;line-height:1.32}
+.sunAlbum .sunSeals {border-top:1px solid #497064;padding-top:6px}
+@media(max-width:640px){
+  .sunVoices,.sunActions {grid-template-columns:minmax(0,1fr)}
+  .sunVote {display:grid;grid-template-columns:minmax(100px,1fr) 2fr;gap:3px}
+  .sunWho {grid-row:span 2}
+}
+
+@media(max-height:720px){
+  #journal:has(.sunAlbum) #tabs {flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start}
+  #journal:has(.sunAlbum) #tabs button {flex:none;white-space:nowrap}
+  #paper .sunAlbum .sunArt {max-height:16vh;object-fit:cover;object-position:50% 57%}
+  #paper .sunAlbum {gap:5px}
+  #paper .sunAlbum .sunText {padding-block:5px}
+  #paper .sunAlbum .sunText p {line-height:1.32}
+}
+#paper .sunAlbum .sunVote strong {font-size:inherit}

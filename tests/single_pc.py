@@ -121,7 +121,7 @@ def validate(data):
     assert len(review["socketRuns"]) == 4 and all(r["samples"] > 1 and not r["otherObservedEndpoints"]
         and not r["cloudCalls"] for r in review["socketRuns"])
     c = results["clock"]
-    assert c["instrument"] == sha((ROOT/"tests/single_pc_clock.rs").read_bytes())
+    assert c["instrument"] == sha((ROOT/"tests/fixtures/single_pc_clock.rs").read_bytes())
     assert c["wallClockSoak"] is False and c["fullServerAutosaveCadence"] is False
     assert c["simulatedSeconds"] == 86400 and c["intervalMs"] == 420
     assert c["stepsBySpeed"] == [0,102858,0,154284,0,0,0,0,411424] and c["tick"] == sum(c["stepsBySpeed"])

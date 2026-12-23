@@ -16,11 +16,11 @@ async function check(){
       await page.goto(pathToFileURL(path.join(root,"knowledge_base/index.html")).href);
       const locator=s=>page.locator(s);
       const total=await locator("article").count();
-      assert.ok(total>=93);
+      assert.ok(total>=94);
       assert.equal(await locator("nav a").count(),total);
       const checkCount=async()=>assert.equal(await locator("#count").innerText(),(total-1)+" 个专题 · "+version+" 内部试玩");
       await checkCount();
-      for(const slug of ["ch92","ch91","ch90","ch92"]){
+      for(const slug of ["ch93","ch92","ch91","ch90","ch92","ch93"]){
         await locator('.jump a[href="#'+slug+'"]').click();
         await page.waitForFunction(id=>document.querySelector("article:not([hidden])").id===id,slug);
         assert.equal(await locator("nav .active").getAttribute("href"),"#"+slug);

@@ -55,7 +55,7 @@ with tempfile.TemporaryDirectory(prefix="sw-pupils-") as tmp:
         other=call()["villageInfo"]["courses"]["rules"][topic][2]
         print("offer",offer,flush=True)
     original=save.read_bytes()
-    assert json.loads(original)["schema"]==50
+    assert json.loads(original)["schema"]==51
     for m,lang in enumerate(("zh","en")):
         save.write_bytes(original)
         with engine(exe,tmp,env) as call:

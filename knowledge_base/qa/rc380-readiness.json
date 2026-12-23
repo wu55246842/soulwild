@@ -1,0 +1,335 @@
+{
+  "version": "0.38.0",
+  "engine": "17f1425d372558a4f570c27cc43b2448285a8e51e44f1ae5ea2b4337cbd2cc15",
+  "archive": "eadac89231da6be88922d5462babd5f69e4e48c905844dfdaccd7d27f6e945e1",
+  "saveFormat": 51,
+  "releaseApproved": false,
+  "candidate": false,
+  "source": "local-automated-only",
+  "realPlatform": false,
+  "blockers": [
+    "SW-0001",
+    "SW-0002",
+    "SW-0003"
+  ],
+  "localRetestNeedsReview": [
+    "SW-0004",
+    "SW-0005",
+    "SW-0006",
+    "SW-0007",
+    "SW-0008"
+  ],
+  "issues": [
+    {
+      "id": "SW-0001",
+      "severity": "P0",
+      "owner": "desktop",
+      "found": "0.8.5-preview-r2",
+      "gates": [
+        "R01",
+        "R11"
+      ],
+      "source": "31-installation.md",
+      "steps": "历史 MSI 修复",
+      "expected": "安装维护期间不重启系统",
+      "actual": "退出码 1641，事件 1074，系统重启",
+      "impact": "安装可中断玩家进程和未保存工作",
+      "action": "已撤除 MSI。隔离机核对当前 ZIP 安装、修复替代流程、恢复、卸载及账号隔离。禁止在开发机复跑旧 MSI",
+      "state": "OPEN",
+      "test": null
+    },
+    {
+      "id": "SW-0002",
+      "severity": "P0",
+      "owner": "lab",
+      "found": "0.8.6-preview",
+      "gates": [
+        "R07",
+        "R11"
+      ],
+      "source": "34-post.md",
+      "steps": "第二次长稳期间的系统重启",
+      "expected": "连续完成同一段 24 小时",
+      "actual": "错误检查码 0x00000018，无对应 1074，原因未明",
+      "impact": "长稳中断，设备可靠性待核实",
+      "action": "保留两份独立记录。先在隔离设备排查，再独立完成新包连续测试及冷启动复核。不得合并旧样本",
+      "state": "OPEN",
+      "test": null
+    },
+    {
+      "id": "SW-0003",
+      "severity": "P1",
+      "owner": "build",
+      "found": "0.8.6-preview",
+      "gates": [
+        "R11"
+      ],
+      "source": "17-records.md",
+      "steps": "从干净目录编译并行测试",
+      "expected": "工具链与测试稳定退出",
+      "actual": "编译器 0xc0000005，另一次测试进程 0xc0000374，重跑通过，根因未知",
+      "impact": "影响构建复现，不能据此判断游戏崩溃",
+      "action": "保留单线程限制。独立开发机复建、串行与并行对照、异常日志和工具链核查",
+      "state": "OPEN",
+      "test": null
+    },
+    {
+      "id": "SW-0004",
+      "severity": "P0",
+      "owner": "storage",
+      "found": "0.34.0",
+      "gates": [
+        "R05",
+        "R11"
+      ],
+      "source": "77-save.md",
+      "steps": "临时文件阻塞时购买或自动保存",
+      "expected": "冻结模拟并保留原档，只能在恢复写入后继续",
+      "actual": "写入失败仍能推进",
+      "impact": "可能丢进度",
+      "action": "失败暂停并保护备份。保留真实满盘和断电独立验证",
+      "state": "LOCAL_RETEST",
+      "test": "story",
+      "retested": "0.38.0",
+      "receipt": "c2f26d6bef9a684209a42251ee2ec85c4b99ce8bcab73b23991eb468539d2e9b"
+    },
+    {
+      "id": "SW-0005",
+      "severity": "P0",
+      "owner": "model",
+      "found": "0.26.0",
+      "gates": [
+        "R09",
+        "R11"
+      ],
+      "source": "54-rc.md",
+      "steps": "模型请求途中保存再重启",
+      "expected": "待核费用应阻止新调用",
+      "actual": "旧版可能覆盖费用待确认标记",
+      "impact": "可能超出预算",
+      "action": "待确认、未定价、临近上限、旧档和自定义上限均测试。平台账单核对仍待完成",
+      "state": "LOCAL_RETEST",
+      "test": "budget",
+      "retested": "0.38.0",
+      "receipt": "eba2be2199d69ec7939f7bed034c839e7b18eb103c78710aa686f7dbf8959a4d"
+    },
+    {
+      "id": "SW-0006",
+      "severity": "P2",
+      "owner": "economy",
+      "found": "0.34.0",
+      "gates": [
+        "R02",
+        "R11"
+      ],
+      "source": "78-drydock.md",
+      "steps": "三种难度长期自动试玩",
+      "expected": "管理玩家可主动选择需要权衡的经营风险",
+      "actual": "标准环境三个长局没有发生停业",
+      "impact": "玩家很难体验互助贷款和复业",
+      "action": "保留原难度。新增可选挑战，十二条分支核对停业频率。需独立试玩判断体验",
+      "state": "LOCAL_RETEST",
+      "test": "matrix",
+      "retested": "0.38.0",
+      "receipt": "0a80be2afe689fa48f856a9e593cc0306f50ec4bedb42f8f12eab612c41264ee"
+    },
+    {
+      "id": "SW-0007",
+      "severity": "P1",
+      "owner": "economy",
+      "found": "0.37.7",
+      "gates": [
+        "R02",
+        "R05",
+        "R11"
+      ],
+      "source": "91-crossing-seasons.md",
+      "steps": "第 30 天开工，完成检修后建三处设施，选传承并读档后进入下一季",
+      "expected": "不重复发奖或冲销欠款，保留选定建筑并能继续旅程",
+      "actual": "第 62 天新季存档带有上季检修记录，传承被拒绝",
+      "impact": "启动过船坞的旅程无法传承至下一季",
+      "action": "只对新季退还尚未释放的押金，保留旧档。复核开工中和完工后的跨季交接、结算、二次通关和读回",
+      "state": "LOCAL_RETEST",
+      "test": "return",
+      "retested": "0.38.0",
+      "receipt": "92dc3fe45540059bf176d5e01b580bff5704c7ba422e7833bc98959845f66876"
+    },
+    {
+      "id": "SW-0008",
+      "severity": "P1",
+      "owner": "adventure",
+      "found": "0.37.7",
+      "gates": [
+        "R02",
+        "R05",
+        "R11"
+      ],
+      "source": "91-crossing-seasons.md",
+      "steps": "冒险队在外时更换季节地图，推进到新季首次战斗结算后读档",
+      "expected": "召回保留原有战报，继续游玩随时可以存读",
+      "actual": "旧队伍离场后没有进入休整，第 33 和第 34 天各有一份变招结算，下一次保存校验失败",
+      "impact": "特定时点传承后无法保存后续进展",
+      "action": "换季召回保留两天休整并清除当前预警。核对在外与留港两组换季后四天的存读、战报与休整时间",
+      "state": "LOCAL_RETEST",
+      "test": "matrix",
+      "retested": "0.38.0",
+      "receipt": "0a80be2afe689fa48f856a9e593cc0306f50ec4bedb42f8f12eab612c41264ee"
+    }
+  ],
+  "gates": {
+    "R01": {
+      "status": "pending",
+      "remaining": "两台干净设备独立安装、运行、清理与保存验证",
+      "local": [
+        "windows",
+        "field"
+      ],
+      "issues": [
+        "SW-0001"
+      ]
+    },
+    "R02": {
+      "status": "pending",
+      "remaining": "断网真人通关、时长分布及原始记录",
+      "local": [
+        "story",
+        "screen",
+        "offline",
+        "field",
+        "return"
+      ],
+      "issues": [
+        "SW-0006",
+        "SW-0007",
+        "SW-0008"
+      ]
+    },
+    "R03": {
+      "status": "pending",
+      "remaining": "关系选择与替代路径体验复核",
+      "local": [
+        "story",
+        "events",
+        "buildings",
+        "matrix",
+        "paired",
+        "sunletters"
+      ],
+      "issues": []
+    },
+    "R04": {
+      "status": "pending",
+      "remaining": "十位独立玩家的 8、7、6 三项结果与改版对照",
+      "local": [
+        "field"
+      ],
+      "issues": []
+    },
+    "R05": {
+      "status": "pending",
+      "remaining": "隔离机真实空间耗尽、系统中断和恢复复核",
+      "local": [
+        "story",
+        "windows",
+        "return"
+      ],
+      "issues": [
+        "SW-0004",
+        "SW-0007",
+        "SW-0008"
+      ]
+    },
+    "R06": {
+      "status": "pending",
+      "remaining": "最低设备确认及 1080p 实际呈现和输入轨迹",
+      "local": [
+        "matrix",
+        "field"
+      ],
+      "issues": []
+    },
+    "R07": {
+      "status": "pending",
+      "remaining": "独立设备连续 24 小时、实际断网与桌面重启",
+      "local": [
+        "field",
+        "matrix"
+      ],
+      "issues": [
+        "SW-0002"
+      ]
+    },
+    "R08": {
+      "status": "pending",
+      "remaining": "双语界面、输入、音量、后台、实际听测",
+      "local": [
+        "assets",
+        "screen",
+        "field",
+        "sunletters"
+      ],
+      "issues": []
+    },
+    "R09": {
+      "status": "pending",
+      "remaining": "实际断网复核与服务商费用核对",
+      "local": [
+        "budget",
+        "offline"
+      ],
+      "issues": [
+        "SW-0005"
+      ]
+    },
+    "R10": {
+      "status": "pending",
+      "remaining": "人工授权、签名及更新回退审核",
+      "local": [
+        "package",
+        "assets",
+        "windows"
+      ],
+      "issues": []
+    },
+    "R11": {
+      "status": "pending",
+      "remaining": "独立事故复核、现场缺陷清单与负责人签验",
+      "local": [
+        "field",
+        "story",
+        "budget",
+        "matrix",
+        "return"
+      ],
+      "issues": [
+        "SW-0001",
+        "SW-0002",
+        "SW-0003",
+        "SW-0004",
+        "SW-0005",
+        "SW-0006",
+        "SW-0007",
+        "SW-0008"
+      ]
+    }
+  },
+  "inputs": {
+    "assets": "3ccf7f43f02712744a508f3dd49f4e4ccd5ec28412976311f014419cabadbc8e",
+    "budget": "eba2be2199d69ec7939f7bed034c839e7b18eb103c78710aa686f7dbf8959a4d",
+    "buildings": "e8ed097fe9aa726ab0fe0dbe987d127b02d0caf1d92e99a65d57a668fac0c807",
+    "events": "305ed82b9c4f694a45d8d1836c488c68c0258310eac2ce0481b1dbbde83d0d6f",
+    "field": "cf435368709ac6d679b9ef761e903ed1e6c30e38cb9b270e61dbdc2e892cb2fe",
+    "matrix": "0a80be2afe689fa48f856a9e593cc0306f50ec4bedb42f8f12eab612c41264ee",
+    "offline": "f23ae232dd20f43fa8e1e14450660cc62f5fd31eb31b85e270c8c871475da01d",
+    "package": "e4cf4f3dcc1b9135310e6a0a6691133c49654798ef67236bb595f5d287cf36d4",
+    "paired": "ede7b451c69a919b06a3d2b2022f1c7f13828e0e67797cd1a51829800297d3b9",
+    "return": "92dc3fe45540059bf176d5e01b580bff5704c7ba422e7833bc98959845f66876",
+    "screen": "bbf0c630d8bf30ccd6e809b66a54e17da4eb3209518d99971d132ac7d60b5acb",
+    "story": "c2f26d6bef9a684209a42251ee2ec85c4b99ce8bcab73b23991eb468539d2e9b",
+    "sunletters": "f75f19bc7d5e4ac66bfdf40bcabd3ab356c8f4c052afbb529c1f51953122b24c",
+    "windows": "b9a11913332019d61037052045fd3cc039d6951460548119efaf48c811afbfd2",
+    "issues": "687b7d4051009e4a9a5b1426f614db050c508fafd8f365290ef4b01305ca302b",
+    "review": "6d3d2da2bb55e69c5a560ba663f0189001ecb5f1466042723c4779a21778c57c",
+    "verifier": "2ccd1b4d00fbc73b7e7e43d27e0867bac8eb5575c33af9bbc1c8d241882e8387"
+  }
+}

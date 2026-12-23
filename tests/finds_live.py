@@ -60,7 +60,7 @@ with tempfile.TemporaryDirectory(prefix="sw-finds-") as tmp:
         advance(call,lambda s:not chart(s)["trip"])
         assert chart(call())["finds"]["landed"][1]==1
     raw=save.read_bytes()
-    assert json.loads(raw)["schema"]==50
+    assert json.loads(raw)["schema"]==51
     for lang in ("zh","en"):
         save.write_bytes(raw)
         with engine(exe,tmp,env) as call:

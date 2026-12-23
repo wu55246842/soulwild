@@ -47,7 +47,7 @@ with tempfile.TemporaryDirectory(prefix="sw-echoes-") as tmp:
         good=("food","wood","herb","ore")[item]
         print("Old ending",before["tick"],x,good,s["voyage"]["ledger"][good],qty,s["voyage"]["ports"][k]["stock"][item],flush=True)
     original=save.read_bytes()
-    assert json.loads(original)["schema"]==50
+    assert json.loads(original)["schema"]==51
     for choice,lang in [(1,"zh"),(0,"en")]:
         save.write_bytes(original)
         with engine(exe,tmp,env) as call:

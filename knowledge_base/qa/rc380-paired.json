@@ -1,0 +1,836 @@
+{
+  "version": "0.38.0",
+  "saveFormat": 51,
+  "engine": "17f1425d372558a4f570c27cc43b2448285a8e51e44f1ae5ea2b4337cbd2cc15",
+  "archive": "eadac89231da6be88922d5462babd5f69e4e48c905844dfdaccd7d27f6e945e1",
+  "traces": [
+    {
+      "kind": "fish",
+      "trait": "谨慎",
+      "wish": "赚钱",
+      "startHash": "07c62a2594cc4f2a2535101804b06d915b02bae727f2abd1d185ac3c2dc5ef24",
+      "first": {
+        "distance": 25,
+        "island": 1,
+        "kind": "fish",
+        "name": "浅滩鱼群",
+        "path": [
+          4424,
+          4425,
+          4426,
+          4427,
+          4428,
+          4429,
+          4430,
+          4431,
+          4543,
+          4655,
+          4767,
+          4879,
+          4991,
+          5103,
+          5215,
+          5327,
+          5439,
+          5551,
+          5663,
+          5775,
+          5887,
+          5999,
+          6111,
+          6223,
+          6335
+        ],
+        "sea": 0,
+        "site": 6336,
+        "start": 4423
+      },
+      "receipt": {
+        "change": [
+          0,
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          -4
+        ],
+        "kind": "fish",
+        "pos": 6335,
+        "site": 101,
+        "tick": 26
+      },
+      "calls": 0,
+      "frames": [
+        {
+          "tick": 0,
+          "pos": 4423,
+          "count": 0,
+          "speed": 0
+        },
+        {
+          "tick": 0,
+          "pos": 4423,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 1,
+          "pos": 4424,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 1,
+          "pos": 4424,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 1,
+          "pos": 4424,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 2,
+          "pos": 4425,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 2,
+          "pos": 4425,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 2,
+          "pos": 4425,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 3,
+          "pos": 4426,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 3,
+          "pos": 4426,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 4,
+          "pos": 4427,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 4,
+          "pos": 4427,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 4,
+          "pos": 4427,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 5,
+          "pos": 4428,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 5,
+          "pos": 4428,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 5,
+          "pos": 4428,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 6,
+          "pos": 4429,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 6,
+          "pos": 4429,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 6,
+          "pos": 4429,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 7,
+          "pos": 4430,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 7,
+          "pos": 4430,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 7,
+          "pos": 4430,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 8,
+          "pos": 4431,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 8,
+          "pos": 4431,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 9,
+          "pos": 4543,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 9,
+          "pos": 4543,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 9,
+          "pos": 4543,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 10,
+          "pos": 4655,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 10,
+          "pos": 4655,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 10,
+          "pos": 4655,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 11,
+          "pos": 4767,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 11,
+          "pos": 4767,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 11,
+          "pos": 4767,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 12,
+          "pos": 4879,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 12,
+          "pos": 4879,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 12,
+          "pos": 4879,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 13,
+          "pos": 4991,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 13,
+          "pos": 4991,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 14,
+          "pos": 5103,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 14,
+          "pos": 5103,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 14,
+          "pos": 5103,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 15,
+          "pos": 5215,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 15,
+          "pos": 5215,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 15,
+          "pos": 5215,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 16,
+          "pos": 5327,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 16,
+          "pos": 5327,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 16,
+          "pos": 5327,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 17,
+          "pos": 5439,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 17,
+          "pos": 5439,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 18,
+          "pos": 5551,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 18,
+          "pos": 5551,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 18,
+          "pos": 5551,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 19,
+          "pos": 5663,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 19,
+          "pos": 5663,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 19,
+          "pos": 5663,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 20,
+          "pos": 5775,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 20,
+          "pos": 5775,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 20,
+          "pos": 5775,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 21,
+          "pos": 5887,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 21,
+          "pos": 5887,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 21,
+          "pos": 5887,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 22,
+          "pos": 5999,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 22,
+          "pos": 5999,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 23,
+          "pos": 6111,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 23,
+          "pos": 6111,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 23,
+          "pos": 6111,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 24,
+          "pos": 6223,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 24,
+          "pos": 6223,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 24,
+          "pos": 6223,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 25,
+          "pos": 6335,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 25,
+          "pos": 6335,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 25,
+          "pos": 6335,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 26,
+          "pos": 6335,
+          "count": 1,
+          "speed": 1
+        },
+        {
+          "tick": 26,
+          "pos": 6335,
+          "count": 1,
+          "speed": 0
+        }
+      ],
+      "elapsedMs": 11518,
+      "mp4": "3260ccb8369b944540914ed2b314488526bd1baef2edb2b369d4d3e8f8f61526",
+      "preview": "12a60200235b5b2cc19f32fdacaf7e55fe957fa396ecbfc326032ebc71754e64"
+    },
+    {
+      "kind": "wolf",
+      "trait": "勇敢",
+      "wish": "赚钱",
+      "startHash": "07c62a2594cc4f2a2535101804b06d915b02bae727f2abd1d185ac3c2dc5ef24",
+      "first": {
+        "distance": 14,
+        "island": 1,
+        "kind": "wolf",
+        "name": "荒原狼",
+        "path": [
+          4422,
+          4421,
+          4420,
+          4419,
+          4418,
+          4417,
+          4416,
+          4415,
+          4527,
+          4639,
+          4751,
+          4863,
+          4975,
+          5087
+        ],
+        "sea": 0,
+        "site": 5088,
+        "start": 4423
+      },
+      "receipt": {
+        "change": [
+          5,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          -13,
+          -4
+        ],
+        "kind": "wolf",
+        "pos": 5087,
+        "site": 88,
+        "tick": 15
+      },
+      "calls": 0,
+      "frames": [
+        {
+          "tick": 0,
+          "pos": 4423,
+          "count": 0,
+          "speed": 0
+        },
+        {
+          "tick": 0,
+          "pos": 4423,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 1,
+          "pos": 4422,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 1,
+          "pos": 4422,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 1,
+          "pos": 4422,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 2,
+          "pos": 4421,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 2,
+          "pos": 4421,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 3,
+          "pos": 4420,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 3,
+          "pos": 4420,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 3,
+          "pos": 4420,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 4,
+          "pos": 4419,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 4,
+          "pos": 4419,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 4,
+          "pos": 4419,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 5,
+          "pos": 4418,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 5,
+          "pos": 4418,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 5,
+          "pos": 4418,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 6,
+          "pos": 4417,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 6,
+          "pos": 4417,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 7,
+          "pos": 4416,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 7,
+          "pos": 4416,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 7,
+          "pos": 4416,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 8,
+          "pos": 4415,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 8,
+          "pos": 4415,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 8,
+          "pos": 4415,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 9,
+          "pos": 4527,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 9,
+          "pos": 4527,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 9,
+          "pos": 4527,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 10,
+          "pos": 4639,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 10,
+          "pos": 4639,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 10,
+          "pos": 4639,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 11,
+          "pos": 4751,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 11,
+          "pos": 4751,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 11,
+          "pos": 4751,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 12,
+          "pos": 4863,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 12,
+          "pos": 4863,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 13,
+          "pos": 4975,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 13,
+          "pos": 4975,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 13,
+          "pos": 4975,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 14,
+          "pos": 5087,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 14,
+          "pos": 5087,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 14,
+          "pos": 5087,
+          "count": 0,
+          "speed": 1
+        },
+        {
+          "tick": 15,
+          "pos": 5087,
+          "count": 1,
+          "speed": 1
+        },
+        {
+          "tick": 15,
+          "pos": 5087,
+          "count": 1,
+          "speed": 0
+        }
+      ],
+      "elapsedMs": 6807,
+      "mp4": "b2a4491821cd449dad3dd47c0fec9792ebcf00c8eacfa93ce5b837a0276c4259",
+      "preview": "68974443a07426ad22dba50f73bf3a769cb3c3e73d185801cb6f262cae0e9158"
+    }
+  ],
+  "seed": 741,
+  "capture": "Headless Edge, sampled frames at 6 fps playback, held first and last frames, silent",
+  "humanReview": false,
+  "scripts": {
+    "paired_browser.cjs": "688436433c6d2163b36c16a823803c2b759a2e4f257ad451fe704c441c0c6cc5",
+    "rc_paired.py": "f489b302390a5fe4bf0c3ca836f788ee8a8dda5b4c4957109d9abe0543936353"
+  }
+}

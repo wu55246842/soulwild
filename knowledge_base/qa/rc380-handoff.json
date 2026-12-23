@@ -1,0 +1,196 @@
+{
+  "version": "0.38.0",
+  "engine": "17f1425d372558a4f570c27cc43b2448285a8e51e44f1ae5ea2b4337cbd2cc15",
+  "archive": "eadac89231da6be88922d5462babd5f69e4e48c905844dfdaccd7d27f6e945e1",
+  "saveFormat": 51,
+  "steps": [
+    {
+      "name": "rc12-release",
+      "seconds": 490.05,
+      "exit": 0
+    },
+    {
+      "name": "engine",
+      "seconds": 216.03,
+      "exit": 0
+    },
+    {
+      "name": "endure12",
+      "seconds": 5.55,
+      "exit": 0
+    },
+    {
+      "name": "era1800",
+      "seconds": 17.73,
+      "exit": 0
+    },
+    {
+      "name": "distance12",
+      "seconds": 271.73,
+      "exit": 0
+    },
+    {
+      "name": "restore",
+      "seconds": 1.3,
+      "exit": 0
+    },
+    {
+      "name": "launcher",
+      "seconds": 21.2,
+      "exit": 0
+    },
+    {
+      "name": "bundle",
+      "seconds": 13.12,
+      "exit": 0
+    },
+    {
+      "name": "ui",
+      "seconds": 0.89,
+      "exit": 0
+    },
+    {
+      "name": "brief",
+      "seconds": 10.52,
+      "exit": 0
+    },
+    {
+      "name": "controls",
+      "seconds": 8.7,
+      "exit": 0
+    },
+    {
+      "name": "study",
+      "seconds": 11.2,
+      "exit": 0
+    },
+    {
+      "name": "refresh",
+      "seconds": 2.64,
+      "exit": 0
+    },
+    {
+      "name": "mixer",
+      "seconds": 6.3,
+      "exit": 0
+    },
+    {
+      "name": "catalog",
+      "seconds": 18.67,
+      "exit": 0
+    },
+    {
+      "name": "reflection",
+      "seconds": 15.66,
+      "exit": 0
+    },
+    {
+      "name": "performance",
+      "seconds": 76.2,
+      "exit": 0
+    },
+    {
+      "name": "sunletters",
+      "seconds": 30.19,
+      "exit": 0
+    },
+    {
+      "name": "matrix_report",
+      "seconds": 0.27,
+      "exit": 0
+    },
+    {
+      "name": "event_inventory",
+      "seconds": 0.19,
+      "exit": 0
+    },
+    {
+      "name": "package_audit",
+      "seconds": 2.23,
+      "exit": 0
+    },
+    {
+      "name": "rc_windows",
+      "seconds": 155.67,
+      "exit": 0
+    },
+    {
+      "name": "rc_story",
+      "seconds": 106.08,
+      "exit": 0
+    },
+    {
+      "name": "rc_return",
+      "seconds": 101.78,
+      "exit": 0
+    },
+    {
+      "name": "buildings_live",
+      "seconds": 30.42,
+      "exit": 0
+    },
+    {
+      "name": "rc_paired",
+      "seconds": 26.98,
+      "exit": 0
+    },
+    {
+      "name": "rc_offline",
+      "seconds": 21.22,
+      "exit": 0
+    },
+    {
+      "name": "rc_budget",
+      "seconds": 11.26,
+      "exit": 0
+    },
+    {
+      "name": "rc_field",
+      "seconds": 28.89,
+      "exit": 0
+    },
+    {
+      "name": "rc_assets",
+      "seconds": 8.77,
+      "exit": 0
+    },
+    {
+      "name": "rc_screen",
+      "seconds": 401.2,
+      "exit": 0
+    },
+    {
+      "name": "rc_readiness",
+      "seconds": 29.83,
+      "exit": 0
+    },
+    {
+      "name": "recheck",
+      "seconds": 0.28,
+      "exit": 0
+    },
+    {
+      "name": "viewer",
+      "seconds": 6.34,
+      "exit": 0
+    }
+  ],
+  "releaseApproved": false,
+  "buildLabInputs": 123,
+  "humanTrials": 0,
+  "independentBuild": false,
+  "files": {
+    "player/Soulwild-0.38.0-playtest.zip": "eadac89231da6be88922d5462babd5f69e4e48c905844dfdaccd7d27f6e945e1",
+    "moderator/Soulwild-0.38.0-playtest-field-kit.zip": "0afb707d9c9326a69cad45e1060dc79a84f84b2cc825b48aed9be8884ff64fc5",
+    "lab/engine-source.zip": "188037931b9374dd851de6f1eb16492864277deb0bb6a109e182eefa2cd5c8c4",
+    "START.txt": "3e4fa6b6a14d62392762ffffd78c9ec0727934321ad4f579af2b6f0064b21ac7",
+    "SHA256SUMS.txt": "793148550913264cd49b78761e6470ebb1e48914f53857a1419980ab80cfb451"
+  },
+  "driver": {
+    "rc_handoff.py": "0df08537a3f69fdac5ced06f6c8ab1af2a3fa81b7e04b6e45e35dcb60d05d41c",
+    "rc_pipeline.py": "c7234beb173e89a178e4147e645c9714bc5a200be8439239378f183e922bb04e",
+    "rc_viewer.py": "bccd6c79a9c71916efa19a30292dff9e0bbae8438cf85e60d3b3309784217205",
+    "review_viewer.cjs": "731dd5202914bd0f0d2e4e9530fbd938879a5c42d399c0a6b0359d22d3c53272",
+    "review_viewer.html": "45b3af68fca3b48538b73f40970265251fd1cc489680cd82664ab6f65be88666"
+  }
+}
