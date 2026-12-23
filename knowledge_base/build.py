@@ -11,7 +11,7 @@ import markdown
 
 ROOT = Path(__file__).resolve().parent
 NAMES = """commercial gameplay agents world economy social storm content experience
-architecture contracts development observation qa release roadmap records agent-frameworks preview rescue planning callings harbors watch guild pledges delivery wishes surveys tactics installation rounds recovery post evidence fair services next travelers departure climate council crossing feelings care pharmacy caves living villages society eras platform frontier rc trades letters armory reserves hazards forum satchel catalog outposts petitions tools events finds waybills questions envoys pupils rangers signals echoes stations goals save drydock defects pilotage lifeboat components mentor backups controls study display recap trial handoff crossing-seasons review sunletters""".split()
+architecture contracts development observation qa release roadmap records agent-frameworks preview rescue planning callings harbors watch guild pledges delivery wishes surveys tactics installation rounds recovery post evidence fair services next travelers departure climate council crossing feelings care pharmacy caves living villages society eras platform frontier rc trades letters armory reserves hazards forum satchel catalog outposts petitions tools events finds waybills questions envoys pupils rangers signals echoes stations goals save drydock defects pilotage lifeboat components mentor backups controls study display recap trial handoff crossing-seasons review sunletters tidewilds""".split()
 PAGES = {"README.md": "home"}
 PAGES.update({f"{n:02d}-{name}.md": f"ch{n:02d}" for n, name in enumerate(NAMES, 1)})
 
@@ -62,7 +62,7 @@ mark{background:#ffe08b}#results{max-width:1050px;padding-top:20px}#results a{di
 <aside><div class="brand">灵野 <small>SOULWILD / DESIGN + DEV</small></div>
 <input id="query" type="search" placeholder="搜索全文，例如 顺延、E07、预算" aria-label="搜索知识库">
 <div id="count" aria-live="polite">@@COUNT@@ 个专题 · @@BUILD@@ 内部试玩</div>
-<div class="jump"><a href="#ch93">绿色太阳</a><a href="#ch92">候选评审</a><a href="#ch91">存档保护</a><a href="#ch90">构建交接</a></div>
+<div class="jump"><a href="#ch94">潮境远征</a><a href="#ch93">绿色太阳</a><a href="#ch92">候选评审</a><a href="#ch91">存档保护</a><a href="#ch90">构建交接</a></div>
 <nav aria-label="知识库目录">@@NAV@@</nav>
 <p><button id="print">打印全册 / 另存 PDF</button></p></aside>
 <main><div id="results" hidden></div>@@BODY@@</main>
@@ -127,6 +127,7 @@ def render():
         for a in soup.select("a[href]"):
             url = a["href"]
             if url in ("field-090/playtest.html","field-090-2/playtest.html","field-090-3/playtest.html","field-090-4/playtest.html","qa/actors-090/notes.html") or url in {
+                "qa/rc390-landing.png",
                 "field-0100/playtest.html",
                 "field-0100-2/playtest.html",
                 "field-0100-3/playtest.html",

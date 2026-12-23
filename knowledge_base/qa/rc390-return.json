@@ -1,0 +1,106 @@
+{
+  "stages": [
+    {
+      "stage": "mid-rescue",
+      "tick": 142,
+      "event": 3,
+      "day": 0
+    },
+    {
+      "stage": "both-earned",
+      "tick": 142,
+      "event": 3,
+      "day": 0
+    },
+    {
+      "stage": "dock-inspection",
+      "tick": 11569,
+      "event": 25,
+      "day": 32
+    },
+    {
+      "stage": "successor-selected",
+      "tick": 22345,
+      "event": 25,
+      "day": 62
+    },
+    {
+      "stage": "prior-rejected",
+      "tick": 22345,
+      "event": 25,
+      "day": 62
+    },
+    {
+      "stage": "inherited",
+      "tick": 3,
+      "event": 1,
+      "day": 62
+    },
+    {
+      "stage": "second-ending",
+      "tick": 3627,
+      "event": 25,
+      "day": 72
+    },
+    {
+      "stage": "final-reload",
+      "tick": 3627,
+      "event": 25,
+      "day": 72
+    }
+  ],
+  "comparisons": 7,
+  "seed": 741,
+  "modelCalls": 0,
+  "foodAward": 3,
+  "trustAward": 3,
+  "previousBuild": "0.37.7",
+  "previousEngine": "43d6aafec8fe2afbdc2d962402f310ca2209a9a1b8db6993e5c3c4d7f854487a",
+  "reproducedRejection": true,
+  "archivePreserved": true,
+  "midSurvey": {
+    "before": [
+      6,
+      202,
+      202
+    ],
+    "held": [
+      281,
+      0,
+      0
+    ],
+    "after": [
+      287,
+      202,
+      202
+    ],
+    "reload": true
+  },
+  "staleOrdersRejected": true,
+  "heldAfter": [
+    0,
+    0,
+    0
+  ],
+  "dockPassed": [
+    true,
+    true,
+    true
+  ],
+  "endings": [
+    2,
+    0
+  ],
+  "port": 0,
+  "kind": 1,
+  "usesBefore": 1,
+  "inherited": 1,
+  "version": "0.39.0",
+  "saveFormat": 52,
+  "engine": "7f815d0a54666b239f19e384340801d8f28fb84bb91645feafb23d9af8087ac6",
+  "archive": "eca6937ecfc38d662a2d30095eca904ab1805e178a8ffbbddba7c32b1de80f69",
+  "scripts": {
+    "isolated_port.py": "82bbd2d095ec7b4146212b074e26b98b09074a03916bb52a61a89d7a41737238",
+    "rc_return.py": "2e6382b18b848e19dfba999141f43c297ddc547862f1d533b5e55175ef45a824"
+  }
+}

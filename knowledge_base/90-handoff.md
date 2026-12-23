@@ -14,11 +14,11 @@
 
 ## 构建和复验
 
-1. Windows 构建机准备 x64 MSVC、Windows SDK、Rust、Cargo 离线依赖、.NET 8 SDK 及锁定的 NuGet 依赖、Node、项目测试使用的 Playwright Core、Edge、WebView2、ffmpeg、ffprobe、Python 3.10 或更高版本和 psutil。升级对照需在 dist 备齐 27 个历史包，按 `tests/upgrade_desktop.py` 的 BASELINES 和 PATCH_30 核对引擎。另备 0.37.7-playtest 的 ZIP 用于[跨季故障复现](91-crossing-seasons.md)，此项需要旧版可执行文件，仅在临时目录使用全新世界。只检出 Git 仓库不会带来历史 ZIP、运行日志或依赖缓存。
+1. Windows 构建机准备 x64 MSVC、Windows SDK、Rust、Cargo 离线依赖、.NET 8 SDK 及锁定的 NuGet 依赖、Node、项目测试使用的 Playwright Core、Edge、WebView2、ffmpeg、ffprobe、Python 3.10 或更高版本和 psutil。升级对照需在 dist 备齐 29 个迁移基线包，按 `tests/upgrade_desktop.py` 的 BASELINES 和 PATCH_30 核对引擎。另备 0.37.7-playtest 的 ZIP 用于[跨季故障复现](91-crossing-seasons.md)，此项需要旧版可执行文件，仅在临时目录使用全新世界。只检出 Git 仓库不会带来历史 ZIP、运行日志或依赖缓存。
 2. 在仓库根目录执行 `python -B tests/rc_pipeline.py`。先验证工具、历史包和 Windows 的最小链接。仅清理子进程继承的环境变量。ProgramData 用于定位 Visual Studio。在当前工作机，漏掉该变量会误用 PATH 中同名的 Unix 文件链接工具。保留变量再次测试，可成功生成 Windows 程序。不要改动系统 PATH 或停用安全防护。
 3. 从独立测试副本开始构建，保证本版此前的目标目录和验收记录已在别处完整保留。运行 `python -B tests/rc_pipeline.py --build-playtest`。同版目录、记录或已占用的本机端口会阻止启动。发行配置和各项测试按顺序运行。出现异常查看 target 下对应版本 run 目录的步骤日志与 steps.jsonl，不拼接失败前后记录。
 4. 核心检查覆盖默认单元测试、九组经济策略、长世界模拟、桌面包、语言与控制、存档和平台模拟、可达性、三条结局录像、许可清单、现场套件、证据索引及本地复核页。自动流程不读取玩家存档，不请求在线模型，不执行旧 MSI、硬断电或 24 小时压力测试。单独的[旧记录离线回放](89-trial.md)需要专门的开发资料。
-5. 运行 `python -B tests/rc_handoff.py --create` 核对 34 步次序（含《绿色太阳》旧档与双语实机操作）、退出码、原始日志摘要、实包、套件、实验室输入和对应录像。只按允许清单创建三个目录。再次运行 `python -B tests/rc_handoff.py` 将逐一比较文件内容。额外文件会使校验失败。目录为未填写的母版，记录在副本中进行。
+5. 运行 `python -B tests/rc_handoff.py --create` 核对 36 步次序（含《绿色太阳》和潮境远征的旧档、双语实机操作及三档跨季经营）、退出码、原始日志摘要、实包、套件、实验室输入和对应录像。只按允许清单创建三个目录。再次运行 `python -B tests/rc_handoff.py` 将逐一比较文件内容。额外文件会使校验失败。目录为未填写的母版，记录在副本中进行。
 
 ## 需要独立完成的工作
 

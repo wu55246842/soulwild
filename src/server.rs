@@ -245,6 +245,7 @@ async fn simulate(state: Shared) {
                     v.field().map(|m| (m.agent, m.via, m.arrived)),
                     v.distress().map(|r| r.stage),
                     v.promise_version(),
+                    v.wild_revision(),
                     v.frontier.revision,
                     v.mail.last().map(|m| (m.reached, m.order, m.arrived)),
                 )

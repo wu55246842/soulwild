@@ -1,0 +1,206 @@
+{
+  "version": "0.39.0",
+  "engine": "7f815d0a54666b239f19e384340801d8f28fb84bb91645feafb23d9af8087ac6",
+  "archive": "eca6937ecfc38d662a2d30095eca904ab1805e178a8ffbbddba7c32b1de80f69",
+  "saveFormat": 52,
+  "steps": [
+    {
+      "name": "rc12-release",
+      "seconds": 498.2,
+      "exit": 0
+    },
+    {
+      "name": "engine",
+      "seconds": 215.55,
+      "exit": 0
+    },
+    {
+      "name": "endure12",
+      "seconds": 5.47,
+      "exit": 0
+    },
+    {
+      "name": "era1800",
+      "seconds": 17.66,
+      "exit": 0
+    },
+    {
+      "name": "distance12",
+      "seconds": 270.62,
+      "exit": 0
+    },
+    {
+      "name": "restore",
+      "seconds": 1.28,
+      "exit": 0
+    },
+    {
+      "name": "launcher",
+      "seconds": 22.31,
+      "exit": 0
+    },
+    {
+      "name": "bundle",
+      "seconds": 13.19,
+      "exit": 0
+    },
+    {
+      "name": "ui",
+      "seconds": 0.86,
+      "exit": 0
+    },
+    {
+      "name": "brief",
+      "seconds": 10.58,
+      "exit": 0
+    },
+    {
+      "name": "controls",
+      "seconds": 8.53,
+      "exit": 0
+    },
+    {
+      "name": "study",
+      "seconds": 11.0,
+      "exit": 0
+    },
+    {
+      "name": "refresh",
+      "seconds": 2.44,
+      "exit": 0
+    },
+    {
+      "name": "mixer",
+      "seconds": 6.3,
+      "exit": 0
+    },
+    {
+      "name": "catalog",
+      "seconds": 18.25,
+      "exit": 0
+    },
+    {
+      "name": "reflection",
+      "seconds": 15.38,
+      "exit": 0
+    },
+    {
+      "name": "performance",
+      "seconds": 77.25,
+      "exit": 0
+    },
+    {
+      "name": "sunletters",
+      "seconds": 33.33,
+      "exit": 0
+    },
+    {
+      "name": "tidewilds",
+      "seconds": 34.94,
+      "exit": 0
+    },
+    {
+      "name": "wild_campaign",
+      "seconds": 278.45,
+      "exit": 0
+    },
+    {
+      "name": "matrix_report",
+      "seconds": 0.22,
+      "exit": 0
+    },
+    {
+      "name": "event_inventory",
+      "seconds": 0.14,
+      "exit": 0
+    },
+    {
+      "name": "package_audit",
+      "seconds": 2.09,
+      "exit": 0
+    },
+    {
+      "name": "rc_windows",
+      "seconds": 149.59,
+      "exit": 0
+    },
+    {
+      "name": "rc_story",
+      "seconds": 104.83,
+      "exit": 0
+    },
+    {
+      "name": "rc_return",
+      "seconds": 101.09,
+      "exit": 0
+    },
+    {
+      "name": "buildings_live",
+      "seconds": 29.94,
+      "exit": 0
+    },
+    {
+      "name": "rc_paired",
+      "seconds": 26.2,
+      "exit": 0
+    },
+    {
+      "name": "rc_offline",
+      "seconds": 22.14,
+      "exit": 0
+    },
+    {
+      "name": "rc_budget",
+      "seconds": 11.33,
+      "exit": 0
+    },
+    {
+      "name": "rc_field",
+      "seconds": 28.05,
+      "exit": 0
+    },
+    {
+      "name": "rc_assets",
+      "seconds": 9.34,
+      "exit": 0
+    },
+    {
+      "name": "rc_screen",
+      "seconds": 399.94,
+      "exit": 0
+    },
+    {
+      "name": "rc_readiness",
+      "seconds": 29.34,
+      "exit": 0
+    },
+    {
+      "name": "recheck",
+      "seconds": 0.22,
+      "exit": 0
+    },
+    {
+      "name": "viewer",
+      "seconds": 5.55,
+      "exit": 0
+    }
+  ],
+  "releaseApproved": false,
+  "buildLabInputs": 124,
+  "humanTrials": 0,
+  "independentBuild": false,
+  "files": {
+    "player/Soulwild-0.39.0-playtest.zip": "eca6937ecfc38d662a2d30095eca904ab1805e178a8ffbbddba7c32b1de80f69",
+    "moderator/Soulwild-0.39.0-playtest-field-kit.zip": "9dc572ac602b9e77e3d60aa5d40aff4da7e8543364d1523476707c5684406bf1",
+    "lab/engine-source.zip": "e5b81e087d7570d968a9582d4c09b399dd14004e49c0934253bfe4e376406397",
+    "START.txt": "ac1b06d43353eabbd5e54f1eafca4865d410188d75cd8827d49237eaa09a3c56",
+    "SHA256SUMS.txt": "bb1dc2b5852b1d6545718d47e1998edbc9489816affd77ae14d270e905564bdb"
+  },
+  "driver": {
+    "rc_handoff.py": "0df08537a3f69fdac5ced06f6c8ab1af2a3fa81b7e04b6e45e35dcb60d05d41c",
+    "rc_pipeline.py": "5502c71d8c629c5cc73b3fdb5edf421b770d7e0664a285df17faba57612936c7",
+    "rc_viewer.py": "bccd6c79a9c71916efa19a30292dff9e0bbae8438cf85e60d3b3309784217205",
+    "review_viewer.cjs": "731dd5202914bd0f0d2e4e9530fbd938879a5c42d399c0a6b0359d22d3c53272",
+    "review_viewer.html": "45b3af68fca3b48538b73f40970265251fd1cc489680cd82664ab6f65be88666"
+  }
+}

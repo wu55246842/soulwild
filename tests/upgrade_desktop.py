@@ -1,5 +1,6 @@
 """Run a reversible migration on isolated Windows desktop profiles only."""
-import json,sys,shutil,tempfile,zipfile
+import json,sys,shutil,tempfile,zipfile,time
+from contextlib import contextmanager
 from pathlib import Path
 from desktop_update import run,digest_saves,root,sha
 from package_audit import version as current_version
@@ -15,7 +16,8 @@ BASELINES={
     28: ("0.15.0-playtest", "90dbcfdbc51bf3a829e43ed6e70c77d1604f844bb6f5bb3b96f4fd9bf5117c94"),
     29: ("0.15.1-playtest", "30977044e1cce2935acb29bfaebb2b38783e9c0c42f6ee5aefcbac1a80cf877e"),
 }
-SCHEMA=51
+SCHEMA=52
+BASELINES[51]=("0.38.0-playtest","17f1425d372558a4f570c27cc43b2448285a8e51e44f1ae5ea2b4337cbd2cc15")
 BASELINES[50]=("0.37.8-playtest","7f6e2417da84e98f3027263d1e8ad23c561a80c90449063f1bd284831fbb5f8f")
 BASELINES[49]=("0.36.0-playtest","8ddbd4a9bd3abbba2302d08fcb9e05e60f60f146906f0739caec793c81eb027a")
 BASELINES[48]=("0.35.0-playtest","d04f9cd8938f48cfaac07ce6181346d9d43b946b35d75a5026d071cc6f88c1b5")
@@ -56,8 +58,24 @@ def extract(archive,dest):
             assert blob==(root/"target/release/soulwild.exe").read_bytes()
         (dest/"Engine.exe").write_bytes(blob)
 
+@contextmanager
+def migration_workspace():
+    # A just-exited image may remain mapped briefly on Windows. Never retry the test itself.
+    scratch=tempfile.TemporaryDirectory(prefix="sw-migrate-")
+    try:
+        yield scratch.name
+    finally:
+        for delay in (.05,.1,.2,.4,.8,1.6,None):
+            try:
+                scratch.cleanup()
+                break
+            except PermissionError as exc:
+                if getattr(exc,"winerror",None)!=32 or delay is None:
+                    raise
+                time.sleep(delay)
+
 def main():
-    with tempfile.TemporaryDirectory(prefix="sw-migrate-") as tmp:
+    with migration_workspace() as tmp:
         base=Path(tmp)
         a,b,data,safe,rollback=[base/k for k in ("old","candidate","live","backup","restored")]
         extract(old,a)

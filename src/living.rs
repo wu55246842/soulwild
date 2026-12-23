@@ -20,6 +20,8 @@ mod pilotage;
 mod lifeboat;
 #[path="sunletters.rs"]
 mod sunletters;
+#[path="tidewilds.rs"]
+mod tidewilds;
 #[path="legacy_ports.rs"]
 mod legacy_ports;
 #[path = "ecology.rs"]
@@ -174,6 +176,8 @@ pub struct Living {
     lifeboat:lifeboat::Missions,
     #[serde(default,skip_serializing_if="sunletters::Album::empty")]
     sunletters:sunletters::Album,
+    #[serde(default,skip_serializing_if="tidewilds::Atlas::empty")]
+    tidewilds:tidewilds::Atlas,
     #[serde(default,skip_serializing_if="echoes::Echoes::empty")]
     echoes:echoes::Echoes,
     #[serde(default,skip_serializing_if="legacy_ports::Network::empty")]
@@ -359,6 +363,7 @@ impl Voyage {
             pilotage:Default::default(),
             lifeboat:Default::default(),
             sunletters:Default::default(),
+            tidewilds:Default::default(),
             echoes:Default::default(),
             network:Default::default(),
             journals: Default::default(),
@@ -482,6 +487,7 @@ impl Voyage {
         );
         s.push_str(&l.echoes.recall(i));
         s.push_str(&l.sunletters.recall(i));
+        s.push_str(&l.tidewilds.recall(i,self.difficulty));
         if let Some((owner, other, port, shared)) = l.inherited {
             if i == owner || i == other {
                 s.push_str(&format!(
@@ -534,6 +540,7 @@ pub enum Order {
     Govern { tick:u64, mode:u8 },
     Expand { tick:u64, active:bool },
     Protect { tick:u64, port:usize },
+    Tidewild {tick:u64, revision:usize, action:u8, leader:u8},
     Sunletter {tick:u64, revision:usize, choice:u8},
     Lifeboat {tick:u64, site:usize, revision:u32, action:u8},
     Pilot {tick:u64, chart:usize, revision:u32, action:u8},
@@ -608,6 +615,9 @@ impl Voyage {
             return false;
         }
         if self.living.as_ref().and_then(|l|l.villages.as_ref()).is_some_and(|c|!c.permits(&order)) {return false}
+        if let Order::Tidewild{tick,revision,action,leader}=order{
+            return tick==g.tick && g.schema>=52 && self.may_settle() && self.order_wilds(g,revision,action,leader)
+        }
         if let Order::Sunletter{tick,revision,choice}=order{
             return tick==g.tick && g.schema>=51 && self.may_settle() && self.answer_sun(g,revision,choice)
         }
@@ -712,6 +722,7 @@ impl Voyage {
         };
         l.inherit_journals(prior);
         l.sunletters.inherit(&prior.sunletters);
+        l.tidewilds.inherit(&prior.tidewilds,old.difficulty,g.map.seed);
         l.network.inherit(&prior.network);
         if let Some(villages) = &prior.villages {
             l.villages = Some(villages.next_season(&mut l.towns, g));
@@ -741,7 +752,7 @@ impl Voyage {
 impl Living {
     pub fn valid(&self, v: &Voyage, g: &Game) -> bool {
         let valid_pair = |i: usize, j: usize, k: usize| i < 3 && j < 3 && i != j && k < 5;
-        if !self.sunletters.valid(v,g)||!self.lifeboat.valid(v,g)||!self.pilotage.valid(v,g)||!self.network.valid(v,g)||!self.echoes.valid(v,g)||!self.journals_valid(g.tick)
+        if !self.tidewilds.valid(v,g)||!self.sunletters.valid(v,g)||!self.lifeboat.valid(v,g)||!self.pilotage.valid(v,g)||!self.network.valid(v,g)||!self.echoes.valid(v,g)||!self.journals_valid(g.tick)
             || !self.habitats.iter().all(|h| h.valid(g.tick)&&h.care_valid(g))
             || g.schema < 19
             || v.harbors.is_none()

@@ -499,6 +499,7 @@ impl Voyage {
         };
         let t = g.tick;
         l.sail(self, g);
+        if g.schema>=52 {l.wild_watch(self,g)}
         if t % 360 == 0 {
             l.habitat_dawn(t, g.map.seed, self.weather().unwrap_or_else(||g.storm()));
             for (k, p) in self.ports.iter_mut().enumerate() {
@@ -513,6 +514,7 @@ impl Voyage {
                 l.echoes.dawn(self,t);
                 if g.schema>=47{l.station_dawn(self,t)}
             }
+            l.wild_dawn(self,t);
             l.kin(self, g);
             l.correspond(self, t);
             for i in 0..3 {

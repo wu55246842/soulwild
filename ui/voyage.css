@@ -1616,3 +1616,65 @@ body.contrast .briefNext,body.contrast .briefLast{color:#fff;background:#092427}
   #paper .sunAlbum .sunText p {line-height:1.32}
 }
 #paper .sunAlbum .sunVote strong {font-size:inherit}
+
+/* Tidewilds field atlas */
+#journal:has(.wildBook) .journalHead {padding-block:5px 2px}
+#journal:has(.wildBook) .journalHead small {display:none}
+#journal:has(.wildBook) #tabs {padding-block:3px;gap:4px}
+#journal:has(.wildBook) #paper {padding-top:7px}
+#paper .wildLink {color:#96f7ce;border-color:#67b99e;background:#1b453c;margin:4px 5px 4px 0}
+#paper .wildBook {display:grid;gap:7px;line-height:1.35;overflow-wrap:anywhere;min-width:0}
+#paper .wildBook button {white-space:normal;line-height:1.24;margin:0;min-width:0;padding:6px 9px}
+#paper .wildBook small {line-height:1.34;color:#b8d7cd}
+#paper .wildBook p {line-height:1.45;margin:2px 0 5px}
+.wildArt,.wildBook canvas {display:block;image-rendering:pixelated}
+.wildArt {width:100%;border-radius:5px}
+.wildTop,.wildStorm,.wildStock,.wildHands,.wildSend {display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap}
+.wildRoutes,.wildTown,.wildShore {display:grid;gap:5px}
+.wildTop b,.wildShore b,.wildPreview b,.wildResult b {color:#ffe0a3}
+.wildRoute,.wildResult {display:grid;grid-template-columns:26% 1fr auto;align-items:center;gap:14px;padding:6px 10px 6px 6px;border:1px solid #426c60;border-radius:8px;background:linear-gradient(100deg,#215348,#193934)}
+.wildResult {background:#403d31;border-color:#998258;grid-template-columns:26% 1fr}
+#paper .wildBook .wildStart:not(:disabled),#paper .wildBook .wildCommit {background:#ffdb8a;border-color:#ffebab;color:#212e30;font-weight:bold;padding:9px 14px}
+#paper .wildBook .wildStart:hover:not(:disabled),#paper .wildBook .wildCommit:hover {background:#fff1b8}
+.wildStorm {padding:8px 10px;background:#254a52;border-radius:6px;border-left:3px solid #72c9bc}
+.wildStorm.danger {background:#563432;border-color:#fe8653}
+.wildStorm strong {color:#ffda8f}
+.wildStock {padding:0 7px;font-weight:bold}
+.wildStock b {color:#ffab92}
+.wildStock span {color:#a8efc8}
+.wildTerrain {display:grid;grid-template-columns:1.8fr 1fr;align-items:stretch;gap:8px}
+.wildGrid,.wildCrew {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.wildGrid {padding:6px;background:repeating-linear-gradient(173deg,#112e37,#12353d 8px,#173b43 10px,#153942 11px);border:1px solid #356571;border-radius:8px}
+#paper .wildBook .wildSite {display:grid;grid-template-columns:40px 1fr;gap:0 4px;padding:4px;align-items:center;background:#295345;border-color:#56856f;border-radius:5px}
+#paper .wildSite canvas {width:40px;grid-row:span 2}
+#paper .wildSite.fog {display:flex;background:#1c4149;color:#8aa7ac;justify-content:center;min-height:43px;border:1px dashed #54717c;opacity:.83}
+#paper .wildSite.visited {background:#173534;opacity:.66}
+#paper .wildBook button.selected {border-color:#ffe49a;background:#544731;color:#ffdf97;box-shadow:inset 0 0 0 1px #ffdf94}
+#paper .wildBook button:not(:disabled):hover {border-color:#ffe49a;filter:brightness(1.16)}
+.wildJobs {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+#paper .wildJobs button {padding:4px}
+.wildJob:last-child {grid-column:span 2}
+#paper .wildLead {display:flex;align-items:center;text-align:left;gap:6px}
+.wildLead canvas {flex:none}
+.wildSend {padding:7px 10px;background:#153534;border-radius:7px;border:1px solid #48766b}
+#paper .wildBook .wildCommit.peril {background:#ff997e;border-color:#ffbc8b}
+.wildGuide summary {cursor:pointer;color:#ffda8b}
+.wildGuide {padding:6px 3px;border-top:1px solid #47695e}
+@media(max-width:670px){
+  .wildTerrain {grid-template-columns:1fr}
+  .wildTown {grid-template-columns:36% 1fr;align-items:center}
+  .wildTown small {grid-column:span 2}
+  #paper .wildBook .wildSite {grid-template-columns:1fr;justify-items:center}
+  .wildCrew {grid-template-columns:1fr}
+  .wildRoute {grid-template-columns:30% 1fr;gap:6px}
+  .wildStart {grid-column:span 2}
+}
+
+.wildLiveTile {display:flex;align-items:center;justify-content:center;gap:6px;padding:4px;background:#214a48;border-radius:5px;color:#9dcfc4;min-height:42px}
+.wildLiveTile canvas {width:36px}
+@media(max-height:720px){
+  #paper .wildBook {gap:5px}
+  #paper .wildSite canvas {width:26px}
+  #paper .wildBook .wildSite {grid-template-columns:26px 1fr}
+  #paper .wildBook .wildSend {position:sticky;bottom:0;background:#112e2c;box-shadow:0 -4px 10px #102322aa}
+}

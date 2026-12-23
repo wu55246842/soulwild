@@ -16,11 +16,11 @@ async function check(){
       await page.goto(pathToFileURL(path.join(root,"knowledge_base/index.html")).href);
       const locator=s=>page.locator(s);
       const total=await locator("article").count();
-      assert.ok(total>=94);
+      assert.ok(total>=95);
       assert.equal(await locator("nav a").count(),total);
       const checkCount=async()=>assert.equal(await locator("#count").innerText(),(total-1)+" 个专题 · "+version+" 内部试玩");
       await checkCount();
-      for(const slug of ["ch93","ch92","ch91","ch90","ch92","ch93"]){
+      for(const slug of ["ch94","ch93","ch92","ch91","ch90","ch92","ch93","ch94"]){
         await locator('.jump a[href="#'+slug+'"]').click();
         await page.waitForFunction(id=>document.querySelector("article:not([hidden])").id===id,slug);
         assert.equal(await locator("nav .active").getAttribute("href"),"#"+slug);
@@ -30,6 +30,13 @@ async function check(){
         }));
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
       }
+      const screenshot=locator('#ch94 a[href="qa/rc390-landing.png"]');
+      const url=await screenshot.evaluate(a=>a.href);
+      assert.equal(url,pathToFileURL(path.join(root,"knowledge_base/qa/rc390-landing.png")).href);
+      const preview=await browser.newPage();
+      await preview.goto(url);
+      assert.deepEqual(await preview.locator("img").evaluate(img=>[img.naturalWidth,img.naturalHeight]),[1280,900]);
+      await preview.close();
       await locator("#query").fill("SW-0008");
       const link=locator('#results a[href^="#ch91-"]').first();
       await link.click();

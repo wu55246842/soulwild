@@ -1,0 +1,73 @@
+{
+  "version": "0.39.0",
+  "saveFormat": 52,
+  "engine": "7f815d0a54666b239f19e384340801d8f28fb84bb91645feafb23d9af8087ac6",
+  "archive": "eca6937ecfc38d662a2d30095eca904ab1805e178a8ffbbddba7c32b1de80f69",
+  "previous": "0.38.0-playtest",
+  "previousEngine": "17f1425d372558a4f570c27cc43b2448285a8e51e44f1ae5ea2b4337cbd2cc15",
+  "levels": [
+    3,
+    3,
+    3,
+    3,
+    3
+  ],
+  "charters": [
+    1,
+    3,
+    2,
+    2,
+    3
+  ],
+  "skills": [
+    [
+      9,
+      3,
+      2
+    ],
+    [
+      2,
+      0,
+      9
+    ],
+    [
+      0,
+      9,
+      0
+    ]
+  ],
+  "inherited": [
+    [
+      3,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      3
+    ],
+    [
+      0,
+      3,
+      0
+    ]
+  ],
+  "automatic": [
+    12,
+    12,
+    12,
+    12
+  ],
+  "won": [
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "scripts": {
+    "tidewilds_live.py": "8918358f03aa992cdd3a32df3439d65f9aa5a67687e42e6168499474f84e8c3d",
+    "tidewilds_browser.cjs": "923d7face9cf42be7f72448fb8a598579eec8c32f1a0699d2e81b87394e2e85f"
+  }
+}

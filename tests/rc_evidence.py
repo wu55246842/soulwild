@@ -12,6 +12,36 @@ def read(kind):
     p=root/f"knowledge_base/qa/rc{version.replace('.','').lstrip('0')}-{kind}.json"
     return json.loads(p.read_bytes())
 
+def check_wild_campaign(doc,engine,archive):
+    assert doc["engine"]==engine and doc["archive"]==archive
+    assert doc["version"]==version and doc["saveFormat"]==save_format
+    assert doc["script"]==digest("tidewilds_campaign.py")
+    runs=doc["runs"]
+    assert [(r["difficulty"],r["seed"]) for r in runs]==[(0,741),(1,19),(2,49283)]
+    assert any(r["retry"] for r in runs)
+    assert {n for r in runs for n in r["traditions"] if n}=={1,2,3}
+    for row in runs:
+        assert 9<=row["firstEvent"]<25 and 4<=row["interrupted"]<=12
+        assert row["firstEnding"] in (0,1,2) and row["secondEnding"] in (0,1,2)
+        assert row["restarts"]==3 and row["secondDay"]>=row["day"]>=40 and not row["cloudCalls"]
+        assert len(row["traditions"])==len(row["levels"])==5
+        assert all((n==k==0) or (0<n<=3 and 0<k<=3) for n,k in zip(row["traditions"],row["levels"]))
+
+def check_wilds(doc,engine,archive):
+    assert doc["engine"]==engine and doc["archive"]==archive
+    assert doc["version"]==version and doc["saveFormat"]==save_format
+    assert (doc["previous"],doc["previousEngine"])==BASELINES[51]
+    assert doc["scripts"]=={n:digest(n) for n in ("tidewilds_live.py","tidewilds_browser.cjs")}
+    assert len(doc["won"])==len(doc["levels"])==len(doc["charters"])==5 and doc["won"][0]
+    assert doc["levels"][0]>0 and len(doc["automatic"])==4
+    assert all(1<=n<=12 and (n==12 or not won) for n,won in zip(doc["automatic"],doc["won"][1:]))
+    for level,kind,won in zip(doc["levels"],doc["charters"],doc["won"]):
+        assert (level==kind==0) or (won and level in (1,2,3) and kind in (1,2,3))
+    assert len(doc["skills"])==len(doc["inherited"])==3 and max(map(max,doc["skills"]))>=3
+    for xp,after in zip(doc["skills"],doc["inherited"]):
+        assert len(xp)==3 and all(0<=n<=9 for n in xp)
+        assert after==[3 if max(xp)>=3 and i==xp.index(max(xp)) else 0 for i in range(3)]
+
 def check_sunletters(doc,engine,archive):
     assert doc["engine"]==engine and doc["archive"]==archive
     assert doc["version"]==version and doc["saveFormat"]==save_format
@@ -32,6 +62,8 @@ def verify():
     from rc_return import validate
     validate(read("return"),h,package["zipSha256"])
     check_sunletters(read("sunletters"),h,package["zipSha256"])
+    check_wilds(read("wilds"),h,package["zipSha256"])
+    check_wild_campaign(read("wild-campaign"),h,package["zipSha256"])
     windows,story,offline,buildings=[read(x) for x in ("windows","story","offline","buildings")]
     for doc in (windows,story,offline):
         assert doc["version"]==version and doc["saveFormat"]==save_format

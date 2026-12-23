@@ -1,0 +1,207 @@
+{
+  "version": "0.39.0",
+  "saveFormat": 52,
+  "zipSha256": "eca6937ecfc38d662a2d30095eca904ab1805e178a8ffbbddba7c32b1de80f69",
+  "offlineOnly": true,
+  "previewOnly": true,
+  "realPlatformTested": false,
+  "cleanMachinesTested": 0,
+  "wallClockSoak": false,
+  "checks": [
+    "simulated Steam profiles",
+    "isolated three-slot upgrade and rollback",
+    "desktop restart",
+    "instrumented WebView2 host",
+    "borderless restore and opt-in background pause",
+    "startup guard",
+    "snapshot restore across three interruptions"
+  ],
+  "baselines": [
+    {
+      "schema": 23,
+      "build": "0.12.0-preview1",
+      "engineSha256": "d65095938a0ffe1c281c6f5b4fb79a830efc5145ea8a77ff0a0f7c340cd1cd10",
+      "slots": 3
+    },
+    {
+      "schema": 24,
+      "build": "0.13.0-playtest",
+      "engineSha256": "49306af854c25f0ead9ae06e382c63aef831669c2d7e9aa075293966ce14a06a",
+      "slots": 3
+    },
+    {
+      "schema": 25,
+      "build": "0.13.1-playtest",
+      "engineSha256": "fb2fe3996bcc997e30830b4c45397c1620b2523d63510c36f85e9fd18bc00811",
+      "slots": 3
+    },
+    {
+      "schema": 26,
+      "build": "0.13.2-playtest",
+      "engineSha256": "30bb332079a0dee9795c28602044f0fd40ce97d635f584467381685fde48bde2",
+      "slots": 3
+    },
+    {
+      "schema": 27,
+      "build": "0.14.0-playtest",
+      "engineSha256": "a14a09fcef84c744f1b6335df5b2cbce150f41e5f54b933f20a510dcce2852db",
+      "slots": 3
+    },
+    {
+      "schema": 28,
+      "build": "0.15.0-playtest",
+      "engineSha256": "90dbcfdbc51bf3a829e43ed6e70c77d1604f844bb6f5bb3b96f4fd9bf5117c94",
+      "slots": 3
+    },
+    {
+      "schema": 29,
+      "build": "0.15.1-playtest",
+      "engineSha256": "30977044e1cce2935acb29bfaebb2b38783e9c0c42f6ee5aefcbac1a80cf877e",
+      "slots": 3
+    },
+    {
+      "schema": 30,
+      "build": "0.16.1-playtest",
+      "engineSha256": "6669483090b9683fe695c84b5d6964573753b4ccd16169a4714dbd33afe03f47",
+      "slots": 3
+    },
+    {
+      "schema": 31,
+      "build": "0.17.0-playtest",
+      "engineSha256": "28e6799b5f3364b5a3bb164ba6985705f25997f50b299176c33208bd4db20578",
+      "slots": 3
+    },
+    {
+      "schema": 32,
+      "build": "0.18.0-playtest",
+      "engineSha256": "6b7b1f9143c5f2910246ada55eae402aa4534397e17f52a34d14e13a1e0ec5cf",
+      "slots": 3
+    },
+    {
+      "schema": 33,
+      "build": "0.19.0-playtest",
+      "engineSha256": "180d9634b70c3e5e49e1c1cda9ec7b6de6a9b16bb5bb0155805d7754e33eb528",
+      "slots": 3
+    },
+    {
+      "schema": 34,
+      "build": "0.20.0-playtest",
+      "engineSha256": "8b79aab6eec3167bde722740b65463815e1586d2c663c53959247a1dc944584a",
+      "slots": 3
+    },
+    {
+      "schema": 35,
+      "build": "0.21.1-playtest",
+      "engineSha256": "04152d388074403cb082ef15fca2fb524b7bbdeaf3b3ebd831eff601d9009cd1",
+      "slots": 3
+    },
+    {
+      "schema": 36,
+      "build": "0.22.0-playtest",
+      "engineSha256": "dd21aeca46d56d912182b3698737a0ceb76cb11fd2eda696a2d6060fa10bec91",
+      "slots": 3
+    },
+    {
+      "schema": 37,
+      "build": "0.23.0-playtest",
+      "engineSha256": "5ce125e3369a12bc6c897f69d918167c62c570121ad2c4ae5f4f464d75182578",
+      "slots": 3
+    },
+    {
+      "schema": 38,
+      "build": "0.24.1-playtest",
+      "engineSha256": "aefe3abd16a112e9cf40bbfd1513210e57e259a07c8ecfbc1cf44244f44fbe01",
+      "slots": 3
+    },
+    {
+      "schema": 39,
+      "build": "0.25.0-playtest",
+      "engineSha256": "8aabd6966e9ae7c48305a0264608be009ed06019bf6d2dff8cfbad66efe36ec1",
+      "slots": 3
+    },
+    {
+      "schema": 40,
+      "build": "0.26.2-playtest",
+      "engineSha256": "246ca07ea1905d0841a8971a8b88043a487e9cbf85d9980de124073cb920bd61",
+      "slots": 3
+    },
+    {
+      "schema": 41,
+      "build": "0.27.0-playtest",
+      "engineSha256": "8bd7e8aef27a72e3d5ce3cfff193bfe6aaed4d0f1642886df220a43f2a015707",
+      "slots": 3
+    },
+    {
+      "schema": 42,
+      "build": "0.28.0-playtest",
+      "engineSha256": "050d6a2d1533136b11e34ffa73493b89126284476a560ede4f1a500ffce697fc",
+      "slots": 3
+    },
+    {
+      "schema": 43,
+      "build": "0.29.0-playtest",
+      "engineSha256": "9f812d2afd807b8f4e15cc82ebf8cc3a8d4c2e2252cea78ddefa440e4e273c25",
+      "slots": 3
+    },
+    {
+      "schema": 44,
+      "build": "0.30.0-playtest",
+      "engineSha256": "2f8bddfffdd767703db52a1940c2363cdcdc2396c4e897da3e1197c1957135fd",
+      "slots": 3
+    },
+    {
+      "schema": 45,
+      "build": "0.31.0-playtest",
+      "engineSha256": "509de547adbce7fd5be2a2173847aa6ee6d805cd22cf1aa3d222c15d6ee594f0",
+      "slots": 3
+    },
+    {
+      "schema": 46,
+      "build": "0.32.0-playtest",
+      "engineSha256": "63b300b17f0a2ac5573abf88585c9adefbc3b1b537e7fe08ea5b9c1bd71b6736",
+      "slots": 3
+    },
+    {
+      "schema": 47,
+      "build": "0.34.1-playtest",
+      "engineSha256": "93cbde126bd63ea00a07991df9161230ba25510c226c3ef7016729d1cc4e76e4",
+      "slots": 3
+    },
+    {
+      "schema": 48,
+      "build": "0.35.0-playtest",
+      "engineSha256": "d04f9cd8938f48cfaac07ce6181346d9d43b946b35d75a5026d071cc6f88c1b5",
+      "slots": 3
+    },
+    {
+      "schema": 49,
+      "build": "0.36.0-playtest",
+      "engineSha256": "8ddbd4a9bd3abbba2302d08fcb9e05e60f60f146906f0739caec793c81eb027a",
+      "slots": 3
+    },
+    {
+      "schema": 50,
+      "build": "0.37.8-playtest",
+      "engineSha256": "7f6e2417da84e98f3027263d1e8ad23c561a80c90449063f1bd284831fbb5f8f",
+      "slots": 3
+    },
+    {
+      "schema": 51,
+      "build": "0.38.0-playtest",
+      "engineSha256": "17f1425d372558a4f570c27cc43b2448285a8e51e44f1ae5ea2b4337cbd2cc15",
+      "slots": 3
+    }
+  ],
+  "scripts": {
+    "rc_windows.py": "248ddd2aacdab6c4a4472188aec16e607307672c9d68f027bbc9675fd3f7f7ac",
+    "package_audit.py": "0d6fea86bce695ec01eb6aef0b8b3ddee8045b57c465688ddd4d360fceb61976",
+    "steam_live.py": "69f533fb23752261cdf7ecf2e082c9975779e02f382db60bed6579efe0cfc39e",
+    "upgrade_desktop.py": "0b270861b2586d2b1ab4cac69d4aba1067369a7a56bd063c29b095edb0278972",
+    "desktop_update.py": "28bf2bafca1e61bf937fa2c3638d34b750122b5a7c1177a1903593957cacb93f",
+    "desktop-engine.cjs": "24cabd108b737a87648ab43c31d6c3ea70eb8a5d93112aad6c4b0233f0157260",
+    "webview_host.py": "67b3c35f0c4e0f7955874859cd5000030e8bd5c46444a958e400f9a4c5297a46",
+    "preflight.py": "ad73e282ed8d472e26af3b43374d82afc594eb09ac47883e8fc508fb92eff7e9",
+    "snapshot_live.py": "e0a6ab0006b142a69728ec71fb80e7d1c6d296282c1729576e6dbe8aea178efa",
+    "inventory.py": "64aa02e1ab0cb7fb75c8367b6e97aee0034c7e172ead06504c4b0e05e3502c45"
+  }
+}

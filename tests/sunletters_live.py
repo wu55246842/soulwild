@@ -55,7 +55,7 @@ with tempfile.TemporaryDirectory(prefix="sw-sun-") as tmp:
         deny(0,2)
         deny(1,1)
         signed=call()["voyage"]
-    assert json.loads(save.read_bytes())["schema"]==51
+    assert json.loads(save.read_bytes())["schema"]==52
     with engine(exe,tmp,env) as call:
         call("Load",slot=1,backup=0)
         assert signed==call()["voyage"]

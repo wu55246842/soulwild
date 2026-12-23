@@ -1158,11 +1158,12 @@ function draw() {
     if(v.living?.villages)$("tabs").append(btn(L("群岛","Council"),()=>showDeck(10),tab===10?"on":"councilTab"));
   }
   if(v){
-    $("tabs").append(btn(L("指南 · ","Guide · ")+keyFor("g"),()=>showDeck(11),tab===11||tab===13||tab===14||tab===15||tab===16||tab===17||tab===18||tab===19?"on":"guideTab"));
+    $("tabs").append(btn(L("指南 · ","Guide · ")+keyFor("g"),()=>showDeck(11),tab===11||tab===13||tab===14||tab===15||tab===16||tab===17||tab===18||tab===19||tab===20?"on":"guideTab"));
     if(game.outer&&v.frontier){
       $("tabs").append(btn(L("外岛 · ","Isles · ")+keyFor("o")+(v.frontier.trip?.phase==="ashore"?" ✦":""),()=>openOuter(),tab===12?"on":"outerTab"));
       if(tab===12)return outerBook(v);
     }
+    if(tab===20)return wildPage(v);
     if(tab===19)return sunPage(v);
     if(tab===18)return returnBrief(v);
     if(tab===17)return mentorPage(v);
@@ -3491,6 +3492,7 @@ function scene(v) {
     ),
   );
   if(game.villageInfo?.pilotage?.charts.length&&[2,4,7,10,13,15,18,21,23,25].includes(e))page.append(pilotLink(v));
+  if(v.living?.villages?.society&&game.saveFormat>=52&&([9,13,17,21,25].includes(e)||game.villageInfo?.wilds?.active))page.append(wildLink(v));
   if([3,9,13,17,25].includes(e)&&v.living?.villages?.society&&game.saveFormat>=51)page.append(sunLink(v));
   if([3,6,9,11,13,16,18,20,24].includes(e)&&v.living?.villages?.society&&game.saveFormat>=50)page.append(lifeboatLink(v));
   if (e === 25) {
@@ -3504,7 +3506,7 @@ function scene(v) {
             L(
               "将本季归档，在当前槽位开启新一季？",
               "Archive this season and start the next in this slot?",
-            )+(game.villageInfo?.sunletters?.next?L("\n还有《绿色太阳》来信未回。本季信册将关闭，集齐五封才能获得印记。","\nUnanswered Green Sun letters will expire. Reply to all five to earn a seal."):"")+(legacyPanel?"\n"+(v.living.network?.heir!=null?stationGoal(v):L("未选择设施，下一季将不继承五港接力设施。","No port legacy site selected. None will carry over."))+L(" 本季未完成的邀约和在建工程将结束。"," Open letters and construction end here."):"")+seasonNotice(v),
+            )+(game.villageInfo?.wilds?.active?L("\n未完成的潮境远征将结束。已立传统和每人最强的一门专长可传承。","\nThe current Wilds run will end. Traditions and one trained skill per traveler carry over."):"")+(game.villageInfo?.sunletters?.next?L("\n还有《绿色太阳》来信未回。本季信册将关闭，集齐五封才能获得印记。","\nUnanswered Green Sun letters will expire. Reply to all five to earn a seal."):"")+(legacyPanel?"\n"+(v.living.network?.heir!=null?stationGoal(v):L("未选择设施，下一季将不继承五港接力设施。","No port legacy site selected. None will carry over."))+L(" 本季未完成的邀约和在建工程将结束。"," Open letters and construction end here."):"")+seasonNotice(v),
           )
         )
           return;
@@ -6493,6 +6495,7 @@ function journalUpdate() {
       tab===8 && [Math.floor(game.tick/15),game.generation,game.speed,v.event],
       tab===9 && [Math.floor(game.tick/60),game.generation,game.speed],
       tab===12 && [game.tick,game.generation,game.speed,v.frontier?.revision],
+      tab===20 && [game.generation,game.speed,Math.floor(game.tick/10),game.villageInfo?.wilds?.revision],
       tab===19 && [game.generation,game.speed,game.villageInfo?.sunletters?.revision],
       tab===18 && [game.generation,game.speed,Math.floor(game.tick/10)],
       tab===17 && [game.generation,game.speed,mentor.task?.receipt?.tick,mentor.task?.settled?.tick,mentor.task?.interrupted,game.cloud?.active],
@@ -7525,6 +7528,10 @@ function villageBook(v){
   box.append(div("villageTop",node("h3",L("群岛村庄","Island villages")),
     node("b",residents.filter(r=>!r.dead).length+L(" 名居民 · "," residents · ")+totalFriends+L(" 对邻里伙伴"," neighbor pairs"))),
     div("villagePorts",...l.towns.map((a,h)=>btn(harborName(h)+"  "+a.residents+"/"+info.beds[h],()=>focus(h),k===h?"on":"chooseVillage"))));
+  if(info.wilds?.state.charters[k]){
+    const s=info.wilds.state,w=wildWords(),n=s.levels[k],j=s.charters[k]-1;
+    box.append(btn("✦ "+w.villages[n]+" · "+w.powers[j]+L("　每两日 "," · Every two days ")+w.goods[j]+" +"+(n===3?2:1)+(n>=2?L(" · 健康 +1"," · Health +1"):"")+" ↗",()=>showDeck(20),"wildLink"));
+  }
   const header=div("villageHero");
   const panorama=node("canvas","");panorama.width=320;panorama.height=120;panorama.className="villageScene";
   panorama.title=harborName(k)+" · "+[L("潮汐磨坊","Tide mill"),L("温室穹顶","Glasshouse"),L("双炉","Twin furnaces"),L("船台","Shipyard"),L("钟塔","Clock tower")][k];
@@ -10357,6 +10364,7 @@ function voyageGuide(v){
     ...(v.living&&!v.auto&&(v.event<=6||mentor.task)?[mentorCard(v)]:[]),
     btn(L("物品图鉴","Field guide")+" ↗",()=>openStock(v),"stockLink"),
     ...(game.villageInfo?.pilotage?.charts.length?[pilotLink(v)]:[]),
+    ...(s&&game.saveFormat>=52?[wildLink(v)]:[]),
     ...(s&&game.saveFormat>=51?[sunLink(v)]:[]),
     ...(s&&game.saveFormat>=50&&v.history.length>=2?[lifeboatLink(v)]:[]),
     ...(s?[btn(L("事件手册","Event guide")+" ↗",()=>showDeck(14),"eventLink")]:[]),
@@ -12126,4 +12134,285 @@ function sunPage(v){
     node("small",L("五封回信中选 B 的次数决定印记。每种印记在以后每季开局生效一次，港口信赖上限 100。","B replies determine the seal. Each distinct seal applies once per future season. Port trust caps at 100.")));
   seals.forEach((s,i)=>album.append(node("small",((book.collection&(1<<i))?"◆ ":"◇ ")+s+" · B × "+["0–1","4–5","2–3"][i]+" · "+(i===2?L("全港 +1","All ports +1"):harborName(ports[i])+" +5")+L(" · 后续每季 "," · Future seasons ")+harborName(ports[i])+" +2")));
   box.append(album);
+}
+
+// The Tidewilds. Each discovered tile is also a real keyboard-accessible button.
+let wildLeader=-1,wildTarget=-1,wildBusy=false;
+function wildWords(){
+  return {
+    goods:[L("粮","Food"),L("木","Wood"),L("药","Herbs")],
+    skills:[L("采集","Foraging"),L("营造","Building"),L("医护","Healing")],
+    hazards:[L("霜潮","Frost"),L("巨浪","Surge"),L("沼热","Fever")],
+    works:[L("梯田","Terraces"),L("堤坝","Seawall"),L("药圃","Physic garden")],
+    villages:[L("营火","Camp"),L("聚落","Hamlet"),L("市镇","Town"),L("港城","City")],
+    places:[L("浅滩","Shoals"),L("松林","Pines"),L("泉谷","Springs"),L("断崖","Cliffs"),L("沉船","Wreck"),L("瘴泽","Marsh")],
+    powers:[L("丰收节","Harvest feast"),L("造船会","Shipwrights"),L("行医堂","Frontier clinic")],
+    shores:[L("稻穗三角洲","Golden Delta"),L("雾松谷","Pine Hollow"),L("赤岩群峰","Red Crags"),L("沉桅浅海","Mast Shoals"),L("星萤湿地","Firefly Marsh")],
+    traits:[L("谨慎","Cautious"),L("勇敢","Bold"),L("好奇","Curious"),L("仁慈","Kind"),L("精明","Shrewd")]
+  };
+}
+function wildLink(v){
+  const b=game.villageInfo?.wilds;
+  return btn("✦ "+L("潮境远征","Tidewilds")+" · "+(v.history.length<8?L("完成 E08","After E08"):b?.active?
+    harborName(b.state.camp.port)+" "+b.state.camp.round+"/12":L("探索五港","Explore"))+" ↗",()=>{
+      wildLeader=wildTarget=-1;showDeck(20);
+    },"wildLink");
+}
+function wildArt(port,tier,kind,seen){
+  const c=node("canvas","");c.width=160;c.height=62;c.className="wildArt";
+  const g=c.getContext("2d");
+  const [sky,land,hills,light]=[
+    ["#ffb673","#7ba150","#a45454","#ffe28d"],["#8ad5dd","#58966c","#517a89","#fff5c4"],
+    ["#ef9f7a","#a34e4f","#883947","#ffd170"],["#d2aad0","#56827c","#504978","#ffcb8d"],
+    ["#263563","#3a776b","#322e60","#b1ffb2"]
+  ][port];
+  const r=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(Math.floor(x),Math.floor(y),w,h)};
+  const ink="#132b3c";
+  const scene=g.createLinearGradient(0,0,0,35);scene.addColorStop(0,sky);scene.addColorStop(1,light);
+  r(0,0,160,35,scene);
+  for(let y=-7;y<=7;y++){let x=Math.floor(Math.sqrt(52-y*y));r(105-x,16+y,x*2+1,1,light)}
+  for(let i=0;i<8;i++){const x=(43*i+port*7)%154,y=4+(i*19)%14;r(x,y,11,1,"#fff4d78c");r(x+4,y-1,5,1,"#fff4d78c")}
+  for(let x=0;x<160;x++){
+    let h=Math.floor(6+4*Math.sin(x*.11+port)+3*Math.cos(x*.23)+Math.max(0,15-Math.abs(x-35))*(port===2?1.4:.6));
+    r(x,35-h,1,h,hills);r(x,31-h,1,4,hills+"66");
+  }
+  r(0,35,160,27,"#267084");
+  for(let i=0;i<88;i++)r(i*47%160,36+i*13%25,2+i%11,1,i%6?"#50afa9":"#ffda89");
+  for(let j=0;j<13;j++){
+    const a=Math.floor(Math.sqrt(1-(j-6)**2/49)*56);
+    r(80-a,40+j,a*2,1,j>10?ink:j>8?hills:land);
+  }
+  function pine(x,y,h){
+    r(x,y-h,1,h,ink);
+    for(let a=2;a<h;a++){let b=Math.floor(a/4+a%3/2);r(x-b,y-h+a,2*b,1,a%4?ink:"#254957")}
+  }
+  for(let i=0;i<6;i++)pine(39+i*5,43,9+(i+port)*7%12);
+  function house(x,y,h){
+    r(x-5,y-h,11,h,"#ffdfa0");r(x+1,y-h,5,h,"#cd794e");r(x-2,y-5,3,5,ink);r(x+2,y-6,2,3,light);
+    for(let j=0;j<7;j++)r(x-j,y-h-6+j,1+j*2,1,j===6?ink:kind===2?"#327c7c":kind===3?"#88396a":"#b64243");
+    r(x-1,y-h-10,1,5,ink);r(x,y-h-10,5,3,"#ff974c");
+  }
+  if(tier===0){
+    for(let j=0;j<10;j++){r(73-j,35+j,j*2,1,"#ffcb6c");r(73,35+j,j,1,"#c16143")}
+    r(71,40,4,5,ink);
+  }
+  for(let j=0;j<tier;j++)house([73,94,112][j],44,[9,12,8][j]);
+  if(tier>=2){r(109,46,43,2,ink);for(let j=0;j<5;j++)r(110+9*j,48,2,5,ink)}
+  if(tier>=3)house(60,44,18);
+  if(tier>0){
+    if(kind===1)for(let a=0;a<6;a++){
+      r(34+4*a,44,2,5,"#f7bd53");r(33+4*a,43-a%2,4,3,"#ffe979");
+    }
+    if(kind===2){
+      r(22,46,34,3,ink);r(26,49,25,2,ink);r(33,33,2,13,ink);
+      for(let j=0;j<9;j++)r(35,35+j,j+1,1,light);
+    }
+    if(kind===3){
+      r(48,26,2,21,ink);r(49,26,12,10,"#fcf2c4");r(54,27,2,8,"#df5253");r(51,30,8,2,"#df5253");
+    }
+  }
+  r(85,47,5,1,ink);r(86,44,3,3,"#ed6844");r(87,43,1,3,"#fff493");
+  for(let i=0;i<6;i++)r(87+i%3,41-i*2,2,1,"#fff5d5aa");
+  if(port===3||seen>4){r(135,36,15,2,ink);r(141,23,1,14,ink);for(let j=0;j<9;j++)r(141-j,26+j,j,1,light)}
+  for(let j=0;j<5;j++){pine(5+j*5,63,21+(j*13)%23);pine(144+j*5,64,10+(j*13)%22)}
+  if(port===4)for(let j=0;j<27;j++)r(j*61%160,10+j*11%49,1,1,light);
+  c.setAttribute("aria-hidden","true");
+  return c;
+}
+function wildTile(kind){
+  const c=node("canvas","");c.width=24;c.height=18;
+  const g=c.getContext("2d"),ink="#172c40",gold="#ffda7f",teal="#85e9b0";
+  const r=(x,y,w,h,color)=>{g.fillStyle=color;g.fillRect(x,y,w,h)};
+  r(2,13,20,3,ink);r(4,16,16,1,"#417f81");r(4,10,16,4,"#84a55e");r(6,9,12,1,teal);
+  if(kind===0||kind===3){
+    if(kind===3)for(let i=0;i<11;i++){r(10-Math.floor(i*.6),3+i,4+i,1,"#a65b48");r(10-Math.floor(i*.6),3+i,4,1,"#ffb872")}
+    for(let i=0;i<3;i++){
+      const x=7+i*4,y=kind?2+i:4+i%2;
+      r(x,y,1,7,"#e79143");r(x-1,y,3,4,gold);r(x-2,y+5,5,1,teal);
+    }
+  }else if(kind===1){
+    for(const x of [7,16,11])for(let j=0;j<10;j++){
+      const a=Math.floor(j/4+j%3/2);r(x-a,(x===11?1:4)+j,2*a+1,1,j%3?"#1d6554":teal);
+    }
+  }else if(kind===4){
+    r(4,10,16,3,"#ae5e47");r(6,13,12,2,ink);r(9,1,2,10,ink);r(6,4,11,1,"#ac6843");
+    for(let j=0;j<6;j++)r(11,2+j,j+1,1,"#ffe0a1");
+    r(1,14,8,2,"#62c7d5");
+  }else{
+    r(5,11,13,3,kind===2?"#57c9e2":"#77618f");
+    for(const x of [8,15]){r(x,6,1,7,teal);r(x-2,8,5,2,teal);r(x-2,4,5,3,"#ff91a7");r(x,3,1,5,gold)}
+    if(kind===5){r(3,1,9,1,"#cfbff3");r(11,3,11,1,"#cfbff3")}
+  }
+  c.setAttribute("aria-hidden","true");return c;
+}
+
+function wildPage(v){
+  const w=wildWords(),b=game.villageInfo?.wilds,wrap=div("wildBook"),logs=v.living?.tidewilds?.logs||[],last=logs.at(-1);
+  $("caption").textContent=L("潮境远征","Tidewilds");
+  const back=btn(L("← 航程","← Story"),()=>showDeck(0),"wildBack");
+  page.replaceChildren(wrap);
+  if(game.speed||!b){
+    const countdown=b?.active?b.due-game.tick:0;
+    wrap.append(back,node("h3",L("世界正在运行","Time is passing")),
+      node("p",L("远征中，每 90 步旅人会自行带队行动一次。暂停后可接手。","During a run, the party acts every 90 ticks. Pause to take over.")),
+      btn(L("暂停并查看远征","Pause and inspect"),()=>command({action:"Speed",value:0}),"wildPause"));
+    if(last){
+      const camp=b?.state.camp;
+      wrap.append(node("b",harborName(last.port)+" · "+last.moves.length+"/12"+(countdown>0?L(" · 下次行动约需 "," · Next move in ≈ ")+countdown+L(" 步"," ticks"):"")));
+      if(camp){
+        const grid=div("wildGrid");
+        camp.terrain.forEach((type,i)=>{
+          const el=div("wildLiveTile");
+          if(type===6)el.append("?");
+          else el.append(wildTile(type),node("small",((camp.seen&(1<<i))?"✓ ":"")+w.places[type]));
+          grid.append(el);
+        });
+        const card=div("wildTown",wildArt(last.port,b.tier,b.leading+1,12),
+          node("b",w.villages[b.tier]+" · ♥ "+camp.hp),node("small",camp.stock.map((n,i)=>w.goods[i]+" "+n).join(" · ")));
+        if(b.active){
+          const wave=Math.floor(camp.round/4);
+          card.append(node("b",w.hazards[camp.storms[wave]]+" · "+(wave+1)*4+"/12"),
+            node("small",b.need[wave].map((n,i)=>n?w.goods[i]+" "+n:"").filter(Boolean).join(" + ")));
+        }else card.append(node("b",b.won?L("守住了","Held"):L("营地失守","Camp lost")));
+        wrap.append(div("wildTerrain",grid,card));
+      }
+      const log=last.moves.at(-1);
+      if(log)wrap.append(node("small",travelerName(log.leader)+" · "+(log.action<12?L("探索地块 ","Surveyed site ")+(log.action+1):log.action<15?w.works[log.action-12]:log.action===15?L("救治","Treated injuries"):L("应急补给","Emergency stores"))));
+    }
+    return;
+  }
+  const s=b.state,c=s.camp,k=c.port,rev=b.revision,tick=game.tick,generation=game.generation;
+  const locked=v.living.villages.mode!==2||game.grotto?.active;
+  const difficulty=[L("轻松","Relaxed"),L("标准","Standard"),L("艰难","Hard")][s.difficulty];
+  const fmt=(a)=>a.map((n,i)=>n?w.goods[i]+" "+n:"").filter(Boolean).join(" + ");
+  const name=a=>a<12?(a+1)+" · "+w.places[c.terrain[a]]:a<15?w.works[a-12]:a===15?L("救治","Treat"):L("开储备箱","Open cache");
+  const history=last?.moves.at(-1);
+  const next=()=>{wildLeader=wildTarget=-1;draw()};
+  async function send(action,leader){
+    if(locked||wildBusy||tab!==20)return;
+    wildBusy=true;
+    try{
+      const ok=await command({action:"Enterprise",instance:v.id,generation,order:{kind:"tidewild",tick,revision:rev,action,leader}});
+      if(!ok)await poll();
+      if(journal.open&&tab===20&&game.voyage?.id===v.id){
+        next();journal.scrollTop=0;
+        page.querySelector(".wildCommit:not([disabled]),.wildStart:not([disabled])")?.focus({preventScroll:true});
+      }
+    }finally{wildBusy=false}
+  }
+  const summary=div("wildTop",back,node("b",difficulty+" · "+(b.active?w.shores[k]:L("群岛航线","Island routes"))),
+    node("small",L("守住 ","Held ")+s.earned.filter(Boolean).length+"/5"));
+  wrap.append(summary);
+  if(locked)wrap.append(game.grotto?.active?btn(L("先结束潮窟远征","Resume cave first"),()=>showDeck(7)):
+    btn(L("切换到管理模式后可下令 ↗","Switch to Manage to give orders ↗"),()=>openCouncil(v,7),"wildMode"));
+  if(v.history.length<8)wrap.append(node("b",L("完成 E08 后解锁潮境远征。","Finish E08 to unlock the Tidewilds.")));
+  if(!b.active){
+    if(last){
+      const amount=2+b.tier;
+      const outcome=b.won?L("守住了","Held")+" · "+harborName(k)+L(" 信任 +"," trust +")+amount:L("营地失守 · 信任 −3 · 健康 −3","Camp lost · Trust −3 · Health −3");
+      const trail=s.charters[k]?w.powers[s.charters[k]-1]:L("尚未立下传统","No tradition yet");
+      const end=div("wildResult",wildArt(k,b.won?b.tier:0,s.charters[k],12),div("",
+        node("b",outcome),node("small",c.round+"/12 · "+L("完整防御 ","Perfect defenses ")+c.rescues+"/3 · "+trail),
+        node("small",c.hits.map((d,i)=>w.hazards[c.storms[i]]+" "+(c.round<4*(i+1)?"—":d?"−"+(2*d):"✓")).join(" · "))));
+      end.setAttribute("role","status");wrap.append(end);
+    }else wrap.append(node("p",L("挑一片海岸，探索相邻地块，建造聚落。撑过第 4、8、12 轮的危机，把传统带回家。","Choose a coast, explore adjacent sites and build a settlement. Survive watches 4, 8 and 12 to bring a tradition home.")));
+    const routes=div("wildRoutes");
+    b.preview.forEach(({port:i,ready,storms,local})=>{
+      const tier=s.levels[i],tradition=s.charters[i],meta=v.living.towns[i];
+      const label=s.earned[i]?L("已守住","Held"):s.tries[i]===2?L("本季封航","Closed"):s.tries[i]?L("重试 · ","Retry · ")+w.goods[storms[0]]+" +1":L("登陆","Land");
+      const start=btn(label,()=>send(20+i,3),"wildStart");
+      start.disabled=locked||!ready;
+      start.setAttribute("aria-label",harborName(i)+" · "+label);
+      const text=div("wildShore",node("b",w.shores[i]+" · "+harborName(i)),
+        node("small",storms.map(n=>w.hazards[n]).join(" → ")),
+        node("small",L("健康 ","Health ")+meta.health+" · "+w.villages[tier]+(tradition?" · "+w.powers[tradition-1]:L(" · 偏好 "," · Local ")+w.goods[local])));
+      routes.append(div("wildRoute",wildArt(i,tier,tradition,tier*3),text,start));
+    });
+    wrap.append(routes);
+  }
+  if(b.active){
+    const [suggested,defaultLeader]=b.choice;
+    const target=b.options.some(p=>p.action===wildTarget)?wildTarget:suggested;
+    const recommended=b.options.filter(p=>p.action===target).sort((a,z)=>z.score-a.score)[0];
+    const leader=wildLeader===-1?recommended.leader:wildLeader;
+    const selected=b.options.find(p=>p.action===target&&p.leader===leader);
+    const change=(a,i=-1)=>{
+      const old=document.activeElement;
+      const selector=old?.classList.contains("wildLead")?".wildLead.selected":old?.classList.contains("wildSuggest")?".wildSuggest":"[data-action='"+a+"']";
+      wildTarget=a;wildLeader=i;draw();page.querySelector(selector)?.focus({preventScroll:true});
+    };
+    const wave=Math.floor(c.round/4),sites=c.seen.toString(2).split("1").length-1;
+    const needs=b.need[wave];
+    const missing=needs.map((n,i)=>Math.max(0,n-c.stock[i]));
+    const left=4-c.round%4;
+    const header=div("wildStorm",node("b",L("第 ","Watch ")+(c.round+1)+"/12 · "+w.hazards[c.storms[wave]]),
+      node("span",L("含本轮还剩 ","Due in ")+left+L(" 轮"," watches")+" · "+fmt(needs)),
+      node("strong",fmt(missing)?L("缺 ","Lack ")+fmt(missing):L("已备齐","Ready")));
+    header.classList.toggle("danger",left===1&&missing.some(Boolean));wrap.append(header);
+    const band=div("wildStock",node("b","♥ "+c.hp+"/"+(10-2*s.difficulty)),
+      ...c.stock.map((x,i)=>node("span",w.goods[i]+" "+x)),
+      node("small",w.villages[b.tier]+" · "+sites+"/12"));
+    wrap.append(band);
+    const map=div("wildGrid");
+    function actionButton(a,label,cls){
+      const chosen=target===a;
+      const el=btn(label,()=>change(a,wildLeader),cls+(chosen?" selected":""));
+      el.disabled=!b.options.some(p=>p.action===a);
+      el.setAttribute("aria-pressed",String(chosen));
+      el.dataset.action=a;
+      return el;
+    }
+    c.terrain.forEach((kind,i)=>{
+      const gone=!!(c.seen&(1<<i)),fog=kind===6;
+      const tile=actionButton(i,"","wildSite"+(fog?" fog":gone?" visited":""));
+      if(fog)tile.append(node("b","·  ?  ·"));
+      else tile.append(wildTile(kind),node("span",(gone?"✓ ":kind>=3?"! ":"")+w.places[kind]),node("small",(i+1)+" · "+w.goods[kind%3]));
+      tile.setAttribute("aria-label",fog?L("未勘探","Unknown"):name(i)+" · "+w.goods[kind%3]);
+      map.append(tile);
+    });
+    const hot=div("wildJobs");
+    w.works.forEach((text,i)=>hot.append(actionButton(12+i,text+" "+c.works[i]+"/2","wildJob")));
+    hot.append(actionButton(15,L("救治 · 药 1","Treat · 1 herb"),"wildJob"),actionButton(16,L("储备箱 · 各 +1","Cache · +1 each"),"wildJob"));
+    const leading=b.leading;
+    const town=div("wildTown",wildArt(k,b.tier,leading+1,sites),hot,
+      node("small",(b.tier?w.powers[leading]:L("本地偏好 ","Local ")+w.goods[b.preview[k].local])+" · "+L("地块 / 设施 ","Sites / Works ")+sites+" / "+c.works.reduce((a,x)=>a+x,0)+" → "+(["3 / 1","5 / 2","7 / 3",L("港城","City")][b.tier])));
+    wrap.append(div("wildTerrain",map,town));
+    const crew=div("wildCrew");
+    s.skills.forEach((xp,i)=>{
+      const p=b.options.find(o=>o.leader===i&&o.action===target);
+      const face=node("canvas","");face.width=33;face.height=40;
+      traveler(face.getContext("2d"),16,37,i,2,"idle",0);
+      const pick=btn("",()=>change(target,i),"wildLead"+(i===leader?" selected":""));
+      pick.setAttribute("aria-pressed",String(i===leader));
+      pick.append(face,div("",node("b",travelerName(i)+(c.tired===i?L(" · 疲劳"," · Tired"):"")),
+        node("small",w.skills[p.field]+" "+Math.floor(xp[p.field]/3)+" · "+(xp[p.field]===9?"MAX":xp[p.field]%3+"/3")+(p.trained?" ↑":"")),
+        node("small",w.traits[s.nature[i]]+(p.action<12?" · +"+p.yield_count+(p.strain?" ♥−"+p.strain:""):""))));
+      crew.append(pick);
+    });
+    wrap.append(crew);
+    const p=selected;
+    const preview=div("wildPreview",node("b",travelerName(leader)+" → "+name(target)),
+      node("small",L("行动后 ","After ")+"♥ "+p.hp+" · "+p.stock.map((x,i)=>w.goods[i]+" "+x).join(" · ")+(p.tier>b.tier?" ↑ "+w.villages[p.tier]:"")));
+    const go=btn(p.hp?L("执行 →","Commit →"):L("确认失守","Accept loss"),()=>send(target,leader),"wildCommit");
+    go.disabled=locked;
+    if(!p.hp)go.classList.add("peril");
+    const advice=btn(L("建议 · ","Suggest · ")+travelerName(defaultLeader)+" → "+name(suggested),()=>change(suggested,defaultLeader),"wildSuggest");
+    const resume=btn(L("让旅人接手","Let crew act"),()=>command({action:"Speed",value:3}),"wildAuto");
+    resume.disabled=locked;
+    wrap.append(div("wildSend",preview,go),div("wildHands",advice,resume),
+      node("small",L("世界每运行 90 步自动行动一次。手动执行不会推进时间。","One automatic action per 90 world ticks. Manual actions take no world time.")));
+    if(history)wrap.append(node("small",(history.auto?L("自主","Autonomous"):L("上轮","Last"))+" · "+travelerName(history.leader)+" → "+name(history.action)));
+  }
+  const guide=node("details","");guide.className="wildGuide";
+  guide.append(node("summary",L("危机预报、专长与传承","Forecast, skills and succession")));
+  if(b.active)b.need.forEach((row,i)=>guide.append(node("small",4*(i+1)+" · "+w.hazards[c.storms[i]]+" · "+(c.round>=4*(i+1)?L("已过","Past"):fmt(row)))));
+  s.skills.forEach((row,i)=>guide.append(node("small",travelerName(i)+" · "+row.map((n,j)=>w.skills[j]+" "+Math.floor(n/3)+" ("+n+"/9)").join(" · "))));
+  for(const text of [
+    L("先选地块或设施，再选领队，确认后执行。! 是险地，疲劳或不熟悉地形可能扣血。每 3 次练习升一级，上限 3。","Pick a site or work, then a leader and commit. Hazard sites (!) and fatigue can cost health. Every three practices give one level, up to three."),
+    L("先找到对应物资，才能建造。两级分别耗 1、2 份同类物资。设施提高采集量，每级减免对应主灾需求 1 份。每波可开箱一次。","Find a resource before building. Levels cost 1 then 2 matching supplies. Works boost yields and cut matching primary demands by one per level. One cache per wave."),
+    L("危机会消耗物资。每缺一份，营地扣 2 点，村庄健康扣 1 点，每波最多扣 4 点村庄健康。失守后本季可重试一次。","Threats consume supplies. Each unit short costs 2 camp health and 1 village health (up to 4 village health per wave). One retry per shore."),
+    L("守住并建成聚落后，等级最高的设施决定传统，同级优先本地偏好，再看首波所需。每两日补 1 份，港城补 2 份。市镇以上另加 1 健康。","Hold a settlement to found a tradition. Highest work wins, ties favor local craft, then the first threat. Every two days gain 1 supply (2 in cities). Towns and cities also gain 1 health."),
+    L("新一季保留村庄传统和每位旅人最强的一门已升级专长，专长从一级起步。","Traditions persist. Each traveler keeps one level of their strongest trained skill next season.")
+  ])guide.append(node("p",text));
+  wrap.append(guide);
 }
